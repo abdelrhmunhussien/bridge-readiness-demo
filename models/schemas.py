@@ -102,6 +102,6 @@ class AnalyzeReadinessResponse(BaseModel):
         if self.report.score != self.scoreBreakdown.total:
             raise ValueError("Report score must equal the deterministic total")
         days = [item.day for item in self.actionPlan]
-        if days != sorted(set(days)):
-            raise ValueError("Action plan days must be unique and chronological")
+        if days != list(range(1, len(days) + 1)):
+            raise ValueError("Action plan days must be sequential from Day 1 to Day N")
         return self
