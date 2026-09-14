@@ -1,23 +1,55 @@
+export type Documents = {
+  cv: boolean;
+  transcript: boolean;
+  portfolio: boolean;
+  recommendationLetter: boolean;
+  pitchDeck: boolean;
+};
+
+export type StudentProfile = {
+  name: string;
+  educationLevel: string;
+  major: string;
+  graduationYear: string;
+  location: string;
+  skills: string[];
+  experiences: string[];
+  achievements: string[];
+  englishLevel: 'basic' | 'intermediate' | 'advanced' | 'fluent';
+  documents: Documents;
+};
+
 export type Opportunity = {
   title: string;
   type: 'internship' | 'scholarship' | 'fellowship' | 'accelerator' | 'competition';
   description: string;
-  fieldTags?: string[];
-  requiredDocuments?: string[];
-  selectionCriteria?: string[];
-  minimumRequirements?: string[];
-  niceToHave?: string[];
-  language?: 'en' | 'ar';
+  fieldTags: string[];
+  requiredDocuments: string[];
+  selectionCriteria: string[];
+  minimumRequirements: string[];
+  niceToHave: string[];
+  language: 'en' | 'ar';
+};
+
+export type ReadinessReport = {
+  score: number; // 0-100
+  fitLevel: 'low' | 'medium' | 'strong';
+  summary: string;
+  strengths: string[];
+  gaps: string[];
+  missingDocuments: string[];
+  recommendedActions: string[];
+  applyRecommendation: 'apply_now' | 'improve_first' | 'not_a_fit';
 };
 
 export type AnalyzeReadinessRequest = {
-  profile: unknown;
+  profile: StudentProfile;
   opportunity?: Opportunity;
   opportunityText?: string;
 };
 
 export type AnalyzeReadinessResponse = {
-  report: unknown;
+  report: ReadinessReport;
   actionPlan: Array<{ day: number; title: string; description: string; completed?: boolean }>;
   scoreBreakdown: {
     documentReadiness: number;
@@ -29,77 +61,134 @@ export type AnalyzeReadinessResponse = {
   };
 };
 
-// Return a few stubbed sample opportunities. Backend will replace this.
+// Return a few demo sample opportunities (placeholders). These are clearly marked as demo placeholders and not verified programs.
 export async function getSampleOpportunities(): Promise<Opportunity[]> {
   return [
     {
-      title: 'AUC Venture Lab Accelerator Cohort 2026',
+      title: 'Demo Accelerator (Sample)',
       type: 'accelerator',
       language: 'en',
       description:
-        'A selective 12-week accelerator for early-stage startups focused on MENA market fit, mentorship, and investor readiness.',
-      fieldTags: ['entrepreneurship', 'product', 'fundraising'],
+        'Demo accelerator focusing on early-stage startup growth and investor readiness. This is a placeholder sample for the frontend demo only.',
+      fieldTags: ['entrepreneurship', 'product'],
       requiredDocuments: ['cv', 'pitchDeck'],
-      selectionCriteria: ['team', 'traction', 'market-fit'],
-      minimumRequirements: ['working prototype'],
-      niceToHave: ['revenue'],
+      selectionCriteria: ['team', 'market-fit'],
+      minimumRequirements: ['prototype'],
+      niceToHave: ['initial-revenue'],
     },
     {
-      title: 'DAAD Undergraduate Scholarship (Egypt)',
+      title: 'Demo Scholarship (Sample)',
       type: 'scholarship',
       language: 'en',
       description:
-        'A scholarship for outstanding Egyptian undergraduate students to study in Germany for one academic year.',
-      fieldTags: ['study', 'international'],
+        'Demo international scholarship sample. Placeholder entry for frontend demonstrations; not an endorsed program.',
+      fieldTags: ['study', 'research'],
       requiredDocuments: ['cv', 'transcript', 'recommendationLetter'],
       selectionCriteria: ['grades', 'motivation'],
-      minimumRequirements: ['GPA 3.0+'],
-      niceToHave: ['research experience'],
+      minimumRequirements: ['strong-academic-record'],
+      niceToHave: ['research-experience'],
     },
     {
-      title: 'Flat6Labs Seed Competition',
+      title: 'نموذج مسابقة (مثال)',
       type: 'competition',
       language: 'ar',
       description:
-        'مسابقة تمويل وحاضنة لفرق ريادية في مصر؛ تطلب ملخص المشروع والسيرة الذاتية وخطة العمل.',
+        'هذا مثال تجريبي لنص مسابقة باللغة العربية. مجرد عنصر نائب لعرض كيف يتعامل التطبيق مع المحتوى باللغة العربية.',
       fieldTags: ['startup', 'funding'],
       requiredDocuments: ['cv', 'pitchDeck'],
       selectionCriteria: ['team', 'scalability'],
-      minimumRequirements: ['team of 2+'],
-      niceToHave: ['market traction'],
+      minimumRequirements: ['فريق-2-على-الأقل'],
+      niceToHave: ['market-traction'],
     },
   ];
 }
 
-// Placeholder: forwards to backend /api/analyze-readiness when implemented.
-export async function analyzeReadiness(_req: AnalyzeReadinessRequest): Promise<AnalyzeReadinessResponse> {
-  // Placeholder stubbed response; backend will compute this.
+// Placeholder analyzeReadiness: returns a deterministic-ish response derived from the request.
+export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<AnalyzeReadinessResponse> {
+  // Use incoming data to produce a realistic stub response so the frontend can display a full report.
+  const { profile, opportunity, opportunityText } = req;
+
+  const hasCv = profile.documents?.cv ? 1 : 0;
+  const hasPitch = profile.documents?.pitchDeck ? 1 : 0;
+  const docScore = Math.round(((hasCv + hasPitch) / 2) * 100 * 0.2); // scaled portion later
+
+  // simple skill match heuristic: count overlapping tags/skills
+  const opportunityKeywords = new Set([...(opportunity?.fieldTags ?? []), ...(opportunity?.selectionCriteria ?? [])]);
+  const matchingSkills = profile.skills.filter((s) => opportunityKeywords.has(s));
+  const skillsMatch = opportunityKeywords.size ? Math.min(100, (matchingSkills.length / opportunityKeywords.size) * 100) : 20;
+
+  const expRelevance = Math.min(100, (profile.experiences.filter(Boolean).length / 3) * 100);
+
+  const eligibilityMatch = profile.graduationYear && profile.graduationYear.length ? 80 : 50;
+
+  const communicationReadiness = profile.englishLevel === 'fluent' ? 90 : profile.englishLevel === 'advanced' ? 75 : profile.englishLevel === 'intermediate' ? 60 : 40;
+
+  // combine into total using weights from PROJECT_BRIEF
+  const documentReadiness = docScore;
+  const skillsMatchScore = Math.round((skillsMatch / 100) * 25);
+  const experienceRelevance = Math.round((expRelevance / 100) * 25);
+  const eligibility = Math.round((eligibilityMatch / 100) * 20);
+  const communication = Math.round((communicationReadiness / 100) * 10);
+  const total = Math.min(100, documentReadiness + skillsMatchScore + experienceRelevance + eligibility + communication);
+
+  const fitLevel: ReadinessReport['fitLevel'] = total >= 75 ? 'strong' : total >= 50 ? 'medium' : 'low';
+
+  const strengths: string[] = [];
+  if (matchingSkills.length) strengths.push(`Matched skills: ${matchingSkills.join(', ')}`);
+  if (profile.experiences.filter(Boolean).length) strengths.push('Relevant experience listed');
+
+  const gaps: string[] = [];
+  if (!profile.documents.cv) gaps.push('CV missing or not uploaded');
+  if (!profile.documents.transcript) gaps.push('Transcript not provided');
+  if (profile.skills.length < 3) gaps.push('Add more specific skills relevant to the opportunity');
+
+  const missingDocuments = Object.entries(profile.documents)
+    .filter(([, v]) => !v)
+    .map(([k]) => k);
+
+  // Generate a 7-day action plan (demo) with straightforward, actionable items.
+  const actionPlan = Array.from({ length: 7 }).map((_, i) => {
+    const day = i + 1;
+    const items = [
+      { day, title: 'Polish CV', description: 'Make your CV concise, highlight achievements and metrics.' },
+      { day, title: 'Refine pitch', description: 'Draft a 1-page pitch or one-paragraph summary tailored to the opportunity.' },
+      { day, title: 'Highlight skills', description: 'Add 3-5 concrete skills and examples in your profile.' },
+      { day, title: 'Document checklist', description: 'Collect required documents: CV, transcript, recommendations.' },
+      { day, title: 'Prepare evidence', description: 'Compile links or artifacts for each experience and achievement.' },
+      { day, title: 'Practice communication', description: 'Write an application letter and get feedback.' },
+      { day, title: 'Final review', description: 'Proofread all materials and ensure alignment with selection criteria.' },
+    ];
+    return items[i];
+  });
+
+  const recommendedActions = gaps.length ? gaps.slice(0, 5) : ['Prepare application materials'];
+
+  const report: ReadinessReport = {
+    score: total,
+    fitLevel,
+    summary: `Automated demo report: estimated readiness score ${total}/100.`,
+    strengths,
+    gaps,
+    missingDocuments,
+    recommendedActions,
+    applyRecommendation: total >= 70 ? 'apply_now' : total >= 50 ? 'improve_first' : 'not_a_fit',
+  };
+
   return {
-    report: {
-      score: 42,
-      fitLevel: 'medium',
-      summary: 'Stubbed readiness explanation',
-      strengths: [],
-      gaps: [],
-      missingDocuments: [],
-      recommendedActions: [],
-      applyRecommendation: 'improve_first',
-    },
-    actionPlan: [
-      { day: 1, title: 'Review CV', description: 'Make sure your CV is concise.' },
-    ],
+    report,
+    actionPlan,
     scoreBreakdown: {
-      documentReadiness: 20,
-      skillsMatch: 25,
-      experienceRelevance: 25,
-      eligibilityMatch: 20,
-      communicationReadiness: 10,
-      total: 42,
+      documentReadiness,
+      skillsMatch: Math.round(skillsMatch),
+      experienceRelevance: Math.round(expRelevance),
+      eligibilityMatch: eligibilityMatch,
+      communicationReadiness: communicationReadiness,
+      total,
     },
   };
 }
 
-export async function submitFeedback(_payload: { useful: boolean; comments?: string }) {
-  // Stub: POST to /api/feedback in future.
-  return { ok: true };
+export async function submitFeedback(payload: { useful: boolean; comments?: string }) {
+  // Demo stub: echo back the submitted payload so callers can verify submission locally.
+  return { ok: true, received: payload };
 }

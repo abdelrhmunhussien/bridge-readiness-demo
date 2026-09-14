@@ -71,6 +71,8 @@ export default function Home() {
   const [sampleOpportunities, setSampleOpportunities] = useState<Opportunity[]>([]);
   const [selectedSample, setSelectedSample] = useState<number | null>(null);
   const [opportunityText, setOpportunityText] = useState("");
+  const [selectedOpportunityObj, setSelectedOpportunityObj] = useState<Opportunity | undefined>(undefined);
+  const [selectedOpportunityText, setSelectedOpportunityText] = useState("");
   const isRtl = detectArabic(opportunityText);
 
   useEffect(() => {
@@ -409,15 +411,14 @@ export default function Home() {
 
                   <div className="flex gap-3">
                     <button type="button" className="rounded-lg bg-[#00F5FF] px-4 py-2 text-sm font-semibold text-[#031023]" onClick={() => {
-                      // For now, store selected opportunity/pasted text in profile temporarily
-                      // Real analyze happens later via lib/api.analyzeReadiness
-                      const chosen = mode === 'sample' ? (selectedSample !== null ? sampleOpportunities[selectedSample] : undefined) : undefined;
-                      // Attach to profile as an example key (not part of final contract); local-only
-                      setProfile(prev => ({ ...prev, _selectedOpportunity: chosen, _opportunityText: opportunityText }));
-                      // proceed to next step in the real flow (report) — here we stop
-                      alert('Opportunity saved locally. Next step (Readiness report) is not implemented yet in this checkpoint.');
+                    // Save selected opportunity into separate local state, not inside StudentProfile
+                    const chosen = mode === 'sample' ? (selectedSample !== null ? sampleOpportunities[selectedSample] : undefined) : undefined;
+                    setSelectedOpportunityObj(chosen);
+                    setSelectedOpportunityText(opportunityText);
+                    // proceed to next step in the real flow (report) — here we stop
+                    alert('Opportunity saved locally. Next step (Readiness report) is not implemented yet in this checkpoint.');
                     }}>
-                      Save opportunity
+                    Save opportunity
                     </button>
                   </div>
                 </div>
