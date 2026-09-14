@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { FormEvent, KeyboardEvent, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
+import { getSampleOpportunities, Opportunity } from "../lib/api";
 
 type EnglishLevel = "basic" | "intermediate" | "advanced" | "fluent";
 type DocumentKey =
@@ -55,10 +56,29 @@ function cardClassName() {
   return "rounded-2xl border border-[#00F5FF]/20 bg-[#0A1436]/70 p-5 backdrop-blur";
 }
 
+function detectArabic(text: string) {
+  return /[\u0600-\u06FF\u0750-\u077F]/.test(text);
+}
+
 export default function Home() {
   const [started, setStarted] = useState(false);
+  const [step, setStep] = useState<number>(2); // 2 = profile, 3 = opportunity
   const [profile, setProfile] = useState<ProfileState>(initialProfile);
   const [skillInput, setSkillInput] = useState("");
+
+  // Opportunity step state
+  const [mode, setMode] = useState<"sample" | "paste">("sample");
+  const [sampleOpportunities, setSampleOpportunities] = useState<Opportunity[]>([]);
+  const [selectedSample, setSelectedSample] = useState<number | null>(null);
+  const [opportunityText, setOpportunityText] = useState("");
+  const isRtl = detectArabic(opportunityText);
+
+  useEffect(() => {
+    if (step === 3 && mode === "sample") {
+      getSampleOpportunities().then(setSampleOpportunities);
+    }
+  }, [step, mode]);
+
 
   const addSkill = () => {
     const trimmed = skillInput.trim();
@@ -85,26 +105,18 @@ export default function Home() {
   ) => {
     setProfile((prev) => ({
       ...prev,
-      [field]: prev[field].map((item, itemIndex) =>
-        itemIndex === index ? value : item,
-      ),
+      [field]: prev[field].map((item, itemIndex) => (itemIndex === index ? value : item)),
     }));
   };
 
   const addListItem = (field: "experiences" | "achievements") => {
-    setProfile((prev) => ({
-      ...prev,
-      [field]: [...prev[field], ""],
-    }));
+    setProfile((prev) => ({ ...prev, [field]: [...prev[field], ""] }));
   };
 
   const removeListItem = (field: "experiences" | "achievements", index: number) => {
     setProfile((prev) => ({
       ...prev,
-      [field]:
-        prev[field].length === 1
-          ? [""]
-          : prev[field].filter((_, itemIndex) => itemIndex !== index),
+      [field]: prev[field].length === 1 ? [""] : prev[field].filter((_, itemIndex) => itemIndex !== index),
     }));
   };
 
@@ -142,7 +154,10 @@ export default function Home() {
           <button
             type="button"
             className="rounded-xl bg-[#00F5FF] px-7 py-3 text-base font-semibold text-[#031023] shadow-[0_0_24px_rgba(0,245,255,0.35)] transition hover:bg-[#6AFCFF]"
-            onClick={() => setStarted(true)}
+            onClick={() => {
+              setStarted(true);
+              setStep(2);
+            }}
           >
             Check my readiness
           </button>
@@ -151,268 +166,263 @@ export default function Home() {
         {started ? (
           <section className="mt-12 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
             <div className="mb-6">
-              <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">
-                Step 2
-              </p>
+              <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">Step {step}</p>
               <h2 className="mt-2 text-2xl font-semibold text-white md:text-3xl">
-                Student Profile
+                {step === 2 ? "Student Profile" : "Opportunity"}
               </h2>
               <p className="mt-2 text-sm text-[#CFE6F3]">
-                Add your evidence so BRIDGE can measure readiness and identify
-                what to improve before applying.
+                {step === 2
+                  ? "Add your evidence so BRIDGE can measure readiness and identify what to improve before applying."
+                  : "Select or paste the opportunity you'd like BRIDGE to evaluate."}
               </p>
             </div>
 
-            <form className="space-y-6" onSubmit={onSubmit}>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className={cardClassName()}>
-                  <label className="mb-2 block text-sm font-medium text-white" htmlFor="name">
-                    Name
-                  </label>
-                  <input
-                    id="name"
-                    className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                    value={profile.name}
-                    onChange={(event) =>
-                      setProfile((prev) => ({ ...prev, name: event.target.value }))
-                    }
-                    placeholder="e.g. Aya Hassan"
-                  />
-                </div>
-                <div className={cardClassName()}>
-                  <label className="mb-2 block text-sm font-medium text-white" htmlFor="educationLevel">
-                    Education level
-                  </label>
-                  <input
-                    id="educationLevel"
-                    className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                    value={profile.educationLevel}
-                    onChange={(event) =>
-                      setProfile((prev) => ({
-                        ...prev,
-                        educationLevel: event.target.value,
-                      }))
-                    }
-                    placeholder="e.g. Undergraduate"
-                  />
-                </div>
-                <div className={cardClassName()}>
-                  <label className="mb-2 block text-sm font-medium text-white" htmlFor="major">
-                    Major
-                  </label>
-                  <input
-                    id="major"
-                    className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                    value={profile.major}
-                    onChange={(event) =>
-                      setProfile((prev) => ({ ...prev, major: event.target.value }))
-                    }
-                    placeholder="e.g. Computer Science"
-                  />
-                </div>
-                <div className={cardClassName()}>
-                  <label className="mb-2 block text-sm font-medium text-white" htmlFor="graduationYear">
-                    Graduation year
-                  </label>
-                  <input
-                    id="graduationYear"
-                    className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                    value={profile.graduationYear}
-                    onChange={(event) =>
-                      setProfile((prev) => ({
-                        ...prev,
-                        graduationYear: event.target.value,
-                      }))
-                    }
-                    placeholder="e.g. 2027"
-                  />
-                </div>
-                <div className={cardClassName()}>
-                  <label className="mb-2 block text-sm font-medium text-white" htmlFor="location">
-                    Location
-                  </label>
-                  <input
-                    id="location"
-                    className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                    value={profile.location}
-                    onChange={(event) =>
-                      setProfile((prev) => ({ ...prev, location: event.target.value }))
-                    }
-                    placeholder="e.g. Cairo, Egypt"
-                  />
-                </div>
-                <div className={cardClassName()}>
-                  <label className="mb-2 block text-sm font-medium text-white" htmlFor="englishLevel">
-                    English level
-                  </label>
-                  <select
-                    id="englishLevel"
-                    className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] focus:ring-2"
-                    value={profile.englishLevel}
-                    onChange={(event) =>
-                      setProfile((prev) => ({
-                        ...prev,
-                        englishLevel: event.target.value as EnglishLevel,
-                      }))
-                    }
-                  >
-                    <option value="basic">Basic</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
-                    <option value="fluent">Fluent</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className={cardClassName()}>
-                <label className="mb-2 block text-sm font-medium text-white" htmlFor="skillInput">
-                  Skills
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="skillInput"
-                    className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                    value={skillInput}
-                    onChange={(event) => setSkillInput(event.target.value)}
-                    onKeyDown={onSkillKeyDown}
-                    placeholder="Type a skill and press Enter"
-                  />
-                  <button
-                    type="button"
-                    className="rounded-xl border border-[#00F5FF]/40 bg-[#00F5FF]/15 px-4 text-sm font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/25"
-                    onClick={addSkill}
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {profile.skills.length ? (
-                    profile.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#00F5FF]/35 bg-[#00F5FF]/10 px-3 py-1 text-xs text-[#CFFBFF]"
-                      >
-                        {skill}
-                        <button
-                          type="button"
-                          aria-label={`Remove ${skill}`}
-                          className="rounded-full p-0.5 text-[#9FE9F3] transition hover:bg-[#00F5FF]/30 hover:text-white"
-                          onClick={() => removeSkill(skill)}
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </span>
-                    ))
-                  ) : (
-                    <p className="text-xs text-[#9BB7C9]">No skills added yet.</p>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className={cardClassName()}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <label className="text-sm font-medium text-white">Experiences</label>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#00F5FF]/40 px-2.5 py-1 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/20"
-                      onClick={() => addListItem("experiences")}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      Add
-                    </button>
-                  </div>
-                  <div className="space-y-2">
-                    {profile.experiences.map((experience, index) => (
-                      <div key={`experience-${index}`} className="flex gap-2">
-                        <input
-                          className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                          value={experience}
-                          onChange={(event) =>
-                            updateListItem("experiences", index, event.target.value)
-                          }
-                          placeholder={`Experience ${index + 1}`}
-                        />
-                        <button
-                          type="button"
-                          aria-label={`Remove experience ${index + 1}`}
-                          className="rounded-xl border border-[#00F5FF]/25 px-2 text-[#A7E7F1] transition hover:bg-[#00F5FF]/20 hover:text-white"
-                          onClick={() => removeListItem("experiences", index)}
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className={cardClassName()}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <label className="text-sm font-medium text-white">Achievements</label>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#00F5FF]/40 px-2.5 py-1 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/20"
-                      onClick={() => addListItem("achievements")}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      Add
-                    </button>
-                  </div>
-                  <div className="space-y-2">
-                    {profile.achievements.map((achievement, index) => (
-                      <div key={`achievement-${index}`} className="flex gap-2">
-                        <input
-                          className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                          value={achievement}
-                          onChange={(event) =>
-                            updateListItem("achievements", index, event.target.value)
-                          }
-                          placeholder={`Achievement ${index + 1}`}
-                        />
-                        <button
-                          type="button"
-                          aria-label={`Remove achievement ${index + 1}`}
-                          className="rounded-xl border border-[#00F5FF]/25 px-2 text-[#A7E7F1] transition hover:bg-[#00F5FF]/20 hover:text-white"
-                          onClick={() => removeListItem("achievements", index)}
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className={cardClassName()}>
-                <label className="mb-3 block text-sm font-medium text-white">
-                  Documents available
-                </label>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {(Object.keys(documentLabels) as DocumentKey[]).map((key) => (
-                    <label
-                      key={key}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#00F5FF]/20 bg-[#081129] px-3 py-2 text-sm text-[#DDF6FF] transition hover:border-[#00F5FF]/45"
-                    >
-                      <input
-                        type="checkbox"
-                        className="h-4 w-4 accent-[#00F5FF]"
-                        checked={profile.documents[key]}
-                        onChange={(event) =>
-                          setProfile((prev) => ({
-                            ...prev,
-                            documents: {
-                              ...prev.documents,
-                              [key]: event.target.checked,
-                            },
-                          }))
-                        }
-                      />
-                      {documentLabels[key]}
+            {step === 2 ? (
+              <form className="space-y-6" onSubmit={onSubmit}>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className={cardClassName()}>
+                    <label className="mb-2 block text-sm font-medium text-white" htmlFor="name">
+                      Name
                     </label>
-                  ))}
+                    <input
+                      id="name"
+                      className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
+                      value={profile.name}
+                      onChange={(event) => setProfile((prev) => ({ ...prev, name: event.target.value }))}
+                      placeholder="e.g. Aya Hassan"
+                    />
+                  </div>
+
+                  <div className={cardClassName()}>
+                    <label className="mb-2 block text-sm font-medium text-white" htmlFor="educationLevel">
+                      Education level
+                    </label>
+                    <input
+                      id="educationLevel"
+                      className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
+                      value={profile.educationLevel}
+                      onChange={(event) => setProfile((prev) => ({ ...prev, educationLevel: event.target.value }))}
+                      placeholder="e.g. Undergraduate"
+                    />
+                  </div>
+
+                  <div className={cardClassName()}>
+                    <label className="mb-2 block text-sm font-medium text-white" htmlFor="major">
+                      Major
+                    </label>
+                    <input
+                      id="major"
+                      className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
+                      value={profile.major}
+                      onChange={(event) => setProfile((prev) => ({ ...prev, major: event.target.value }))}
+                      placeholder="e.g. Computer Science"
+                    />
+                  </div>
+
+                  <div className={cardClassName()}>
+                    <label className="mb-2 block text-sm font-medium text-white" htmlFor="graduationYear">
+                      Graduation year
+                    </label>
+                    <input
+                      id="graduationYear"
+                      className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
+                      value={profile.graduationYear}
+                      onChange={(event) => setProfile((prev) => ({ ...prev, graduationYear: event.target.value }))}
+                      placeholder="e.g. 2027"
+                    />
+                  </div>
+
+                  <div className={cardClassName()}>
+                    <label className="mb-2 block text-sm font-medium text-white" htmlFor="location">
+                      Location
+                    </label>
+                    <input
+                      id="location"
+                      className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
+                      value={profile.location}
+                      onChange={(event) => setProfile((prev) => ({ ...prev, location: event.target.value }))}
+                      placeholder="e.g. Cairo, Egypt"
+                    />
+                  </div>
+
+                  <div className={cardClassName()}>
+                    <label className="mb-2 block text-sm font-medium text-white" htmlFor="englishLevel">
+                      English level
+                    </label>
+                    <select
+                      id="englishLevel"
+                      className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] focus:ring-2"
+                      value={profile.englishLevel}
+                      onChange={(event) => setProfile((prev) => ({ ...prev, englishLevel: event.target.value as EnglishLevel }))}
+                    >
+                      <option value="basic">Basic</option>
+                      <option value="intermediate">Intermediate</option>
+                      <option value="advanced">Advanced</option>
+                      <option value="fluent">Fluent</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className={cardClassName()}>
+                  <label className="mb-2 block text-sm font-medium text-white" htmlFor="skillInput">
+                    Skills
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="skillInput"
+                      className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
+                      value={skillInput}
+                      onChange={(event) => setSkillInput(event.target.value)}
+                      onKeyDown={onSkillKeyDown}
+                      placeholder="Type a skill and press Enter"
+                    />
+                    <button
+                      type="button"
+                      className="rounded-xl border border-[#00F5FF]/40 bg-[#00F5FF]/15 px-4 text-sm font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/25"
+                      onClick={addSkill}
+                    >
+                      Add
+                    </button>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {profile.skills.length ? (
+                      profile.skills.map((skill) => (
+                        <span key={skill} className="inline-flex items-center gap-1 rounded-full border border-[#00F5FF]/35 bg-[#00F5FF]/10 px-3 py-1 text-xs text-[#CFFBFF]">
+                          {skill}
+                          <button type="button" aria-label={`Remove ${skill}`} className="rounded-full p-0.5 text-[#9FE9F3] transition hover:bg-[#00F5FF]/30 hover:text-white" onClick={() => removeSkill(skill)}>
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))
+                    ) : (
+                      <p className="text-xs text-[#9BB7C9]">No skills added yet.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className={cardClassName()}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <label className="text-sm font-medium text-white">Experiences</label>
+                      <button type="button" className="inline-flex items-center gap-1 rounded-lg border border-[#00F5FF]/40 px-2.5 py-1 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/20" onClick={() => addListItem("experiences")}>
+                        <Plus className="h-3.5 w-3.5" />
+                        Add
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      {profile.experiences.map((experience, index) => (
+                        <div key={`experience-${index}`} className="flex gap-2">
+                          <input className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2" value={experience} onChange={(event) => updateListItem("experiences", index, event.target.value)} placeholder={`Experience ${index + 1}`} />
+                          <button type="button" aria-label={`Remove experience ${index + 1}`} className="rounded-xl border border-[#00F5FF]/25 px-2 text-[#A7E7F1] transition hover:bg-[#00F5FF]/20 hover:text-white" onClick={() => removeListItem("experiences", index)}>
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className={cardClassName()}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <label className="text-sm font-medium text-white">Achievements</label>
+                      <button type="button" className="inline-flex items-center gap-1 rounded-lg border border-[#00F5FF]/40 px-2.5 py-1 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/20" onClick={() => addListItem("achievements") }>
+                        <Plus className="h-3.5 w-3.5" />
+                        Add
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      {profile.achievements.map((achievement, index) => (
+                        <div key={`achievement-${index}`} className="flex gap-2">
+                          <input className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2" value={achievement} onChange={(event) => updateListItem("achievements", index, event.target.value)} placeholder={`Achievement ${index + 1}`} />
+                          <button type="button" aria-label={`Remove achievement ${index + 1}`} className="rounded-xl border border-[#00F5FF]/25 px-2 text-[#A7E7F1] transition hover:bg-[#00F5FF]/20 hover:text-white" onClick={() => removeListItem("achievements", index)}>
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className={cardClassName()}>
+                  <label className="mb-3 block text-sm font-medium text-white">Documents available</label>
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {(Object.keys(documentLabels) as DocumentKey[]).map((key) => (
+                      <label key={key} className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#00F5FF]/20 bg-[#081129] px-3 py-2 text-sm text-[#DDF6FF] transition hover:border-[#00F5FF]/45">
+                        <input type="checkbox" className="h-4 w-4 accent-[#00F5FF]" checked={profile.documents[key]} onChange={(event) => setProfile((prev) => ({ ...prev, documents: { ...prev.documents, [key]: event.target.checked } }))} />
+                        {documentLabels[key]}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between">
+                  <div />
+                  <div className="flex gap-3">
+                    <button type="button" className="rounded-lg border border-transparent bg-[#1B2540] px-4 py-2 text-sm font-semibold text-[#CFE6F3] hover:bg-[#162033]" onClick={() => { /* Save locally, stay */ }}>
+                      Save
+                    </button>
+                    <button type="button" className="rounded-lg bg-[#00F5FF] px-4 py-2 text-sm font-semibold text-[#031023]" onClick={() => setStep(3)}>
+                      Next: Opportunity
+                    </button>
+                  </div>
+                </div>
+              </form>
+            ) : (
+              // Step 3: Opportunity input
+              <div>
+                <div className="mb-4 flex items-center gap-3">
+                  <button className={`rounded-md px-3 py-1 text-sm font-semibold ${mode === 'sample' ? 'bg-[#00F5FF] text-[#031023]' : 'bg-[#081129] text-[#CFE6F3]'}`} onClick={() => setMode('sample')}>Sample opportunities</button>
+                  <button className={`rounded-md px-3 py-1 text-sm font-semibold ${mode === 'paste' ? 'bg-[#00F5FF] text-[#031023]' : 'bg-[#081129] text-[#CFE6F3]'}`} onClick={() => setMode('paste')}>Paste opportunity text</button>
+                </div>
+
+                {mode === 'sample' ? (
+                  <div className="grid gap-3">
+                    {sampleOpportunities.length === 0 ? (
+                      <div className={cardClassName()}>Loading sample opportunities…</div>
+                    ) : (
+                      sampleOpportunities.map((op, idx) => (
+                        <label key={idx} className={`block cursor-pointer rounded-xl border ${selectedSample === idx ? 'border-[#00F5FF]' : 'border-[#00F5FF]/20'} bg-[#081129] p-4` }>
+                          <input type="radio" name="sample" checked={selectedSample === idx} onChange={() => setSelectedSample(idx)} className="mr-2" />
+                          <div className="text-sm font-semibold text-white">{op.title}</div>
+                          <div className="mt-1 text-xs text-[#CFE6F3]">{op.description}</div>
+                        </label>
+                      ))
+                    )}
+                  </div>
+                ) : (
+                  <div className={cardClassName()}>
+                    <label className="mb-2 block text-sm font-medium text-white">Paste opportunity text</label>
+                    <textarea
+                      value={opportunityText}
+                      onChange={(e) => setOpportunityText(e.target.value)}
+                      placeholder="Paste full opportunity description, requirements, or URL text here"
+                      className={`min-h-[120px] w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2 ${isRtl ? 'text-right' : 'text-left'}`}
+                      dir={isRtl ? 'rtl' : 'ltr'}
+                    />
+                    {isRtl && <p className="mt-2 text-xs text-[#9BB7C9]">Arabic detected — rendering right-to-left.</p>}
+                  </div>
+                )}
+
+                <div className="mt-4 flex items-center justify-between">
+                  <button type="button" className="rounded-lg border border-[#00F5FF]/25 bg-[#081129] px-4 py-2 text-sm font-semibold text-[#CFE6F3]" onClick={() => setStep(2)}>
+                    Back
+                  </button>
+
+                  <div className="flex gap-3">
+                    <button type="button" className="rounded-lg bg-[#00F5FF] px-4 py-2 text-sm font-semibold text-[#031023]" onClick={() => {
+                      // For now, store selected opportunity/pasted text in profile temporarily
+                      // Real analyze happens later via lib/api.analyzeReadiness
+                      const chosen = mode === 'sample' ? (selectedSample !== null ? sampleOpportunities[selectedSample] : undefined) : undefined;
+                      // Attach to profile as an example key (not part of final contract); local-only
+                      setProfile(prev => ({ ...prev, _selectedOpportunity: chosen, _opportunityText: opportunityText }));
+                      // proceed to next step in the real flow (report) — here we stop
+                      alert('Opportunity saved locally. Next step (Readiness report) is not implemented yet in this checkpoint.');
+                    }}>
+                      Save opportunity
+                    </button>
+                  </div>
                 </div>
               </div>
-            </form>
+            )}
           </section>
         ) : null}
       </div>
