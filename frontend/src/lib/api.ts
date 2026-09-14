@@ -10,7 +10,7 @@ export type StudentProfile = {
   name: string;
   educationLevel: string;
   major: string;
-  graduationYear: string;
+  graduationYear: number;
   location: string;
   skills: string[];
   experiences: string[];
@@ -110,7 +110,8 @@ export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<An
 
   const hasCv = profile.documents?.cv ? 1 : 0;
   const hasPitch = profile.documents?.pitchDeck ? 1 : 0;
-  const docScore = Math.round(((hasCv + hasPitch) / 2) * 100 * 0.2); // scaled portion later
+  // Document readiness as 0-100 percentage
+  const docScore = Math.round(((hasCv + hasPitch) / 2) * 100);
 
   // simple skill match heuristic: count overlapping tags/skills
   const opportunityKeywords = new Set([...(opportunity?.fieldTags ?? []), ...(opportunity?.selectionCriteria ?? [])]);
@@ -119,17 +120,32 @@ export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<An
 
   const expRelevance = Math.min(100, (profile.experiences.filter(Boolean).length / 3) * 100);
 
-  const eligibilityMatch = profile.graduationYear && profile.graduationYear.length ? 80 : 50;
+  // Eligibility: prefer more recent graduates; normalize to 0-100
+  const currentYear = new Date().getFullYear();
+  let eligibilityMatch = 50;
+  if (typeof profile.graduationYear === 'number' && !isNaN(profile.graduationYear)) {
+    const yearsSinceGrad = currentYear - profile.graduationYear;
+    if (yearsSinceGrad <= 1) eligibilityMatch = 95;
+    else if (yearsSinceGrad <= 3) eligibilityMatch = 85;
+    else if (yearsSinceGrad <= 5) eligibilityMatch = 70;
+    else eligibilityMatch = 40;
+  }
 
-  const communicationReadiness = profile.englishLevel === 'fluent' ? 90 : profile.englishLevel === 'advanced' ? 75 : profile.englishLevel === 'intermediate' ? 60 : 40;
+  const communicationReadiness = profile.englishLevel === 'fluent' ? 95 : profile.englishLevel === 'advanced' ? 80 : profile.englishLevel === 'intermediate' ? 65 : 45;
 
-  // combine into total using weights from PROJECT_BRIEF
-  const documentReadiness = docScore;
-  const skillsMatchScore = Math.round((skillsMatch / 100) * 25);
-  const experienceRelevance = Math.round((expRelevance / 100) * 25);
-  const eligibility = Math.round((eligibilityMatch / 100) * 20);
-  const communication = Math.round((communicationReadiness / 100) * 10);
-  const total = Math.min(100, documentReadiness + skillsMatchScore + experienceRelevance + eligibility + communication);
+  // combine into weighted total using weights from PROJECT_BRIEF (approx): docs 20%, skills 25%, experience 25%, eligibility 20%, communication 10%
+  const documentReadiness = docScore; // 0-100
+  const skillsMatchScore = skillsMatch; // 0-100
+  const experienceRelevance = Math.round(expRelevance); // 0-100
+  const eligibility = Math.round(eligibilityMatch); // 0-100
+  const communication = Math.round(communicationReadiness); // 0-100
+
+  const total = Math.round(
+    Math.min(
+      100,
+      documentReadiness * 0.2 + skillsMatchScore * 0.25 + experienceRelevance * 0.25 + eligibility * 0.2 + communication * 0.1,
+    ),
+  );
 
   const fitLevel: ReadinessReport['fitLevel'] = total >= 75 ? 'strong' : total >= 50 ? 'medium' : 'low';
 
@@ -166,7 +182,8 @@ export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<An
   const report: ReadinessReport = {
     score: total,
     fitLevel,
-    summary: `Automated demo report: estimated readiness score ${total}/100.`,
+    summary: `Automated demo report: estimated readiness score ${total}/100.` +
+      (opportunity?.title ? ` Based on opportunity: ${opportunity.title}.` : opportunityText ? ` Opportunity excerpt: "${(opportunityText || '').slice(0, 120)}"` : ''),
     strengths,
     gaps,
     missingDocuments,
@@ -178,15 +195,17 @@ export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<An
     report,
     actionPlan,
     scoreBreakdown: {
-      documentReadiness,
+      documentReadiness: Math.round(documentReadiness),
       skillsMatch: Math.round(skillsMatch),
       experienceRelevance: Math.round(expRelevance),
-      eligibilityMatch: eligibilityMatch,
-      communicationReadiness: communicationReadiness,
+      eligibilityMatch: Math.round(eligibilityMatch),
+      communicationReadiness: Math.round(communicationReadiness),
       total,
     },
   };
 }
+
+
 
 export async function submitFeedback(payload: { useful: boolean; comments?: string }) {
   // Demo stub: echo back the submitted payload so callers can verify submission locally.

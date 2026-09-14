@@ -2,7 +2,7 @@
 
 import { Plus, X } from "lucide-react";
 import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
-import { getSampleOpportunities, Opportunity } from "../lib/api";
+import { getSampleOpportunities, Opportunity, StudentProfile } from "../lib/api";
 
 type EnglishLevel = "basic" | "intermediate" | "advanced" | "fluent";
 type DocumentKey =
@@ -74,6 +74,23 @@ export default function Home() {
   const [selectedOpportunityObj, setSelectedOpportunityObj] = useState<Opportunity | undefined>(undefined);
   const [selectedOpportunityText, setSelectedOpportunityText] = useState("");
   const isRtl = detectArabic(opportunityText);
+
+  // Helper: convert local ProfileState (graduationYear as string) into API StudentProfile (graduationYear as number)
+  function buildApiProfile(p: ProfileState): StudentProfile {
+    const year = parseInt(p.graduationYear || '', 10);
+    return {
+      name: p.name,
+      educationLevel: p.educationLevel,
+      major: p.major,
+      graduationYear: Number.isFinite(year) ? year : 0,
+      location: p.location,
+      skills: p.skills,
+      experiences: p.experiences,
+      achievements: p.achievements,
+      englishLevel: p.englishLevel,
+      documents: p.documents as unknown as StudentProfile['documents'],
+    };
+  }
 
   useEffect(() => {
     if (step === 3 && mode === "sample") {
@@ -415,13 +432,28 @@ export default function Home() {
                     const chosen = mode === 'sample' ? (selectedSample !== null ? sampleOpportunities[selectedSample] : undefined) : undefined;
                     setSelectedOpportunityObj(chosen);
                     setSelectedOpportunityText(opportunityText);
-                    // proceed to next step in the real flow (report) — here we stop
-                    alert('Opportunity saved locally. Next step (Readiness report) is not implemented yet in this checkpoint.');
+                    // do not advance steps yet; show a small saved summary below
                     }}>
                     Save opportunity
                     </button>
                   </div>
                 </div>
+
+                {/* Saved opportunity summary to avoid unused-var lint warnings and provide quick feedback */}
+                {(selectedOpportunityObj || selectedOpportunityText) && (
+                  <div className="mt-4 rounded-lg border border-[#00F5FF]/20 bg-[#071027] p-3 text-sm text-[#CFE6F3]">
+                    <div className="font-semibold text-white">Saved opportunity</div>
+                    {selectedOpportunityObj ? (
+                      <div className="mt-1">
+                        <div className="text-sm">{selectedOpportunityObj.title}</div>
+                        <div className="mt-1 text-xs text-[#9BB7C9]">{selectedOpportunityObj.description}</div>
+                      </div>
+                    ) : (
+                      <div className="mt-1 text-xs text-[#9BB7C9]">{selectedOpportunityText.slice(0, 240) || '(no text)'}{selectedOpportunityText.length > 240 ? '…' : ''}</div>
+                    )}
+                  </div>
+                )}
+
               </div>
             )}
           </section>
