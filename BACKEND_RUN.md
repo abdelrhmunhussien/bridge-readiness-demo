@@ -1,0 +1,72 @@
+# Run the BRIDGE backend
+
+Use Python 3.10+ and run these commands from the repository root on branch `feat/backend-readiness`. The API contract remains in [PROJECT_BRIEF.md](PROJECT_BRIEF.md#api-contract-post-apianalyze-readiness).
+
+## Install and configure
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead.
+
+Set your OpenAI API key in the same terminal that will run the server. For Bash/zsh, this prompts without putting the key itself in shell history:
+
+```sh
+export OPENAI_API_KEY="$(python -c 'import getpass; print(getpass.getpass("OpenAI API key: "))')"
+```
+
+In PowerShell, use `$env:OPENAI_API_KEY = 'your-api-key'`. Keep the key on the backend; never put it in browser code, the example JSON, or a commit. The app reads environment variables; it does **not** automatically load a `.env` file.
+
+Both services currently default to `gpt-4o-mini`. Optional environment overrides are `OPENAI_OPPORTUNITY_MODEL` and `OPENAI_REPORT_MODEL`; selected models must support the Responses API and structured outputs. Live requests need working API credentials, model access, and available API quota.
+
+## Start the API
+
+```sh
+python -m uvicorn routes.analyze_readiness:app --host 127.0.0.1 --port 8000
+```
+
+Open [interactive API docs](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Stop the server with Ctrl+C. No database setup is required by this branch's current endpoint.
+
+## Send a request / use the manual demo fallback
+
+In a second terminal at the repository root:
+
+```sh
+curl --silent --show-error --max-time 90 \
+  -X POST http://127.0.0.1:8000/api/analyze-readiness \
+  -H 'Content-Type: application/json' \
+  --data-binary @examples/analyze-readiness-demo-request.json
+```
+
+The [example request](examples/analyze-readiness-demo-request.json) is the fixed **fictional rehearsal profile and opportunity**, exported from `get_demo_fallback_request()`. It is not a real, hand-verified opportunity and must not be added to the curated dataset.
+
+If freeform Arabic parsing fails during a demo, explicitly announce the switch to this fictional example and submit the command above. Its structured `opportunity` bypasses parsing. The fallback is manual: the backend never silently replaces a user's data. **Report generation still calls OpenAI**, so this does not cover a provider outage or exhausted API quota.
+
+To print the current fallback directly from Python (activate the environment first):
+
+```sh
+python -c 'from routes.analyze_readiness import get_demo_fallback_request; print(get_demo_fallback_request().model_dump_json(exclude_none=True, indent=2))'
+```
+
+For the pasted-text path, keep the example's full `profile`, remove `opportunity`, and add `opportunityText` containing one English or Arabic opportunity. Text must be nonblank and at most 20,000 characters. When both inputs exist, the structured opportunity takes precedence. Unknown list information should be `[]`; send every required profile and opportunity field shown in the example/contract.
+
+Successful responses contain `report`, `scoreBreakdown`, and `actionPlan`. Category scores are unweighted percentages; `total` applies the 20/25/25/20/10 weights. `report.score` equals that total exactly. This implementation returns seven sequential days starting at Day 1, with `completed: false`. The action plan schedules report recommendations in a fixed daily structure. The checked-in fictional pair scores **65**, while its AI narrative may vary.
+
+## Integration notes and errors
+
+- The current app has no CORS middleware. A browser frontend on a different origin cannot directly call it without additional integration configuration; use a same-origin backend proxy when wiring the frontend. No proxy or frontend changes are included here.
+- Parsing and reporting each have a 30-second deadline and no retries. The text path can therefore take roughly 60 seconds plus overhead; allow that time in any proxy/client.
+- Errors use a sanitized JSON `detail` string: `422` for invalid requests/unusable pasted input; `502` for unusable generated output; `503` for configuration/provider failures; `504` for a service deadline; `500` for unexpected/internal validation failures. Some parser SDK timeout failures map to `503`. Check the backend environment/key and provider availability for `503`; raw provider diagnostics are intentionally hidden.
+- The curated list in `data/opportunities.py` is still empty pending manual curation. This branch does not yet integrate PostgreSQL, provide an opportunity-list endpoint, or persist reports/plan completion.
+
+## Run backend tests
+
+```sh
+python -m unittest discover -s tests -v
+python -m pip check
+```
+
+The tests use fictional fixtures and mocked provider responses, including the full parser → scorer → report route flow. They need no API key or paid calls. Passing tests does not verify live model access, live extraction quality, or deployment connectivity.

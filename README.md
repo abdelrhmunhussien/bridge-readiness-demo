@@ -65,6 +65,10 @@ Response:
 
 If this contract changes, update `PROJECT_BRIEF.md` first and copy the change into both tool sessions before writing code.
 
+## Backend usage
+
+See [BACKEND_RUN.md](BACKEND_RUN.md) for installation, API-key setup, local startup, request examples, manual demo fallback, and tests.
+
 ## Kickoff prompts
 
 - Cursor backend prompt: [`prompts/CURSOR_BACKEND_KICKOFF.md`](prompts/CURSOR_BACKEND_KICKOFF.md)
@@ -80,4 +84,3 @@ This repository should stay simple, focused, and submission-ready:
 - Prefer one polished single-user demo over broad unfinished platform features.
 - Keep Arabic text support visible in the product flow.
 - Keep the scoring explainable and separated from AI-generated narrative.
-
