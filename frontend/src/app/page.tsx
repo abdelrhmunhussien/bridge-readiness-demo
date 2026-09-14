@@ -119,8 +119,8 @@ export default function Home() {
       const res = await analyzeReadiness(req);
       setAnalysisResult(res);
       setStep(4);
-    } catch (err: any) {
-      setAnalysisError(err?.message || String(err));
+    } catch (err: unknown) {
+      setAnalysisError(err instanceof Error ? err.message : String(err));
     } finally {
       setAnalyzing(false);
     }
