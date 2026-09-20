@@ -103,7 +103,10 @@ export async function getSampleOpportunities(): Promise<Opportunity[]> {
   ];
 }
 
-// Placeholder analyzeReadiness: returns a deterministic-ish response derived from the request.
+// DEMO STUB ONLY: no network call and not the approved Python scoring model.
+// Integration seam: replace this body with POST /api/analyze-readiness using
+// these unchanged request/response types once a same-origin proxy is available.
+// Never use OPENAI_API_KEY or call OpenAI from this browser module.
 export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<AnalyzeReadinessResponse> {
   // Use incoming data to produce a realistic stub response so the frontend can display a full report.
   const { profile, opportunity, opportunityText } = req;
@@ -207,7 +210,7 @@ export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<An
 
 
 
-export async function submitFeedback(payload: { useful: boolean; comments?: string }) {
+export async function submitFeedback(payload: { useful: boolean; comments?: string; wouldUseBeforeApplying?: boolean; nextOpportunity?: string }) {
   // Demo stub: echo back the submitted payload so callers can verify submission locally.
   return { ok: true, received: payload };
 }

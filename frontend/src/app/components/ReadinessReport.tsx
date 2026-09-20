@@ -11,16 +11,18 @@ export default function ReadinessReport({
   analysisResult,
   analysisError,
   onBack,
+  onNext,
 }: {
   analysisResult: AnalyzeReadinessResponse | null;
   analysisError: string | null;
   onBack: () => void;
+  onNext: () => void;
 }) {
   return (
     <section className="mt-8 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
       <div className="mb-4">
         <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">Step 4</p>
-        <h2 className="mt-2 text-2xl font-semibold text-white md:text-3xl">Readiness report</h2>
+        <h2 id="step-heading" tabIndex={-1} className="mt-2 text-2xl font-semibold text-white md:text-3xl">Readiness report</h2>
         <p className="mt-2 text-sm text-[#CFE6F3]">Summary of your readiness and recommended actions.</p>
       </div>
 
@@ -42,7 +44,7 @@ export default function ReadinessReport({
             <div className="mt-3 text-xs text-[#CFE6F3]">{analysisResult.report.summary}</div>
           </div>
 
-          <div className="col-span-2 space-y-4">
+          <div className="md:col-span-2 space-y-4">
             <div className={cardClassName()}>
               <div className="flex items-center justify-between">
                 <div className="text-sm font-semibold text-white">Score breakdown</div>
@@ -92,6 +94,10 @@ export default function ReadinessReport({
           </div>
         </div>
       )}
+      {analysisResult && !analysisError && <div className="mt-6 flex flex-wrap justify-between gap-3">
+        <button type="button" onClick={onBack} className="rounded-xl border border-[#00F5FF]/30 px-4 py-3 text-sm font-semibold text-[#CFE6F3] hover:bg-[#00F5FF]/10">Back to opportunity</button>
+        <button type="button" onClick={onNext} className="rounded-xl bg-[#00F5FF] px-5 py-3 text-sm font-semibold text-[#031023] hover:bg-[#6AFCFF]">View full action plan</button>
+      </div>}
     </section>
   );
 }

@@ -7,9 +7,12 @@ import {
   Opportunity,
   StudentProfile,
   analyzeReadiness,
+  submitFeedback,
   AnalyzeReadinessResponse,
 } from "../lib/api";
 import ReadinessReport from "./components/ReadinessReport";
+import ActionPlan from "./components/ActionPlan";
+import Feedback, { emptyFeedback, FeedbackAnswers } from "./components/Feedback";
 
 type EnglishLevel = "basic" | "intermediate" | "advanced" | "fluent";
 type DocumentKey =
@@ -65,7 +68,7 @@ function detectArabic(text: string) {
 
 export default function Home() {
   const [started, setStarted] = useState(false);
-  const [step, setStep] = useState<number>(2); // 2 = profile, 3 = opportunity
+  const [step, setStep] = useState<number>(2); // Steps 2–6; Step 1 is the landing screen
   const [profile, setProfile] = useState<ProfileState>(initialProfile);
   const [skillInput, setSkillInput] = useState("");
 
@@ -105,22 +108,71 @@ export default function Home() {
   const [analysisResult, setAnalysisResult] =
     useState<AnalyzeReadinessResponse | null>(null);
 
+  const [feedback, setFeedback] = useState<FeedbackAnswers>(emptyFeedback);
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (started) document.getElementById("step-heading")?.focus();
+  }, [step, started]);
+
+  function toggleAction(day: number) {
+    setAnalysisResult((previous) => previous ? {
+      ...previous,
+      actionPlan: previous.actionPlan.map((item) => item.day === day ? { ...item, completed: !item.completed } : item),
+    } : previous);
+  }
+
+  async function handleFeedback(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (feedbackSubmitting || feedbackSubmitted) return;
+    if (!feedback.useful || !feedback.wouldUseBeforeApplying) {
+      setFeedbackError("Please answer both Yes/No questions.");
+      return;
+    }
+    setFeedbackSubmitting(true);
+    setFeedbackError(null);
+    try {
+      const result = await submitFeedback({
+        useful: feedback.useful === "yes",
+        comments: feedback.comments.trim(),
+        wouldUseBeforeApplying: feedback.wouldUseBeforeApplying === "yes",
+        nextOpportunity: feedback.nextOpportunity.trim(),
+      });
+      if (!result.ok) throw new Error("Feedback was not accepted.");
+      setFeedbackSubmitted(true);
+    } catch {
+      setFeedbackError("Your feedback could not be recorded. Please try again.");
+    } finally {
+      setFeedbackSubmitting(false);
+    }
+  }
+
   async function handleAnalyze() {
+    if (analyzing) return;
     setAnalysisError(null);
     setAnalyzing(true);
     try {
+      // Analyze the current selection; Save is optional and cannot leave a stale request.
+      const opportunity = mode === "sample" && selectedSample !== null
+        ? sampleOpportunities[selectedSample] : undefined;
+      if (!opportunity && (mode === "sample" || !opportunityText.trim())) {
+        throw new Error("Select a sample opportunity or paste opportunity text first.");
+      }
       const req = {
         profile: buildApiProfile(profile),
-        opportunity: selectedOpportunityObj,
-        opportunityText: selectedOpportunityObj
-          ? undefined
-          : selectedOpportunityText,
+        opportunity,
+        opportunityText: opportunity ? undefined : opportunityText.trim(),
       };
       const res = await analyzeReadiness(req);
       setAnalysisResult(res);
+      setFeedback(emptyFeedback);
+      setFeedbackSubmitted(false);
+      setFeedbackError(null);
       setStep(4);
     } catch (err: unknown) {
-      setAnalysisError(err instanceof Error ? err.message : String(err));
+      setAnalysisError(err instanceof Error ? err.message : "Analysis failed. Please try again.");
     } finally {
       setAnalyzing(false);
     }
@@ -221,7 +273,7 @@ export default function Home() {
           Readiness → Gap → Action → Outcome.
         </p>
 
-        <div className="mt-10">
+        {!started && <div className="mt-10">
           <button
             type="button"
             className="rounded-xl bg-[#00F5FF] px-7 py-3 text-base font-semibold text-[#031023] shadow-[0_0_24px_rgba(0,245,255,0.35)] transition hover:bg-[#6AFCFF]"
@@ -232,16 +284,19 @@ export default function Home() {
           >
             Check my readiness
           </button>
-        </div>
+        </div>}
 
         {started && (
           <>
-            <section className="mt-12 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
+            <p className="mt-6 rounded-xl border border-[#00F5FF]/25 bg-[#081129] p-3 text-sm text-[#CFE6F3]">
+              Demo preview: reports and sample opportunities are illustrative. This version is not connected to live analysis.
+            </p>
+            {(step === 2 || step === 3) && <section className="mt-12 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
               <div className="mb-6">
                 <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">
                   Step {step}
                 </p>
-                <h2 className="mt-2 text-2xl font-semibold text-white md:text-3xl">
+                <h2 id="step-heading" tabIndex={-1} className="mt-2 text-2xl font-semibold text-white md:text-3xl">
                   {step === 2 ? "Student Profile" : "Opportunity"}
                 </h2>
                 <p className="mt-2 text-sm text-[#CFE6F3]">
@@ -706,13 +761,30 @@ export default function Home() {
                   )}
                 </div>
               )}
-            </section>
+              {analysisError && step === 3 && <p role="alert" className="mt-4 rounded-xl border border-red-400/50 bg-red-950/30 p-3 text-sm text-red-200">{analysisError}</p>}
+            </section>}
 
-            <ReadinessReport
+            {step === 4 && <ReadinessReport
               analysisResult={analysisResult}
               analysisError={analysisError}
               onBack={() => setStep(3)}
-            />
+              onNext={() => setStep(5)}
+            />}
+            {step === 5 && analysisResult && <ActionPlan
+              items={analysisResult.actionPlan}
+              onToggle={toggleAction}
+              onBack={() => setStep(4)}
+              onNext={() => setStep(6)}
+            />}
+            {step === 6 && analysisResult && <Feedback
+              answers={feedback}
+              onChange={setFeedback}
+              onSubmit={handleFeedback}
+              onBack={() => setStep(5)}
+              submitting={feedbackSubmitting}
+              submitted={feedbackSubmitted}
+              error={feedbackError}
+            />}
           </>
         )}
       </div>
