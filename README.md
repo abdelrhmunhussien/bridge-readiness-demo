@@ -65,9 +65,9 @@ Response:
 
 If this contract changes, update `PROJECT_BRIEF.md` first and copy the change into both tool sessions before writing code.
 
-## Backend usage
+## Run the integrated demo
 
-See [BACKEND_RUN.md](BACKEND_RUN.md) for installation, API-key setup, local startup, request examples, manual demo fallback, and tests.
+See [BACKEND_RUN.md](BACKEND_RUN.md) for backend and frontend installation, API-key setup, exact startup commands, request examples, the opt-in demo fallback, and tests.
 
 ## Kickoff prompts
 

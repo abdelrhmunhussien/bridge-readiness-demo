@@ -1,6 +1,6 @@
-# Run the BRIDGE backend
+# Run the integrated BRIDGE demo
 
-Use Python 3.10+ and run these commands from the repository root on branch `feat/backend-readiness`. The API contract remains in [PROJECT_BRIEF.md](PROJECT_BRIEF.md#api-contract-post-apianalyze-readiness).
+Use Python 3.10+ and Node.js 20+ from the repository root on branch `feat/full-readiness-demo`. The API contract remains in [PROJECT_BRIEF.md](PROJECT_BRIEF.md#api-contract-post-apianalyze-readiness).
 
 ## Install and configure
 
@@ -22,13 +22,37 @@ In PowerShell, use `$env:OPENAI_API_KEY = 'your-api-key'`. Keep the key on the b
 
 Both services currently default to `gpt-4o-mini`. Optional environment overrides are `OPENAI_OPPORTUNITY_MODEL` and `OPENAI_REPORT_MODEL`; selected models must support the Responses API and structured outputs. Live requests need working API credentials, model access, and available API quota.
 
-## Start the API
+## Start FastAPI (terminal 1)
 
 ```sh
 python -m uvicorn routes.analyze_readiness:app --host 127.0.0.1 --port 8000
 ```
 
 Open [interactive API docs](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Stop the server with Ctrl+C. No database setup is required by this branch's current endpoint.
+
+## Install and start Next.js (terminal 2)
+
+```sh
+cd frontend
+npm ci
+BACKEND_API_URL=http://127.0.0.1:8000 npm run dev
+```
+
+Open [the BRIDGE frontend](http://localhost:3000). Browser code posts only to the same-origin `/api/analyze-readiness`. The Next.js server route forwards that JSON to FastAPI at `BACKEND_API_URL`; no browser CORS configuration is needed. `BACKEND_API_URL` and `OPENAI_API_KEY` are server-only variables. Do not create a `NEXT_PUBLIC_OPENAI_API_KEY` or otherwise expose the key to the browser.
+
+For PowerShell, set `$env:BACKEND_API_URL = 'http://127.0.0.1:8000'` before `npm run dev`.
+
+### Explicit frontend fallback
+
+The frontend fallback is disabled by default. To enable it deliberately for a rehearsal, restart Next.js with:
+
+```sh
+ENABLE_FRONTEND_DEMO_FALLBACK=true \
+BACKEND_API_URL=http://127.0.0.1:8000 \
+npm run dev
+```
+
+The fallback is used only for a backend connection failure or a backend `5xx` response. Validation errors such as `422` remain errors. Every fallback summary begins with `DEMO FALLBACK` (or `وضع العرض التجريبي` for Arabic), its plan says it is a demo, and the proxy adds `X-Bridge-Analysis-Mode: demo-fallback`. It never activates unless the server-side variable is exactly `true`. It does not use or expose an OpenAI key.
 
 ## Send a request / use the manual demo fallback
 
@@ -57,8 +81,7 @@ Successful responses contain `report`, `scoreBreakdown`, and `actionPlan`. Categ
 
 ## Integration notes and errors
 
-- The current app has no CORS middleware. A browser frontend on a different origin cannot directly call it without additional integration configuration; use a same-origin backend proxy when wiring the frontend. No proxy or frontend changes are included here.
-- Parsing and reporting each have a 30-second deadline and no retries. The text path can therefore take roughly 60 seconds plus overhead; allow that time in any proxy/client.
+- The same-origin Next.js proxy waits up to 65 seconds. Parsing and reporting each have a 30-second backend deadline and no retries.
 - Errors use a sanitized JSON `detail` string: `422` for invalid requests/unusable pasted input; `502` for unusable generated output; `503` for configuration/provider failures; `504` for a service deadline; `500` for unexpected/internal validation failures. Some parser SDK timeout failures map to `503`. Check the backend environment/key and provider availability for `503`; raw provider diagnostics are intentionally hidden.
 - The curated list in `data/opportunities.py` is still empty pending manual curation. This branch does not yet integrate PostgreSQL, provide an opportunity-list endpoint, or persist reports/plan completion.
 
@@ -70,3 +93,11 @@ python -m pip check
 ```
 
 The tests use fictional fixtures and mocked provider responses, including the full parser → scorer → report route flow. They need no API key or paid calls. Passing tests does not verify live model access, live extraction quality, or deployment connectivity.
+
+Run frontend checks separately:
+
+```sh
+cd frontend
+npm run lint
+npm run build
+```

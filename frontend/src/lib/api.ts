@@ -103,111 +103,45 @@ export async function getSampleOpportunities(): Promise<Opportunity[]> {
   ];
 }
 
-// DEMO STUB ONLY: no network call and not the approved Python scoring model.
-// Integration seam: replace this body with POST /api/analyze-readiness using
-// these unchanged request/response types once a same-origin proxy is available.
-// Never use OPENAI_API_KEY or call OpenAI from this browser module.
 export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<AnalyzeReadinessResponse> {
-  // Use incoming data to produce a realistic stub response so the frontend can display a full report.
-  const { profile, opportunity, opportunityText } = req;
-
-  const hasCv = profile.documents?.cv ? 1 : 0;
-  const hasPitch = profile.documents?.pitchDeck ? 1 : 0;
-  // Document readiness as 0-100 percentage
-  const docScore = Math.round(((hasCv + hasPitch) / 2) * 100);
-
-  // simple skill match heuristic: count overlapping tags/skills
-  const opportunityKeywords = new Set([...(opportunity?.fieldTags ?? []), ...(opportunity?.selectionCriteria ?? [])]);
-  const matchingSkills = profile.skills.filter((s) => opportunityKeywords.has(s));
-  const skillsMatch = opportunityKeywords.size ? Math.min(100, (matchingSkills.length / opportunityKeywords.size) * 100) : 20;
-
-  const expRelevance = Math.min(100, (profile.experiences.filter(Boolean).length / 3) * 100);
-
-  // Eligibility: prefer more recent graduates; normalize to 0-100
-  const currentYear = new Date().getFullYear();
-  let eligibilityMatch = 50;
-  if (typeof profile.graduationYear === 'number' && !isNaN(profile.graduationYear)) {
-    const yearsSinceGrad = currentYear - profile.graduationYear;
-    if (yearsSinceGrad <= 1) eligibilityMatch = 95;
-    else if (yearsSinceGrad <= 3) eligibilityMatch = 85;
-    else if (yearsSinceGrad <= 5) eligibilityMatch = 70;
-    else eligibilityMatch = 40;
-  }
-
-  const communicationReadiness = profile.englishLevel === 'fluent' ? 95 : profile.englishLevel === 'advanced' ? 80 : profile.englishLevel === 'intermediate' ? 65 : 45;
-
-  // combine into weighted total using weights from PROJECT_BRIEF (approx): docs 20%, skills 25%, experience 25%, eligibility 20%, communication 10%
-  const documentReadiness = docScore; // 0-100
-  const skillsMatchScore = skillsMatch; // 0-100
-  const experienceRelevance = Math.round(expRelevance); // 0-100
-  const eligibility = Math.round(eligibilityMatch); // 0-100
-  const communication = Math.round(communicationReadiness); // 0-100
-
-  const total = Math.round(
-    Math.min(
-      100,
-      documentReadiness * 0.2 + skillsMatchScore * 0.25 + experienceRelevance * 0.25 + eligibility * 0.2 + communication * 0.1,
-    ),
-  );
-
-  const fitLevel: ReadinessReport['fitLevel'] = total >= 75 ? 'strong' : total >= 50 ? 'medium' : 'low';
-
-  const strengths: string[] = [];
-  if (matchingSkills.length) strengths.push(`Matched skills: ${matchingSkills.join(', ')}`);
-  if (profile.experiences.filter(Boolean).length) strengths.push('Relevant experience listed');
-
-  const gaps: string[] = [];
-  if (!profile.documents.cv) gaps.push('CV missing or not uploaded');
-  if (!profile.documents.transcript) gaps.push('Transcript not provided');
-  if (profile.skills.length < 3) gaps.push('Add more specific skills relevant to the opportunity');
-
-  const missingDocuments = Object.entries(profile.documents)
-    .filter(([, v]) => !v)
-    .map(([k]) => k);
-
-  // Generate a 7-day action plan (demo) with straightforward, actionable items.
-  const actionPlan = Array.from({ length: 7 }).map((_, i) => {
-    const day = i + 1;
-    const items = [
-      { day, title: 'Polish CV', description: 'Make your CV concise, highlight achievements and metrics.' },
-      { day, title: 'Refine pitch', description: 'Draft a 1-page pitch or one-paragraph summary tailored to the opportunity.' },
-      { day, title: 'Highlight skills', description: 'Add 3-5 concrete skills and examples in your profile.' },
-      { day, title: 'Document checklist', description: 'Collect required documents: CV, transcript, recommendations.' },
-      { day, title: 'Prepare evidence', description: 'Compile links or artifacts for each experience and achievement.' },
-      { day, title: 'Practice communication', description: 'Write an application letter and get feedback.' },
-      { day, title: 'Final review', description: 'Proofread all materials and ensure alignment with selection criteria.' },
-    ];
-    return items[i];
+  const response = await fetch('/api/analyze-readiness', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
   });
 
-  const recommendedActions = gaps.length ? gaps.slice(0, 5) : ['Prepare application materials'];
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error('The readiness service returned an unreadable response. Please try again.');
+  }
 
-  const report: ReadinessReport = {
-    score: total,
-    fitLevel,
-    summary: `Automated demo report: estimated readiness score ${total}/100.` +
-      (opportunity?.title ? ` Based on opportunity: ${opportunity.title}.` : opportunityText ? ` Opportunity excerpt: "${(opportunityText || '').slice(0, 120)}"` : ''),
-    strengths,
-    gaps,
-    missingDocuments,
-    recommendedActions,
-    applyRecommendation: total >= 70 ? 'apply_now' : total >= 50 ? 'improve_first' : 'not_a_fit',
-  };
+  if (!response.ok) {
+    const detail = typeof payload === 'object' && payload !== null &&
+      'detail' in payload && typeof payload.detail === 'string'
+      ? payload.detail
+      : 'Readiness analysis could not be completed. Please try again.';
+    throw new Error(detail);
+  }
 
-  return {
-    report,
-    actionPlan,
-    scoreBreakdown: {
-      documentReadiness: Math.round(documentReadiness),
-      skillsMatch: Math.round(skillsMatch),
-      experienceRelevance: Math.round(expRelevance),
-      eligibilityMatch: Math.round(eligibilityMatch),
-      communicationReadiness: Math.round(communicationReadiness),
-      total,
-    },
-  };
+  if (!isAnalyzeReadinessResponse(payload)) {
+    throw new Error('The readiness service returned an invalid response. Please try again.');
+  }
+  return payload;
 }
 
+function isAnalyzeReadinessResponse(value: unknown): value is AnalyzeReadinessResponse {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Partial<AnalyzeReadinessResponse>;
+  if (!candidate.report || !candidate.scoreBreakdown || !Array.isArray(candidate.actionPlan)) return false;
+  if (candidate.report.score !== candidate.scoreBreakdown.total) return false;
+  if (candidate.actionPlan.length < 5 || candidate.actionPlan.length > 7) return false;
+  return candidate.actionPlan.every((item, index) =>
+    item && item.day === index + 1 && typeof item.title === 'string' &&
+    typeof item.description === 'string',
+  );
+}
 
 
 export async function submitFeedback(payload: { useful: boolean; comments?: string; wouldUseBeforeApplying?: boolean; nextOpportunity?: string }) {

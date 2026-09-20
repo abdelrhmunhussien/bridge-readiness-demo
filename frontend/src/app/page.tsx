@@ -289,7 +289,7 @@ export default function Home() {
         {started && (
           <>
             <p className="mt-6 rounded-xl border border-[#00F5FF]/25 bg-[#081129] p-3 text-sm text-[#CFE6F3]">
-              Demo preview: reports and sample opportunities are illustrative. This version is not connected to live analysis.
+              Readiness reports use the connected backend. Sample opportunity cards remain fictional placeholders; any explicitly enabled fallback labels itself in the report.
             </p>
             {(step === 2 || step === 3) && <section className="mt-12 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
               <div className="mb-6">

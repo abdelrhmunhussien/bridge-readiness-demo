@@ -11,11 +11,23 @@ Single-page frontend demo for BRIDGE readiness scoring.
 ## Run locally
 
 ```bash
-npm install
-npm run dev
+cd ..
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export OPENAI_API_KEY="your-api-key"
+python -m uvicorn routes.analyze_readiness:app --host 127.0.0.1 --port 8000
 ```
 
-Then open http://localhost:3000.
+In a second terminal:
+
+```bash
+cd frontend
+npm ci
+BACKEND_API_URL=http://127.0.0.1:8000 npm run dev
+```
+
+Then open http://localhost:3000. See [the full run guide](../BACKEND_RUN.md) for secure API-key entry and PowerShell commands.
 
 ## Implemented flow
 
@@ -26,19 +38,20 @@ Back/Next navigation preserves progress and feedback. A new analysis resets both
 refreshing the page clears the session. Arabic action text and free-text feedback
 use automatic text direction.
 
-## Demo mode and backend integration
+## Backend integration and fallback
 
-`src/lib/api.ts` still contains explicitly marked local stubs. Analysis does not
-call the approved Python scoring model; the page labels its reports as demo previews.
-Sample opportunities are fictional placeholders. `submitFeedback()` accepts the
-four answers and returns a local success response without sending or persisting data.
+`analyzeReadiness()` posts the approved request JSON to the same-origin
+`/api/analyze-readiness` route. The Next.js server proxies it to FastAPI using
+the server-only `BACKEND_API_URL` variable. The browser never receives
+`OPENAI_API_KEY`; do not put secrets in a `NEXT_PUBLIC_` variable.
 
-To connect the approved backend later, replace the body of `analyzeReadiness()`
-with a JSON POST to `/api/analyze-readiness`, preserving `AnalyzeReadinessRequest`
-and `AnalyzeReadinessResponse`. Arrange a same-origin proxy or backend CORS first;
-this branch does not implement that connection. Never place `OPENAI_API_KEY` in
-browser code or a `NEXT_PUBLIC_` variable. Feedback remains a local stub because
-there is no agreed backend feedback endpoint.
+Sample opportunities remain fictional placeholders. `submitFeedback()` remains a
+local stub because there is no agreed feedback endpoint.
+
+The analysis fallback is off by default. Set the server-side variable
+`ENABLE_FRONTEND_DEMO_FALLBACK=true` when starting Next.js to enable it explicitly.
+It runs only after connection/`5xx` failures and labels its result as a demo; it
+never silently replaces a validation error or live response.
 
 ## Checks
 
