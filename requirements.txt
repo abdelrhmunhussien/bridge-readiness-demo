@@ -1,0 +1,6 @@
+# Python 3.10+. Install from the repository root:
+# python -m pip install -r requirements.txt
+pydantic>=2.13.5,<3
+openai>=2,<3
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

@@ -1,0 +1,43 @@
+{
+  "profile": {
+    "name": "طالب تجريبي — ملف افتراضي",
+    "educationLevel": "undergraduate",
+    "major": "Computer Science",
+    "graduationYear": 2027,
+    "location": "Cairo",
+    "skills": [
+      "Python"
+    ],
+    "experiences": [
+      "Python project — synthetic demo evidence"
+    ],
+    "achievements": [],
+    "englishLevel": "intermediate",
+    "documents": {
+      "cv": true,
+      "transcript": false,
+      "portfolio": false,
+      "recommendationLetter": false,
+      "pitchDeck": false
+    }
+  },
+  "opportunity": {
+    "title": "مثال تجريبي فقط — تدريب عملي افتراضي",
+    "type": "internship",
+    "description": "فرصة افتراضية للتدريب على العرض فقط. ليست برنامجًا حقيقيًا أو فرصة موثقة.",
+    "fieldTags": [
+      "Python",
+      "SQL"
+    ],
+    "requiredDocuments": [
+      "cv",
+      "transcript"
+    ],
+    "selectionCriteria": [],
+    "minimumRequirements": [
+      "education: undergraduate"
+    ],
+    "niceToHave": [],
+    "language": "ar"
+  }
+}
