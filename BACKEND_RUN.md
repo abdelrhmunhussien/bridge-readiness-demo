@@ -12,15 +12,23 @@ python -m pip install -r requirements.txt
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead.
 
-Set your OpenAI API key in the same terminal that will run the server. For Bash/zsh, this prompts without putting the key itself in shell history:
+Choose exactly one AI provider in the same terminal that will run the server. OpenAI remains the default. For Bash/zsh, this prompts without putting the key itself in shell history:
 
 ```sh
 export OPENAI_API_KEY="$(python -c 'import getpass; print(getpass.getpass("OpenAI API key: "))')"
+export AI_PROVIDER=openai
 ```
 
-In PowerShell, use `$env:OPENAI_API_KEY = 'your-api-key'`. Keep the key on the backend; never put it in browser code, the example JSON, or a commit. The app reads environment variables; it does **not** automatically load a `.env` file.
+To use Groq instead:
 
-Both services currently default to `gpt-4o-mini`. Optional environment overrides are `OPENAI_OPPORTUNITY_MODEL` and `OPENAI_REPORT_MODEL`; selected models must support the Responses API and structured outputs. Live requests need working API credentials, model access, and available API quota.
+```sh
+export GROQ_API_KEY="$(python -c 'import getpass; print(getpass.getpass("Groq API key: "))')"
+export AI_PROVIDER=groq
+```
+
+In PowerShell, use `$env:OPENAI_API_KEY = 'your-api-key'; $env:AI_PROVIDER = 'openai'` or `$env:GROQ_API_KEY = 'your-api-key'; $env:AI_PROVIDER = 'groq'`. Keep provider keys on the backend; never put them in browser code, the example JSON, a `NEXT_PUBLIC_` variable, or a commit. The app reads environment variables; it does **not** automatically load a `.env` file.
+
+Both parsing and reporting use only the provider selected by `AI_PROVIDER`; a missing key or provider failure never switches to the other provider. OpenAI defaults to `gpt-4o-mini`, with optional `OPENAI_OPPORTUNITY_MODEL` and `OPENAI_REPORT_MODEL` overrides. Groq uses its server-side OpenAI-compatible endpoint `https://api.groq.com/openai/v1` and defaults to `openai/gpt-oss-20b`, with optional `GROQ_OPPORTUNITY_MODEL` and `GROQ_REPORT_MODEL` overrides. Selected models must support the Responses API and strict structured outputs. Live requests need working credentials, model access, and available quota.
 
 ## Start FastAPI (terminal 1)
 
@@ -38,7 +46,7 @@ npm ci
 BACKEND_API_URL=http://127.0.0.1:8000 npm run dev
 ```
 
-Open [the BRIDGE frontend](http://localhost:3000). Browser code posts only to the same-origin `/api/analyze-readiness`. The Next.js server route forwards that JSON to FastAPI at `BACKEND_API_URL`; no browser CORS configuration is needed. `BACKEND_API_URL` and `OPENAI_API_KEY` are server-only variables. Do not create a `NEXT_PUBLIC_OPENAI_API_KEY` or otherwise expose the key to the browser.
+Open [the BRIDGE frontend](http://localhost:3000). Browser code posts only to the same-origin `/api/analyze-readiness`. The Next.js server route forwards that JSON to FastAPI at `BACKEND_API_URL`; no browser CORS configuration is needed. `BACKEND_API_URL`, `OPENAI_API_KEY`, and `GROQ_API_KEY` are server-only variables. Do not create a `NEXT_PUBLIC_OPENAI_API_KEY`, `NEXT_PUBLIC_GROQ_API_KEY`, or otherwise expose a provider key to the browser.
 
 For PowerShell, set `$env:BACKEND_API_URL = 'http://127.0.0.1:8000'` before `npm run dev`.
 
@@ -52,7 +60,7 @@ BACKEND_API_URL=http://127.0.0.1:8000 \
 npm run dev
 ```
 
-The fallback is used only for a backend connection failure or a backend `5xx` response. Validation errors such as `422` remain errors. Every fallback summary begins with `DEMO FALLBACK` (or `وضع العرض التجريبي` for Arabic), its plan says it is a demo, and the proxy adds `X-Bridge-Analysis-Mode: demo-fallback`. It never activates unless the server-side variable is exactly `true`. It does not use or expose an OpenAI key.
+The fallback is used only for a backend connection failure or a backend `5xx` response. Validation errors such as `422` remain errors. Every fallback summary begins with `DEMO FALLBACK` (or `وضع العرض التجريبي` for Arabic), its plan says it is a demo, and the proxy adds `X-Bridge-Analysis-Mode: demo-fallback`. It never activates unless the server-side variable is exactly `true`. It does not use or expose a provider key. Leave this variable unset for live provider verification.
 
 ## Send a request / use the manual demo fallback
 

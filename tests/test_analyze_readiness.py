@@ -13,6 +13,10 @@ from openai import AsyncOpenAI
 
 from models.schemas import AnalyzeReadinessResponse, ReadinessReport
 from routes import analyze_readiness as route
+from services.ai_provider import (
+    GROQ_BASE_URL, ProviderConfigurationError, create_ai_client,
+    get_ai_provider_config,
+)
 from services.opportunity_parser import OpportunityParseError
 from services.report_generator import ReportGenerationError
 from services.scoring import calculate_score
@@ -93,15 +97,119 @@ class AnalyzeReadinessTests(unittest.TestCase):
             })
         def factory(**kwargs):
             return AsyncOpenAI(api_key="test-only", http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)))
-        with patch.dict("os.environ", {"OPENAI_API_KEY": "test-only"}), \
-             patch("services.opportunity_parser.AsyncOpenAI", side_effect=factory), \
-             patch("services.report_generator.AsyncOpenAI", side_effect=factory):
+        with patch.dict("os.environ", {"AI_PROVIDER": "openai", "OPENAI_API_KEY": "test-only"}, clear=True), \
+             patch("services.ai_provider.AsyncOpenAI", side_effect=factory):
             body = self.assert_success(self.client.post("/api/analyze-readiness", json={
                 "profile": self.request.profile.model_dump(), "opportunityText": "فرصة افتراضية للاختبار فقط",
             }))
         self.assertEqual(len(calls), 2)
         self.assertTrue(all(call["store"] is False for call in calls))
         self.assertIn("كشف الدرجات", body["actionPlan"][1]["description"])
+
+    def test_groq_client_configuration_uses_only_groq_settings(self):
+        environment = {
+            "AI_PROVIDER": "groq", "GROQ_API_KEY": "groq-test-key",
+            "OPENAI_API_KEY": "must-not-be-used",
+        }
+        with patch.dict("os.environ", environment, clear=True), \
+             patch("services.ai_provider.AsyncOpenAI") as constructor:
+            config = get_ai_provider_config()
+            create_ai_client(config)
+        self.assertEqual(config.name, "groq")
+        self.assertEqual(config.base_url, GROQ_BASE_URL)
+        self.assertEqual(config.opportunity_model, "openai/gpt-oss-20b")
+        self.assertEqual(config.report_model, "openai/gpt-oss-20b")
+        self.assertEqual(config.response_options, {})
+        constructor.assert_called_once_with(api_key="groq-test-key", base_url=GROQ_BASE_URL)
+
+    def test_missing_groq_key_does_not_fall_back_to_openai(self):
+        environment = {"AI_PROVIDER": "groq", "OPENAI_API_KEY": "must-not-be-used"}
+        with patch.dict("os.environ", environment, clear=True):
+            with self.assertRaises(ProviderConfigurationError) as raised:
+                get_ai_provider_config()
+            response = self.client.post("/api/analyze-readiness", json=self.request.model_dump())
+        self.assertIn("GROQ_API_KEY", str(raised.exception))
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn("must-not-be-used", response.text)
+
+    def _groq_client_factory(self, responder, constructor_calls):
+        def factory(**kwargs):
+            constructor_calls.append(kwargs)
+            return AsyncOpenAI(
+                **kwargs,
+                http_client=httpx.AsyncClient(transport=httpx.MockTransport(responder)),
+            )
+        return factory
+
+    def _provider_response(self, result):
+        return {
+            "id": "resp_groq_test", "object": "response", "created_at": 0,
+            "model": "openai/gpt-oss-20b", "status": "completed", "output": [{
+                "id": "msg_test", "type": "message", "role": "assistant", "status": "completed",
+                "content": [{"type": "output_text", "text": json.dumps(result, ensure_ascii=False), "annotations": []}],
+            }],
+        }
+
+    def test_groq_structured_opportunity_preserves_score_and_plan(self):
+        calls, constructors = [], []
+        def respond(request):
+            body = json.loads(request.content)
+            calls.append(body)
+            self.assertEqual(body["model"], "openai/gpt-oss-20b")
+            self.assertTrue(body["text"]["format"]["strict"])
+            self.assertNotIn("store", body)
+            result = self.report.model_dump(exclude={"score", "fitLevel"})
+            return httpx.Response(200, json=self._provider_response(result))
+        environment = {"AI_PROVIDER": "groq", "GROQ_API_KEY": "groq-test-key"}
+        with patch.dict("os.environ", environment, clear=True), \
+             patch("services.ai_provider.AsyncOpenAI", side_effect=self._groq_client_factory(respond, constructors)):
+            self.assert_success(self.client.post("/api/analyze-readiness", json=self.request.model_dump()))
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(constructors, [{"api_key": "groq-test-key", "base_url": GROQ_BASE_URL}])
+
+    def test_groq_arabic_paste_round_trip(self):
+        calls, constructors = [], []
+        def respond(request):
+            body = json.loads(request.content)
+            calls.append(body)
+            self.assertTrue(body["text"]["format"]["strict"])
+            self.assertNotIn("store", body)
+            schema_name = body["text"]["format"]["name"]
+            result = ({"opportunity": self.opportunity.model_dump()} if schema_name == "_ExtractionResult"
+                      else self.report.model_dump(exclude={"score", "fitLevel"}))
+            return httpx.Response(200, json=self._provider_response(result))
+        environment = {"AI_PROVIDER": "groq", "GROQ_API_KEY": "groq-test-key"}
+        payload = {
+            "profile": self.request.profile.model_dump(),
+            "opportunityText": "تدريب عملي افتراضي لطلاب علوم الحاسب ويتطلب سيرة ذاتية وكشف درجات.",
+        }
+        with patch.dict("os.environ", environment, clear=True), \
+             patch("services.ai_provider.AsyncOpenAI", side_effect=self._groq_client_factory(respond, constructors)):
+            body = self.assert_success(self.client.post("/api/analyze-readiness", json=payload))
+        self.assertEqual(len(calls), 2)
+        self.assertIn("جهز", body["report"]["summary"])
+        self.assertEqual(len(constructors), 2)
+
+    def test_groq_malformed_output_is_rejected(self):
+        def respond(_request):
+            malformed = self._provider_response({"unexpected": "shape"})
+            return httpx.Response(200, json=malformed)
+        environment = {"AI_PROVIDER": "groq", "GROQ_API_KEY": "groq-test-key"}
+        with patch.dict("os.environ", environment, clear=True), \
+             patch("services.ai_provider.AsyncOpenAI", side_effect=self._groq_client_factory(respond, [])):
+            response = self.client.post("/api/analyze-readiness", json=self.request.model_dump())
+        self.assertEqual(response.status_code, 502)
+        self.assertNotIn("unexpected", response.text)
+
+    def test_groq_provider_errors_are_sanitized(self):
+        def respond(_request):
+            return httpx.Response(500, json={"error": {"message": "SECRET_GROQ_DIAGNOSTIC"}})
+        environment = {"AI_PROVIDER": "groq", "GROQ_API_KEY": "groq-test-key"}
+        with patch.dict("os.environ", environment, clear=True), \
+             patch("services.ai_provider.AsyncOpenAI", side_effect=self._groq_client_factory(respond, [])):
+            response = self.client.post("/api/analyze-readiness", json=self.request.model_dump())
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn("SECRET_GROQ_DIAGNOSTIC", response.text)
 
     def test_invalid_inputs_are_sanitized_before_provider_calls(self):
         for payload in [{}, {"profile": self.request.profile.model_dump()},

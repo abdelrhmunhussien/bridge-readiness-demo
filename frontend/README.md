@@ -15,7 +15,8 @@ cd ..
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-export OPENAI_API_KEY="your-api-key"
+export GROQ_API_KEY="$(python -c 'import getpass; print(getpass.getpass("Groq API key: "))')"
+export AI_PROVIDER=groq
 python -m uvicorn routes.analyze_readiness:app --host 127.0.0.1 --port 8000
 ```
 
@@ -43,7 +44,7 @@ use automatic text direction.
 `analyzeReadiness()` posts the approved request JSON to the same-origin
 `/api/analyze-readiness` route. The Next.js server proxies it to FastAPI using
 the server-only `BACKEND_API_URL` variable. The browser never receives
-`OPENAI_API_KEY`; do not put secrets in a `NEXT_PUBLIC_` variable.
+`OPENAI_API_KEY` or `GROQ_API_KEY`; do not put secrets in a `NEXT_PUBLIC_` variable.
 
 Sample opportunities remain fictional placeholders. `submitFeedback()` remains a
 local stub because there is no agreed feedback endpoint.

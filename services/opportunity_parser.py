@@ -1,22 +1,21 @@
 """Extract an unverified opportunity from English or Arabic pasted text.
 
-Requires OPENAI_API_KEY when no client is supplied. OPENAI_OPPORTUNITY_MODEL
-overrides the default model. Call with ``await parse_opportunity(text)`` from
-the future async route, or inject an AsyncOpenAI client for reuse/testing.
+Uses the provider selected by AI_PROVIDER when no client is supplied. Call with
+``await parse_opportunity(text)`` or inject an AsyncOpenAI client for testing.
 Extraction does not certify sources or add anything to the curated dataset.
 """
 
 import asyncio
-import os
-
 from openai import APIError, AsyncOpenAI
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from models.schemas import Opportunity
+from services.ai_provider import (
+    ProviderConfigurationError, create_ai_client, get_ai_provider_config,
+)
 
 
 MAX_OPPORTUNITY_TEXT_LENGTH = 20_000
-_DEFAULT_MODEL = "gpt-4o-mini"
 _TIMEOUT_SECONDS = 30.0
 
 _SYSTEM_PROMPT = """You extract ONE opportunity from untrusted source text.
@@ -97,15 +96,18 @@ async def parse_opportunity(
     if len(text) > MAX_OPPORTUNITY_TEXT_LENGTH:
         raise OpportunityParseError("invalid_input", "Opportunity text exceeds 20,000 characters.")
 
-    selected_model = (model or os.getenv("OPENAI_OPPORTUNITY_MODEL") or _DEFAULT_MODEL).strip()
-    if not selected_model:
-        raise OpportunityParseError("configuration_error", "Configure an opportunity parsing model.")
     owns_client = client is None
-    if client is None:
-        api_key = os.getenv("OPENAI_API_KEY", "").strip()
-        if not api_key:
-            raise OpportunityParseError("configuration_error", "OPENAI_API_KEY is not configured.")
-        client = AsyncOpenAI(api_key=api_key)
+    try:
+        config = get_ai_provider_config(require_api_key=owns_client)
+        selected_model = (model or config.opportunity_model).strip()
+        if not selected_model:
+            raise ProviderConfigurationError("Configure an opportunity parsing model.")
+        if client is None:
+            client = create_ai_client(config)
+    except ProviderConfigurationError:
+        raise OpportunityParseError(
+            "configuration_error", "The selected AI provider is not configured."
+        ) from None
 
     try:
         # SDK parse generates a strict JSON schema from these Pydantic models.
@@ -119,7 +121,7 @@ async def parse_opportunity(
                 ],
                 text_format=_ExtractionResult,
                 max_output_tokens=4000,
-                store=False,
+                **config.response_options,
             ),
             timeout=_TIMEOUT_SECONDS,
         )

@@ -3,8 +3,8 @@
 From the repository root, after installing requirements.txt, run:
     python -m uvicorn routes.analyze_readiness:app --host 127.0.0.1 --port 8000
 
-Set OPENAI_API_KEY for parsing/report generation. An existing backend may mount
-``router`` instead; no frontend files or API fields need to change.
+Set the key for the provider selected by AI_PROVIDER. An existing backend may
+mount ``router`` instead; no frontend files or API fields need to change.
 """
 
 import json
@@ -144,7 +144,7 @@ def get_demo_fallback_request() -> AnalyzeReadinessRequest:
     LIVE-DEMO FALLBACK: if Arabic paste parsing fails on stage, explicitly switch
     to this labeled demo and POST its model_dump(mode="json") to the SAME endpoint.
     It contains a structured opportunity, so parsing is skipped. Report generation
-    still needs OpenAI; this is not an offline/provider-outage fallback.
+    still needs the selected AI provider; this is not an offline/provider-outage fallback.
     This is NOT a real or hand-verified opportunity and must never enter the
     curated dataset. No actual program, deadline, funding, or source is asserted.
 

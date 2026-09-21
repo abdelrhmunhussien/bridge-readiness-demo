@@ -67,7 +67,7 @@ If this contract changes, update `PROJECT_BRIEF.md` first and copy the change in
 
 ## Run the integrated demo
 
-See [BACKEND_RUN.md](BACKEND_RUN.md) for backend and frontend installation, API-key setup, exact startup commands, request examples, the opt-in demo fallback, and tests.
+See [BACKEND_RUN.md](BACKEND_RUN.md) for backend and frontend installation, OpenAI or Groq provider setup, exact startup commands, request examples, the opt-in demo fallback, and tests.
 
 ## Kickoff prompts
 

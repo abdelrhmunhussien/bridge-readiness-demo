@@ -1,13 +1,11 @@
 """AI narrative around an authoritative deterministic score; never AI scoring.
 
 Use ``await generate_report(profile, opportunity, score_breakdown)``.
-OPENAI_API_KEY is required unless an AsyncOpenAI client is supplied.
-OPENAI_REPORT_MODEL optionally overrides the default model.
+The provider selected by AI_PROVIDER is used unless a client is supplied.
 """
 
 import asyncio
 import json
-import os
 import unicodedata
 from typing import Literal
 
@@ -15,10 +13,12 @@ from openai import APIError, APITimeoutError, AsyncOpenAI
 from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 from models.schemas import Opportunity, ReadinessReport, ScoreBreakdown, StudentProfile
+from services.ai_provider import (
+    ProviderConfigurationError, create_ai_client, get_ai_provider_config,
+)
 from services.scoring import _DOCUMENT_ALIASES, _normalize
 
 
-_DEFAULT_MODEL = "gpt-4o-mini"
 _TIMEOUT_SECONDS = 30.0
 _SYSTEM_PROMPT = """Write a practical readiness report using only the supplied data.
 Return JSON matching the supplied narrative schema, with no markdown wrapper.
@@ -142,15 +142,18 @@ async def generate_report(
         "scoreBreakdown": score_breakdown.model_dump(), "fitLevel": fit_level,
         "documentEvidence": _document_evidence(profile, opportunity),
     }, ensure_ascii=False)
-    selected_model = (model or os.getenv("OPENAI_REPORT_MODEL") or _DEFAULT_MODEL).strip()
-    if not selected_model:
-        raise ReportGenerationError("configuration_error", "Configure a report generation model.")
     owns_client = client is None
-    if client is None:
-        api_key = os.getenv("OPENAI_API_KEY", "").strip()
-        if not api_key:
-            raise ReportGenerationError("configuration_error", "OPENAI_API_KEY is not configured.")
-        client = AsyncOpenAI(api_key=api_key)
+    try:
+        config = get_ai_provider_config(require_api_key=owns_client)
+        selected_model = (model or config.report_model).strip()
+        if not selected_model:
+            raise ProviderConfigurationError("Configure a report generation model.")
+        if client is None:
+            client = create_ai_client(config)
+    except ProviderConfigurationError:
+        raise ReportGenerationError(
+            "configuration_error", "The selected AI provider is not configured."
+        ) from None
 
     try:
         response = await asyncio.wait_for(
@@ -162,7 +165,7 @@ async def generate_report(
                 ],
                 text_format=_ReportNarrative,
                 max_output_tokens=4000,
-                store=False,
+                **config.response_options,
             ),
             timeout=_TIMEOUT_SECONDS,
         )
