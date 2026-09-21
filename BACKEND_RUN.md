@@ -75,7 +75,7 @@ curl --silent --show-error --max-time 90 \
 
 The [example request](examples/analyze-readiness-demo-request.json) is the fixed **fictional rehearsal profile and opportunity**, exported from `get_demo_fallback_request()`. It is not a real, hand-verified opportunity and must not be added to the curated dataset.
 
-If freeform Arabic parsing fails during a demo, explicitly announce the switch to this fictional example and submit the command above. Its structured `opportunity` bypasses parsing. The fallback is manual: the backend never silently replaces a user's data. **Report generation still calls OpenAI**, so this does not cover a provider outage or exhausted API quota.
+If freeform Arabic parsing fails during a demo, explicitly announce the switch to this fictional example and submit the command above. Its structured `opportunity` bypasses parsing. The fallback is manual: the backend never silently replaces a user's data. **Report generation still calls the selected AI provider**, so this does not cover a provider outage or exhausted API quota.
 
 To print the current fallback directly from Python (activate the environment first):
 
