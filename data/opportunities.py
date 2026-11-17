@@ -1,13 +1,17 @@
-"""Hand-curated opportunity seeds; deliberately empty until manual verification.
+"""Hand-curated opportunity and role seeds; deliberately empty until manual checking.
 
-Seed metadata stays internal. Pass ``seed.opportunity`` to the existing
-analyze-readiness flow; no seed fields are added to its API contract.
+Legacy ``OpportunitySeed`` feeds the old analyze-readiness flow. Day 1 roles
+(types ``internship`` and ``entry_level_job``) are ``RoleSeed`` entries below.
 """
 
+import os
+from dataclasses import dataclass
 from datetime import date, datetime
+from typing import Literal
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, model_validator
 
+from data.requirement_sets import REQUIREMENT_SETS, RequirementSet
 from models.schemas import Opportunity
 
 
@@ -59,3 +63,89 @@ def get_opportunity_by_id(opportunity_id: str) -> OpportunitySeed | None:
         if seed.id == opportunity_id:
             return seed.model_copy(deep=True)
     return None
+
+
+# ---------------------------------------------------------------------------
+# Day 1 role catalogue (GET /api/roles, /api/analyze, /api/score).
+#
+# Separate from OpportunitySeed so the legacy /api/analyze-readiness model is
+# untouched. Each RoleSeed links to data/requirement_sets.py by id:
+# ``RequirementSet.role_id == RoleSeed.id``. A role without a requirement set is
+# not served.
+# ---------------------------------------------------------------------------
+
+RoleFamily = Literal[
+    "backend", "frontend", "fullstack", "mobile", "data",
+    "ml_ai", "devops_cloud", "qa", "embedded", "cybersecurity", "other",
+]
+
+
+class RoleSeed(BaseModel):
+    """One tech internship or entry-level role, checked by a human at its source."""
+
+    id: str = Field(min_length=1, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    title: str = Field(min_length=1)
+    title_ar: str | None = None
+    company: str = Field(min_length=1)
+    type: Literal["internship", "entry_level_job"]
+    role_family: RoleFamily
+    location: str = Field(min_length=1)
+    language: Literal["en", "ar"] = "en"
+    source_urls: list[HttpUrl] = Field(default_factory=list)
+    # Date a human last checked the official source; None = never checked (unverified).
+    checked_on: date | None = None
+    checked_by: str | None = None
+    # None = no deadline published, NOT that applications are open.
+    application_deadline: date | None = None
+    # A recorded warning signal (e.g. "Posting removed from careers page").
+    warning_note: str | None = None
+    founder_connection: str | None = Field(
+        default=None, description="Disclose on screen any company connected to the founders"
+    )
+
+    @model_validator(mode="after")
+    def checked_roles_need_sources(self) -> "RoleSeed":
+        if self.checked_on is not None and (not self.source_urls or not self.checked_by):
+            raise ValueError("A checked role needs source_urls and checked_by")
+        return self
+
+
+# Add real roles only after a human checks the official source. Never add
+# synthetic roles here; dev fixtures live in tests/fixtures/dev_roles.py.
+CURATED_ROLES: list[RoleSeed] = []
+
+
+@dataclass(frozen=True)
+class RoleCatalogue:
+    roles: list[RoleSeed]
+    requirement_sets: list[RequirementSet]
+    fixtures: bool
+
+    def role(self, role_id: str) -> RoleSeed | None:
+        return next((role for role in self.roles if role.id == role_id), None)
+
+    def latest_requirement_set(self, role_id: str) -> RequirementSet | None:
+        versions = [rs for rs in self.requirement_sets if rs.role_id == role_id]
+        return max(versions, key=lambda rs: rs.version) if versions else None
+
+
+def fixtures_enabled() -> bool:
+    """Dev fixtures load only when BRIDGE_DEV_FIXTURES is exactly "true"."""
+    return os.environ.get("BRIDGE_DEV_FIXTURES") == "true"
+
+
+def load_role_catalogue() -> RoleCatalogue:
+    """Curated roles, or (dev only) the labelled fixtures. Never both mixed."""
+    if fixtures_enabled():
+        from tests.fixtures.dev_roles import DEV_REQUIREMENT_SETS, DEV_ROLES
+
+        return RoleCatalogue(
+            roles=[role.model_copy(deep=True) for role in DEV_ROLES],
+            requirement_sets=[rs.model_copy(deep=True) for rs in DEV_REQUIREMENT_SETS],
+            fixtures=True,
+        )
+    return RoleCatalogue(
+        roles=[role.model_copy(deep=True) for role in CURATED_ROLES],
+        requirement_sets=[rs.model_copy(deep=True) for rs in REQUIREMENT_SETS],
+        fixtures=False,
+    )
