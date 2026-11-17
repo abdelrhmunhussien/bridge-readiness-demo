@@ -85,7 +85,10 @@ async def propose_links(requirement_set: RequirementSet, evidence: list[Evidence
                 or len(quote) > 2000 or not quote_found(quote, item.quote, item.claim)):
             continue
         seen.add(key)
-        kept.append(sign_link(CriterionLink(criterionId=link.criterionId, evidenceId=link.evidenceId, quote=quote)))
+        kept.append(sign_link(
+            CriterionLink(criterionId=link.criterionId, evidenceId=link.evidenceId, quote=quote),
+            requirement_set.role_id,
+        ))
         if len(kept) >= _MAX_LINKS:
             break
     return kept

@@ -255,7 +255,7 @@ async def score(request: ScoreRequest) -> ScoreResponse:
     role, requirement_set = _resolve_role(load_role_catalogue(), request.roleId)
     try:
         verify_evidence(request.evidence)
-        verify_links(request.links)
+        verify_links(request.links, request.roleId)
     except SignatureError:
         raise HTTPException(422, UNVERIFIED_EVIDENCE) from None
     scored_ids = {c.id for c in requirement_set.criteria if not c.mandatory}

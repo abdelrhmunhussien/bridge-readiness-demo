@@ -365,7 +365,7 @@ class AnalyzeTests(Base):
                                                 "eligibility": "eligibility-v1", "requirementSet": 1})
         self.assertEqual(len(body["links"]), 1)
         self.assertEqual(set(body["links"][0]), {"criterionId", "evidenceId", "quote", "signature"})
-        self.assertTrue(link_signature_valid(CriterionLink.model_validate(body["links"][0])))
+        self.assertTrue(link_signature_valid(CriterionLink.model_validate(body["links"][0]), "fixture-backend-intern"))
         # rest-apis weight 3/12, claimed 0.25 → readiness round(6.25) = 6; fit 3/12 → 25.
         self.assertEqual(body["views"]["readiness"], {"score": 6})
         self.assertEqual(body["views"]["fit"], {"score": 25, "goalAlignment": "toward_target"})
@@ -427,8 +427,8 @@ class AnalyzeTests(Base):
         self.assertNotIn("PRIVATE_ROLE", response.text)
 
     def test_link_signatures_bind_quote(self):
-        good = sign_link(CriterionLink(criterionId="python", evidenceId="cv-1", quote="Python"))
-        self.assertFalse(link_signature_valid(good.model_copy(update={"quote": "Python expert"})))
+        good = sign_link(CriterionLink(criterionId="python", evidenceId="cv-1", quote="Python"), "role-a")
+        self.assertFalse(link_signature_valid(good.model_copy(update={"quote": "Python expert"}), "role-a"))
 
 
 if __name__ == "__main__":

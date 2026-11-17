@@ -47,8 +47,12 @@ def _evidence_payload(item: EvidenceItem) -> dict:
     return data
 
 
-def _link_payload(link: CriterionLink) -> dict:
-    return {field: getattr(link, field) for field in _LINK_FIELDS}
+def _link_payload(link: CriterionLink, role_id: str) -> dict:
+    # Bound to the role so a link signed for one role cannot be replayed on another
+    # role that happens to share a criterion id. roleId is not part of the JSON shape.
+    data = {field: getattr(link, field) for field in _LINK_FIELDS}
+    data["roleId"] = role_id
+    return data
 
 
 def sign_evidence(item: EvidenceItem) -> EvidenceItem:
@@ -57,16 +61,16 @@ def sign_evidence(item: EvidenceItem) -> EvidenceItem:
     return item.model_copy(update={"signature": _mac(_evidence_payload(item))})
 
 
-def sign_link(link: CriterionLink) -> CriterionLink:
-    return link.model_copy(update={"signature": _mac(_link_payload(link))})
+def sign_link(link: CriterionLink, role_id: str) -> CriterionLink:
+    return link.model_copy(update={"signature": _mac(_link_payload(link, role_id))})
 
 
 def evidence_signature_valid(item: EvidenceItem) -> bool:
     return bool(item.signature) and hmac.compare_digest(item.signature, _mac(_evidence_payload(item)))
 
 
-def link_signature_valid(link: CriterionLink) -> bool:
-    return bool(link.signature) and hmac.compare_digest(link.signature, _mac(_link_payload(link)))
+def link_signature_valid(link: CriterionLink, role_id: str) -> bool:
+    return bool(link.signature) and hmac.compare_digest(link.signature, _mac(_link_payload(link, role_id)))
 
 
 def verify_evidence(items: list[EvidenceItem]) -> None:
@@ -74,6 +78,6 @@ def verify_evidence(items: list[EvidenceItem]) -> None:
         raise SignatureError("evidence")
 
 
-def verify_links(links: list[CriterionLink]) -> None:
-    if not all(link_signature_valid(link) for link in links):
+def verify_links(links: list[CriterionLink], role_id: str) -> None:
+    if not all(link_signature_valid(link, role_id) for link in links):
         raise SignatureError("link")

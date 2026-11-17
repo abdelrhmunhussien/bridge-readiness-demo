@@ -42,8 +42,8 @@ def item(item_id, source_type, claim="Built a REST API with FastAPI", quote="RES
     return signed.model_copy(update={"userApproved": approved})
 
 
-def link(criterion_id, evidence_id, quote="REST API"):
-    return sign_link(CriterionLink(criterionId=criterion_id, evidenceId=evidence_id, quote=quote))
+def link(criterion_id, evidence_id, quote="REST API", role_id="fixture-backend-intern"):
+    return sign_link(CriterionLink(criterionId=criterion_id, evidenceId=evidence_id, quote=quote), role_id)
 
 
 def worked_example():
@@ -107,9 +107,11 @@ class TrustAndSigningTests(unittest.TestCase):
                 tampered = EvidenceItem.model_validate(signed.model_dump() | {field: value})
                 self.assertFalse(evidence_signature_valid(tampered))
         good = link("python", "e1")
-        self.assertTrue(link_signature_valid(good))
-        self.assertFalse(link_signature_valid(good.model_copy(update={"criterionId": "sql"})))
-        self.assertFalse(link_signature_valid(good.model_copy(update={"signature": ""})))
+        self.assertTrue(link_signature_valid(good, "fixture-backend-intern"))
+        self.assertFalse(link_signature_valid(good.model_copy(update={"criterionId": "sql"}), "fixture-backend-intern"))
+        self.assertFalse(link_signature_valid(good.model_copy(update={"signature": ""}), "fixture-backend-intern"))
+        # A link signed for one role must not verify for another role (replay protection).
+        self.assertFalse(link_signature_valid(good, "another-role"))
 
     def test_key_change_invalidates_signatures(self):
         signed = item("e1", "cv")
@@ -354,7 +356,7 @@ class ScoreEndpointTests(unittest.TestCase):
                         type="internship", role_family="backend", location="Cairo")
         catalogue = RoleCatalogue(roles=[role], requirement_sets=[rs], fixtures=True)
         evidence = [item(f"e{i}", ["cv", "linkedin_pdf", "github"][i % 3]) for i in range(30)]
-        links = [link(f"c{i}", f"e{(i + j) % 30}") for i in range(30) for j in range(3)]
+        links = [link(f"c{i}", f"e{(i + j) % 30}", role_id="perf-role") for i in range(30) for j in range(3)]
         payload = {
             "roleId": "perf-role", "profile": {}, "evidence": [e.model_dump() for e in evidence],
             "links": [l.model_dump() for l in links],
