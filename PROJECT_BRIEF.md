@@ -1,147 +1,223 @@
-# BRIDGE Readiness Demo
+# BRIDGE — Project brief and API contract
 
-## Project
+## Context
 
-BRIDGE is an AI-powered EdTech platform helping Egyptian youth discover and win opportunities such as scholarships, fellowships, accelerators, internships, and competitions.
+BuildCamp sprint (BitRoot, November 2026). Goal, rules and plan live in [`AGENTS.md`](AGENTS.md). In short: BRIDGE is a trust and readiness layer between a candidate and a **tech internship or entry-level tech role in Egypt**. It builds an evidence-backed profile (the trust ladder), shows four separate views for a real role (Opportunity Confidence, Eligibility, Fit, Readiness), names the single highest-impact gap, and lets the candidate see how evidence would change Fit and Readiness.
 
-This demo is for a startup competition deadline on 9/18. It must show BRIDGE's real differentiator: a human-verified, Arabic-first opportunity dataset. It should not feel like a generic AI readiness scorer that any team could build in a weekend.
+Private data formats and rules: [`data/PRIVATE_DATA.md`](data/PRIVATE_DATA.md). The data itself lives in the gitignored `data/private/` folder.
 
-## Core flow
+**Contract rule:** backend and frontend sync only through the contract below. Change this file first, then the code.
 
-Landing -> Student profile form -> Opportunity select/paste, with Arabic text support -> Readiness report with score, strengths, gaps, and missing documents -> 7-day action plan -> Feedback.
+---
 
-## Tech stack
+## Day 1 contract (locked)
 
-Extend the existing BRIDGE stack. Do not rebuild from scratch.
+All JSON uses camelCase. All endpoints are served by FastAPI and reached from the browser only through same-origin Next.js `/api/*` routes. Errors return `{ "detail": "<sanitised message>" }` with the existing status-code conventions (422 invalid input, 502 unusable AI output, 503 provider/config failure, 504 timeout, 500 unexpected). Never echo user input or provider diagnostics in errors.
 
-- Frontend: Next.js, React, TypeScript, Tailwind CSS, shadcn/ui
-- Backend: Python, FastAPI
-- Database: PostgreSQL using the existing BRIDGE schema and matching logic
-- AI: OpenAI API for:
-  - Parsing pasted opportunity text, including Arabic, into structured JSON
-  - Generating readiness explanation and action plan on top of a deterministic score
-- Deployment target: Vercel for frontend plus existing backend hosting
-
-## Scoring model
-
-The scoring model must be hybrid, not pure LLM.
-
-- Document readiness: 20%
-- Skills match: 25%
-- Experience relevance: 25%
-- Eligibility match: 20%
-- Communication/application readiness: 10%
-
-The deterministic score is computed first in Python. The LLM only explains it and writes the action plan. The LLM must never invent or override the numeric score.
-
-## Data schemas
-
-### StudentProfile
-
-- `name`
-- `educationLevel`
-- `major`
-- `graduationYear`
-- `location`
-- `skills[]`
-- `experiences[]`
-- `achievements[]`
-- `englishLevel`: `basic | intermediate | advanced | fluent`
-- `documents`
-  - `cv: boolean`
-  - `transcript: boolean`
-  - `portfolio: boolean`
-  - `recommendationLetter: boolean`
-  - `pitchDeck: boolean`
-
-### Opportunity
-
-- `title`
-- `type`: `internship | scholarship | fellowship | accelerator | competition`
-- `description`
-- `fieldTags[]`
-- `requiredDocuments[]`
-- `selectionCriteria[]`
-- `minimumRequirements[]`
-- `niceToHave[]`
-- `language`: `en | ar`
-
-### ReadinessReport
-
-- `score`: number from `0` to `100`
-- `fitLevel`: `low | medium | strong`
-- `summary`
-- `strengths[]`
-- `gaps[]`
-- `missingDocuments[]`
-- `recommendedActions[]`
-- `applyRecommendation`: `apply_now | improve_first | not_a_fit`
-
-## Dataset
-
-Use 12-15 hand-curated real opportunities, such as DAAD, Chevening, Flat6Labs, AUC Venture Lab, MIT Emerging Talent, Mowgli, and similar programs.
-
-At least 3 opportunities should include Arabic-language source material.
-
-This dataset is hand-verified. That is the pitch's core claim, so data quality matters more than quantity.
-
-## Non-goals for this demo
-
-- No auth/login
-- No payments
-- No admin panel
-- No scraping pipeline
-- No multi-user accounts
-
-Single-session, single-user flow only.
-
-## Brand direction
-
-- Dark navy or near-black background
-- Electric cyan accent
-- White/off-white type
-- Avoid generic bright-gradient EdTech look
-
-Recurring motif:
-
-Opportunity -> Evidence -> Readiness -> Gap -> Action -> Outcome.
-
-## API contract: `POST /api/analyze-readiness`
-
-Cursor/backend and Copilot/frontend must sync only on this contract.
-
-### Request
-
-The endpoint accepts either a structured opportunity or raw opportunity text:
+### Shared types
 
 ```ts
-type AnalyzeReadinessRequest = {
-  profile: StudentProfile;
-  opportunity?: Opportunity;
-  opportunityText?: string;
+type TrustLevel = "claimed" | "supported" | "verified" | "demonstrated";
+
+type SourceType =
+  | "cv" | "manual"                                                   // → claimed
+  | "linkedin_pdf" | "social_export" | "screenshot" | "certificate_upload" // → supported
+  | "github" | "credential_url" | "referee"                           // → verified
+  | "project_review" | "mentor_review" | "assessment" | "recorded_answer"; // → demonstrated
+
+type EvidenceCategory =
+  | "skill" | "experience" | "project" | "education"
+  | "achievement" | "certificate" | "language";
+
+type EvidenceItem = {
+  id: string;                 // server-generated UUID
+  claim: string;              // short statement, e.g. "Built a REST API with FastAPI"
+  category: EvidenceCategory;
+  sourceType: SourceType;
+  sourceRef: string;          // file name or URL; never file contents
+  quote: string;              // verbatim excerpt from the source text that supports the claim
+  trustLevel: TrustLevel;     // derived by the server from sourceType; never accepted from the client
+  userApproved: boolean;      // the client may flip this; nothing else
+  signature: string;          // server HMAC over the item with userApproved excluded
+};
+
+type CandidateProfile = {
+  targetRoleFamily: RoleFamily | null;   // the "where I want to go" lens
+  educationLevel: string | null;
+  major: string | null;
+  graduationYear: number | null;
+  location: string | null;
+  englishLevel: "basic" | "intermediate" | "advanced" | "fluent" | null;
+};
+
+type RoleFamily =
+  | "backend" | "frontend" | "fullstack" | "mobile" | "data"
+  | "ml_ai" | "devops_cloud" | "qa" | "embedded" | "cybersecurity" | "other";
+```
+
+**Trust rules enforced by the server**
+
+- `trustLevel` is computed from `sourceType` with the mapping above. Any client-supplied value is ignored.
+- Every item the server returns is signed with HMAC-SHA256 using `EVIDENCE_SIGNING_KEY` over the canonical JSON of the item without `signature` and `userApproved`. `/api/analyze` and `/api/score` reject (422) any item whose signature does not verify. This stops a browser from forging higher trust.
+- Only items with `userApproved: true` count toward any view.
+
+### `POST /api/evidence/cv`
+
+Upload a CV and get proposed claims. `multipart/form-data` with exactly one of:
+
+- `file`: PDF, DOCX or TXT, at most 5 MB; or
+- `text`: pasted CV text, 1 to 40,000 characters.
+
+Response `200`:
+
+```ts
+{
+  profileDraft: CandidateProfile;   // targetRoleFamily is always null here; the user chooses it
+  evidence: EvidenceItem[];         // sourceType "cv", trustLevel "claimed", userApproved false
+  droppedClaims: number;            // AI claims removed because their quote was not found in the text
+}
+```
+
+Rules: extract text server-side (pypdf / python-docx). The AI proposes claims, each with a verbatim `quote`; code keeps a claim only if its normalised quote appears in the normalised extracted text. The raw file is processed in memory and never written to disk or logged. Arabic and English CVs are both supported.
+
+### `POST /api/evidence/linkedin-pdf`
+
+Same input and response shape as the CV endpoint, with `sourceType: "linkedin_pdf"` and `trustLevel: "supported"`. Additionally, each returned item may include `matchesEvidenceIds: string[]`: the ids of CV items (sent as an optional `existingEvidence` JSON form field of signed items) that the LinkedIn item supports. Matching is proposed by the AI with quotes and kept only when both quotes verify.
+
+### `GET /api/roles`
+
+```ts
+{
+  roles: RoleSummary[];
+  fixtures: boolean;   // true only when BRIDGE_DEV_FIXTURES=true; the UI must show a visible banner
+}
+
+type RoleSummary = {
+  roleId: string;
+  title: string;
+  company: string;
+  type: "internship" | "entry_level_job";
+  roleFamily: RoleFamily;
+  location: string;
+  deadline: string | null;            // ISO date; null = not published
+  confidence: OpportunityConfidence;
+  requirementVersion: number;
+};
+
+type OpportunityConfidence = {
+  status: "primary_source_checked" | "check_outdated" | "unverified" | "warning";
+  checkedOn: string | null;           // ISO date of the last human check
+  sourceUrls: string[];
+  note: string | null;                // e.g. "Deadline passed", "Check older than 30 days"
 };
 ```
 
-### Response
+Confidence rules (code): `primary_source_checked` when a human checked the official source within 30 days; `check_outdated` when the last check is older; `warning` when the deadline has passed or a warning note is recorded; `unverified` otherwise. Roles come from `data/opportunities.py` + `data/requirement_sets.py`. When the catalogue is empty, return `roles: []` and the UI shows an empty state. Fixture roles (dev only) have titles starting `DEMO FIXTURE —` and confidence `unverified`.
+
+### `POST /api/analyze`
+
+Request:
 
 ```ts
-type AnalyzeReadinessResponse = {
-  report: ReadinessReport;
-  actionPlan: Array<{
-    day: number;
-    title: string;
-    description: string;
-    completed?: boolean;
-  }>;
-  scoreBreakdown: {
-    documentReadiness: number;
-    skillsMatch: number;
-    experienceRelevance: number;
-    eligibilityMatch: number;
-    communicationReadiness: number;
-    total: number;
-  };
+{
+  roleId: string;
+  profile: CandidateProfile;
+  evidence: EvidenceItem[];   // signed; only userApproved items count
+}
+```
+
+Response `200`:
+
+```ts
+{
+  role: RoleSummary;
+  links: CriterionLink[];           // reuse unchanged in /api/score calls
+  views: Views;
+  explanation: string | null;      // optional AI narrative; null if generation failed. Must not state numbers.
+  ruleVersions: { readiness: "readiness-v1"; fit: "fit-v1"; eligibility: "eligibility-v1"; requirementSet: number };
+}
+
+type CriterionLink = {
+  criterionId: string;
+  evidenceId: string;
+  quote: string;          // verbatim from the evidence item's quote or claim
+  signature: string;      // server HMAC so the client cannot add links
+};
+
+type Views = {
+  confidence: OpportunityConfidence;
+  eligibility: EligibilityRow[];
+  fit: { score: number; goalAlignment: "toward_target" | "adjacent" | "off_path" | "no_target" };
+  readiness: { score: number };
+  criteria: CriterionResult[];      // non-mandatory criteria, in requirement-set order
+  topGap: CriterionResult | null;
+  disclaimer: "This is a readiness measure, not a hiring prediction.";
+};
+
+type EligibilityRow = {
+  criterionId: string;
+  label: string;
+  state: "appears_satisfied" | "appears_unmet" | "unresolved" | "not_applicable";
+  basis: "rule" | "evidence" | "none";
+  evidenceIds: string[];
+};
+
+type CriterionResult = {
+  criterionId: string;
+  label: string;
+  weight: number;            // normalised so non-mandatory weights sum to 1
+  status: "met" | "partial" | "missing";   // met = credit ≥ 0.75, partial = 0 < credit < 0.75, missing = 0
+  bestTrustLevel: TrustLevel | null;
+  credit: number;            // 0, 0.25, 0.5, 0.75 or 1.0
+  evidenceIds: string[];
+  quotes: string[];
+  impact: number;            // weight × (1 − credit); topGap is the max
 };
 ```
 
-If either side needs to change this contract, update this file first and copy the update into the other tool's session before continuing.
+Pipeline: (1) verify signatures; (2) the AI proposes links from approved evidence to the role's criteria, each with a verbatim quote; code keeps a link only if the quote appears in that evidence item's `quote` or `claim`; (3) code computes all views; (4) optionally the AI writes `explanation` from the computed results. If step 2 fails, return 502; if step 4 fails, return the views with `explanation: null`.
+
+Scoring rules (code, versioned):
+
+- **Credit per criterion** = best trust level among linked approved evidence: none 0, claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0.
+- **Readiness (`readiness-v1`)** = round(100 × Σ weight × credit) over non-mandatory criteria.
+- **Fit (`fit-v1`)** = round(100 × Σ weight × covered) where covered = 1 if the criterion has any linked approved evidence, else 0. Goal alignment: `toward_target` if role family equals the target family; `adjacent` for these pairs (either order): backend–fullstack, frontend–fullstack, data–ml_ai, devops_cloud–backend, mobile–frontend; `off_path` otherwise; `no_target` if no target is set.
+- **Eligibility (`eligibility-v1`)**, mandatory criteria only, never a number: with a `rule`, evaluate it against the profile (satisfied / unmet); a rule referencing a missing profile field is `unresolved`; without a rule, `appears_satisfied` if linked approved evidence exists, else `unresolved`. `not_applicable` only when the requirement set marks it so.
+- **Top gap** = the non-mandatory criterion with the largest `impact`; ties go to the earlier criterion. `null` when every impact is 0.
+
+### `POST /api/score`
+
+Deterministic what-if recalculation. **No AI call.** Must respond in under 300 ms for 30 criteria.
+
+Request:
+
+```ts
+{
+  roleId: string;
+  profile: CandidateProfile;
+  evidence: EvidenceItem[];          // signed
+  links: CriterionLink[];            // signed, from /api/analyze
+  whatIf: Array<{ criterionId: string; assumeTrustLevel: TrustLevel }>;
+}
+```
+
+Response `200`: `{ views: Views; baseline: { fit: number; readiness: number }; whatIfApplied: boolean }`. What-if entries raise a criterion's credit to at least the assumed level for this calculation only; they never create evidence. Eligibility rows are unchanged by what-if. Results with an empty `whatIf` must equal the `/api/analyze` views exactly.
+
+### Legacy endpoint
+
+`POST /api/analyze-readiness` (below) stays working until the new frontend flow replaces it, then is removed in a separate commit.
+
+---
+
+## Proposed (not locked; lock each here before building)
+
+From AGENTS.md section 11, in build order:
+
+- **Day 2:** `POST /api/evidence/github`, `/social-export`, `/screenshot`; "missing from CV" suggestions; `GET /api/opportunities?lens=now|goal` (two-lens ranking, replacing `GET /api/roles`).
+- **Day 3:** `POST /api/plan`, `POST /api/plan/recompute` (what-changed diff); `POST /api/mentors/match`, `POST /api/mentor-review`; `POST /api/badges/issue`, `GET /api/badges/{id}`; `POST /api/recorded-answer`; `POST /api/evidence/project`.
+
+---
+
+## Legacy contract: `POST /api/analyze-readiness`
+
+Kept for the current deployed demo. Request `{ profile: StudentProfile; opportunity?: Opportunity; opportunityText?: string }`; response `{ report: ReadinessReport; actionPlan: Array<{ day, title, description, completed? }>; scoreBreakdown: { documentReadiness, skillsMatch, experienceRelevance, eligibilityMatch, communicationReadiness, total } }`. See `models/schemas.py` for the exact fields. Weights 20/25/25/20/10; `report.score` must equal `scoreBreakdown.total`.
