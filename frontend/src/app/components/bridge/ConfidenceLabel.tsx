@@ -30,7 +30,7 @@ export default function ConfidenceLabel({
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
       <StateChip icon={meta.icon} tone={meta.tone} label={confidenceText(confidence)} title={meta.description} size={size} />
       {showNote && confidence.note && (
-        <span dir="auto" className="text-xs text-slate-400">{confidence.note}</span>
+        <span dir="auto" className="break-words text-xs text-muted">{confidence.note}</span>
       )}
     </span>
   );

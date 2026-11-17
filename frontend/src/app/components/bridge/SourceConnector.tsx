@@ -1,7 +1,7 @@
 "use client";
 
 import { ClipboardPaste, FileText, FileUp, LoaderCircle, X } from "lucide-react";
-import { useId, useRef, useState, type DragEvent } from "react";
+import { useId, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 
 import { checkCvText, checkUploadFile, type UploadInput, type UploadProgress } from "../../../lib/bridgeClient";
 import { CV_TEXT_MAX_CHARS } from "../../../lib/contract";
@@ -18,12 +18,12 @@ export function ProgressBar({ progress, processingLabel }: { progress: UploadPro
   const percent = uploading ? Math.round(progress.fraction * 100) : 100;
   return (
     <div role="status" aria-live="polite">
-      <div className="flex items-center justify-between text-xs text-slate-300">
+      <div className="flex items-center justify-between text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin text-cyan-300" />
+          <LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin text-accent" />
           {uploading ? "Uploading…" : processingLabel}
         </span>
-        {uploading && <span className="tabular-nums text-slate-400">{percent}%</span>}
+        {uploading && <span className="tabular-nums text-muted">{percent}%</span>}
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
         {uploading ? (
@@ -54,8 +54,17 @@ export default function SourceConnector({
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileTabRef = useRef<HTMLButtonElement>(null);
+  const textTabRef = useRef<HTMLButtonElement>(null);
   const inputId = useId();
   const textId = useId();
+  const fileTabId = useId();
+  const textTabId = useId();
+  const filePanelId = useId();
+  const textPanelId = useId();
+  const fileHintId = useId();
+  const textCountId = useId();
+  const errorId = useId();
 
   function pick(next: File | null) {
     setLocalError(next ? checkUploadFile(next) : null);
@@ -84,61 +93,104 @@ export default function SourceConnector({
     }
   }
 
+  function setTab(next: "file" | "text") {
+    if (busy) return;
+    setMode(next);
+    setLocalError(null);
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    let next: "file" | "text" | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = mode === "file" ? "text" : "file";
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = mode === "file" ? "text" : "file";
+    if (event.key === "Home") next = "file";
+    if (event.key === "End") next = "text";
+    if (!next) return;
+    event.preventDefault();
+    setTab(next);
+    (next === "file" ? fileTabRef : textTabRef).current?.focus();
+  }
+
   const shownError = localError ?? error;
   const tabClass = (on: boolean) => cx(
-    "inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors sm:flex-none",
-    on ? "bg-raised text-white shadow-sm ring-1 ring-line" : "text-slate-400 hover:text-slate-200",
+    "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-none",
+    on ? "bg-raised text-text shadow-sm ring-1 ring-line" : "text-muted hover:text-text",
   );
 
   return (
     <div className="space-y-5">
-      <div role="tablist" aria-label="How to add your CV" className="flex gap-1 rounded-xl border border-line bg-ink p-1 sm:inline-flex">
-        <button type="button" role="tab" aria-selected={mode === "file"} className={tabClass(mode === "file")} onClick={() => { setMode("file"); setLocalError(null); }} disabled={busy}>
+      <div role="tablist" aria-label="How to add your CV" aria-orientation="horizontal" className="flex gap-1 rounded-xl border border-line bg-ink p-1 sm:inline-flex">
+        <button
+          ref={fileTabRef}
+          id={fileTabId}
+          type="button"
+          role="tab"
+          aria-selected={mode === "file"}
+          aria-controls={filePanelId}
+          tabIndex={mode === "file" ? 0 : -1}
+          className={tabClass(mode === "file")}
+          onClick={() => setTab("file")}
+          onKeyDown={onTabKeyDown}
+          disabled={busy}
+        >
           <FileUp aria-hidden className="h-4 w-4" /> Upload a file
         </button>
-        <button type="button" role="tab" aria-selected={mode === "text"} className={tabClass(mode === "text")} onClick={() => { setMode("text"); setLocalError(null); }} disabled={busy}>
+        <button
+          ref={textTabRef}
+          id={textTabId}
+          type="button"
+          role="tab"
+          aria-selected={mode === "text"}
+          aria-controls={textPanelId}
+          tabIndex={mode === "text" ? 0 : -1}
+          className={tabClass(mode === "text")}
+          onClick={() => setTab("text")}
+          onKeyDown={onTabKeyDown}
+          disabled={busy}
+        >
           <ClipboardPaste aria-hidden className="h-4 w-4" /> Paste text
         </button>
       </div>
 
-      {mode === "file" ? (
-        <div>
+      <div id={filePanelId} role="tabpanel" aria-labelledby={fileTabId} hidden={mode !== "file"}>
+          <input
+            ref={inputRef}
+            id={inputId}
+            type="file"
+            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+            className="peer sr-only"
+            disabled={busy}
+            aria-invalid={Boolean(shownError)}
+            aria-describedby={shownError ? `${fileHintId} ${errorId}` : fileHintId}
+            onChange={(e) => pick(e.target.files?.[0] ?? null)}
+          />
           <label
             htmlFor={inputId}
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             className={cx(
-              "flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors",
-              dragging ? "border-cyan-300 bg-cyan-300/5" : "border-line bg-ink/60 hover:border-slate-500",
+              "flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent",
+              dragging ? "border-accent bg-accent/5" : "border-line bg-ink/60 hover:border-muted",
               busy && "pointer-events-none opacity-60",
             )}
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised ring-1 ring-line">
-              <FileUp aria-hidden className="h-5 w-5 text-cyan-300" />
+              <FileUp aria-hidden className="h-5 w-5 text-accent" />
             </span>
-            <span className="mt-3 text-sm font-medium text-white">Drop your CV here, or browse</span>
-            <span className="mt-1 text-xs text-slate-400">PDF, DOCX or TXT · up to 5 MB · Arabic or English</span>
+            <span className="mt-3 text-sm font-medium text-text">Drop your CV here, or browse</span>
+            <span id={fileHintId} className="mt-1 text-xs text-muted">PDF, DOCX or TXT · up to 5 MB · Arabic or English</span>
           </label>
-          <input
-            ref={inputRef}
-            id={inputId}
-            type="file"
-            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-            className="sr-only"
-            disabled={busy}
-            onChange={(e) => pick(e.target.files?.[0] ?? null)}
-          />
           {file && (
             <div className="mt-3 flex items-center gap-3 rounded-xl border border-line bg-raised px-3.5 py-2.5">
-              <FileText aria-hidden className="h-4 w-4 shrink-0 text-slate-400" />
-              <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-slate-100">{file.name}</span>
-              <span className="shrink-0 text-xs tabular-nums text-slate-400">{formatBytes(file.size)}</span>
+              <FileText aria-hidden className="h-4 w-4 shrink-0 text-muted" />
+              <span dir="auto" className="min-w-0 flex-1 truncate text-sm text-text">{file.name}</span>
+              <span className="shrink-0 text-xs tabular-nums text-muted">{formatBytes(file.size)}</span>
               {!busy && (
                 <button
                   type="button"
                   aria-label="Remove file"
-                  className="rounded-md p-1 text-slate-400 hover:bg-white/5 hover:text-white"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted hover:bg-text/5 hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   onClick={() => { pick(null); if (inputRef.current) inputRef.current.value = ""; }}
                 >
                   <X aria-hidden className="h-4 w-4" />
@@ -146,10 +198,9 @@ export default function SourceConnector({
               )}
             </div>
           )}
-        </div>
-      ) : (
-        <div>
-          <label htmlFor={textId} className="sr-only">CV text</label>
+      </div>
+      <div id={textPanelId} role="tabpanel" aria-labelledby={textTabId} hidden={mode !== "text"}>
+          <label htmlFor={textId} className="mb-2 block text-sm font-medium text-text">CV text</label>
           <textarea
             id={textId}
             dir="auto"
@@ -158,32 +209,33 @@ export default function SourceConnector({
             disabled={busy}
             rows={10}
             maxLength={CV_TEXT_MAX_CHARS}
+            aria-invalid={Boolean(shownError)}
+            aria-describedby={shownError ? `${textCountId} ${errorId}` : textCountId}
             placeholder="Paste the text of your CV here. Arabic and English both work."
-            className="block w-full resize-y rounded-2xl border border-line bg-ink/60 px-4 py-3 text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
+            className="block w-full resize-y rounded-2xl border border-line bg-ink/60 px-4 py-3 text-sm leading-relaxed text-text placeholder:text-muted focus:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           />
-          <p className="mt-1.5 text-right text-xs tabular-nums text-slate-500">
+          <p id={textCountId} className="mt-1.5 text-right text-xs tabular-nums text-muted">
             {text.length.toLocaleString("en")} / {CV_TEXT_MAX_CHARS.toLocaleString("en")}
           </p>
-        </div>
-      )}
+      </div>
 
       {busy && progress && <ProgressBar progress={progress} processingLabel="Reading your CV and extracting claims…" />}
 
       {shownError && !busy && (
-        <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-200">
+        <p id={errorId} dir="auto" role="alert" className="break-words rounded-xl border border-warn/30 bg-warn/10 px-3.5 py-2.5 text-sm text-warn">
           {shownError}
         </p>
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-relaxed text-slate-500">
+        <p className="text-xs leading-relaxed text-muted">
           Your CV is read in memory and not stored. Nothing counts until you approve it.
         </p>
         <button
           type="button"
           onClick={submit}
           disabled={busy}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:bg-cyan-300 disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-70"
         >
           {busy ? <><LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> Extracting…</> : "Extract my claims"}
         </button>

@@ -11,7 +11,7 @@ export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel |
   if (level === null) {
     return (
       <span className={cx(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-slate-600 font-medium text-slate-400 whitespace-nowrap",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-line font-medium text-muted whitespace-nowrap",
         size === "xs" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
       )}>
         <CircleMinus aria-hidden className={size === "xs" ? "h-3 w-3" : "h-3.5 w-3.5"} />
@@ -26,6 +26,7 @@ export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel |
       title={`${meta.label}: ${meta.description}`}
       className={cx(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium whitespace-nowrap",
+        level === "claimed" ? "border-dashed" : "border-solid",
         size === "xs" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
         TONE_CHIP[meta.tone],
       )}
@@ -36,12 +37,12 @@ export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel |
         {[1, 2, 3, 4].map((rung) => (
           <span
             key={rung}
-            className={cx("w-[3px] rounded-sm bg-current", rung <= meta.rung ? "opacity-90" : "opacity-20")}
+            className={cx("w-1 rounded-[2px] bg-current", rung <= meta.rung ? "opacity-100" : "opacity-20")}
             style={{ height: 3 + rung * 2 }}
           />
         ))}
       </span>
-      <span className="sr-only">(level {meta.rung} of 4)</span>
+      <span className="sr-only">Level {meta.rung} of 4</span>
     </span>
   );
 }

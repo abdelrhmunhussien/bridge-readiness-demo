@@ -29,18 +29,18 @@ export default function CriterionRow({
   const hasDetail = criterion.quotes.length > 0 || linked.length > 0;
 
   return (
-    <li className={cx("rounded-xl border bg-surface transition-colors", highlighted ? "border-cyan-400/50" : "border-line")}>
+    <li className={cx("rounded-xl border bg-surface transition-colors", highlighted ? "border-accent/50" : "border-line")}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex w-full items-start gap-3 rounded-xl px-4 py-3.5 text-left hover:bg-white/[0.02]"
+        className="flex w-full items-start gap-3 rounded-xl px-4 py-3.5 text-left hover:bg-text/[0.02]"
       >
         <StatusIcon aria-hidden className={cx("mt-0.5 h-5 w-5 shrink-0", TONE_TEXT[status.tone])} strokeWidth={2.25} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <p dir="auto" className="text-[15px] font-medium leading-snug text-white">{criterion.label}</p>
+            <p dir="auto" className="break-words text-[15px] font-medium leading-snug text-text">{criterion.label}</p>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <span className={cx("text-xs font-semibold", TONE_TEXT[status.tone])}>{status.label}</span>
               <TrustBadge level={criterion.bestTrustLevel} size="xs" />
@@ -48,40 +48,38 @@ export default function CriterionRow({
           </div>
           <div className="mt-1.5 flex items-center justify-between gap-3">
             <Importance weight={criterion.weight} maxWeight={maxWeight} />
-            <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+            <span className="inline-flex items-center gap-1 text-xs text-muted">
               {hasDetail ? (open ? "Hide evidence" : "Show evidence") : "No linked evidence"}
               {hasDetail && <ChevronDown aria-hidden className={cx("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />}
             </span>
           </div>
         </div>
       </button>
-      {open && (
-        <div id={panelId} className="border-t border-line px-4 pb-4 pt-3 sm:pl-12">
+      <div id={panelId} hidden={!open} className="border-t border-line px-4 pb-4 pt-3 sm:pl-12">
           {hasDetail ? (
             <div className="space-y-3">
               {criterion.quotes.map((quote, index) => (
-                <blockquote key={index} dir="auto" className="flex gap-2 rounded-lg bg-raised px-3 py-2.5 text-sm leading-relaxed text-slate-200">
-                  <Quote aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+                <blockquote key={index} dir="auto" className="flex gap-2 rounded-lg bg-raised px-3 py-2.5 text-sm leading-relaxed text-text">
+                  <Quote aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" />
                   <span className="min-w-0 break-words">{quote}</span>
                 </blockquote>
               ))}
               {linked.length > 0 && (
                 <ul className="space-y-1.5">
                   {linked.map((item) => (
-                    <li key={item.id} className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                    <li key={item.id} className="flex flex-wrap items-center gap-2 text-xs text-muted">
                       <TrustBadge level={item.trustLevel} size="xs" />
                       <span>Source: {SOURCE_LABELS[item.sourceType]}</span>
-                      <span dir="auto" className="min-w-0 truncate text-slate-500">· {item.sourceRef}</span>
+                      <span dir="auto" className="min-w-0 truncate text-muted">· {item.sourceRef}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
           ) : (
-            <p className="text-sm text-slate-400">No approved evidence is linked to this criterion yet.</p>
+            <p className="text-sm text-muted">No approved evidence is linked to this criterion yet.</p>
           )}
-        </div>
-      )}
+      </div>
     </li>
   );
 }
