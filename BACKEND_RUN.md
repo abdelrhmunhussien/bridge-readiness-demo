@@ -117,3 +117,24 @@ cd frontend
 npm run lint
 npm run build
 ```
+
+## Sign-in (Supabase Auth)
+
+Optional. Without it, the anonymous single-session flow works as before and `GET /api/me` returns 503.
+
+1. Create a Supabase project. In **Authentication → Providers**, enable Email (magic link) and, if wanted, Google.
+2. In the **SQL editor**, run `supabase/migrations/20261117000000_auth_roles_and_sharing.sql`. It creates `profiles`, `shares` and `analyses` with row-level security.
+3. Set `SUPABASE_URL=https://<project-ref>.supabase.co` for FastAPI (Render dashboard or shell). New projects need nothing else: FastAPI fetches the project's public keys. Only legacy HS256 projects also set `SUPABASE_JWT_SECRET`.
+4. Check: `curl -H "Authorization: Bearer <access token>" http://127.0.0.1:8000/api/me` returns `{"userId": "...", "role": "learner"}`.
+
+### Give someone the mentor or company role
+
+Everyone starts as `learner`. Only an admin can grant `mentor` or `company`, in the Supabase SQL editor:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"bridge_role": "mentor"}'
+where email = 'person@example.com';
+```
+
+Use `"company"` for a company account, or remove the key to return someone to `learner`. The change applies when the person's access token refreshes (within about an hour) or when they sign in again.
