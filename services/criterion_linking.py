@@ -4,14 +4,25 @@ The AI only proposes; code keeps a link only if its criterion and evidence exist
 the evidence is approved, and the quote is found verbatim (normalised) in that
 evidence item's quote or claim. The explanation is generated from computed
 results and discarded (None) if it contains any digit or anything fails.
+
+Stable results: the AI is not deterministic, so the same evidence could get
+different links (and a different Readiness) on each analysis. Checked links are
+cached in memory by a hash of everything that shapes them: role, requirement-set
+version and criteria, the approved evidence content, the prompt, and the provider
+and model. A repeat analysis of the same input reuses them with no AI call. Only
+unsigned links are cached; they are signed on every return, so a rotated signing
+key never serves stale signatures. Failures are never cached.
 """
 
+import hashlib
 import json
+from collections import OrderedDict
 
 from pydantic import BaseModel, ConfigDict
 
 from data.requirement_sets import RequirementSet
 from models.evidence import CriterionLink, EvidenceItem, Views
+from services.ai_provider import ProviderConfigurationError, get_ai_provider_config
 from services.evidence_signing import sign_link
 from services.readiness_v1 import countable_evidence
 from services.quote_check import quote_found, substantial, tidy
@@ -19,6 +30,8 @@ from services.structured_ai import call_structured
 
 
 _MAX_LINKS = 400
+_LINK_CACHE_SIZE = 1024
+_link_cache: "OrderedDict[str, tuple[tuple[str, str, str], ...]]" = OrderedDict()
 _MAX_EXPLANATION_CHARS = 1500
 
 _LINK_PROMPT = """You link a candidate's evidence items to a role's selection criteria.
@@ -60,12 +73,51 @@ class _Explanation(BaseModel):
     explanation: str
 
 
+def clear_link_cache() -> None:
+    """Drop every cached link set (tests, or after a prompt/model change at runtime)."""
+    _link_cache.clear()
+
+
+def _model_identity() -> str:
+    try:
+        config = get_ai_provider_config(require_api_key=False)
+    except ProviderConfigurationError:
+        return "unconfigured"
+    return f"{config.name}:{config.opportunity_model}"
+
+
+def _cache_key(requirement_set: RequirementSet, criteria: dict, approved: dict) -> str:
+    material = {
+        "role": requirement_set.role_id,
+        "version": requirement_set.version,
+        "criteria": sorted((c.id, c.label) for c in criteria.values()),
+        "evidence": sorted((i.id, i.category, i.claim, i.quote) for i in approved.values()),
+        "prompt": hashlib.sha256(_LINK_PROMPT.encode("utf-8")).hexdigest(),
+        "model": _model_identity(),
+    }
+    canonical = json.dumps(material, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _signed(requirement_set: RequirementSet, raw: tuple[tuple[str, str, str], ...]) -> list[CriterionLink]:
+    return [
+        sign_link(CriterionLink(criterionId=c, evidenceId=e, quote=q), requirement_set.role_id, requirement_set.version)
+        for c, e, q in raw
+    ]
+
+
 async def propose_links(requirement_set: RequirementSet, evidence: list[EvidenceItem]) -> list[CriterionLink]:
-    """Raises AIStepError on provider failure; returns [] with no AI call when nothing is approved."""
+    """Raises AIStepError on provider failure; returns [] with no AI call when nothing is approved.
+    The same input returns the same links (see module docstring)."""
     approved = {item.id: item for item in countable_evidence(evidence)}
     criteria = {c.id: c for c in requirement_set.criteria if not c.not_applicable}
     if not approved or not criteria:
         return []
+    key = _cache_key(requirement_set, criteria, approved)
+    cached = _link_cache.get(key)
+    if cached is not None:
+        _link_cache.move_to_end(key)
+        return _signed(requirement_set, cached)
     payload = {
         "criteria": [{"criterionId": c.id, "label": c.label} for c in criteria.values()],
         "evidence": [
@@ -76,25 +128,27 @@ async def propose_links(requirement_set: RequirementSet, evidence: list[Evidence
     proposed = await call_structured(
         _LINK_PROMPT, json.dumps(payload, ensure_ascii=False), _Links, model_kind="opportunity",
     )
-    kept: list[CriterionLink] = []
+    kept: list[tuple[str, str, str]] = []
     seen: set[tuple[str, str]] = set()
     for link in proposed.links:
         item = approved.get(link.evidenceId)
-        key = (link.criterionId, link.evidenceId)
+        pair = (link.criterionId, link.evidenceId)
         quote = tidy(link.quote)
-        if (item is None or link.criterionId not in criteria or key in seen or not quote
+        if (item is None or link.criterionId not in criteria or pair in seen or not quote
                 or len(quote) > 2000 or not substantial(quote)
                 # Only the source-verified excerpt counts: the claim text is AI-written.
                 or not quote_found(quote, item.quote)):
             continue
-        seen.add(key)
-        kept.append(sign_link(
-            CriterionLink(criterionId=link.criterionId, evidenceId=link.evidenceId, quote=quote),
-            requirement_set.role_id, requirement_set.version,
-        ))
+        seen.add(pair)
+        kept.append((link.criterionId, link.evidenceId, quote))
         if len(kept) >= _MAX_LINKS:
             break
-    return kept
+    raw = tuple(kept)
+    _link_cache[key] = raw
+    _link_cache.move_to_end(key)
+    while len(_link_cache) > _LINK_CACHE_SIZE:
+        _link_cache.popitem(last=False)
+    return _signed(requirement_set, raw)
 
 
 def _has_digit(text: str) -> bool:
