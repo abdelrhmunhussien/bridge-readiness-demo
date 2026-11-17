@@ -93,6 +93,14 @@ Successful responses contain `report`, `scoreBreakdown`, and `actionPlan`. Categ
 - Errors use a sanitized JSON `detail` string: `422` for invalid requests/unusable pasted input; `502` for unusable generated output; `503` for configuration/provider failures; `504` for a service deadline; `500` for unexpected/internal validation failures. Some parser SDK timeout failures map to `503`. Check the backend environment/key and provider availability for `503`; raw provider diagnostics are intentionally hidden.
 - The curated list in `data/opportunities.py` is still empty pending manual curation. This branch does not yet integrate PostgreSQL, provide an opportunity-list endpoint, or persist reports/plan completion.
 
+## Day 1 endpoints
+
+The same app also serves the locked Day 1 contract in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): `POST /api/evidence/cv`, `POST /api/evidence/linkedin-pdf` (multipart, exactly one of `file` or `text`), `GET /api/roles`, `POST /api/analyze` and `POST /api/score` (no AI call).
+
+- `EVIDENCE_SIGNING_KEY`: signs evidence items and criterion links. Set a long random value; if unset, a random per-process key is used and signed items stop verifying after a restart.
+- `BRIDGE_DEV_FIXTURES=true` (exactly): serves the synthetic `DEMO FIXTURE —` roles from `tests/fixtures/dev_roles.py` and returns `fixtures: true`. Never set it in a deployed demo. Without it, the curated catalogue is served and is empty (`roles: []`) until real roles are checked.
+- Uploads are parsed in memory (never written to disk) and never logged. Scanned PDFs have no text layer and return 422; paste the text instead.
+
 ## Run backend tests
 
 ```sh

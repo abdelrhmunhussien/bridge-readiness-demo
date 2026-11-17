@@ -30,6 +30,9 @@ class Criterion(BaseModel):
     # services/scoring.py::_requirement_met (e.g. "graduationYear <= 2027",
     # "location: Cairo"). Without a rule, eligibility comes from linked evidence.
     rule: str | None = None
+    # Set only when the role's source explicitly says this requirement does not
+    # apply (e.g. waived for a track). Eligibility then shows "not_applicable".
+    not_applicable: bool = False
     skills: list[str] = Field(default_factory=list, description="Skill tags used to pick resources and mentors")
 
 
