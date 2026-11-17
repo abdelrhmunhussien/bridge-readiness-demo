@@ -103,10 +103,25 @@ def _evaluate_rule(rule: str, profile: CandidateProfile) -> str:
     return "appears_unmet" if present == fields else "unresolved"
 
 
+def countable_evidence(evidence: list[EvidenceItem]) -> list[EvidenceItem]:
+    """Approved items that may count toward any view.
+
+    A linkedin_pdf item is a *second* source only when it backs up an approved CV or
+    manual item in the same request (signed matchesEvidenceIds). Unmatched LinkedIn
+    items are suggestions ("add this to your CV"), never credit.
+    """
+    approved = [item for item in evidence if item.userApproved]
+    primary_ids = {item.id for item in approved if item.sourceType in ("cv", "manual")}
+    return [
+        item for item in approved
+        if item.sourceType != "linkedin_pdf" or any(m in primary_ids for m in item.matchesEvidenceIds)
+    ]
+
+
 def _linked(
     criteria: list[Criterion], evidence: list[EvidenceItem], links: list[CriterionLink],
 ) -> dict[str, list[tuple[EvidenceItem, str]]]:
-    approved = {item.id: item for item in evidence if item.userApproved}
+    approved = {item.id: item for item in countable_evidence(evidence)}
     known = {criterion.id for criterion in criteria}
     result: dict[str, list[tuple[EvidenceItem, str]]] = {criterion.id: [] for criterion in criteria}
     seen: set[tuple[str, str]] = set()
@@ -147,7 +162,7 @@ def compute_views(
 ) -> Views:
     criteria = requirement_set.criteria
     linked = _linked(criteria, evidence, links)
-    scored = [criterion for criterion in criteria if not criterion.mandatory]
+    scored = [c for c in criteria if not c.mandatory and not c.not_applicable]
     total_weight = sum(criterion.weight for criterion in scored)
     what_if = what_if or {}
 

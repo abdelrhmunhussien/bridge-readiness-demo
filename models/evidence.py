@@ -45,7 +45,7 @@ def trust_level_for(source_type: str) -> TrustLevel:
 
 
 class EvidenceItem(BaseModel):
-    """A signed evidence item. Unknown extra keys (e.g. matchesEvidenceIds) are ignored."""
+    """A signed evidence item. Unknown extra keys are ignored."""
 
     id: Annotated[str, Field(min_length=1, max_length=64)]
     claim: Annotated[str, Field(min_length=1, max_length=1000)]
@@ -55,6 +55,12 @@ class EvidenceItem(BaseModel):
     quote: Annotated[str, Field(min_length=1, max_length=2000)]
     trustLevel: TrustLevel
     userApproved: bool = False
+    # Ids of CV/manual items this item backs up (LinkedIn only). Signed by the server,
+    # so a client cannot add matches. A linkedin_pdf item counts toward any view only
+    # when one of these ids is an approved cv/manual item in the same request.
+    matchesEvidenceIds: Annotated[list[Annotated[str, Field(max_length=64)]], Field(max_length=50)] = Field(
+        default_factory=list
+    )
     signature: Annotated[str, Field(max_length=128)] = ""
 
     @model_validator(mode="before")
@@ -69,9 +75,7 @@ class EvidenceItem(BaseModel):
 
 
 class LinkedInEvidenceItem(EvidenceItem):
-    """LinkedIn items additionally list the CV items they support (not signed; advisory)."""
-
-    matchesEvidenceIds: list[str] = Field(default_factory=list)
+    """Kept for compatibility; matchesEvidenceIds now lives (signed) on EvidenceItem."""
 
 
 class CandidateProfile(BaseModel):

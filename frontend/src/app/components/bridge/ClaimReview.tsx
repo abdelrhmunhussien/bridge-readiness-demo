@@ -83,7 +83,7 @@ function ClaimRow({
               {supports && supports.length > 0 ? (
                 <>Backs up: <span dir="auto" className="text-slate-200">{supports.map((s) => s.claim).join(" · ")}</span></>
               ) : (
-                "Not among your CV claims"
+                "Not in your CV yet: add it to your CV. It won't count until it backs up a CV claim."
               )}
             </p>
           )}
@@ -211,7 +211,7 @@ export default function ClaimReview({
               Back up your claims <span className="font-normal text-slate-400">(optional)</span>
             </h3>
             <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-400">
-              Add your LinkedIn profile saved as PDF. Matching items move from Claimed to Supported.
+              Add your LinkedIn profile saved as PDF. Items that back up a CV claim count as Supported evidence.
             </p>
           </div>
           <div className="shrink-0">

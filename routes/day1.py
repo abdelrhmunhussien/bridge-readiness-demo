@@ -23,7 +23,7 @@ from models.evidence import (
 )
 from services.criterion_linking import explain, propose_links
 from services.evidence_extraction import extract_cv_evidence, extract_linkedin_evidence
-from services.evidence_signing import SignatureError, verify_evidence, verify_links
+from services.evidence_signing import SignatureError, SigningKeyError, ensure_signing_key, verify_evidence, verify_links
 from services.readiness_v1 import compute_views
 from services.roles import compute_confidence, role_summary, today_in_cairo
 from services.structured_ai import AIStepError
@@ -100,8 +100,16 @@ def _safe_filename(name: str) -> str:
     return cleaned[:200] or "upload"
 
 
-async def _source_text(request: Request) -> tuple[str, str, object]:
-    """Return (text, sourceRef, form). Exactly one of file / non-blank text."""
+def _require_signing_key(what: str) -> None:
+    try:
+        ensure_signing_key()
+    except SigningKeyError:
+        raise HTTPException(503, f"{what} is temporarily unavailable.") from None
+
+
+async def _source_text(request: Request, *, allow_text: bool = True) -> tuple[str, str, object]:
+    """Return (text, sourceRef, form). Exactly one of file / non-blank text
+    (file only when allow_text is False)."""
     form = await _read_form(request)
     try:
         upload = form.get("file")
@@ -110,11 +118,15 @@ async def _source_text(request: Request) -> tuple[str, str, object]:
         if isinstance(upload, str):
             raise _UploadRejected("Send the file as a file upload.")
         has_text = isinstance(raw_text, str) and raw_text.strip() != ""
+        if not allow_text and has_text:
+            raise _UploadRejected("Upload the PDF saved from your LinkedIn profile.")
         if has_file == has_text:
             raise _UploadRejected("Provide exactly one of file or text.")
         if has_file:
             data = await upload.read()
             filename = upload.filename or ""
+            if not allow_text and not filename.lower().endswith(".pdf"):
+                raise _UploadRejected("Upload the PDF saved from your LinkedIn profile.")
             return extract_text(filename, data), _safe_filename(filename), form
         return check_text(raw_text), "pasted text", form
     except ExtractionError as error:
@@ -151,6 +163,7 @@ _LINKEDIN_DOC["requestBody"]["content"]["multipart/form-data"]["schema"]["proper
 
 @router.post("/api/evidence/cv", response_model=EvidenceExtractionResponse, openapi_extra=_MULTIPART_DOC)
 async def evidence_cv(request: Request) -> EvidenceExtractionResponse:
+    _require_signing_key("Evidence extraction")
     try:
         text, source_ref, _form = await _source_text(request)
     except _UploadRejected as rejected:
@@ -171,8 +184,10 @@ _EVIDENCE_LIST = TypeAdapter(list[EvidenceItem])
 
 @router.post("/api/evidence/linkedin-pdf", response_model=LinkedInExtractionResponse, openapi_extra=_LINKEDIN_DOC)
 async def evidence_linkedin(request: Request) -> LinkedInExtractionResponse:
+    _require_signing_key("Evidence extraction")
     try:
-        text, source_ref, form = await _source_text(request)
+        # File only: pasted text would let a candidate submit their own CV as a "second source".
+        text, source_ref, form = await _source_text(request, allow_text=False)
         existing: list[EvidenceItem] = []
         raw_existing = form.get("existingEvidence")
         if isinstance(raw_existing, str) and raw_existing.strip():
@@ -226,6 +241,7 @@ def _resolve_role(catalogue: RoleCatalogue, role_id: str) -> tuple[RoleSeed, Req
 
 @router.post("/api/analyze", response_model=AnalyzeResponse)
 async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
+    _require_signing_key("Readiness analysis")
     role, requirement_set = _resolve_role(load_role_catalogue(), request.roleId)
     try:
         verify_evidence(request.evidence)
@@ -252,10 +268,11 @@ async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
 @router.post("/api/score", response_model=ScoreResponse)
 async def score(request: ScoreRequest) -> ScoreResponse:
     """Deterministic what-if. No AI call of any kind."""
+    _require_signing_key("Readiness analysis")
     role, requirement_set = _resolve_role(load_role_catalogue(), request.roleId)
     try:
         verify_evidence(request.evidence)
-        verify_links(request.links, request.roleId)
+        verify_links(request.links, request.roleId, requirement_set.version)
     except SignatureError:
         raise HTTPException(422, UNVERIFIED_EVIDENCE) from None
     scored_ids = {c.id for c in requirement_set.criteria if not c.mandatory}

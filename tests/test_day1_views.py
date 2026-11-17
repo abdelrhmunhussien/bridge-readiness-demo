@@ -30,20 +30,20 @@ from tests.fixtures.dev_roles import DEV_REQUIREMENT_SETS, DEV_ROLES
 
 BACKEND_RS = next(rs for rs in DEV_REQUIREMENT_SETS if rs.role_id == "fixture-backend-intern")
 CONFIDENCE = OpportunityConfidence(status="unverified", checkedOn=None, sourceUrls=[], note=None)
-FIXTURE_ENV = {"BRIDGE_DEV_FIXTURES": "true", "EVIDENCE_SIGNING_KEY": "test-signing-key"}
+FIXTURE_ENV = {"BRIDGE_DEV_FIXTURES": "true", "EVIDENCE_SIGNING_KEY": "test-signing-key-0123456789abcdef-0123"}
 
 
 def item(item_id, source_type, claim="Built a REST API with FastAPI", quote="REST API with FastAPI",
-         approved=True, category="skill"):
+         approved=True, category="skill", matches=None):
     signed = sign_evidence(EvidenceItem(
         id=item_id, claim=claim, category=category, sourceType=source_type,
-        sourceRef="cv.pdf", quote=quote, trustLevel="claimed",
+        sourceRef="cv.pdf", quote=quote, trustLevel="claimed", matchesEvidenceIds=matches or [],
     ))
     return signed.model_copy(update={"userApproved": approved})
 
 
 def link(criterion_id, evidence_id, quote="REST API", role_id="fixture-backend-intern"):
-    return sign_link(CriterionLink(criterionId=criterion_id, evidenceId=evidence_id, quote=quote), role_id)
+    return sign_link(CriterionLink(criterionId=criterion_id, evidenceId=evidence_id, quote=quote), role_id, 1)
 
 
 def worked_example():
@@ -51,7 +51,7 @@ def worked_example():
     python: claimed+supported → 0.5; rest-apis: supported → 0.5; git: verified → 0.75.
     Readiness = (1.5 + 1.5 + 0.75) / 12 = 0.3125 → 31. Fit = 7 / 12 = 0.5833 → 58.
     Impacts: sql 2/12 and team-project 2/12 tie → top gap is sql (earlier)."""
-    evidence = [item("e-cv", "cv"), item("e-li", "linkedin_pdf"), item("e-gh", "github")]
+    evidence = [item("e-cv", "cv"), item("e-li", "linkedin_pdf", matches=["e-cv"]), item("e-gh", "github")]
     links = [link("python", "e-cv"), link("python", "e-li"), link("rest-apis", "e-li"), link("git", "e-gh")]
     return evidence, links
 
@@ -66,7 +66,7 @@ def views_for(evidence, links, profile=None, what_if=None, requirement_set=BACKE
 
 class TrustAndSigningTests(unittest.TestCase):
     def setUp(self):
-        patcher = patch.dict(os.environ, {"EVIDENCE_SIGNING_KEY": "test-signing-key"})
+        patcher = patch.dict(os.environ, {"EVIDENCE_SIGNING_KEY": "test-signing-key-0123456789abcdef-0123"})
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -107,26 +107,49 @@ class TrustAndSigningTests(unittest.TestCase):
                 tampered = EvidenceItem.model_validate(signed.model_dump() | {field: value})
                 self.assertFalse(evidence_signature_valid(tampered))
         good = link("python", "e1")
-        self.assertTrue(link_signature_valid(good, "fixture-backend-intern"))
-        self.assertFalse(link_signature_valid(good.model_copy(update={"criterionId": "sql"}), "fixture-backend-intern"))
-        self.assertFalse(link_signature_valid(good.model_copy(update={"signature": ""}), "fixture-backend-intern"))
+        self.assertTrue(link_signature_valid(good, "fixture-backend-intern", 1))
+        self.assertFalse(link_signature_valid(good.model_copy(update={"criterionId": "sql"}), "fixture-backend-intern", 1))
+        self.assertFalse(link_signature_valid(good.model_copy(update={"signature": ""}), "fixture-backend-intern", 1))
         # A link signed for one role must not verify for another role (replay protection).
-        self.assertFalse(link_signature_valid(good, "another-role"))
+        self.assertFalse(link_signature_valid(good, "another-role", 1))
 
     def test_key_change_invalidates_signatures(self):
         signed = item("e1", "cv")
-        with patch.dict(os.environ, {"EVIDENCE_SIGNING_KEY": "another-key"}):
+        with patch.dict(os.environ, {"EVIDENCE_SIGNING_KEY": "another-signing-key-0123456789abcdef-01"}):
             self.assertFalse(evidence_signature_valid(signed))
 
-    def test_unset_key_uses_random_process_key(self):
-        with patch.dict(os.environ, {}, clear=True):
+    def test_unset_key_uses_random_process_key_only_in_dev(self):
+        with patch.dict(os.environ, {"BRIDGE_ALLOW_EPHEMERAL_KEY": "true"}, clear=True):
             self.assertEqual(evidence_signing._key(), evidence_signing._PROCESS_KEY)
             self.assertEqual(len(evidence_signing._PROCESS_KEY), 32)
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaises(evidence_signing.SigningKeyError):
+                evidence_signing._key()
+        with patch.dict(os.environ, {"EVIDENCE_SIGNING_KEY": "too-short"}, clear=True):
+            with self.assertRaises(evidence_signing.SigningKeyError):
+                evidence_signing._key()
+
+    def test_link_signature_bound_to_requirement_version(self):
+        good = link("python", "e1")
+        self.assertTrue(link_signature_valid(good, "fixture-backend-intern", 1))
+        self.assertFalse(link_signature_valid(good, "fixture-backend-intern", 2))
+
+    def test_unmatched_linkedin_item_never_counts(self):
+        evidence = [item("e-cv", "cv", approved=False), item("e-li", "linkedin_pdf", matches=["e-cv"]),
+                    item("e-li2", "linkedin_pdf")]
+        links = [link("python", "e-li"), link("rest-apis", "e-li2")]
+        views = views_for(evidence, links)
+        # e-li's CV match is not approved and e-li2 matches nothing: neither earns credit.
+        self.assertEqual(views.readiness.score, 0)
+        self.assertEqual(views.fit.score, 0)
+        # A forged match list breaks the signature.
+        forged = item("e-li3", "linkedin_pdf").model_copy(update={"matchesEvidenceIds": ["e-cv"]})
+        self.assertFalse(evidence_signature_valid(forged))
 
 
 class ReadinessV1Tests(unittest.TestCase):
     def setUp(self):
-        patcher = patch.dict(os.environ, {"EVIDENCE_SIGNING_KEY": "test-signing-key"})
+        patcher = patch.dict(os.environ, {"EVIDENCE_SIGNING_KEY": "test-signing-key-0123456789abcdef-0123"})
         patcher.start()
         self.addCleanup(patcher.stop)
 

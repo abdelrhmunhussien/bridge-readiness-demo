@@ -38,6 +38,7 @@ async def call_structured(
     model_kind: Literal["opportunity", "report"] = "opportunity",
     max_output_tokens: int = 4000,
     client: AsyncOpenAI | None = None,
+    timeout_seconds: float = TIMEOUT_SECONDS,
 ) -> T:
     owns_client = client is None
     try:
@@ -50,7 +51,7 @@ async def call_structured(
 
     try:
         response = await asyncio.wait_for(
-            client.with_options(timeout=TIMEOUT_SECONDS, max_retries=0).responses.parse(
+            client.with_options(timeout=timeout_seconds, max_retries=0).responses.parse(
                 model=model,
                 input=[
                     {"role": "system", "content": system_prompt},
@@ -60,7 +61,7 @@ async def call_structured(
                 max_output_tokens=max_output_tokens,
                 **config.response_options,
             ),
-            timeout=TIMEOUT_SECONDS,
+            timeout=timeout_seconds,
         )
         if response.status != "completed":
             raise AIStepError("incomplete_output")

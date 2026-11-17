@@ -38,6 +38,7 @@ type EvidenceItem = {
   quote: string;              // verbatim excerpt from the source text that supports the claim
   trustLevel: TrustLevel;     // derived by the server from sourceType; never accepted from the client
   userApproved: boolean;      // the client may flip this; nothing else
+  matchesEvidenceIds: string[]; // LinkedIn only: CV/manual items this item backs up (signed; [] otherwise)
   signature: string;          // server HMAC over the item with userApproved excluded
 };
 
@@ -60,6 +61,8 @@ type RoleFamily =
 - `trustLevel` is computed from `sourceType` with the mapping above. Any client-supplied value is ignored.
 - Every item the server returns is signed with HMAC-SHA256 using `EVIDENCE_SIGNING_KEY` over the canonical JSON of the item without `signature` and `userApproved`. `/api/analyze` and `/api/score` reject (422) any item whose signature does not verify. This stops a browser from forging higher trust.
 - Only items with `userApproved: true` count toward any view.
+- A `linkedin_pdf` item counts only when one of its signed `matchesEvidenceIds` is an approved `cv` or `manual` item in the same request. Unmatched LinkedIn items are "add this to your CV" suggestions and never earn credit.
+- `EVIDENCE_SIGNING_KEY` must be at least 32 bytes. A random per-process key is used only when `BRIDGE_DEV_FIXTURES=true` or `BRIDGE_ALLOW_EPHEMERAL_KEY=true`; otherwise the Day 1 endpoints return 503.
 
 ### `POST /api/evidence/cv`
 
@@ -82,7 +85,7 @@ Rules: extract text server-side (pypdf / python-docx). The AI proposes claims, e
 
 ### `POST /api/evidence/linkedin-pdf`
 
-Same input and response shape as the CV endpoint, with `sourceType: "linkedin_pdf"` and `trustLevel: "supported"`. Additionally, each returned item may include `matchesEvidenceIds: string[]`: the ids of CV items (sent as an optional `existingEvidence` JSON form field of signed items) that the LinkedIn item supports. Matching is proposed by the AI with quotes and kept only when both quotes verify.
+**File only, PDF only** (the PDF saved from the LinkedIn profile; pasted text or other file types → 422). Otherwise the same response shape as the CV endpoint, with `sourceType: "linkedin_pdf"` and `trustLevel: "supported"`. Additionally, each returned item may include `matchesEvidenceIds: string[]`: the ids of CV items (sent as an optional `existingEvidence` JSON form field of signed items) that the LinkedIn item supports. Matching is proposed by the AI with quotes and kept only when both quotes verify.
 
 ### `GET /api/roles`
 
@@ -140,8 +143,8 @@ Response `200`:
 type CriterionLink = {
   criterionId: string;
   evidenceId: string;
-  quote: string;          // verbatim from the evidence item's quote or claim
-  signature: string;      // server HMAC so the client cannot add links
+  quote: string;          // verbatim from the evidence item's quote (the source-checked excerpt, never the AI-written claim); at least 2 words or 8 characters
+  signature: string;      // server HMAC bound to roleId and requirement-set version, so links cannot be added or replayed
 };
 
 type Views = {
@@ -175,7 +178,7 @@ type CriterionResult = {
 };
 ```
 
-Pipeline: (1) verify signatures; (2) the AI proposes links from approved evidence to the role's criteria, each with a verbatim quote; code keeps a link only if the quote appears in that evidence item's `quote` or `claim`; (3) code computes all views; (4) optionally the AI writes `explanation` from the computed results. If step 2 fails, return 502; if step 4 fails, return the views with `explanation: null`.
+Pipeline: (1) verify signatures; (2) the AI proposes links from countable approved evidence to the role's criteria, each with a verbatim quote; code keeps a link only if the quote has at least 2 words or 8 characters and appears in that evidence item's `quote`; (3) code computes all views; (4) optionally the AI writes `explanation` from the computed results. If step 2 fails, return 502; if step 4 fails, return the views with `explanation: null`.
 
 Scoring rules (code, versioned):
 

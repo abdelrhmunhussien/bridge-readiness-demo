@@ -86,7 +86,7 @@ def cv_item(item_id="cv-1", claim="Built a REST API with FastAPI", quote="Built 
 
 
 class Base(unittest.TestCase):
-    env = {"EVIDENCE_SIGNING_KEY": "test-signing-key", "BRIDGE_DEV_FIXTURES": "true"}
+    env = {"EVIDENCE_SIGNING_KEY": "test-signing-key-0123456789abcdef-0123", "BRIDGE_DEV_FIXTURES": "true"}
 
     def setUp(self):
         patcher = patch.dict(os.environ, self.env, clear=True)
@@ -127,7 +127,7 @@ class CvEvidenceTests(Base):
                          ["Built a REST API with FastAPI", "Knows Python", "طور واجهة برمجية"])
         for entry in body["evidence"]:
             self.assertEqual(set(entry), {"id", "claim", "category", "sourceType", "sourceRef", "quote",
-                                          "trustLevel", "userApproved", "signature"})
+                                          "trustLevel", "userApproved", "matchesEvidenceIds", "signature"})
             self.assertEqual((entry["sourceType"], entry["trustLevel"], entry["userApproved"]), ("cv", "claimed", False))
             self.assertEqual(entry["sourceRef"], "pasted text")
             self.assertTrue(evidence_signature_valid(EvidenceItem.model_validate(entry)))
@@ -147,6 +147,22 @@ class CvEvidenceTests(Base):
         body = self.client.post("/api/evidence/cv", files=fields(text=CV_TEXT)).json()
         self.assertEqual(body["profileDraft"], {"targetRoleFamily": None, "educationLevel": None, "major": None,
                                                 "graduationYear": None, "location": None, "englishLevel": None})
+
+    def test_english_level_kept_only_when_stated(self):
+        self.mock_ai(ex, extraction([], profile={"educationLevel": None, "major": None, "graduationYear": None,
+                                                 "location": None, "englishLevel": "fluent"}))
+        body = self.client.post("/api/evidence/cv", files=fields(text=CV_TEXT)).json()
+        self.assertIsNone(body["profileDraft"]["englishLevel"])
+        self.mock_ai(ex, extraction([], profile={"educationLevel": None, "major": None, "graduationYear": None,
+                                                 "location": None, "englishLevel": "fluent"}))
+        body = self.client.post("/api/evidence/cv", files=fields(text=CV_TEXT + "\nEnglish: fluent")).json()
+        self.assertEqual(body["profileDraft"]["englishLevel"], "fluent")
+
+    def test_missing_signing_key_outside_dev_returns_503(self):
+        with patch.dict(os.environ, {"AI_PROVIDER": "openai"}, clear=True):
+            response = self.client.post("/api/score", json={
+                "roleId": "x", "profile": {}, "evidence": [], "links": [], "whatIf": []})
+        self.assertEqual(response.status_code, 503)
 
     def test_pdf_docx_and_txt_files_are_extracted_in_memory(self):
         ai = self.mock_ai(ex, extraction([]))
@@ -213,6 +229,14 @@ class CvEvidenceTests(Base):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(len(extract.call_args.args[1]), 5 * 1024 * 1024)
 
+    def test_linkedin_rejects_pasted_text_and_non_pdf(self):
+        self.mock_ai(ex, extraction([], linkedin=True))
+        response = self.client.post("/api/evidence/linkedin-pdf", files=fields(text="Built a REST API"))
+        self.assertEqual(response.status_code, 422)
+        response = self.client.post("/api/evidence/linkedin-pdf", files={
+            "file": ("profile.txt", b"Built a REST API with FastAPI", "text/plain")})
+        self.assertEqual(response.status_code, 422)
+
     def test_ai_failures_map_to_sanitised_errors(self):
         for code, status in [("configuration_error", 503), ("provider_error", 503), ("timeout", 504),
                              ("invalid_output", 502), ("refused", 502), ("incomplete_output", 502)]:
@@ -267,10 +291,10 @@ class LinkedInEvidenceTests(Base):
             {"claim": "Fabricated", "category": "skill", "quote": "Not in the LinkedIn text",
              "matches": [{"evidenceId": "cv-1", "cvQuote": "Built a REST API"}]},
         ], linkedin=True))
-        response = self.client.post("/api/evidence/linkedin-pdf", files=fields(
-            text="Experience: Built a REST API with FastAPI.",
-            existingEvidence=json.dumps([cv.model_dump(), other.model_dump()]),
-        ))
+        response = self.client.post("/api/evidence/linkedin-pdf", files={
+            "file": ("Profile.pdf", make_pdf("Experience: Built a REST API with FastAPI."), "application/pdf"),
+            **fields(existingEvidence=json.dumps([cv.model_dump(), other.model_dump()])),
+        })
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(body["droppedClaims"], 1)
@@ -365,7 +389,7 @@ class AnalyzeTests(Base):
                                                 "eligibility": "eligibility-v1", "requirementSet": 1})
         self.assertEqual(len(body["links"]), 1)
         self.assertEqual(set(body["links"][0]), {"criterionId", "evidenceId", "quote", "signature"})
-        self.assertTrue(link_signature_valid(CriterionLink.model_validate(body["links"][0]), "fixture-backend-intern"))
+        self.assertTrue(link_signature_valid(CriterionLink.model_validate(body["links"][0]), "fixture-backend-intern", 1))
         # rest-apis weight 3/12, claimed 0.25 → readiness round(6.25) = 6; fit 3/12 → 25.
         self.assertEqual(body["views"]["readiness"], {"score": 6})
         self.assertEqual(body["views"]["fit"], {"score": 25, "goalAlignment": "toward_target"})
@@ -393,6 +417,20 @@ class AnalyzeTests(Base):
         response = self.client.post("/api/analyze", json=self.request([cv_item()]))
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.json()["explanation"])
+
+    def test_link_quotes_must_be_substantial_and_from_the_source_excerpt(self):
+        evidence = [cv_item("cv-1", claim="Built production REST APIs in Python with SQL and Docker",
+                            quote="Built a REST API with FastAPI")]
+        self.mock_ai(criterion_linking, side_effect=[
+            self.links_result([
+                {"criterionId": "rest-apis", "evidenceId": "cv-1", "quote": "REST API with FastAPI"},   # kept
+                {"criterionId": "python", "evidenceId": "cv-1", "quote": "Python with SQL"},          # claim only
+                {"criterionId": "git", "evidenceId": "cv-1", "quote": "REST"},                        # one word
+            ]),
+            criterion_linking._Explanation(explanation="Strongest evidence is the API project."),
+        ])
+        body = self.client.post("/api/analyze", json=self.request(evidence)).json()
+        self.assertEqual([l["criterionId"] for l in body["links"]], ["rest-apis"])
 
     def test_link_step_failures(self):
         for code, status in [("invalid_output", 502), ("refused", 502), ("timeout", 504), ("configuration_error", 503)]:
@@ -427,8 +465,8 @@ class AnalyzeTests(Base):
         self.assertNotIn("PRIVATE_ROLE", response.text)
 
     def test_link_signatures_bind_quote(self):
-        good = sign_link(CriterionLink(criterionId="python", evidenceId="cv-1", quote="Python"), "role-a")
-        self.assertFalse(link_signature_valid(good.model_copy(update={"quote": "Python expert"}), "role-a"))
+        good = sign_link(CriterionLink(criterionId="python", evidenceId="cv-1", quote="Python"), "role-a", 1)
+        self.assertFalse(link_signature_valid(good.model_copy(update={"quote": "Python expert"}), "role-a", 1))
 
 
 if __name__ == "__main__":

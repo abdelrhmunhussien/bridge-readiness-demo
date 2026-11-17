@@ -120,8 +120,23 @@ def _profile_draft(proposed: _Profile, text: str) -> CandidateProfile:
         major=present(proposed.major),
         graduationYear=year,
         location=present(proposed.location),
-        englishLevel=proposed.englishLevel,
+        englishLevel=_stated_english_level(proposed.englishLevel, text),
     )
+
+
+_ENGLISH_WORDS = {
+    "basic": ("basic", "beginner", "elementary", "اساسي", "مبتدئ"),
+    "intermediate": ("intermediate", "متوسط"),
+    "advanced": ("advanced", "proficient", "professional working", "متقدم"),
+    "fluent": ("fluent", "native", "bilingual", "بطلاقة", "طلاقة"),
+}
+
+
+def _stated_english_level(level: str | None, text: str) -> str | None:
+    """Keep the AI's level only when the document states that level in words."""
+    if level is None:
+        return None
+    return level if any(quote_found(word, text) for word in _ENGLISH_WORDS.get(level, ())) else None
 
 
 def _accept(claim: _Claim, text: str) -> tuple[str, str] | None:

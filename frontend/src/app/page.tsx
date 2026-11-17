@@ -170,7 +170,11 @@ export default function Home() {
   function approveAll() {
     setReport(null);
     setCvItems((items) => items.map((item) => withApproval(item, true)));
-    setLinkedInItems((items) => items.map((item) => withApproval(item, true)));
+    // Only LinkedIn items that back up a CV claim count as a second source; unmatched
+    // ones are suggestions ("add this to your CV") and are not approved in bulk.
+    setLinkedInItems((items) =>
+      items.map((item) => ((item.matchesEvidenceIds ?? []).length > 0 ? withApproval(item, true) : item)),
+    );
   }
 
   async function loadRoles() {

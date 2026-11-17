@@ -86,7 +86,9 @@ export async function forwardToBackend(
       return NextResponse.json(payload, { headers: { 'Cache-Control': 'no-store' } });
     }
     const status = upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502;
-    return errorJson(safeDetail(payload, fallbackDetail), status);
+    // Only pass BRIDGE's own sanitised messages through; anything else gets the fallback.
+    const passThrough = [422, 502, 503, 504].includes(status);
+    return errorJson(passThrough ? safeDetail(payload, fallbackDetail) : fallbackDetail, status);
   } catch (error) {
     if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
       return errorJson('BRIDGE took too long to respond. Please try again.', 504);

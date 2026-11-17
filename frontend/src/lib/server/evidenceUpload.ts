@@ -38,6 +38,11 @@ export async function forwardEvidenceUpload(
   const hasFile = file instanceof File;
   const hasText = typeof text === 'string';
   if (hasFile === hasText) return errorJson('Provide either a file or pasted text.', 422);
+  // LinkedIn is a second source only as the PDF saved from the profile: pasted text or
+  // other file types would let a candidate submit their own CV as "LinkedIn".
+  if (options.allowExistingEvidence && (!hasFile || !file.name.toLowerCase().endsWith('.pdf'))) {
+    return errorJson('Upload the PDF saved from your LinkedIn profile.', 422);
+  }
 
   const outgoing = new FormData();
   if (hasFile) {

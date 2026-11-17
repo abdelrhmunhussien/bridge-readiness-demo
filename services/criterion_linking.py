@@ -13,7 +13,8 @@ from pydantic import BaseModel, ConfigDict
 from data.requirement_sets import RequirementSet
 from models.evidence import CriterionLink, EvidenceItem, Views
 from services.evidence_signing import sign_link
-from services.quote_check import quote_found, tidy
+from services.readiness_v1 import countable_evidence
+from services.quote_check import quote_found, substantial, tidy
 from services.structured_ai import call_structured
 
 
@@ -61,7 +62,7 @@ class _Explanation(BaseModel):
 
 async def propose_links(requirement_set: RequirementSet, evidence: list[EvidenceItem]) -> list[CriterionLink]:
     """Raises AIStepError on provider failure; returns [] with no AI call when nothing is approved."""
-    approved = {item.id: item for item in evidence if item.userApproved}
+    approved = {item.id: item for item in countable_evidence(evidence)}
     criteria = {c.id: c for c in requirement_set.criteria if not c.not_applicable}
     if not approved or not criteria:
         return []
@@ -82,12 +83,14 @@ async def propose_links(requirement_set: RequirementSet, evidence: list[Evidence
         key = (link.criterionId, link.evidenceId)
         quote = tidy(link.quote)
         if (item is None or link.criterionId not in criteria or key in seen or not quote
-                or len(quote) > 2000 or not quote_found(quote, item.quote, item.claim)):
+                or len(quote) > 2000 or not substantial(quote)
+                # Only the source-verified excerpt counts: the claim text is AI-written.
+                or not quote_found(quote, item.quote)):
             continue
         seen.add(key)
         kept.append(sign_link(
             CriterionLink(criterionId=link.criterionId, evidenceId=link.evidenceId, quote=quote),
-            requirement_set.role_id,
+            requirement_set.role_id, requirement_set.version,
         ))
         if len(kept) >= _MAX_LINKS:
             break
@@ -114,7 +117,7 @@ async def explain(views: Views, role_title: str) -> str | None:
     try:
         result = await call_structured(
             _EXPLAIN_PROMPT, json.dumps(payload, ensure_ascii=False), _Explanation,
-            model_kind="report", max_output_tokens=800,
+            model_kind="report", max_output_tokens=800, timeout_seconds=15.0,
         )
     except Exception:  # AIStepError or anything unexpected: still a 200 without narrative
         return None

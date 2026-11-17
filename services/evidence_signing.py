@@ -20,7 +20,9 @@ from models.evidence import CriterionLink, EvidenceItem, trust_level_for
 
 
 _PROCESS_KEY = secrets.token_bytes(32)
-_EVIDENCE_FIELDS = ("id", "claim", "category", "sourceType", "sourceRef", "quote", "trustLevel")
+_EVIDENCE_FIELDS = (
+    "id", "claim", "category", "sourceType", "sourceRef", "quote", "trustLevel", "matchesEvidenceIds",
+)
 _LINK_FIELDS = ("criterionId", "evidenceId", "quote")
 
 
@@ -28,9 +30,32 @@ class SignatureError(ValueError):
     """An item or link did not verify. The public message is fixed by the route."""
 
 
+class SigningKeyError(RuntimeError):
+    """EVIDENCE_SIGNING_KEY is missing or too short outside local development."""
+
+
+_MIN_KEY_BYTES = 32
+
+
+def _ephemeral_key_allowed() -> bool:
+    return (os.environ.get("BRIDGE_DEV_FIXTURES") == "true"
+            or os.environ.get("BRIDGE_ALLOW_EPHEMERAL_KEY") == "true")
+
+
 def _key() -> bytes:
-    configured = os.environ.get("EVIDENCE_SIGNING_KEY", "")
-    return configured.encode("utf-8") if configured else _PROCESS_KEY
+    """A configured key of at least 32 bytes. A random per-process key is allowed only
+    in local development, because it breaks verification across workers and restarts."""
+    configured = os.environ.get("EVIDENCE_SIGNING_KEY", "").encode("utf-8")
+    if len(configured) >= _MIN_KEY_BYTES:
+        return configured
+    if not configured and _ephemeral_key_allowed():
+        return _PROCESS_KEY
+    raise SigningKeyError("EVIDENCE_SIGNING_KEY must be set to at least 32 bytes")
+
+
+def ensure_signing_key() -> None:
+    """Raise SigningKeyError early, before any work, when no usable key is configured."""
+    _key()
 
 
 def _canonical(payload: dict) -> bytes:
@@ -47,11 +72,14 @@ def _evidence_payload(item: EvidenceItem) -> dict:
     return data
 
 
-def _link_payload(link: CriterionLink, role_id: str) -> dict:
+def _link_payload(link: CriterionLink, role_id: str, requirement_version: int) -> dict:
     # Bound to the role so a link signed for one role cannot be replayed on another
     # role that happens to share a criterion id. roleId is not part of the JSON shape.
     data = {field: getattr(link, field) for field in _LINK_FIELDS}
     data["roleId"] = role_id
+    # Bound to the requirement-set version too: a stricter criterion label in a new
+    # version must not inherit links that were checked against the old one.
+    data["requirementVersion"] = requirement_version
     return data
 
 
@@ -61,16 +89,18 @@ def sign_evidence(item: EvidenceItem) -> EvidenceItem:
     return item.model_copy(update={"signature": _mac(_evidence_payload(item))})
 
 
-def sign_link(link: CriterionLink, role_id: str) -> CriterionLink:
-    return link.model_copy(update={"signature": _mac(_link_payload(link, role_id))})
+def sign_link(link: CriterionLink, role_id: str, requirement_version: int) -> CriterionLink:
+    return link.model_copy(update={"signature": _mac(_link_payload(link, role_id, requirement_version))})
 
 
 def evidence_signature_valid(item: EvidenceItem) -> bool:
     return bool(item.signature) and hmac.compare_digest(item.signature, _mac(_evidence_payload(item)))
 
 
-def link_signature_valid(link: CriterionLink, role_id: str) -> bool:
-    return bool(link.signature) and hmac.compare_digest(link.signature, _mac(_link_payload(link, role_id)))
+def link_signature_valid(link: CriterionLink, role_id: str, requirement_version: int) -> bool:
+    return bool(link.signature) and hmac.compare_digest(
+        link.signature, _mac(_link_payload(link, role_id, requirement_version))
+    )
 
 
 def verify_evidence(items: list[EvidenceItem]) -> None:
@@ -78,6 +108,6 @@ def verify_evidence(items: list[EvidenceItem]) -> None:
         raise SignatureError("evidence")
 
 
-def verify_links(links: list[CriterionLink], role_id: str) -> None:
-    if not all(link_signature_valid(link, role_id) for link in links):
+def verify_links(links: list[CriterionLink], role_id: str, requirement_version: int) -> None:
+    if not all(link_signature_valid(link, role_id, requirement_version) for link in links):
         raise SignatureError("link")

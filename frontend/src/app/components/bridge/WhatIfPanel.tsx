@@ -112,6 +112,8 @@ export default function WhatIfPanel({
         setError(null);
       } catch (err) {
         if (controller.signal.aborted || id !== sequence.current) return;
+        // Never leave a previous scenario's numbers on screen for the new selection.
+        setScenario(serverBaseline);
         setError(err instanceof BridgeApiError ? err.message : "The what-if score could not be calculated.");
       } finally {
         if (id === sequence.current) setPending(false);
