@@ -159,7 +159,7 @@ Rules:
 - **Language rules.** Say "appears satisfied / unmet / unresolved", "checked on [date]" and "readiness measure, not a hiring prediction". Never say "guaranteed", "non-fakeable", "AI-proof", "certified" without an assessor, or "employers trust BRIDGE".
 - **Auth is Supabase only** (PROJECT_BRIEF.md "Auth contract"): roles `learner`, `mentor`, `company`, read only from the token's `app_metadata.bridge_role`, never from `user_metadata`. Mentor and company roles are set by an admin, never self-selected. Companies and mentors see a learner's data only through a share the learner created. The anonymous single-session flow keeps working.
 - **No payments, admin panel or scraping** this week. Requirement sets, mentors and resources are edited as data files.
-- **One AI provider at runtime** through the existing `AI_PROVIDER` switch. No multi-provider router and no retries; keep the 30-second deadlines inside the 65-second proxy limit.
+- **One AI provider at runtime** through the existing `AI_PROVIDER` switch. No multi-provider router. At most one retry, only after a fast transient failure (connection error, 429, 500, 502, 503, 504) and only if 10 seconds of the same deadline remain; never after a timeout, refusal or bad output. Both attempts share the 30-second deadline, which stays inside the 65-second proxy limit.
 - **Model IDs only from the provider's current model list,** set through the existing `OPENAI_*_MODEL` / `GROQ_*_MODEL` variables.
 - **Contract first.** New or changed endpoints go into `PROJECT_BRIEF.md` before code.
 - **Don't refactor beyond what this file requires.**
