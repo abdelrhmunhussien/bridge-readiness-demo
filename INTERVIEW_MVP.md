@@ -195,7 +195,8 @@ Expected offline results on the bundled scenario: `weak` ≈ 1.7/4,
 4. Report: overall band, the quote that earned it, delivery observations, and
    one drill.
 5. Answer again or load the stronger sample → the band rises → the evidence line
-   is saved locally for the readiness card.
+   can be saved in this browser ("Save to this browser"). It does not change
+   Readiness; that needs the signed Demonstrated evidence on the roadmap.
 
 Face signals run on device and are **off by default** behind the "Face signals
 (beta)" checkbox. When enabled, MediaPipe FaceLandmarker samples 5 frames per

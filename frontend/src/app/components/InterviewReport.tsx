@@ -295,7 +295,7 @@ export default function InterviewReport({
           onClick={onSaveEvidence}
           className="inline-flex min-h-11 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {evidenceSaved ? "Evidence saved ✓" : "Save as readiness evidence"}
+          {evidenceSaved ? "Saved to this browser ✓" : "Save to this browser"}
         </button>
       </div>
       <p className="mt-3 text-[11px] leading-4 text-muted">
