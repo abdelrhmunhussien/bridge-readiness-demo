@@ -295,6 +295,32 @@ A skill with no checked track shows "Track coming" in the UI, never placeholder 
 
 ---
 
+## Adaptive plan and mentor reviews (locked)
+
+Code decides the learning order; the AI is not involved.
+
+### `POST /api/mentor-review` (role: `mentor`)
+
+Request `{ skill, subSkillId, artifactUrl, rubric: boolean[] }` (`artifactUrl` https; `rubric` has one answer per rubric line of that sub-skill, in order). Unknown track or sub-skill: 404. Wrong rubric length: 422.
+Response `{ passed: boolean, item: EvidenceItem | null }`. `passed` only when every rubric line is true. When passed, `item` is a signed EvidenceItem: `sourceType: "project_review"` (trust level `demonstrated`), `category: "project"`, `sourceRef: "track:<skill>/<subSkillId>"`, the artifact URL and rubric in `quote`, `userApproved: false` (the learner approves it like any other item).
+
+### Linking reviewed projects
+
+In `/api/analyze`, every approved, signed `project_review` item with `sourceRef` `track:<skill>/...` is linked by code to every applicable criterion whose `skills` include `<skill>`, with the item's quote. No AI call for these links; AI links for other evidence are unchanged.
+
+### `POST /api/plan`
+
+Request `{ criteria: [{ criterionId, skills: string[], bestTrustLevel: TrustLevel | null }], evidence: EvidenceItem[] }` (evidence signatures verified; 422 if any fail).
+Response `{ plans: [{ criterionId, skill, complete: boolean, steps: [{ subSkillId, status: "done" | "next" | "later" | "skipped", reason }] }] }`, one plan per criterion and checked track.
+
+Rules, in order:
+1. `done`: an approved `project_review` item exists for that sub-skill.
+2. `skipped`: the criterion's best evidence is already `verified` or `demonstrated` and the sub-skill is `beginner` (not done).
+3. `next`: the first remaining sub-skill in track order.
+4. `later`: everything after it. `complete` is true when no step is `next`.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:

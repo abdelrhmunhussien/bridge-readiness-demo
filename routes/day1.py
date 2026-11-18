@@ -22,6 +22,7 @@ from models.evidence import (
     LinkedInExtractionResponse, RolesResponse, RuleVersions, ScoreRequest, ScoreResponse,
 )
 from services.criterion_linking import explain, propose_links
+from services.plan import review_links
 from services.evidence_extraction import extract_cv_evidence, extract_linkedin_evidence
 from services.evidence_signing import SignatureError, SigningKeyError, ensure_signing_key, verify_evidence, verify_links
 from services.readiness_v1 import compute_views
@@ -253,6 +254,10 @@ async def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
         raise _ai_error(error, "Analysis") from None
     except Exception:
         raise HTTPException(500, "Analysis could not be completed.") from None
+    # Mentor-reviewed projects link by skill tag, without AI (PROJECT_BRIEF.md "Adaptive plan").
+    seen = {(link.criterionId, link.evidenceId) for link in links}
+    links = links + [link for link in review_links(requirement_set, request.evidence)
+                     if (link.criterionId, link.evidenceId) not in seen]
     today = current_date()
     views = compute_views(
         requirement_set=requirement_set, role_family=role.role_family, profile=request.profile,
