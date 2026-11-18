@@ -31,13 +31,13 @@ type DemoKind = "weak" | "strong" | "arabic";
 type Busy = "transcribe" | "analyze" | null;
 
 const cardClassName = () =>
-  "rounded-2xl border border-line bg-surface p-5 backdrop-blur";
+  "rounded-2xl border border-line bg-surface p-5";
 
 const primaryButton =
-  "rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const secondaryButton =
-  "rounded-xl border border-accent/30 px-5 py-3 text-sm font-semibold text-text transition hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-transparent px-5 py-2.5 text-sm font-semibold text-text transition hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const FACE_LABEL: Record<FaceState, string> = {
   off: "",
@@ -48,9 +48,9 @@ const FACE_LABEL: Record<FaceState, string> = {
 };
 
 function faceChipTone(state: FaceState): string {
-  if (state === "present") return "bg-good/15 text-good";
-  if (state === "absent") return "bg-warn/15 text-warn";
-  return "bg-ink text-muted";
+  if (state === "present") return "bg-good/20 text-good";
+  if (state === "absent") return "bg-warn/20 text-warn";
+  return "bg-black/70 text-muted";
 }
 
 export default function InterviewPage() {
@@ -407,18 +407,16 @@ export default function InterviewPage() {
   const canReview = Boolean(recorded) || typedMode;
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-ink text-text">
-      <div className="pointer-events-none absolute inset-0 " />
-
-      <div className="relative mx-auto w-full max-w-5xl px-6 py-10 md:px-10">
+    <main className="min-h-screen bg-ink text-text">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="text-sm font-semibold text-accent transition hover:text-text"
+            className="text-sm font-medium text-muted transition hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             ← BRIDGE
           </Link>
-          <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+          <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             Interview Gym · practice only
           </span>
         </header>
@@ -426,22 +424,22 @@ export default function InterviewPage() {
         <h1 className="mt-8 max-w-3xl text-3xl font-bold tracking-tight text-text md:text-4xl">
           One question. One answer. Evidence you can act on.
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-text">
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
           Practise the panel before it counts. No video is uploaded, no emotion
           or confidence is scored, and content is always reported separately from
           delivery.
         </p>
 
         {loadError ? (
-          <div className="mt-8 rounded-2xl border border-warn/50 bg-warn/30 p-5 text-sm text-warn">
+          <div className="mt-8 rounded-2xl border border-warn/40 bg-warn/10 p-5 text-sm text-warn">
             <p role="alert">{loadError}</p>
-            <p className="mt-2 text-xs text-warn/80">
+            <p className="mt-2 text-xs text-muted">
               Start the FastAPI backend on port 8000, then reload this page.
             </p>
           </div>
         ) : !scenario ? (
           <div className={`mt-8 ${cardClassName()}`}>
-            <p className="text-sm text-text">Loading the interview room…</p>
+            <p className="text-sm text-muted">Loading the interview room…</p>
           </div>
         ) : report ? (
           <InterviewReport
@@ -476,10 +474,10 @@ export default function InterviewPage() {
                     type="button"
                     aria-pressed={language === "en"}
                     onClick={() => setLanguage("en")}
-                    className={`px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
                       language === "en"
                         ? "bg-accent text-accent-ink"
-                        : "bg-surface text-text hover:bg-accent/10"
+                        : "bg-surface text-muted hover:bg-raised hover:text-text"
                     }`}
                   >
                     English
@@ -488,10 +486,10 @@ export default function InterviewPage() {
                     type="button"
                     aria-pressed={language === "ar"}
                     onClick={() => setLanguage("ar")}
-                    className={`px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
                       language === "ar"
                         ? "bg-accent text-accent-ink"
-                        : "bg-surface text-text hover:bg-accent/10"
+                        : "bg-surface text-muted hover:bg-raised hover:text-text"
                     }`}
                   >
                     العربية
@@ -520,7 +518,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => goToQuestion(questionIndex - 1)}
                   disabled={questionIndex === 0 || recording || busy !== null}
-                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-text transition hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Previous
                 </button>
@@ -532,7 +530,7 @@ export default function InterviewPage() {
                     recording ||
                     busy !== null
                   }
-                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-text transition hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Next
                 </button>
@@ -542,7 +540,7 @@ export default function InterviewPage() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-warn/50 bg-warn/30 p-3 text-sm text-warn"
+                className="mt-4 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn"
               >
                 {error}
               </p>
@@ -550,14 +548,14 @@ export default function InterviewPage() {
             {notice && (
               <p
                 role="status"
-                className="mt-4 rounded-xl border border-line bg-accent/5 p-3 text-sm text-text"
+                className="mt-4 rounded-xl border border-accent/30 bg-accent/10 p-3 text-sm text-text"
               >
                 {notice}
               </p>
             )}
 
             <section className="mt-5 grid gap-5 md:grid-cols-2">
-              <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-ink">
+              <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-black">
                 <video
                   ref={videoRef}
                   muted
@@ -572,11 +570,11 @@ export default function InterviewPage() {
                 )}
                 {cameraOn && (
                   <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                    <div className="h-[78%] w-[46%] rounded-[50%] border border-dashed border-accent/40" />
+                    <div className="h-[78%] w-[46%] rounded-[50%] border border-dashed border-accent/50" />
                   </div>
                 )}
                 {recording && (
-                  <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-text">
+                  <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">
                     <span className="h-2 w-2 animate-pulse rounded-full bg-warn" />
                     {Math.floor(elapsedMs / 1000)}s / {perAnswerS}s
                   </div>
@@ -624,7 +622,7 @@ export default function InterviewPage() {
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-text">
+                    <p className="text-sm text-muted">
                       Answer in your own words. Aim for 45–90 seconds; the panel
                       cares about specifics, not speed.
                     </p>
@@ -653,14 +651,14 @@ export default function InterviewPage() {
                     </div>
                     <label
                       htmlFor="face-toggle"
-                      className="mt-4 flex items-center gap-2 text-xs font-semibold text-text"
+                      className="mt-4 flex cursor-pointer items-center gap-2 text-xs font-semibold text-text"
                     >
                       <input
                         id="face-toggle"
                         type="checkbox"
                         checked={faceEnabled}
                         onChange={() => void toggleFace()}
-                        className="h-4 w-4 accent-accent"
+                        className="h-4 w-4 accent-[var(--color-accent)]"
                       />
                       Face signals (beta)
                     </label>
@@ -690,7 +688,7 @@ export default function InterviewPage() {
                       rows={6}
                       dir={language === "ar" ? "rtl" : "ltr"}
                       placeholder="Type what you said. Fix any transcription errors before scoring."
-                      className="mt-2 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-6 text-text outline-none ring-accent placeholder:text-muted focus:ring-2"
+                      className="mt-2 w-full rounded-xl border border-line bg-raised px-3 py-2 text-sm leading-6 text-text outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
                     />
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
@@ -721,7 +719,7 @@ export default function InterviewPage() {
             </section>
 
             <details className="mt-5 rounded-2xl border border-line bg-surface p-4">
-              <summary className="cursor-pointer text-xs font-semibold text-accent">
+              <summary className="cursor-pointer text-xs font-semibold text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 Stage fallback: load a labelled sample answer
               </summary>
               <p className="mt-2 text-[11px] leading-4 text-muted">
@@ -734,7 +732,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => void loadDemo("weak")}
                   disabled={busy !== null}
-                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-text transition hover:bg-accent/10 disabled:opacity-50"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Weak sample
                 </button>
@@ -742,7 +740,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => void loadDemo("strong")}
                   disabled={busy !== null}
-                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-text transition hover:bg-accent/10 disabled:opacity-50"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Strong sample
                 </button>
@@ -750,7 +748,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => void loadDemo("arabic")}
                   disabled={busy !== null}
-                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-text transition hover:bg-accent/10 disabled:opacity-50"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Arabic sample
                 </button>

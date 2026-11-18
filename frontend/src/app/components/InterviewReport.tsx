@@ -35,14 +35,14 @@ const RELIABILITY_COPY = {
 } as const;
 
 function cardClassName(): string {
-  return "rounded-2xl border border-line bg-surface p-5 backdrop-blur";
+  return "rounded-2xl border border-line bg-surface p-5";
 }
 
 function bandTone(band: number): string {
   if (band >= 3.5) return "border-good/40 bg-good/10 text-good";
-  if (band >= 2.5) return "border-accent/45 bg-accent/10 text-accent";
+  if (band >= 2.5) return "border-accent/40 bg-accent/10 text-accent";
   if (band >= 1.5) return "border-warn/40 bg-warn/10 text-warn";
-  return "border-warn/40 bg-warn/10 text-warn";
+  return "border-line bg-raised text-muted";
 }
 
 function overallLabel(band: number): string {
@@ -139,14 +139,14 @@ export default function InterviewReport({
 
       <p
         dir={arabic ? "rtl" : "ltr"}
-        className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm text-text"
+        className="mt-4 rounded-xl border border-line bg-raised p-4 text-sm text-text"
       >
         <span className="text-muted">Question: </span>
         {report.questionText}
       </p>
 
       <div className="mt-5 grid gap-5 md:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-surface p-6 text-center">
+        <div className="rounded-2xl border border-line bg-raised p-6 text-center">
           <div className="text-xs text-muted">Content band</div>
           <div className="mt-2 flex items-end justify-center gap-1">
             <span className="text-6xl font-bold leading-none text-text">
@@ -161,7 +161,7 @@ export default function InterviewReport({
           </div>
           <p
             dir={arabic ? "rtl" : "ltr"}
-            className="mt-4 text-xs leading-5 text-text"
+            className="mt-4 text-xs leading-5 text-muted"
           >
             {report.readinessEvidence}
           </p>
@@ -171,14 +171,14 @@ export default function InterviewReport({
           </p>
         </div>
 
-        <div className="md:col-span-2 space-y-4">
+        <div className="space-y-4 md:col-span-2">
           <div className={cardClassName()}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-semibold text-text">
                 Competencies
               </div>
               <span
-                className="rounded-full border border-line px-2.5 py-1 text-[11px] text-accent"
+                className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-[11px] font-medium text-accent"
                 title={judge.detail}
               >
                 {judge.label}
@@ -192,7 +192,7 @@ export default function InterviewReport({
               {report.competencies.map((competency) => (
                 <li
                   key={competency.id}
-                  className="rounded-xl border border-line bg-surface p-4"
+                  className="rounded-xl border border-line bg-raised p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-sm font-semibold text-text">
@@ -239,7 +239,7 @@ export default function InterviewReport({
               {metrics.map((metric) => (
                 <div
                   key={metric.label}
-                  className="rounded-xl border border-line bg-surface p-3"
+                  className="rounded-xl border border-line bg-raised p-3"
                   title={metric.hint}
                 >
                   <dt className="text-[11px] text-muted">{metric.label}</dt>
@@ -258,12 +258,12 @@ export default function InterviewReport({
 
           <div className={cardClassName()}>
             <div className="text-sm font-semibold text-text">Next drill</div>
-            <p className="mt-1 text-xs text-accent">
+            <p className="mt-1 text-xs font-medium text-accent">
               {arabic ? report.nextDrill.labelAr : report.nextDrill.labelEn}
             </p>
             <p
               dir={arabic ? "rtl" : "ltr"}
-              className="mt-2 text-sm leading-6 text-text"
+              className="mt-2 text-sm leading-6 text-muted"
             >
               {arabic
                 ? report.nextDrill.instructionAr
@@ -277,7 +277,7 @@ export default function InterviewReport({
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Answer this again
         </button>
@@ -285,7 +285,7 @@ export default function InterviewReport({
           <button
             type="button"
             onClick={onNextQuestion}
-            className="rounded-xl border border-accent/30 px-5 py-3 text-sm font-semibold text-text transition hover:bg-accent/10"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-5 py-2.5 text-sm font-semibold text-text transition hover:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Next question
           </button>
@@ -293,7 +293,7 @@ export default function InterviewReport({
         <button
           type="button"
           onClick={onSaveEvidence}
-          className="rounded-xl border border-line px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent/10"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {evidenceSaved ? "Evidence saved ✓" : "Save as readiness evidence"}
         </button>
