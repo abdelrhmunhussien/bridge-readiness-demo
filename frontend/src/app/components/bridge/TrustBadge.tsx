@@ -43,7 +43,7 @@ export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel |
           />
         ))}
       </span>
-      <span className="sr-only">Level {meta.rung} of 4</span>
+      <span className="sr-only"><T>{`Level ${meta.rung} of 4`}</T></span>
     </span>
   );
 }

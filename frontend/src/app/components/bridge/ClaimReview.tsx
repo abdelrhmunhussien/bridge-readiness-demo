@@ -9,6 +9,7 @@ import { ROLE_FAMILIES, ROLE_FAMILY_LABELS } from "../../../lib/contract";
 import { ProgressBar } from "./SourceConnector";
 import TrustBadge from "./TrustBadge";
 import { cx } from "./system";
+import T from "../brand/T";
 
 const CATEGORY_LABELS: Record<EvidenceItem["category"], string> = {
   skill: "Skill",
@@ -36,7 +37,7 @@ function ApproveSwitch({ checked, onChange, label }: { checked: boolean; onChang
       <span className={cx("flex h-4 w-4 items-center justify-center rounded border", checked ? "border-accent bg-accent text-accent-ink" : "border-line")}>
         {checked && <Check aria-hidden className="h-3 w-3" strokeWidth={3} />}
       </span>
-      {checked ? "Approved" : "Approve"}
+      {checked ? <T>Approved</T> : <T>Approve</T>}
     </button>
   );
 }
@@ -61,10 +62,10 @@ function ClaimRow({
           <p dir="auto" className="break-words text-[15px] leading-snug text-text">{item.claim}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <TrustBadge level={item.trustLevel} size="xs" />
-            <span className="text-[11px] text-muted">{CATEGORY_LABELS[item.category]}</span>
+            <span className="text-[11px] text-muted"><T>{CATEGORY_LABELS[item.category]}</T></span>
             {backedBy && backedBy.length > 0 && (
               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent">
-                <Link2 aria-hidden className="h-3 w-3" /> Backed up by your LinkedIn PDF
+                <Link2 aria-hidden className="h-3 w-3" /> <T>Backed up by your LinkedIn PDF</T>
               </span>
             )}
             <button
@@ -74,14 +75,14 @@ function ClaimRow({
               aria-controls={quoteId}
               className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              {open ? "Hide quote" : "Show quote"}
+              {open ? <T>Hide quote</T> : <T>Show quote</T>}
               <ChevronDown aria-hidden className={cx("h-3 w-3 transition-transform", open && "rotate-180")} />
             </button>
           </div>
           {supports !== undefined && (
             <p className="mt-2 text-xs text-muted">
               {supports && supports.length > 0 ? (
-                <>Backs up: <span dir="auto" className="break-words text-text">{supports.map((s) => s.claim).join(" · ")}</span></>
+                <><T>Backs up:</T> <span dir="auto" className="break-words text-text">{supports.map((s) => s.claim).join(" · ")}</span></>
               ) : (
                 "Not in your CV yet: add it to your CV. It won't count until it backs up a CV claim."
               )}
@@ -116,8 +117,8 @@ function ProfileDraft({ profile }: { profile: CandidateProfile }) {
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
       {rows.map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-[11px] text-muted">{label}</dt>
-          <dd dir="auto" className={cx("mt-0.5 break-words text-sm leading-snug", value ? "text-text" : "text-muted")}>{value ?? "Not found"}</dd>
+          <dt className="text-[11px] text-muted"><T>{label}</T></dt>
+          <dd dir="auto" className={cx("mt-0.5 break-words text-sm leading-snug", value ? "text-text" : "text-muted")}>{value ?? <T>Not found</T>}</dd>
         </div>
       ))}
     </dl>
@@ -180,16 +181,16 @@ export default function ClaimReview({
   return (
     <div className="space-y-8">
       <section aria-labelledby="profile-heading" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-        <h3 id="profile-heading" className="text-sm font-semibold text-text">Profile details found in your CV</h3>
+        <h3 id="profile-heading" className="text-sm font-semibold text-text"><T>Profile details found in your CV</T></h3>
         <div className="mt-3"><ProfileDraft profile={profile} /></div>
       </section>
 
       <section aria-labelledby="claims-heading">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 id="claims-heading" className="text-lg font-semibold text-text">Claims from your CV</h3>
+            <h3 id="claims-heading" className="text-lg font-semibold text-text"><T>Claims from your CV</T></h3>
             <p className="mt-1 text-sm text-muted">
-              Approve the ones that are accurate. Only approved claims count toward any view.
+              <T>Approve the ones that are accurate. Only approved claims count toward any view.</T>
             </p>
           </div>
           <button
@@ -198,7 +199,7 @@ export default function ClaimReview({
             disabled={allApproved}
             className="min-h-11 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-text hover:border-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
           >
-            Approve all
+            <T>Approve all</T>
           </button>
         </div>
 
@@ -213,7 +214,7 @@ export default function ClaimReview({
 
         {cvItems.length === 0 ? (
           <p className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm text-muted">
-            No claims could be extracted from this CV. Try another file or paste the text instead.
+            <T>No claims could be extracted from this CV. Try another file or paste the text instead.</T>
           </p>
         ) : (
           <ul className="mt-4 space-y-2.5">
@@ -228,10 +229,10 @@ export default function ClaimReview({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h3 id="linkedin-heading" className="text-base font-semibold text-text">
-              Back up your claims <span className="font-normal text-muted">(optional)</span>
+              <T>Back up your claims</T> <span className="font-normal text-muted"><T>(optional)</T></span>
             </h3>
             <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted">
-              Add your LinkedIn profile saved as PDF. Items that back up a CV claim count as Supported evidence.
+              <T>Add your LinkedIn profile saved as PDF. Items that back up a CV claim count as Supported evidence.</T>
             </p>
           </div>
           <div className="shrink-0">
@@ -257,11 +258,11 @@ export default function ClaimReview({
                 linkedInBusy && "pointer-events-none opacity-60",
               )}
             >
-              <FileUp aria-hidden className="h-4 w-4 text-accent" /> Add LinkedIn PDF
+              <FileUp aria-hidden className="h-4 w-4 text-accent" /> <T>Add LinkedIn PDF</T>
             </label>
           </div>
         </div>
-        <p id={linkedHintId} className="sr-only">PDF only. Up to 5 MB.</p>
+        <p id={linkedHintId} className="sr-only"><T>PDF only. Up to 5 MB.</T></p>
         {linkedInBusy && linkedInProgress && (
           <div className="mt-4"><ProgressBar progress={linkedInProgress} processingLabel="Reading your LinkedIn PDF and matching claims…" /></div>
         )}
@@ -283,8 +284,8 @@ export default function ClaimReview({
       </section>
 
       <section aria-labelledby="target-heading">
-        <h3 id="target-heading" className="text-lg font-semibold text-text">Where do you want to go?</h3>
-        <p className="mt-1 text-sm text-muted">Choose a target role family. Fit shows whether a role moves you toward it.</p>
+        <h3 id="target-heading" className="text-lg font-semibold text-text"><T>Where do you want to go?</T></h3>
+        <p className="mt-1 text-sm text-muted"><T>Choose a target role family. Fit shows whether a role moves you toward it.</T></p>
         <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Target role family" aria-orientation="horizontal">
           {targetChoices.map((family, index) => {
             const on = targetRoleFamily === family;
@@ -303,7 +304,7 @@ export default function ClaimReview({
                   on ? "border-accent bg-accent/15 font-medium text-text" : "border-line bg-surface text-muted hover:border-muted",
                 )}
               >
-                {family ? ROLE_FAMILY_LABELS[family] : "Not sure yet"}
+                <T>{family ? ROLE_FAMILY_LABELS[family] : "Not sure yet"}</T>
               </button>
             );
           })}

@@ -50,7 +50,7 @@ export default function CriterionRow({
           <div className="mt-1.5 flex items-center justify-between gap-3">
             <Importance weight={criterion.weight} maxWeight={maxWeight} />
             <span className="inline-flex items-center gap-1 text-xs text-muted">
-              {hasDetail ? (open ? "Hide evidence" : "Show evidence") : "No linked evidence"}
+              {hasDetail ? (open ? <T>Hide evidence</T> : <T>Show evidence</T>) : <T>No linked evidence</T>}
               {hasDetail && <ChevronDown aria-hidden className={cx("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />}
             </span>
           </div>
@@ -78,7 +78,7 @@ export default function CriterionRow({
               )}
             </div>
           ) : (
-            <p className="text-sm text-muted">No approved evidence is linked to this criterion yet.</p>
+            <p className="text-sm text-muted"><T>No approved evidence is linked to this criterion yet.</T></p>
           )}
       </div>
     </li>

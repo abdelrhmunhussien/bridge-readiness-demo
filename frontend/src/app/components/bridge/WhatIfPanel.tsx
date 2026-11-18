@@ -28,7 +28,7 @@ function levelsAbove(current: TrustLevel | null): TrustLevel[] {
 }
 
 function Delta({ value }: { value: number }) {
-  if (value === 0) return <span className="text-xs text-muted">No change</span>;
+  if (value === 0) return <span className="text-xs text-muted"><T>No change</T></span>;
   const up = value > 0;
   return (
     <span className={cx("rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums", up ? "bg-good/15 text-good" : "bg-warn/15 text-warn")}>
@@ -43,7 +43,7 @@ function ScenarioStat({ label, value, baseline, active }: { label: string; value
       <p className="text-xs text-muted">{label}</p>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-3xl font-semibold tabular-nums text-text" aria-label={`${label} ${value}`}>{value}</span>
-        {active ? <Delta value={value - baseline} /> : <span className="text-xs text-muted">now</span>}
+        {active ? <Delta value={value - baseline} /> : <span className="text-xs text-muted"><T>now</T></span>}
       </div>
     </div>
   );
@@ -141,7 +141,7 @@ export default function WhatIfPanel({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="whatif-heading" className="flex items-center gap-2 text-base font-semibold text-text">
-              <FlaskConical aria-hidden className="h-4 w-4 text-accent" /> What if you added evidence?
+              <FlaskConical aria-hidden className="h-4 w-4 text-accent" /> <T>What if you added evidence?</T>
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted">
               Recalculated by BRIDGE&apos;s scoring rules, with no AI. A scenario only: it adds no evidence.
@@ -153,7 +153,7 @@ export default function WhatIfPanel({
             disabled={!active}
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-muted hover:border-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Reset
+            <RotateCcw aria-hidden className="h-3.5 w-3.5" /> <T>Reset</T>
           </button>
         </div>
         <div className="mt-4 flex gap-3">
@@ -161,14 +161,14 @@ export default function WhatIfPanel({
           <ScenarioStat label="Readiness" value={active ? scenario.readiness : serverBaseline.readiness} baseline={serverBaseline.readiness} active={active} />
         </div>
         <p className="mt-2 flex min-h-5 items-center gap-1.5 text-xs leading-5 text-muted" role="status">
-          {pending && <><LoaderCircle aria-hidden className={cx("h-3.5 w-3.5", !reduceMotion && "animate-spin")} /> Recalculating…</>}
+          {pending && <><LoaderCircle aria-hidden className={cx("h-3.5 w-3.5", !reduceMotion && "animate-spin")} /> <T>Recalculating…</T></>}
           {!pending && error && <span dir="auto" role="alert" className="break-words text-warn">{error}</span>}
           {!pending && !error && !active && candidates.length > 0 && "Pick a level below to see the change."}
         </p>
       </div>
 
       {candidates.length === 0 ? (
-        <p className="p-5 text-sm text-muted">No criteria are available for a what-if scenario.</p>
+        <p className="p-5 text-sm text-muted"><T>No criteria are available for a what-if scenario.</T></p>
       ) : (
         <ul className="divide-y divide-line">
           {candidates.map((criterion) => {
@@ -184,7 +184,7 @@ export default function WhatIfPanel({
                   <p dir="auto" className="min-w-0 break-words text-sm font-medium text-text">{criterion.label}</p>
                   <TrustBadge level={criterion.bestTrustLevel} size="xs" />
                 </div>
-                <p className="mt-2.5 text-xs text-muted">If I add evidence at level</p>
+                <p className="mt-2.5 text-xs text-muted"><T>If I add evidence at level</T></p>
                 <div className="mt-1.5 grid grid-cols-3 gap-1.5" role="group" aria-label={`Assumed evidence level for ${criterion.label}`}>
                   {WHAT_IF_LEVELS.map((level) => {
                     const meta = TRUST_META[level];

@@ -6,6 +6,7 @@ import { useId, useRef, useState, type DragEvent, type KeyboardEvent } from "rea
 import { checkCvText, checkUploadFile, type UploadInput, type UploadProgress } from "../../../lib/bridgeClient";
 import { CV_TEXT_MAX_CHARS } from "../../../lib/contract";
 import { cx } from "./system";
+import T from "../brand/T";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -21,7 +22,7 @@ export function ProgressBar({ progress, processingLabel }: { progress: UploadPro
       <div className="flex items-center justify-between text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin text-accent" />
-          {uploading ? "Uploading…" : processingLabel}
+          {uploading ? <T>Uploading…</T> : processingLabel}
         </span>
         {uploading && <span className="tabular-nums text-muted">{percent}%</span>}
       </div>
@@ -133,7 +134,7 @@ export default function SourceConnector({
           onKeyDown={onTabKeyDown}
           disabled={busy}
         >
-          <FileUp aria-hidden className="h-4 w-4" /> Upload a file
+          <FileUp aria-hidden className="h-4 w-4" /> <T>Upload a file</T>
         </button>
         <button
           ref={textTabRef}
@@ -148,7 +149,7 @@ export default function SourceConnector({
           onKeyDown={onTabKeyDown}
           disabled={busy}
         >
-          <ClipboardPaste aria-hidden className="h-4 w-4" /> Paste text
+          <ClipboardPaste aria-hidden className="h-4 w-4" /> <T>Paste text</T>
         </button>
       </div>
 
@@ -178,8 +179,8 @@ export default function SourceConnector({
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-raised ring-1 ring-line">
               <FileUp aria-hidden className="h-5 w-5 text-accent" />
             </span>
-            <span className="mt-3 text-sm font-medium text-text">Drop your CV here, or browse</span>
-            <span id={fileHintId} className="mt-1 text-xs text-muted">PDF, DOCX or TXT · up to 5 MB · Arabic or English</span>
+            <span className="mt-3 text-sm font-medium text-text"><T>Drop your CV here, or browse</T></span>
+            <span id={fileHintId} className="mt-1 text-xs text-muted"><T>PDF, DOCX or TXT · up to 5 MB · Arabic or English</T></span>
           </label>
           {file && (
             <div className="mt-3 flex items-center gap-3 rounded-xl border border-line bg-raised px-3.5 py-2.5">
@@ -200,7 +201,7 @@ export default function SourceConnector({
           )}
       </div>
       <div id={textPanelId} role="tabpanel" aria-labelledby={textTabId} hidden={mode !== "text"}>
-          <label htmlFor={textId} className="mb-2 block text-sm font-medium text-text">CV text</label>
+          <label htmlFor={textId} className="mb-2 block text-sm font-medium text-text"><T>CV text</T></label>
           <textarea
             id={textId}
             dir="auto"
@@ -229,7 +230,7 @@ export default function SourceConnector({
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-muted">
-          Your CV is read in memory and not stored. Nothing counts until you approve it.
+          <T>Your CV is read in memory and not stored. Nothing counts until you approve it.</T>
         </p>
         <button
           type="button"
@@ -237,7 +238,7 @@ export default function SourceConnector({
           disabled={busy}
           className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-70"
         >
-          {busy ? <><LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> Extracting…</> : "Extract my claims"}
+          {busy ? <><LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> <T>Extracting…</T></> : <T>Extract my claims</T>}
         </button>
       </div>
     </div>

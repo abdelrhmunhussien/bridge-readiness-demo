@@ -341,7 +341,7 @@ export default function Home() {
                     </button>
                     <div className="flex items-center gap-3">
                       <span className="hidden text-xs text-muted sm:inline">
-                        {approved.length === 0 ? "Approve at least one claim" : target === undefined ? "Choose a target, or “Not sure yet”" : `${approved.length} approved`}
+                        {approved.length === 0 ? <T>Approve at least one claim</T> : target === undefined ? <T>Choose a target, or “Not sure yet”</T> : `${approved.length} approved`}
                       </span>
                       <button
                         type="button"
@@ -354,7 +354,7 @@ export default function Home() {
                     </div>
                   </div>
                   <p className="mt-2 text-xs text-muted sm:hidden">
-                    {approved.length === 0 ? "Approve at least one claim to continue." : target === undefined ? "Choose a target role family, or “Not sure yet”." : `${approved.length} approved.`}
+                    {approved.length === 0 ? <T>Approve at least one claim to continue.</T> : target === undefined ? <T>Choose a target role family, or “Not sure yet”.</T> : `${approved.length} approved.`}
                   </p>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import T from "../brand/T";
 /** Readiness score is passed through from the API; only the arc is normalized visually. */
 export default function ReadinessRing({ score, size = 168, label = "Readiness" }: { score: number; size?: number; label?: string }) {
   const stroke = 10;
@@ -25,7 +26,7 @@ export default function ReadinessRing({ score, size = 168, label = "Readiness" }
       <div aria-hidden className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{label}</span>
         <span className="text-5xl font-semibold tabular-nums tracking-tight text-text">{score}</span>
-        <span className="mt-0.5 text-xs text-muted">out of 100</span>
+        <span className="mt-0.5 text-xs text-muted"><T>out of 100</T></span>
       </div>
     </div>
   );

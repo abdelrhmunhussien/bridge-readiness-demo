@@ -1,15 +1,18 @@
 import { Check } from "lucide-react";
 
 import { cx } from "./system";
+import { useLang } from "../brand/i18n";
+import T from "../brand/T";
 
 export const STEPS = ["Your CV", "Review evidence", "Choose a role", "Report"] as const;
 
 /** Four-step progress. Completed steps can be revisited. */
 export default function Stepper({ current, onGo }: { current: number; onGo: (index: number) => void }) {
+  const lang = useLang();
   return (
     <nav aria-label="Progress">
       <p className="text-xs text-muted sm:hidden">
-        Step {current + 1} of {STEPS.length} · <span className="text-text">{STEPS[current]}</span>
+        {lang === "ar" ? `الخطوة ${current + 1} من ${STEPS.length}` : `Step ${current + 1} of ${STEPS.length}`} · <span className="text-text"><T>{STEPS[current]}</T></span>
       </p>
       <div className="mt-2 flex gap-1.5 sm:hidden" aria-hidden>
         {STEPS.map((step, i) => (

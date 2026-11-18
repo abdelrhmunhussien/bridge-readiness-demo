@@ -14,12 +14,13 @@ import ReadinessRing from "./ReadinessRing";
 import TopGapCard from "./TopGapCard";
 import WhatIfPanel from "./WhatIfPanel";
 import { formatDate, READINESS_DISCLAIMER } from "./system";
+import T from "../brand/T";
 
 function ViewCard({ title, question, children }: { title: string; question: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col rounded-2xl border border-line bg-surface p-5">
-      <h3 className="text-sm font-semibold text-text">{title}</h3>
-      <p className="mt-0.5 text-xs text-muted">{question}</p>
+      <h3 className="text-sm font-semibold text-text"><T>{title}</T></h3>
+      <p className="mt-0.5 text-xs text-muted"><T>{question}</T></p>
       <div className="mt-5 flex-1">{children}</div>
     </section>
   );
@@ -70,13 +71,13 @@ export default function ReportView({
             <h2 dir="auto" className="break-words text-2xl font-semibold leading-tight text-text sm:text-3xl">{role.title}</h2>
             <p dir="auto" className="mt-1 break-words text-base text-muted">{role.company}</p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
-              <li className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="h-3.5 w-3.5" />{role.type === "internship" ? "Internship" : "Entry-level job"} · {ROLE_FAMILY_LABELS[role.roleFamily]}</li>
+              <li className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="h-3.5 w-3.5" />{role.type === "internship" ? <T>Internship</T> : <T>Entry-level job</T>} · <T>{ROLE_FAMILY_LABELS[role.roleFamily]}</T></li>
               <li dir="auto" className="inline-flex min-w-0 items-center gap-1.5 break-words"><MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />{role.location}</li>
               <li className="inline-flex items-center gap-1.5"><CalendarClock aria-hidden className="h-3.5 w-3.5" />{deadline ? `Deadline ${deadline}` : "Deadline not published"}</li>
             </ul>
           </div>
           <div className="flex shrink-0 flex-col gap-2 lg:items-end">
-            <p className="text-xs text-muted">Opportunity confidence</p>
+            <p className="text-xs text-muted"><T>Opportunity confidence</T></p>
             <ConfidenceLabel confidence={views.confidence} />
           </div>
         </div>
@@ -107,16 +108,16 @@ export default function ReportView({
       {report.explanation && (
         <section className="rounded-2xl border border-line bg-surface p-5">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-text">
-            <MessageSquareText aria-hidden className="h-4 w-4 text-muted" /> In plain words
+            <MessageSquareText aria-hidden className="h-4 w-4 text-muted" /> <T>In plain words</T>
           </h3>
             <p dir="auto" className="mt-2 max-w-3xl break-words text-sm leading-relaxed text-muted">{report.explanation}</p>
-          <p className="mt-2 text-[11px] text-muted">Written by AI from the computed results. The numbers come from code.</p>
+          <p className="mt-2 text-[11px] text-muted"><T>Written by AI from the computed results. The numbers come from code.</T></p>
         </section>
       )}
 
       <section aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading" className="text-xl font-semibold text-text">The evidence behind your readiness</h2>
-        <p className="mt-1 text-sm text-muted">Each selection criterion, its best evidence and where that evidence came from.</p>
+        <h2 id="evidence-heading" className="text-xl font-semibold text-text"><T>The evidence behind your readiness</T></h2>
+        <p className="mt-1 text-sm text-muted"><T>Each selection criterion, its best evidence and where that evidence came from.</T></p>
         <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-4">
             <TopGapCard gap={views.topGap} maxWeight={maxWeight} onTryWhatIf={tryTopGap} />
@@ -134,7 +135,7 @@ export default function ReportView({
               </ul>
             ) : (
               <div className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted">
-                No selection criteria were returned for this report.
+                <T>No selection criteria were returned for this report.</T>
               </div>
             )}
           </div>
@@ -154,17 +155,16 @@ export default function ReportView({
 
       <section aria-labelledby="practise-heading" className="rounded-2xl border border-accent/30 bg-accent/[0.05] p-5 sm:p-6">
         <h3 id="practise-heading" className="flex items-center gap-2 text-sm font-semibold text-text">
-          <MessageSquareText aria-hidden className="h-4 w-4" /> Practise the interview
+          <MessageSquareText aria-hidden className="h-4 w-4" /> <T>Practise the interview</T>
         </h3>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          Answer one first-round question for a tech internship, out loud or typed. You get a content band with the
-          exact quote behind it, plus measured delivery. Practice feedback, not a hiring prediction.
+          <T>Answer one first-round question for a tech internship, out loud or typed. You get a content band with the exact quote behind it, plus measured delivery. Practice feedback, not a hiring prediction.</T>
         </p>
         <Link
           href="/interview"
           className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          Start interview practice
+          <T>Start interview practice</T>
         </Link>
       </section>
     </div>
