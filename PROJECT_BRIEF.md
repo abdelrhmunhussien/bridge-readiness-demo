@@ -246,6 +246,17 @@ The Day 1 endpoints stay open (anonymous single-session flow still works). Endpo
 
 ---
 
+## Interview practice contract (locked)
+
+The full contract is in [INTERVIEW_MVP.md](INTERVIEW_MVP.md): `GET /api/interview/scenarios`, `GET /api/interview/scenarios/{id}`, `GET /api/interview/demo/{weak|strong|arabic}`, `POST /api/interview/transcribe`, `POST /api/interview/analyze`. Open endpoints (no sign-in), nothing stored. Rules on top of that file:
+
+- One scenario for the sprint segment: `tech_intern_panel` (no company named).
+- Face data is presence only (`facePresentRatio`, `offCameraRatio`); expression fields are rejected with 422.
+- Transcription and judging stay inside the 30-second deadline and the 65-second proxy limit; recordings are capped at 25 MB.
+- Roadmap (not built): a reviewed answer becomes a `demonstrated` EvidenceItem (AGENTS.md section 11, item 8).
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:

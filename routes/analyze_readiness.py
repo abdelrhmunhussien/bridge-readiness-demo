@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from routes.auth import router as auth_router
 from routes.day1 import router as day1_router
+from routes.interview import router as interview_router
 from models.schemas import (
     ActionPlanItem, AnalyzeReadinessRequest, AnalyzeReadinessResponse,
     Opportunity, ReadinessReport, StudentProfile,
@@ -178,6 +179,7 @@ app = FastAPI(title="BRIDGE Readiness API", debug=False)
 app.include_router(router)
 app.include_router(day1_router)  # Day 1 contract endpoints (routes/day1.py)
 app.include_router(auth_router)  # Auth contract: GET /api/me (routes/auth.py)
+app.include_router(interview_router)  # Interview Gym (INTERVIEW_MVP.md)
 
 
 @app.exception_handler(RequestValidationError)

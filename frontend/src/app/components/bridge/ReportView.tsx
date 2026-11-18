@@ -2,6 +2,7 @@
 
 import { Briefcase, CalendarClock, Info, MapPin, MessageSquareText } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 
 import type { AnalyzeResponse, CandidateProfile, EvidenceItem } from "../../../lib/contract";
 import { ROLE_FAMILY_LABELS } from "../../../lib/contract";
@@ -149,6 +150,22 @@ export default function ReportView({
             />
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="practise-heading" className="rounded-2xl border border-accent/30 bg-accent/[0.05] p-5 sm:p-6">
+        <h3 id="practise-heading" className="flex items-center gap-2 text-sm font-semibold text-text">
+          <MessageSquareText aria-hidden className="h-4 w-4" /> Practise the interview
+        </h3>
+        <p className="mt-1 max-w-2xl text-sm text-muted">
+          Answer one first-round question for a tech internship, out loud or typed. You get a content band with the
+          exact quote behind it, plus measured delivery. Practice feedback, not a hiring prediction.
+        </p>
+        <Link
+          href="/interview"
+          className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          Start interview practice
+        </Link>
       </section>
     </div>
   );

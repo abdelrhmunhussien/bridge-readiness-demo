@@ -1,0 +1,143 @@
+{
+  "id": "tech_intern_panel",
+  "titleEn": "Tech internship — first-round interview",
+  "titleAr": "تدريب تقني — مقابلة الجولة الأولى",
+  "language": "mixed",
+  "persona": {
+    "role": "Engineering interviewer for an entry-level tech internship in Egypt",
+    "tone": "Friendly but probing; asks for specifics when an answer is vague",
+    "patience": "medium"
+  },
+  "targetRole": "Software, data or IT intern / entry-level engineer",
+  "seniority": "entry",
+  "pressure": "neutral",
+  "competencies": [
+    {
+      "id": "motivation_fit",
+      "labelEn": "Motivation and role fit",
+      "labelAr": "الدافع والتوافق مع الدور",
+      "weight": 0.15,
+      "bands": {
+        "1": "Generic enthusiasm. No link between the candidate's own experience and this kind of role.",
+        "2": "Names the role or field, but the reason could apply to any job.",
+        "3": "Specific link between something the candidate built or studied, this role, and what they want to learn next.",
+        "4": "Specific link plus a realistic view of what the role involves and what the candidate will contribute to the team."
+      },
+      "requiredEvidence": ["because", "goal", "learn", "contribute", "built", "team"],
+      "requiredEvidenceAr": ["هدفي", "لأنني", "أتعلم", "أضيف", "بنيت", "الفريق"],
+      "drillEn": "Answer in one sentence: 'I want this role because I built X, and here I want to learn Y.' Then say it out loud twice without notes.",
+      "drillAr": "أجب في جملة واحدة: «أريد هذا الدور لأنني بنيت كذا، وهنا أريد أن أتعلم كذا». ثم قلها بصوت عالٍ مرتين بدون ورق."
+    },
+    {
+      "id": "evidence_specificity",
+      "labelEn": "Evidence and specificity",
+      "labelAr": "الأدلة والتحديد",
+      "weight": 0.3,
+      "bands": {
+        "1": "Claims only: 'I worked on a project.' No action, no result, no scale.",
+        "2": "Describes the project and the team, but the candidate's own contribution is unclear.",
+        "3": "States a personal action, a concrete result, and how it was measured or checked.",
+        "4": "Personal action, quantified result, and a clear explanation of what would have happened without it."
+      },
+      "requiredEvidence": ["I built", "I led", "result", "users", "weeks", "percent"],
+      "requiredEvidenceAr": ["بنيت", "قدت", "نتيجة", "المستخدمين", "أسابيع", "بالمئة"],
+      "drillEn": "Rewrite your last answer with three numbers: how many people, how long, and how much it changed. No adjectives.",
+      "drillAr": "أعد كتابة إجابتك السابقة بثلاثة أرقام: كم شخصًا، وكم استغرق، وكم تغيّر الناتج. بدون صفات."
+    },
+    {
+      "id": "technical_reasoning",
+      "labelEn": "Technical reasoning",
+      "labelAr": "التفكير التقني",
+      "weight": 0.25,
+      "bands": {
+        "1": "No technical content, or only tool names with no explanation of what was done.",
+        "2": "Describes what was done technically, but not why, or how the cause of a problem was found.",
+        "3": "Explains the cause or the choice, the steps taken to test it, and how they knew it worked.",
+        "4": "Explains the cause or choice, the alternatives considered and their trade-offs, and how the result was verified."
+      },
+      "requiredEvidence": ["because", "tested", "logs", "cause", "instead of", "trade-off"],
+      "requiredEvidenceAr": ["السبب", "اختبرت", "السجلات", "بدلا من", "قارنت", "تأكدت"],
+      "drillEn": "Explain one technical decision in three parts out loud: the problem, the two options you had, and why you picked one. 60 seconds maximum.",
+      "drillAr": "اشرح قرارًا تقنيًا واحدًا بصوت عالٍ في ثلاثة أجزاء: المشكلة، والخياران المتاحان، ولماذا اخترت أحدهما. ٦٠ ثانية كحد أقصى."
+    },
+    {
+      "id": "english_fluency",
+      "labelEn": "Clarity and structure",
+      "labelAr": "الوضوح والتنظيم",
+      "weight": 0.15,
+      "bands": {
+        "1": "Fragmented; the listener must reconstruct the point.",
+        "2": "Understandable but meandering; the main point arrives late or never.",
+        "3": "Clear main point, signposted structure, understandable throughout.",
+        "4": "Clear, compact, and responsive to the exact question asked; no wasted setup."
+      },
+      "requiredEvidence": ["because", "however", "therefore", "for example", "first", "then"],
+      "requiredEvidenceAr": ["لذلك", "لأنني", "لكن", "مثلا", "أولا", "ثم"],
+      "alwaysAssessed": true,
+      "drillEn": "Use a three-beat structure out loud: point, evidence, link back to the question. 45 seconds maximum.",
+      "drillAr": "استخدم بنية من ثلاث خطوات بصوت عالٍ: الفكرة، الدليل، الربط بالسؤال. ٤٥ ثانية كحد أقصى."
+    },
+    {
+      "id": "self_awareness",
+      "labelEn": "Self-awareness and reflection",
+      "labelAr": "الوعي الذاتي والتأمل",
+      "weight": 0.15,
+      "bands": {
+        "1": "No reflection; difficulty is blamed on others or not addressed.",
+        "2": "Admits a difficulty but draws no lesson from it.",
+        "3": "Names a specific lesson and a change in behaviour that followed.",
+        "4": "Names the lesson, the change, and evidence that the change held in a later situation."
+      },
+      "requiredEvidence": ["learned", "changed", "realised", "realized", "mistake", "next time"],
+      "requiredEvidenceAr": ["تعلمت", "غيرت", "أدركت", "خطأ", "المرة القادمة"],
+      "drillEn": "Answer 'what did you change?' with one behaviour, not one feeling. Then name the situation where you used it again.",
+      "drillAr": "أجب عن «ما الذي غيّرته؟» بسلوك واحد، لا بشعور. ثم اذكر الموقف الذي استخدمته فيه مرة أخرى."
+    }
+  ],
+  "questions": [
+    {
+      "id": "why_this_role",
+      "textEn": "Why this internship, and what do you want to be able to do by the end of it?",
+      "textAr": "لماذا هذا التدريب تحديدًا، وما الذي تريد أن تكون قادرًا على فعله في نهايته؟",
+      "targetCompetencies": ["motivation_fit", "self_awareness"]
+    },
+    {
+      "id": "project_you_led",
+      "textEn": "Tell us about a project you built or led. What did you personally do, and what changed because of it?",
+      "textAr": "حدّثنا عن مشروع بنيته أو قدته. ما الذي فعلته أنت شخصيًا، وما الذي تغيّر بسببه؟",
+      "targetCompetencies": ["evidence_specificity", "self_awareness"]
+    },
+    {
+      "id": "debugging_story",
+      "textEn": "Walk us through a bug or technical problem you got stuck on. How did you find the cause, and how did you know it was fixed?",
+      "textAr": "حدّثنا عن خطأ برمجي أو مشكلة تقنية علقت فيها. كيف وصلت إلى السبب، وكيف تأكدت أنها حُلّت؟",
+      "targetCompetencies": ["technical_reasoning", "evidence_specificity"]
+    },
+    {
+      "id": "technical_tradeoff",
+      "textEn": "Tell us about a technical choice between two options. What did you pick, and what did you give up?",
+      "textAr": "حدّثنا عن قرار تقني اخترت فيه بين خيارين. ماذا اخترت، وما الذي تنازلت عنه؟",
+      "targetCompetencies": ["technical_reasoning", "self_awareness"]
+    },
+    {
+      "id": "arabic_motivation",
+      "textEn": "In Arabic, please: why this role, and what will you bring to the team?",
+      "textAr": "بالعربية: لماذا هذا الدور تحديدًا، وماذا ستضيف إلى الفريق؟",
+      "targetCompetencies": ["motivation_fit", "self_awareness"]
+    }
+  ],
+  "probes": {
+    "vague_answer": [
+      "What exactly did you do, step by step?",
+      "What was the result, in numbers?"
+    ],
+    "contradiction": [
+      "Earlier you mentioned something different. Help me reconcile that."
+    ],
+    "no_evidence": ["Where can we see that work, for example a repository or a demo?"]
+  },
+  "budget": {
+    "totalS": 900,
+    "perAnswerS": 120
+  }
+}
