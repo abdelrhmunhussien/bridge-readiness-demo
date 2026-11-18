@@ -1,0 +1,135 @@
+{
+  "id": "customer_escalation_sim",
+  "titleEn": "Workplace simulation: customer escalation",
+  "titleAr": "محاكاة واقعية: تصعيد شكوى عميل",
+  "language": "mixed",
+  "persona": {
+    "role": "Customer support lead at a tech company serving small businesses in Egypt",
+    "tone": "Calm but expects clear judgment under pressure",
+    "patience": "medium"
+  },
+  "targetRole": "Customer support, customer success, or product-facing intern/associate",
+  "seniority": "entry",
+  "pressure": "challenging",
+  "competencies": [
+    {
+      "id": "empathy_deescalation",
+      "labelEn": "Empathy and de-escalation",
+      "labelAr": "التعاطف وتهدئة الموقف",
+      "weight": 0.2,
+      "bands": {
+        "1": "Dismisses or argues with the customer; focuses on blame or policy only.",
+        "2": "Acknowledges frustration in general terms but offers no concrete reassurance.",
+        "3": "Acknowledges the specific impact on the customer, stays respectful, and sets a clear next step to reduce tension.",
+        "4": "Acknowledges impact, takes responsibility appropriately, and rebuilds confidence with a specific, time-bound commitment."
+      },
+      "requiredEvidence": ["sorry", "understand", "impact", "apologize", "frustrat", "help you"],
+      "requiredEvidenceAr": ["أتفهم", "أعتذر", "أثر", "حقك", "محبط", "أساعدك"],
+      "drillEn": "Respond to an angry message in three parts: name the impact, apologize without blaming, state the next step and when. 45 seconds.",
+      "drillAr": "رد على رسالة غاضبة في ثلاثة أجزاء: سمِّ الأثر، اعتذر دون لوم، وحدد الخطوة التالية وموعدها. ٤٥ ثانية."
+    },
+    {
+      "id": "problem_diagnosis",
+      "labelEn": "Problem diagnosis",
+      "labelAr": "تشخيص المشكلة",
+      "weight": 0.25,
+      "bands": {
+        "1": "Guesses a cause or jumps to a fix without asking for information.",
+        "2": "Asks questions, but they are generic or miss what is needed to isolate the issue.",
+        "3": "Asks targeted questions or checks (what changed, who is affected, steps to reproduce, evidence) to narrow the cause.",
+        "4": "Prioritizes the most likely causes, gathers the key evidence, and explains how each check confirms or rules out a cause."
+      },
+      "requiredEvidence": ["check", "reproduce", "when", "error", "affected", "steps", "logs", "screenshot"],
+      "requiredEvidenceAr": ["أتحقق", "أعيد", "متى", "خطأ", "المتأثرين", "خطوات", "سجل", "لقطة"],
+      "drillEn": "Given a vague complaint, list the first three questions you would ask and what each answer would tell you. 60 seconds.",
+      "drillAr": "أمام شكوى غامضة، اذكر أول ثلاثة أسئلة ستطرحها وما الذي سيكشفه كل جواب. ٦٠ ثانية."
+    },
+    {
+      "id": "prioritization_triage",
+      "labelEn": "Prioritization and triage",
+      "labelAr": "تحديد الأولويات والتصنيف",
+      "weight": 0.2,
+      "bands": {
+        "1": "Treats everything as equally urgent or picks randomly.",
+        "2": "Mentions urgency but without clear criteria.",
+        "3": "Ranks issues using impact and urgency (how many users, business effect, workaround available) and explains the order.",
+        "4": "Ranks by impact/urgency, states what can wait and why, and communicates trade-offs and timelines to those affected."
+      },
+      "requiredEvidence": ["priority", "impact", "urgent", "first", "affect", "workaround", "users"],
+      "requiredEvidenceAr": ["أولوية", "تأثير", "عاجل", "أولا", "يؤثر", "بديل", "مستخدمين"],
+      "drillEn": "You have three open issues at once. Rank them out loud with one reason each based on impact and urgency. 60 seconds.",
+      "drillAr": "لديك ثلاث مشكلات مفتوحة في وقت واحد. رتّبها بصوت عالٍ مع سبب واحد لكل منها بناءً على التأثير والإلحاح. ٦٠ ثانية."
+    },
+    {
+      "id": "ownership_followthrough",
+      "labelEn": "Ownership and follow-through",
+      "labelAr": "تحمل المسؤولية والمتابعة",
+      "weight": 0.2,
+      "bands": {
+        "1": "Deflects responsibility or leaves the outcome unclear.",
+        "2": "Promises to help but gives no owner, timeline, or update plan.",
+        "3": "States who will do what by when, and how the customer will be updated.",
+        "4": "Commits to a clear plan, sets expectations if a fix takes time, and defines how resolution will be confirmed."
+      },
+      "requiredEvidence": ["I will", "update", "by", "follow up", "timeline", "confirm", "resolve"],
+      "requiredEvidenceAr": ["سأقوم", "سأحدّث", "خلال", "متابعة", "موعد", "أتأكد", "حل"],
+      "drillEn": "Close a support conversation with: what you will do, when you will update, and how you will confirm it is fixed. 45 seconds.",
+      "drillAr": "اختم محادثة دعم بـ: ما ستفعله، ومتى ستُحدِّث العميل، وكيف ستتأكد من حل المشكلة. ٤٥ ثانية."
+    },
+    {
+      "id": "clarity_structure",
+      "labelEn": "Clarity and structure",
+      "labelAr": "الوضوح والتنظيم",
+      "weight": 0.15,
+      "bands": {
+        "1": "Disorganized; the listener cannot follow the plan.",
+        "2": "Understandable but jumps between points or buries the main message.",
+        "3": "Clear sequence (situation, action, next step) that is easy to follow under pressure.",
+        "4": "Calm, concise, and structured; anticipates what the other person needs to hear first."
+      },
+      "requiredEvidence": ["first", "then", "next", "because", "so", "finally"],
+      "requiredEvidenceAr": ["أولا", "ثم", "بعد ذلك", "لأن", "لذلك", "أخيرا"],
+      "alwaysAssessed": true,
+      "drillEn": "Explain your plan in order: now, next, later. One sentence each. 45 seconds.",
+      "drillAr": "اشرح خطتك بالترتيب: الآن، ثم، لاحقًا. جملة واحدة لكل جزء. ٤٥ ثانية."
+    }
+  ],
+  "questions": [
+    {
+      "id": "angry_first_message",
+      "textEn": "A customer writes: 'Your app charged me twice and nobody is answering. Fix this now or I am leaving.' What do you reply and do first?",
+      "textAr": "عميل يكتب: «تطبيقكم خصم مني مرتين ولا أحد يرد. حلوا هذا الآن وإلا سأغادر». ماذا ترد وماذا تفعل أولًا؟",
+      "targetCompetencies": ["empathy_deescalation", "ownership_followthrough", "prioritization_triage"]
+    },
+    {
+      "id": "vague_issue",
+      "textEn": "A user says 'the app is broken' but gives no details. Walk us through how you would find out what is actually wrong.",
+      "textAr": "مستخدم يقول «التطبيق معطل» دون أي تفاصيل. كيف ستكتشف ما المشكلة فعليًا؟",
+      "targetCompetencies": ["problem_diagnosis", "ownership_followthrough"]
+    },
+    {
+      "id": "three_issues",
+      "textEn": "At the same time you have: (1) one user cannot log in, (2) payments are failing for many users, (3) a feature request from a loyal customer. How do you triage and communicate this?",
+      "textAr": "في الوقت نفسه لديك: (1) مستخدم لا يستطيع تسجيل الدخول، (2) المدفوعات تفشل لدى كثير من المستخدمين، (3) طلب ميزة من عميل وفيّ. كيف تصنّف الأولويات وتتواصل؟",
+      "targetCompetencies": ["prioritization_triage", "problem_diagnosis", "empathy_deescalation"]
+    },
+    {
+      "id": "delayed_fix",
+      "textEn": "Engineering says the fix will take two days. The customer asks for updates every hour. How do you handle this and close the loop?",
+      "textAr": "فريق الهندسة يقول إن الإصلاح سيستغرق يومين، والعميل يطلب تحديثًا كل ساعة. كيف تتعامل مع ذلك وتغلق الحلقة؟",
+      "targetCompetencies": ["ownership_followthrough", "empathy_deescalation"]
+    }
+  ],
+  "probes": {
+    "vague_answer": [
+      "What exactly would you say or write to the customer?",
+      "What information do you need before taking action?"
+    ],
+    "no_empathy": ["How would the customer feel hearing that?"],
+    "no_plan": ["Who does what next, and by when?"]
+  },
+  "budget": {
+    "totalS": 720,
+    "perAnswerS": 120
+  }
+}

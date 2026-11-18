@@ -1,0 +1,135 @@
+{
+  "id": "production_incident_sim",
+  "titleEn": "Workplace simulation: production incident response",
+  "titleAr": "محاكاة واقعية: الاستجابة لعطل في الإنتاج",
+  "language": "mixed",
+  "persona": {
+    "role": "On-call engineering lead during a live service issue",
+    "tone": "Urgent but focused on facts and coordination",
+    "patience": "low"
+  },
+  "targetRole": "Software, backend, DevOps, or IT intern/entry-level engineer",
+  "seniority": "entry",
+  "pressure": "challenging",
+  "competencies": [
+    {
+      "id": "incident_assessment",
+      "labelEn": "Incident assessment and triage",
+      "labelAr": "تقييم العطل وتصنيفه",
+      "weight": 0.2,
+      "bands": {
+        "1": "Reacts without understanding scope or severity.",
+        "2": "Notices there is a problem but cannot describe impact, scope, or urgency clearly.",
+        "3": "Quickly establishes what is broken, who is affected, severity, and what to do first.",
+        "4": "Assesses impact and severity, identifies the critical user path affected, and sets clear priorities for the response."
+      },
+      "requiredEvidence": ["impact", "users", "severity", "affected", "critical", "first", "scope"],
+      "requiredEvidenceAr": ["التأثير", "المستخدمين", "الخطورة", "المتأثر", "حرج", "أولا", "النطاق"],
+      "drillEn": "In 45 seconds: state the incident, who is affected, severity, and the first action you would take.",
+      "drillAr": "في ٤٥ ثانية: صف العطل، ومن المتأثر، ودرجة الخطورة، وأول إجراء ستتخذه."
+    },
+    {
+      "id": "technical_diagnosis",
+      "labelEn": "Technical diagnosis and reasoning",
+      "labelAr": "التشخيص والتفكير التقني",
+      "weight": 0.25,
+      "bands": {
+        "1": "Guesses randomly or lists tools without a hypothesis.",
+        "2": "Suggests checks but does not connect them to likely causes or evidence.",
+        "3": "Forms a plausible hypothesis, checks logs/metrics/changes, and explains how evidence supports or rules it out.",
+        "4": "Tests hypotheses systematically, isolates variables, uses evidence to find the likely cause, and knows when to escalate."
+      },
+      "requiredEvidence": ["logs", "metrics", "hypothesis", "check", "changed", "error", "deploy", "because"],
+      "requiredEvidenceAr": ["السجلات", "القياسات", "فرضية", "تحقق", "تغيّر", "خطأ", "نشر", "لأن"],
+      "drillEn": "Pick one likely cause, name two signals you would check, and explain what each result would mean. 60 seconds.",
+      "drillAr": "اختر سببًا محتملاً، واذكر إشارتين ستتحقق منهما، واشرح ماذا يعني كل نتيجة. ٦٠ ثانية."
+    },
+    {
+      "id": "stakeholder_communication",
+      "labelEn": "Communication under pressure",
+      "labelAr": "التواصل تحت الضغط",
+      "weight": 0.2,
+      "bands": {
+        "1": "Goes silent, speculates, or shares confusing/contradictory updates.",
+        "2": "Provides updates but they lack key facts (impact, status, ETA/next update).",
+        "3": "Gives clear, factual updates: what is happening, impact, what is being done, and when the next update comes.",
+        "4": "Communicates calmly and precisely to different audiences, separates facts from assumptions, and sets reliable update intervals."
+      },
+      "requiredEvidence": ["update", "impact", "status", "working on", "next", "minutes", "currently"],
+      "requiredEvidenceAr": ["تحديث", "التأثير", "الحالة", "نعمل على", "التالي", "دقائق", "حاليًا"],
+      "drillEn": "Write a 30-second status update: current impact, what you know, what you are doing now, and when the next update is. Say it out loud.",
+      "drillAr": "قدّم تحديث حالة في ٣٠ ثانية: الأثر الحالي، ما تعرفه، ما تفعله الآن، وموعد التحديث التالي. قلها بصوت عالٍ."
+    },
+    {
+      "id": "mitigation_learning",
+      "labelEn": "Mitigation and learning",
+      "labelAr": "الاحتواء والتعلم",
+      "weight": 0.2,
+      "bands": {
+        "1": "Focuses only on blame or waits for a perfect fix while users are affected.",
+        "2": "Suggests a fix but does not distinguish quick mitigation from root-cause resolution.",
+        "3": "Proposes a safe mitigation to reduce impact now, then a path to root cause and verification.",
+        "4": "Balances fast mitigation with safe rollback/fix, verifies recovery, and identifies a concrete follow-up to prevent recurrence."
+      },
+      "requiredEvidence": ["mitigate", "rollback", "fix", "verify", "recover", "prevent", "follow up", "root cause"],
+      "requiredEvidenceAr": ["احتواء", "تراجع", "إصلاح", "تحقق", "تعافٍ", "منع", "متابعة", "السبب الجذري"],
+      "drillEn": "Explain: one immediate mitigation, how you verify recovery, and one action to prevent this next time. 60 seconds.",
+      "drillAr": "اشرح: إجراء احتواء فوري، وكيف تتحقق من التعافي، وإجراء واحد لمنع تكرار المشكلة. ٦٠ ثانية."
+    },
+    {
+      "id": "clarity_structure",
+      "labelEn": "Clarity and structure",
+      "labelAr": "الوضوح والتنظيم",
+      "weight": 0.15,
+      "bands": {
+        "1": "Fragmented and hard to act on during an incident.",
+        "2": "Some structure but key points are out of order or unclear.",
+        "3": "Clear, ordered response (assess, act, communicate, verify) that others can follow.",
+        "4": "Crisp and prioritized; highlights the most critical facts first and avoids speculation."
+      },
+      "requiredEvidence": ["first", "then", "now", "next", "because", "therefore"],
+      "requiredEvidenceAr": ["أولا", "ثم", "الآن", "التالي", "لأن", "لذلك"],
+      "alwaysAssessed": true,
+      "drillEn": "Structure your response as: situation, impact, action now, next update. 45 seconds.",
+      "drillAr": "نظّم ردك كالتالي: الموقف، التأثير، الإجراء الآن، التحديث التالي. ٤٥ ثانية."
+    }
+  ],
+  "questions": [
+    {
+      "id": "first_five_minutes",
+      "textEn": "You get an alert: 'Checkout is failing for many users' right after a deployment. What do you do in the first five minutes?",
+      "textAr": "يصلك تنبيه: «عملية الدفع تفشل لدى كثير من المستخدمين» مباشرة بعد نشر تحديث. ماذا تفعل في أول خمس دقائق؟",
+      "targetCompetencies": ["incident_assessment", "technical_diagnosis", "stakeholder_communication"]
+    },
+    {
+      "id": "find_the_cause",
+      "textEn": "Error rates spiked but the app is not fully down. How would you find the likely cause, and how would you know you are right?",
+      "textAr": "ارتفعت معدلات الأخطاء لكن التطبيق لا يزال يعمل جزئيًا. كيف ستصل إلى السبب المرجح، وكيف تتأكد أنك على صواب؟",
+      "targetCompetencies": ["technical_diagnosis", "incident_assessment"]
+    },
+    {
+      "id": "stakeholder_update",
+      "textEn": "A non-technical manager asks for a status update while you are still investigating. What do you tell them?",
+      "textAr": "مدير غير تقني يطلب تحديثًا للحالة وأنت ما زلت تحقق في المشكلة. ماذا تقول له؟",
+      "targetCompetencies": ["stakeholder_communication", "clarity_structure"]
+    },
+    {
+      "id": "mitigate_and_prevent",
+      "textEn": "You have a likely fix, but it needs time and testing. How do you reduce user impact now, and what do you do after recovery?",
+      "textAr": "لديك إصلاح محتمل لكنه يحتاج وقتًا واختبارًا. كيف تقلل أثر المشكلة على المستخدمين الآن، وماذا تفعل بعد التعافي؟",
+      "targetCompetencies": ["mitigation_learning", "stakeholder_communication"]
+    }
+  ],
+  "probes": {
+    "vague_answer": [
+      "What specific signal would you check first?",
+      "How would you confirm users are recovering?"
+    ],
+    "no_communication": ["Who needs to know right now, and what would you tell them?"],
+    "risky_fix": ["How would you reduce risk before applying that change?"]
+  },
+  "budget": {
+    "totalS": 720,
+    "perAnswerS": 120
+  }
+}
