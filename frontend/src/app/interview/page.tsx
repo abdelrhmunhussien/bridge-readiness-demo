@@ -20,6 +20,11 @@ import {
   extensionForMimeType,
   type SpeechMeasurement,
 } from "../../lib/recorder";
+import {
+  FaceTracker,
+  type FaceAggregate,
+  type FaceState,
+} from "../../lib/faceSignals";
 import InterviewReport from "../components/InterviewReport";
 
 type DemoKind = "weak" | "strong" | "arabic";
@@ -34,6 +39,20 @@ const primaryButton =
 const secondaryButton =
   "rounded-xl border border-[#00F5FF]/30 px-5 py-3 text-sm font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10 disabled:cursor-not-allowed disabled:opacity-50";
 
+const FACE_LABEL: Record<FaceState, string> = {
+  off: "",
+  starting: "Loading face guide…",
+  present: "Face in frame",
+  absent: "Face not detected",
+  unavailable: "Face guide unavailable",
+};
+
+function faceChipTone(state: FaceState): string {
+  if (state === "present") return "bg-emerald-500/15 text-emerald-200";
+  if (state === "absent") return "bg-amber-400/15 text-amber-100";
+  return "bg-[#031023]/80 text-[#9BB7C9]";
+}
+
 export default function InterviewPage() {
   const [scenario, setScenario] = useState<ScenarioSession | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -47,6 +66,7 @@ export default function InterviewPage() {
   const [recorded, setRecorded] = useState<{
     blob: Blob;
     measurement: SpeechMeasurement;
+    face: FaceAggregate | null;
   } | null>(null);
   const [draft, setDraft] = useState("");
   const [typedMode, setTypedMode] = useState(false);
@@ -54,11 +74,14 @@ export default function InterviewPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
+  const [faceEnabled, setFaceEnabled] = useState(false);
+  const [faceState, setFaceState] = useState<FaceState>("off");
   const [evidenceSaved, setEvidenceSaved] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<AnswerRecorder | null>(null);
+  const faceTrackerRef = useRef<FaceTracker | null>(null);
   const startedAtRef = useRef(0);
   const stopRef = useRef<() => void>(() => undefined);
 
@@ -108,6 +131,7 @@ export default function InterviewPage() {
 
   useEffect(() => {
     return () => {
+      faceTrackerRef.current?.dispose();
       recorderRef.current?.dispose();
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -141,6 +165,41 @@ export default function InterviewPage() {
     return stream;
   }, []);
 
+  const toggleFace = useCallback(async () => {
+    if (faceEnabled) {
+      faceTrackerRef.current?.dispose();
+      faceTrackerRef.current = null;
+      setFaceEnabled(false);
+      setFaceState("off");
+      return;
+    }
+
+    setFaceEnabled(true);
+    setFaceState("starting");
+    try {
+      const stream = await ensureStream();
+      if (stream.getVideoTracks().length === 0) {
+        setFaceState("unavailable");
+        setFaceEnabled(false);
+        return;
+      }
+      const video = videoRef.current;
+      if (!video) throw new Error("No video element.");
+      const tracker = new FaceTracker();
+      faceTrackerRef.current = tracker;
+      const started = await tracker.start(video, setFaceState);
+      if (!started) {
+        faceTrackerRef.current = null;
+        setFaceState("unavailable");
+        setFaceEnabled(false);
+      }
+    } catch {
+      faceTrackerRef.current = null;
+      setFaceState("unavailable");
+      setFaceEnabled(false);
+    }
+  }, [ensureStream, faceEnabled]);
+
   const stopRecording = useCallback(async () => {
     const recorder = recorderRef.current;
     if (!recorder) return;
@@ -148,7 +207,8 @@ export default function InterviewPage() {
     setRecording(false);
 
     const result = await recorder.stop();
-    setRecorded(result);
+    const face = faceTrackerRef.current?.end() ?? null;
+    setRecorded({ ...result, face });
 
     if (result.blob.size === 0) {
       setTypedMode(true);
@@ -207,6 +267,7 @@ export default function InterviewPage() {
       const recorder = new AnswerRecorder();
       await recorder.start(stream);
       recorderRef.current = recorder;
+      faceTrackerRef.current?.begin();
       startedAtRef.current = Date.now();
       setElapsedMs(0);
       setRecording(true);
@@ -261,7 +322,7 @@ export default function InterviewPage() {
         questionId: question.id,
         transcript,
         audio: recorded?.measurement ?? emptyMeasurement(),
-        face: null,
+        face: recorded?.face ?? null,
         askedLanguage: language,
       });
       setReport(result);
@@ -520,6 +581,23 @@ export default function InterviewPage() {
                     {Math.floor(elapsedMs / 1000)}s / {perAnswerS}s
                   </div>
                 )}
+                {faceEnabled && faceState !== "off" && (
+                  <div
+                    role="status"
+                    className={`absolute bottom-3 left-3 flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold ${faceChipTone(faceState)}`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        faceState === "present"
+                          ? "bg-emerald-300"
+                          : faceState === "absent"
+                            ? "bg-amber-300"
+                            : "bg-slate-400"
+                      }`}
+                    />
+                    {FACE_LABEL[faceState]}
+                  </div>
+                )}
               </div>
 
               <div className={cardClassName()}>
@@ -573,9 +651,23 @@ export default function InterviewPage() {
                         Type instead
                       </button>
                     </div>
-                    <p className="mt-3 text-[11px] leading-4 text-[#9BB7C9]">
-                      Recording uses your microphone only. Video never leaves the
-                      browser.
+                    <label
+                      htmlFor="face-toggle"
+                      className="mt-4 flex items-center gap-2 text-xs font-semibold text-[#CFE6F3]"
+                    >
+                      <input
+                        id="face-toggle"
+                        type="checkbox"
+                        checked={faceEnabled}
+                        onChange={() => void toggleFace()}
+                        className="h-4 w-4 accent-[#00F5FF]"
+                      />
+                      Face signals (beta)
+                    </label>
+                    <p className="mt-1 text-[11px] leading-4 text-[#9BB7C9]">
+                      Optional and on-device. Reports only whether a face was in
+                      frame — never emotion or confidence. Audio is uploaded only
+                      when you ask for a transcript.
                     </p>
                   </>
                 )}

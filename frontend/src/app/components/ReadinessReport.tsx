@@ -102,8 +102,8 @@ export default function ReadinessReport({
           </p>
           <p className="mt-1 text-xs leading-5 text-[#CFE6F3]">
             Practise one panel question on camera. You get a content band with the
-            exact quote behind it, plus measured delivery — and the evidence line
-            can come back to this readiness view.
+            exact quote behind it, plus measured delivery — and a one-line
+            evidence summary you can keep.
           </p>
           <Link
             href="/interview"

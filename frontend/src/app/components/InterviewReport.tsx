@@ -112,12 +112,12 @@ export default function InterviewReport({
       hint: "Longest single silence inside the answer.",
     },
     {
-      label: "Off-camera",
+      label: "Face not detected",
       value: formatMetric(
         report.delivery.offCameraRatio,
         (value) => `${Math.round(value * 100)}%`,
       ),
-      hint: "Share of sampled frames with the head turned away. Withheld when capture was poor.",
+      hint: "Share of sampled frames where no face was found. Measured only when the optional face guide is on.",
     },
   ];
 
@@ -251,7 +251,8 @@ export default function InterviewReport({
             </dl>
             <p className="mt-3 text-[11px] leading-4 text-[#9BB7C9]">
               These are observations, not grades. Faster or slower is not better
-              on its own, and no emotion or confidence is inferred.
+              on its own, and no emotion or confidence is inferred. A dash means
+              that signal was not measured for this answer.
             </p>
           </div>
 

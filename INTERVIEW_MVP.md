@@ -193,17 +193,24 @@ Expected offline results on the bundled scenario: `weak` ≈ 1.7/4,
 1. Readiness report shows `communicationReadiness` as self-reported.
 2. Click "Practice the interview"; the DAAD panel question appears in English or
    Arabic.
-3. Answer on camera inside the framing guide. Audio is measured on device; the
-   preview never leaves the browser.
+3. Answer on camera inside the framing guide. Audio and optional face presence
+   are measured on device; the preview never leaves the browser.
 4. Report: overall band, the quote that earned it, delivery observations, and
    one drill.
 5. Answer again or load the stronger sample → the band rises → the evidence line
    is saved locally for the readiness card.
 
-Face aggregates (`facePresentRatio`, `offCameraRatio`, `blinkRatePerMin`) are in
-the request contract and are rendered when present, but the MediaPipe capture
-that fills them is not wired yet. The camera step currently shows the preview
-and guide only; no face data is inferred or uploaded.
+Face signals run on device and are **off by default** behind the "Face signals
+(beta)" checkbox. When enabled, MediaPipe FaceLandmarker samples 5 frames per
+second and reports only `facePresentRatio` / `offCameraRatio`; blink and smile
+stay `null` because they are not needed for the demo and are easy to misread.
+The WASM runtime and model are served from `frontend/public/mediapipe` and
+`frontend/public/models`, so no network is required at the venue. If the model
+fails to load, the camera keeps working and the report shows a dash instead of a
+number.
+
+A face-presence ratio is not an engagement or emotion score. It says whether a
+face was found in sampled frames, nothing more.
 
 ## Deliberately not in this MVP
 
@@ -213,9 +220,9 @@ Those are P1–P4, not Friday.
 
 ## Next, in order
 
-1. On-device face aggregates via MediaPipe FaceLandmarker (bundled WASM + model,
-   no network at demo time), with the plain preview as fallback.
-2. Golden set and the four eval layers in `INTERVIEW_GYM.md`.
-3. Read the saved evidence line on the readiness card instead of only
+1. Golden set and the four eval layers in `INTERVIEW_GYM.md`.
+2. Read the saved evidence line on the readiness card instead of only
    `sessionStorage`.
+3. Rehearse with the face toggle on, on the demo laptop, and keep it only if it
+   is stable; otherwise leave it off.
 4. Human-agreement check against a labelled sample before any public claim.
