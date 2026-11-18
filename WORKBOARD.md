@@ -8,7 +8,7 @@ Owners: **opencode**, **claude** (Claude Code), **humans** (Abdelrhman and Rana)
 
 | # | Task | Owner | Files you may change | Done when | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Home page performance | opencode | `frontend/src/app/components/bridge/Landing.tsx`, `BridgeScene.tsx`, `BridgeSceneBoundary.tsx`, `motionFeatures.ts`, `frontend/src/app/layout.tsx`, `frontend/src/app/globals.css` | Lighthouse mobile Performance ≥ 85 and total blocking time < 300 ms on a production build | To do |
+| 1 | Home page performance | opencode | `frontend/src/app/components/bridge/Landing.tsx`, `BridgeScene.tsx`, `BridgeSceneBoundary.tsx`, `motionFeatures.ts`, `frontend/src/app/layout.tsx`, `frontend/src/app/globals.css` | Lighthouse mobile Performance ≥ 85 and total blocking time < 300 ms on a production build | Code merged (`b0a3f99`): 3D on desktop/laptop only (mouse or trackpad, ≥ 1024 px, ≥ 4 cores), still poster on phones and tablets, as agreed with Abdelrhman. Lighthouse number not yet measured |
 | 2 | Rename "Save as readiness evidence" to "Save to this browser" (it does not change Readiness) | opencode | `frontend/src/app/interview/page.tsx`, `frontend/src/app/components/InterviewReport.tsx` | No label claims the answer changes Readiness | To do |
 | 3 | Rate limit and usage logs (counts and timings only; never CV, answer or transcript text) | claude | new `services/usage.py`, `routes/*.py`, `tests/` | Excess calls get 429; logs contain no user text | Done (branch `feat/rate-limit`) |
 | 4 | Interview answer becomes a signed `demonstrated` EvidenceItem | claude | `models/evidence.py`, `services/evidence_signing.py`, `routes/interview.py`, `models/interview.py`, `tests/` | A reviewed answer can raise Readiness through `/api/score` | To do |
@@ -17,6 +17,7 @@ Owners: **opencode**, **claude** (Claude Code), **humans** (Abdelrhman and Rana)
 | 7 | Candidate roles in the new `RoleSeed` / `RequirementSet` format, all marked `unverified` | opencode | new `data/candidates/` folder only | A list ready for humans to check | To do |
 | 8 | Check candidate roles against the official source and sign off | humans | `data/opportunities.py`, `data/requirement_sets.py` | 5 to 10 real tech internship or entry-level roles, each with a reviewer name and check date | To do |
 | 9 | Labelled CV set and a script that measures each AI step | claude | new `evals/` folder | One accuracy number per AI step | To do |
+| 10 | Workplace simulation scenarios (customer escalation, production incident, priority trade-off) and a scenario picker | opencode | `data/scenarios/*_sim.json`, `frontend/src/app/interview/page.tsx` | Scenarios load and are selectable | Done (`09b9809`) |
 
 ## Rules
 
