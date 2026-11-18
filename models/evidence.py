@@ -148,6 +148,8 @@ class CriterionResult(BaseModel):
     evidenceIds: list[str]
     quotes: list[str]
     impact: float
+    # Skill tags from the requirement set; the report's skill graph opens tracks by these.
+    skills: list[str] = []
 
 
 class FitView(BaseModel):

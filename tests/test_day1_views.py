@@ -316,7 +316,7 @@ class ScoreEndpointTests(unittest.TestCase):
         self.assertEqual(set(body), {"views", "baseline", "whatIfApplied"})
         self.assertEqual(set(body["views"]), {"confidence", "eligibility", "fit", "readiness", "criteria", "topGap", "disclaimer"})
         self.assertEqual(set(body["views"]["criteria"][0]), {
-            "criterionId", "label", "weight", "status", "bestTrustLevel", "credit", "evidenceIds", "quotes", "impact"})
+            "criterionId", "label", "weight", "status", "bestTrustLevel", "credit", "evidenceIds", "quotes", "impact", "skills"})
         self.assertEqual(set(body["views"]["eligibility"][0]), {"criterionId", "label", "state", "basis", "evidenceIds"})
         self.assertEqual(body["baseline"], {"fit": 58, "readiness": 31})
         self.assertEqual(body["views"]["readiness"], {"score": 44})

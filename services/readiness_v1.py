@@ -184,6 +184,7 @@ def compute_views(
             bestTrustLevel=best, credit=credit,
             evidenceIds=[item.id for item, _ in items], quotes=[quote for _, quote in items],
             impact=weight * (1.0 - credit),
+            skills=list(criterion.skills),
         ))
 
     top_gap = None

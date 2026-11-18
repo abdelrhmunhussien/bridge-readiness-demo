@@ -269,6 +269,32 @@ Endpoints that call a paid AI provider are rate limited: `POST /api/evidence/cv`
 
 ---
 
+## Learning tracks (locked)
+
+The report page shows the learner's criteria as an interactive 3D skill graph. Clicking a criterion zooms into its skills' sub-skills; clicking a sub-skill opens its track (project, checked resources, checkpoints). Content is human-written and human-checked (`data/TRACKS_TEMPLATE.md`); nothing is generated.
+
+- `CriterionResult` (in `/api/analyze` and `/api/score`) gains `skills: string[]`: the criterion's skill tags from its requirement set (may be empty).
+- `GET /api/tracks?skills=python,sql` returns `{ tracks: Track[] }` for the requested tags, in the order requested. Unknown tags are simply absent. At most 20 tags; each must match `^[a-z0-9]+(-[a-z0-9]+)*$`, otherwise 422 `"Invalid skills."`. No AI call, not rate limited.
+
+```ts
+type Track = {
+  skill: string; titleEn: string; titleAr: string; whyEn: string; whyAr: string;
+  checkedBy: string; checkedOn: string;            // ISO date; required
+  subSkills: Array<{
+    id: string; titleEn: string; titleAr: string; level: "beginner" | "intermediate" | "advanced";
+    project: { briefEn: string; briefAr: string; artifact: "repo" | "demo" | "write-up"; rubric: string[]; estimatedHours: number };
+    resources: Array<{ title: string; provider: string; url: string; language: "en" | "ar";
+                       format: "video" | "article" | "course" | "docs" | "exercise"; free: boolean }>;
+    checkpoints: Array<{ afterDays: number; checkEn: string; checkAr: string }>;
+    mentorCheckpoint: boolean;
+  }>;
+};
+```
+
+A skill with no checked track shows "Track coming" in the UI, never placeholder content.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:

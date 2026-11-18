@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from routes.auth import router as auth_router
 from routes.day1 import router as day1_router
 from routes.interview import router as interview_router
+from routes.tracks import router as tracks_router
 from services.usage import usage_middleware
 from models.schemas import (
     ActionPlanItem, AnalyzeReadinessRequest, AnalyzeReadinessResponse,
@@ -181,6 +182,7 @@ app.include_router(router)
 app.include_router(day1_router)  # Day 1 contract endpoints (routes/day1.py)
 app.include_router(auth_router)  # Auth contract: GET /api/me (routes/auth.py)
 app.include_router(interview_router)  # Interview Gym (INTERVIEW_MVP.md)
+app.include_router(tracks_router)  # Learning tracks (PROJECT_BRIEF.md)
 # Rate limits on AI-cost endpoints and privacy-safe usage logs (PROJECT_BRIEF.md "Usage limits and logs").
 app.middleware("http")(usage_middleware)
 

@@ -107,6 +107,8 @@ export type CriterionResult = {
   evidenceIds: string[];
   quotes: string[];
   impact: number;
+  /** Skill tags from the requirement set; opens learning tracks. */
+  skills?: string[];
 };
 
 export type Views = {
