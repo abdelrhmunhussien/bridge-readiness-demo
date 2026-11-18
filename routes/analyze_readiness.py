@@ -4,7 +4,8 @@ From the repository root, after installing requirements.txt, run:
     python -m uvicorn routes.analyze_readiness:app --host 127.0.0.1 --port 8000
 
 Set the key for the provider selected by AI_PROVIDER. An existing backend may
-mount ``router`` instead; no frontend files or API fields need to change.
+mount ``router`` instead; it includes both ``POST /api/analyze-readiness`` and
+the verified-only ``GET /api/opportunities``.
 """
 
 import json
@@ -17,12 +18,14 @@ from models.schemas import (
     ActionPlanItem, AnalyzeReadinessRequest, AnalyzeReadinessResponse,
     Opportunity, ReadinessReport, StudentProfile,
 )
+from routes.opportunities import router as opportunities_router
 from services.opportunity_parser import OpportunityParseError, parse_opportunity
 from services.report_generator import ReportGenerationError, _contains_arabic, generate_report
 from services.scoring import calculate_score
 
 
 router = APIRouter()
+router.include_router(opportunities_router)
 
 
 def _build_action_plan(opportunity: Opportunity, report: ReadinessReport) -> list[ActionPlanItem]:

@@ -21,14 +21,34 @@ export type StudentProfile = {
 
 export type Opportunity = {
   title: string;
-  type: 'internship' | 'scholarship' | 'fellowship' | 'accelerator' | 'competition';
+  type: 'internship' | 'scholarship' | 'fellowship' | 'accelerator' | 'competition' | 'full_time_job' | 'part_time_job';
   description: string;
   fieldTags: string[];
   requiredDocuments: string[];
   selectionCriteria: string[];
   minimumRequirements: string[];
   niceToHave: string[];
+  responsibilities: string[];
+  requiredSkills: string[];
+  preferredSkills: string[];
+  seniority: 'entry' | 'mid' | 'senior' | 'lead' | 'not_specified';
+  workplace: 'onsite' | 'hybrid' | 'remote' | 'not_specified';
+  location: string;
   language: 'en' | 'ar';
+};
+
+export type VerifiedOpportunity = {
+  id: string;
+  opportunity: Opportunity;
+  provider: string;
+  intake: string;
+  applicationStatus: 'open' | 'closed' | 'unknown';
+  applicationDeadline: string | null;
+  verifiedOn: string;
+  sourceCheckedAt: string;
+  verifiedBy: string;
+  sourceUrls: string[];
+  arabicSourceUrls: string[];
 };
 
 export type ReadinessReport = {
@@ -61,46 +81,82 @@ export type AnalyzeReadinessResponse = {
   };
 };
 
-// Return a few demo sample opportunities (placeholders). These are clearly marked as demo placeholders and not verified programs.
-export async function getSampleOpportunities(): Promise<Opportunity[]> {
-  return [
-    {
-      title: 'Demo Accelerator (Sample)',
-      type: 'accelerator',
-      language: 'en',
-      description:
-        'Demo accelerator focusing on early-stage startup growth and investor readiness. This is a placeholder sample for the frontend demo only.',
-      fieldTags: ['entrepreneurship', 'product'],
-      requiredDocuments: ['cv', 'pitchDeck'],
-      selectionCriteria: ['team', 'market-fit'],
-      minimumRequirements: ['prototype'],
-      niceToHave: ['initial-revenue'],
-    },
-    {
-      title: 'Demo Scholarship (Sample)',
-      type: 'scholarship',
-      language: 'en',
-      description:
-        'Demo international scholarship sample. Placeholder entry for frontend demonstrations; not an endorsed program.',
-      fieldTags: ['study', 'research'],
-      requiredDocuments: ['cv', 'transcript', 'recommendationLetter'],
-      selectionCriteria: ['grades', 'motivation'],
-      minimumRequirements: ['strong-academic-record'],
-      niceToHave: ['research-experience'],
-    },
-    {
-      title: 'نموذج مسابقة (مثال)',
-      type: 'competition',
-      language: 'ar',
-      description:
-        'هذا مثال تجريبي لنص مسابقة باللغة العربية. مجرد عنصر نائب لعرض كيف يتعامل التطبيق مع المحتوى باللغة العربية.',
-      fieldTags: ['startup', 'funding'],
-      requiredDocuments: ['cv', 'pitchDeck'],
-      selectionCriteria: ['team', 'scalability'],
-      minimumRequirements: ['فريق-2-على-الأقل'],
-      niceToHave: ['market-traction'],
-    },
+export async function getOpportunities(): Promise<VerifiedOpportunity[]> {
+  const response = await fetch('/api/opportunities', { cache: 'no-store' });
+
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error('The opportunity service returned an unreadable response. Please try again.');
+  }
+
+  if (!response.ok) {
+    const detail = typeof payload === 'object' && payload !== null &&
+      'detail' in payload && typeof payload.detail === 'string'
+      ? payload.detail
+      : 'Verified opportunities could not be loaded. Please try again.';
+    throw new Error(detail);
+  }
+
+  if (!isOpportunitiesResponse(payload)) {
+    throw new Error('The opportunity service returned an invalid response. Please try again.');
+  }
+  return payload.opportunities;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isOpportunity(value: unknown): value is Opportunity {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Partial<Opportunity>;
+  const types = [
+    'internship', 'scholarship', 'fellowship', 'accelerator', 'competition',
+    'full_time_job', 'part_time_job',
   ];
+  const seniorities = ['entry', 'mid', 'senior', 'lead', 'not_specified'];
+  const workplaces = ['onsite', 'hybrid', 'remote', 'not_specified'];
+  return typeof candidate.title === 'string' &&
+    typeof candidate.description === 'string' &&
+    typeof candidate.type === 'string' && types.includes(candidate.type) &&
+    (candidate.language === 'en' || candidate.language === 'ar') &&
+    isStringArray(candidate.fieldTags) &&
+    isStringArray(candidate.requiredDocuments) &&
+    isStringArray(candidate.selectionCriteria) &&
+    isStringArray(candidate.minimumRequirements) &&
+    isStringArray(candidate.niceToHave) &&
+    isStringArray(candidate.responsibilities) &&
+    isStringArray(candidate.requiredSkills) &&
+    isStringArray(candidate.preferredSkills) &&
+    typeof candidate.seniority === 'string' && seniorities.includes(candidate.seniority) &&
+    typeof candidate.workplace === 'string' && workplaces.includes(candidate.workplace) &&
+    typeof candidate.location === 'string';
+}
+
+function isVerifiedOpportunity(value: unknown): value is VerifiedOpportunity {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Partial<VerifiedOpportunity>;
+  const statuses = ['open', 'closed', 'unknown'];
+  return typeof candidate.id === 'string' &&
+    typeof candidate.provider === 'string' &&
+    typeof candidate.intake === 'string' &&
+    typeof candidate.applicationStatus === 'string' && statuses.includes(candidate.applicationStatus) &&
+    (candidate.applicationDeadline === null || typeof candidate.applicationDeadline === 'string') &&
+    typeof candidate.verifiedOn === 'string' &&
+    typeof candidate.sourceCheckedAt === 'string' &&
+    typeof candidate.verifiedBy === 'string' &&
+    isStringArray(candidate.sourceUrls) &&
+    isStringArray(candidate.arabicSourceUrls) &&
+    isOpportunity(candidate.opportunity);
+}
+
+function isOpportunitiesResponse(value: unknown): value is { opportunities: VerifiedOpportunity[] } {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as { opportunities?: unknown };
+  return Array.isArray(candidate.opportunities) &&
+    candidate.opportunities.every(isVerifiedOpportunity);
 }
 
 export async function analyzeReadiness(req: AnalyzeReadinessRequest): Promise<AnalyzeReadinessResponse> {

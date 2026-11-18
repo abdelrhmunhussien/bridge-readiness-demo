@@ -3,9 +3,10 @@
 import { Plus, X } from "lucide-react";
 import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
 import {
-  getSampleOpportunities,
+  getOpportunities,
   Opportunity,
   StudentProfile,
+  VerifiedOpportunity,
   analyzeReadiness,
   submitFeedback,
   AnalyzeReadinessResponse,
@@ -74,8 +75,13 @@ export default function Home() {
 
   // Opportunity step state
   const [mode, setMode] = useState<"sample" | "paste">("sample");
-  const [sampleOpportunities, setSampleOpportunities] = useState<Opportunity[]>(
-    [],
+  const [sampleOpportunities, setSampleOpportunities] = useState<
+    VerifiedOpportunity[]
+  >([]);
+  const [opportunitiesLoading, setOpportunitiesLoading] = useState(false);
+  const [opportunitiesLoaded, setOpportunitiesLoaded] = useState(false);
+  const [opportunitiesError, setOpportunitiesError] = useState<string | null>(
+    null,
   );
   const [selectedSample, setSelectedSample] = useState<number | null>(null);
   const [opportunityText, setOpportunityText] = useState("");
@@ -156,9 +162,9 @@ export default function Home() {
     try {
       // Analyze the current selection; Save is optional and cannot leave a stale request.
       const opportunity = mode === "sample" && selectedSample !== null
-        ? sampleOpportunities[selectedSample] : undefined;
+        ? sampleOpportunities[selectedSample]?.opportunity : undefined;
       if (!opportunity && (mode === "sample" || !opportunityText.trim())) {
-        throw new Error("Select a sample opportunity or paste opportunity text first.");
+        throw new Error("Select a verified opportunity or paste opportunity text first.");
       }
       const req = {
         profile: buildApiProfile(profile),
@@ -179,10 +185,33 @@ export default function Home() {
   }
 
   useEffect(() => {
-    if (step === 3 && mode === "sample") {
-      getSampleOpportunities().then(setSampleOpportunities);
-    }
-  }, [step, mode]);
+    if (step !== 3 || mode !== "sample" || opportunitiesLoaded) return;
+    let active = true;
+    getOpportunities()
+      .then((items) => {
+        if (!active) return;
+        setSampleOpportunities(items);
+        setSelectedSample(null);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setSampleOpportunities([]);
+        setSelectedSample(null);
+        setOpportunitiesError(
+          err instanceof Error
+            ? err.message
+            : "Verified opportunities could not be loaded.",
+        );
+      })
+      .finally(() => {
+        if (!active) return;
+        setOpportunitiesLoading(false);
+        setOpportunitiesLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [step, mode, opportunitiesLoaded]);
 
   const addSkill = () => {
     const trimmed = skillInput.trim();
@@ -223,7 +252,7 @@ export default function Home() {
     const chosen =
       mode === "sample"
         ? selectedSample !== null
-          ? sampleOpportunities[selectedSample]
+          ? sampleOpportunities[selectedSample]?.opportunity
           : undefined
         : undefined;
     setSelectedOpportunityObj(chosen);
@@ -289,7 +318,9 @@ export default function Home() {
         {started && (
           <>
             <p className="mt-6 rounded-xl border border-[#00F5FF]/25 bg-[#081129] p-3 text-sm text-[#CFE6F3]">
-              Readiness reports use the connected backend. Sample opportunity cards remain fictional placeholders; any explicitly enabled fallback labels itself in the report.
+              Opportunity cards come from the human-verified dataset. If none are
+              available, paste the opportunity text instead. Any explicitly enabled
+              fallback labels itself in the report.
             </p>
             {(step === 2 || step === 3) && <section className="mt-12 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
               <div className="mb-6">
@@ -633,7 +664,13 @@ export default function Home() {
                       <button
                         type="button"
                         className="rounded-lg bg-[#00F5FF] px-4 py-2 text-sm font-semibold text-[#031023]"
-                        onClick={() => setStep(3)}
+                        onClick={() => {
+                          if (mode === "sample" && !opportunitiesLoaded) {
+                            setOpportunitiesLoading(true);
+                            setOpportunitiesError(null);
+                          }
+                          setStep(3);
+                        }}
                       >
                         Next: Opportunity
                       </button>
@@ -646,7 +683,13 @@ export default function Home() {
                   <div className="mb-4 flex items-center gap-3">
                     <button
                       className={`rounded-md px-3 py-1 text-sm font-semibold ${mode === "sample" ? "bg-[#00F5FF] text-[#031023]" : "bg-[#081129] text-[#CFE6F3]"}`}
-                      onClick={() => setMode("sample")}
+                      onClick={() => {
+                        if (mode !== "sample" && !opportunitiesLoaded) {
+                          setOpportunitiesLoading(true);
+                          setOpportunitiesError(null);
+                        }
+                        setMode("sample");
+                      }}
                     >
                       Sample opportunities
                     </button>
@@ -660,14 +703,46 @@ export default function Home() {
 
                   {mode === "sample" ? (
                     <div className="grid gap-3">
-                      {sampleOpportunities.length === 0 ? (
+                      {opportunitiesLoading ? (
                         <div className={cardClassName()}>
-                          Loading sample opportunities…
+                          Loading verified opportunities…
+                        </div>
+                      ) : opportunitiesError ? (
+                        <div className={cardClassName()}>
+                          <p role="alert" className="text-sm text-red-200">
+                            {opportunitiesError}
+                          </p>
+                          <button
+                            type="button"
+                            className="mt-3 rounded-lg border border-[#00F5FF]/40 bg-[#00F5FF]/15 px-3 py-1.5 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/25"
+                            onClick={() => {
+                              setOpportunitiesLoading(true);
+                              setOpportunitiesError(null);
+                              setOpportunitiesLoaded(false);
+                            }}
+                          >
+                            Retry
+                          </button>
+                        </div>
+                      ) : sampleOpportunities.length === 0 ? (
+                        <div className={cardClassName()}>
+                          <p className="text-sm text-[#CFE6F3]">
+                            No human-verified opportunities are available yet.
+                            Paste the opportunity text instead.
+                          </p>
+                          <button
+                            type="button"
+                            className="mt-3 rounded-lg border border-[#00F5FF]/40 bg-[#00F5FF]/15 px-3 py-1.5 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/25"
+                            onClick={() => setMode("paste")}
+                          >
+                            Paste opportunity text
+                          </button>
                         </div>
                       ) : (
                         sampleOpportunities.map((op, idx) => (
                           <label
-                            key={idx}
+                            key={op.id}
+                            dir={op.opportunity.language === "ar" ? "rtl" : "ltr"}
                             className={`block cursor-pointer rounded-xl border ${selectedSample === idx ? "border-[#00F5FF]" : "border-[#00F5FF]/20"} bg-[#081129] p-4`}
                           >
                             <input
@@ -678,10 +753,44 @@ export default function Home() {
                               className="mr-2"
                             />
                             <div className="text-sm font-semibold text-white">
-                              {op.title}
+                              {op.opportunity.title}
                             </div>
                             <div className="mt-1 text-xs text-[#CFE6F3]">
-                              {op.description}
+                              {op.opportunity.description}
+                            </div>
+                            {(op.opportunity.location ||
+                              op.opportunity.workplace !== "not_specified" ||
+                              op.opportunity.seniority !== "not_specified") && (
+                              <div className="mt-2 text-[11px] text-[#7DF9FF]">
+                                {[
+                                  op.opportunity.location,
+                                  op.opportunity.workplace !== "not_specified"
+                                    ? op.opportunity.workplace
+                                    : "",
+                                  op.opportunity.seniority !== "not_specified"
+                                    ? op.opportunity.seniority
+                                    : "",
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </div>
+                            )}
+                            {op.opportunity.requiredSkills.length > 0 && (
+                              <div className="mt-1 text-[11px] text-[#9BB7C9]">
+                                Required skills:{" "}
+                                {op.opportunity.requiredSkills.slice(0, 5).join(", ")}
+                                {op.opportunity.requiredSkills.length > 5
+                                  ? ` +${op.opportunity.requiredSkills.length - 5} more`
+                                  : ""}
+                              </div>
+                            )}
+                            <div className="mt-2 text-[11px] text-[#9BB7C9]">
+                              Verified by {op.verifiedBy} · {op.verifiedOn} ·{" "}
+                              {op.intake} ·{" "}
+                              {op.opportunity.type.replace(/_/g, " ")}
+                              {op.applicationDeadline
+                                ? ` · Deadline ${op.applicationDeadline.slice(0, 10)}`
+                                : " · Deadline not precisely known"}
                             </div>
                           </label>
                         ))
@@ -767,7 +876,13 @@ export default function Home() {
             {step === 4 && <ReadinessReport
               analysisResult={analysisResult}
               analysisError={analysisError}
-              onBack={() => setStep(3)}
+              onBack={() => {
+                if (mode === "sample" && !opportunitiesLoaded) {
+                  setOpportunitiesLoading(true);
+                  setOpportunitiesError(null);
+                }
+                setStep(3);
+              }}
               onNext={() => setStep(5)}
             />}
             {step === 5 && analysisResult && <ActionPlan

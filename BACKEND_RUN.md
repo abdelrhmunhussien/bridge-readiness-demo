@@ -1,6 +1,6 @@
 # Run the integrated BRIDGE demo
 
-Use Python 3.10+ and Node.js 20+ from the repository root on branch `feat/full-readiness-demo`. The API contract remains in [PROJECT_BRIEF.md](PROJECT_BRIEF.md#api-contract-post-apianalyze-readiness).
+Use Python 3.10+ and Node.js 20+ from the repository root on branch `feat/full-readiness-demo`. The API contracts remain in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 ## Install and configure
 
@@ -37,6 +37,8 @@ python -m uvicorn routes.analyze_readiness:app --host 127.0.0.1 --port 8000
 ```
 
 Open [interactive API docs](http://127.0.0.1:8000/docs) or [OpenAPI JSON](http://127.0.0.1:8000/openapi.json). Stop the server with Ctrl+C. No database setup is required by this branch's current endpoint.
+
+The backend also exposes `GET /api/opportunities`, which returns only project-owner-reviewed seeds loaded from `data/verified_opportunities.json` into `CURATED_OPPORTUNITIES`. The current dataset contains 15 reviewed records. Public `verifiedBy` names the company/provider that published the official posting; `reviewed_by` records the project owner separately and remains server-side. Provider attribution does not claim independent endorsement of BRIDGE. The frontend sample cards call this endpoint through the same-origin `/api/opportunities` proxy.
 
 ## Install and start Next.js (terminal 2)
 
@@ -91,7 +93,22 @@ Successful responses contain `report`, `scoreBreakdown`, and `actionPlan`. Categ
 
 - The same-origin Next.js proxy waits up to 65 seconds. Parsing and reporting each have a 30-second backend deadline and no retries.
 - Errors use a sanitized JSON `detail` string: `422` for invalid requests/unusable pasted input; `502` for unusable generated output; `503` for configuration/provider failures; `504` for a service deadline; `500` for unexpected/internal validation failures. Some parser SDK timeout failures map to `503`. Check the backend environment/key and provider availability for `503`; raw provider diagnostics are intentionally hidden.
-- The curated list in `data/opportunities.py` is still empty pending manual curation. This branch does not yet integrate PostgreSQL, provide an opportunity-list endpoint, or persist reports/plan completion.
+- The curated list is loaded from `data/verified_opportunities.json` and currently returns 15 project-owner-reviewed records. Unverified staging records in `data/candidates.json` are never loaded. This branch does not yet integrate PostgreSQL or persist reports/plan completion.
+
+## Curate verified opportunities
+
+The project does not scrape LinkedIn, Wuzzuf, iCareer, or other listing sites. Those sites' terms restrict automated collection, and an automatically collected record cannot honestly be labeled human-verified.
+
+The trust workflow is:
+
+1. Approve the proposed official sources in [`data/SOURCE_CANDIDATES.md`](data/SOURCE_CANDIDATES.md), or supply your own. The list includes education programs and full-time/part-time employment sources.
+2. Put an unverified source record in `data/candidates.json`, or build one with `data.curation.stage_candidate`. A candidate can include a `draft_opportunity`; it remains private and unverified.
+3. A human checks the official source and records the structured opportunity or job, deadline with timezone, eligibility, documents, work arrangement, and Arabic source URLs. For jobs, use an exact posting URL and verify `responsibilities`, atomic `requiredSkills`, `preferredSkills`, `minimumRequirements`, `location`, `seniority`, and `workplace`; do not substitute a generic careers page. Use [`data/VERIFICATION_WORKSHEET.md`](data/VERIFICATION_WORKSHEET.md) for the current starter batch.
+4. Promote it with `data.curation.build_verified_seed`, which requires a named reviewer, verification date, source-check time, and verification notes.
+5. Persist the reviewed seed deliberately in `data/verified_opportunities.json`; `data/opportunities.py` validates and loads it into `CURATED_OPPORTUNITIES` at startup. `data.curation.render_seed` remains available when a Python-literal review is useful.
+6. Restart FastAPI and verify `GET /api/opportunities` returns only the promoted seed.
+
+`data/candidates.json` is staging data and is never imported by the public endpoint. On 2026-11-18 the project owner self-reviewed all 15 starter records, including the Anyone AI and Decima sources; the promoted copies live in `data/verified_opportunities.json`. Do not add synthetic fixtures or label generated content as human-verified; at least three promoted entries should include Arabic-language source material.
 
 ## Run backend tests
 

@@ -32,9 +32,10 @@ text: the application displays those separately. Explain relative strengths and
 gaps consistent with the provided categories. fitLevel is also fixed by Python.
 
 Scoring context: category weights are documents 20%, skills 25%, experience 25%,
-eligibility 20%, communication 10%. Skills use literal field-tag phrase coverage
-(or selection criteria when tags are absent); experience uses literal field-tag
-and selection-criterion coverage in experiences/achievements. Literal matching
+eligibility 20%, communication 10%. Skills use literal required-skill phrase
+coverage when present, falling back to field tags and then selection criteria;
+experience uses the union of field tags, required skills, and selection criteria.
+Literal matching
 can miss synonyms and translations and does not verify claims. Empty matching
 criteria receive neutral credit, not proof of suitability. No listed required
 documents receives full document credit, not proof of a complete application.

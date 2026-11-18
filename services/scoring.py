@@ -155,17 +155,25 @@ def calculate_score(profile: StudentProfile, opportunity: Opportunity) -> ScoreB
     This is a readiness heuristic, not an acceptance probability or eligibility
     decision. Inputs are not modified. Nothing outside these inputs is consulted.
     """
+    # Jobs expose a source-backed skill set. Use it first so broad field tags
+    # cannot dilute or replace the actual required skills. Non-job opportunities
+    # keep the existing field-tag-first behavior.
+    skills_targets = (
+        opportunity.requiredSkills if _unique(opportunity.requiredSkills)
+        else opportunity.fieldTags if _unique(opportunity.fieldTags)
+        else opportunity.selectionCriteria
+    )
+    experience_targets = (
+        opportunity.fieldTags + opportunity.requiredSkills + opportunity.selectionCriteria
+    )
     scores = {
         "documentReadiness": _document_readiness(profile, opportunity),
-        # Skills cover field tags, or selection criteria when tags are absent.
-        "skillsMatch": _phrase_coverage(
-            opportunity.fieldTags if _unique(opportunity.fieldTags) else opportunity.selectionCriteria,
-            profile.skills,
-        ),
-        # Experience/achievements cover the union of field tags and selection
-        # criteria. Duplicate targets/evidence cannot inflate the percentage.
+        "skillsMatch": _phrase_coverage(skills_targets, profile.skills),
+        # Experience/achievements cover broad domains, required skills, and
+        # selection criteria. Duplicate targets/evidence cannot inflate the
+        # percentage; preferred skills are not hidden mandatory requirements.
         "experienceRelevance": _phrase_coverage(
-            opportunity.fieldTags + opportunity.selectionCriteria,
+            experience_targets,
             profile.experiences + profile.achievements,
         ),
         "eligibilityMatch": _eligibility_match(profile, opportunity),

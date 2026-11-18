@@ -38,11 +38,33 @@ Preserve Arabic title, description, named entities, requirements and meanings.
 Do not transliterate or translate the whole opportunity to English. Arabic text
 does not imply Egyptian citizenship or any applicant's language proficiency.
 Map explicit types only: تدريب عملي -> internship, منحة دراسية -> scholarship,
-زمالة -> fellowship, مسرعة أعمال -> accelerator, مسابقة -> competition.
-Ambiguous تدريب alone is not sufficient to establish an internship.
+زمالة -> fellowship, مسرعة أعمال -> accelerator, مسابقة -> competition,
+full-time job -> full_time_job, part-time job -> part_time_job,
+وظيفة بدوام كامل -> full_time_job, وظيفة بدوام جزئي -> part_time_job.
+Ambiguous تدريب alone is not sufficient to establish an internship. Ambiguous
+وظيفة/عمل alone is not sufficient to establish full-time or part-time; return
+null unless the source states the work arrangement.
 
 Keep fieldTags and selectionCriteria as short, source-supported atomic phrases.
 Keep niceToHave separate from mandatory minimumRequirements/requiredDocuments.
+
+For job postings, fill the job-specific fields explicitly:
+- responsibilities: only duties or deliverables stated in the source.
+- requiredSkills: only skills, tools, languages, frameworks, platforms, or
+  certifications that the source states as required or mandatory. Keep each as a
+  short atomic phrase, preserving tool names/versions, e.g. "SQL", "Excel Pivot
+  Tables", "French (fluent)", "PLC programming". Do not turn a duty into a skill.
+- preferredSkills: only skills the source labels preferred, nice-to-have, a plus,
+  or advantageous. Keep them separate from requiredSkills.
+- seniority: only entry, mid, senior, lead, or not_specified when the source
+  states the level or the title unambiguously indicates it. Otherwise not_specified.
+- workplace: only onsite, hybrid, remote, or not_specified when stated. Do not
+  infer remote work from an online application or a global employer.
+- location: only the stated work location. Empty string when not stated.
+For non-job opportunities, set these lists to [] and use not_specified/empty
+string for seniority, workplace, and location. Do not infer skills from fieldTags;
+fieldTags are broad domains, while requiredSkills/preferredSkills are the
+source-backed skill set used for matching and display.
 Preserve all eligibility constraints, negations, alternatives, numbers and units.
 For explicit, simple eligibility clauses only, these scorer labels are allowed:
 education: <value>, major: <value>, location: <value>, english: <level>,
