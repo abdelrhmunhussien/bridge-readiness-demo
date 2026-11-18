@@ -232,6 +232,28 @@ const AR: Record<string, string> = {
   "Level 3 of 4": "المستوى 3 من 4",
   "Level 4 of 4": "المستوى 4 من 4",
 
+  // Skill graph and learning tracks
+  "Your skill map": "خريطة مهاراتك",
+  "Bar height is your evidence today. Click a skill to open its learning track.": "ارتفاع العمود يمثّل أدلتك اليوم. انقر على مهارة لفتح مسار تعلّمها.",
+  "Sub-skills in learning order. Bar height is difficulty. Click one to see its project.": "مهارات فرعية بترتيب التعلّم. ارتفاع العمود يمثّل الصعوبة. انقر على واحدة لترى مشروعها.",
+  "All skills": "كل المهارات",
+  "Loading track…": "جارٍ تحميل المسار…",
+  "Track coming": "المسار قيد الإعداد",
+  "Tracks could not be loaded. Please try again.": "تعذّر تحميل المسارات. حاول مرة أخرى.",
+  "A person has not checked a learning track for this skill yet. Only checked tracks are shown.": "لم يراجع أحد مسار تعلّم لهذه المهارة بعد. لا نعرض إلا المسارات المُراجَعة.",
+  "Skills": "المهارات",
+  "Sub-skills": "المهارات الفرعية",
+  "Beginner": "مبتدئ",
+  "Intermediate": "متوسط",
+  "Advanced": "متقدم",
+  "hours": "ساعات",
+  "What a reviewer checks": "ما الذي يتحقق منه المراجِع",
+  "Checked resources": "مصادر مُراجَعة",
+  "free": "مجاني",
+  "Follow-ups": "المتابعات",
+  "Day": "اليوم",
+  "Checked by": "راجعه",
+
   // Language switch
   "Switch to Arabic": "التبديل إلى العربية",
   "Switch to English": "التبديل إلى الإنجليزية",

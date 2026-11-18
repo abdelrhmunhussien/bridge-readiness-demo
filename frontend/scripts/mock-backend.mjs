@@ -248,6 +248,8 @@ function computeViews(role, profile, evidence, links, whatIf = []) {
       evidenceIds: [...new Set(mine.map((l) => l.evidenceId))],
       quotes: [...new Set(mine.map((l) => l.quote))],
       impact: weight * (1 - credit),
+      // DEMO FIXTURE: every criterion opens the synthetic demo track below.
+      skills: ['demo-skill'],
       covered: mine.length > 0 || Boolean(floor),
     };
   });
@@ -298,6 +300,21 @@ async function readBody(req) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    if (req.method === 'GET' && url.pathname === '/api/tracks') {
+      // DEMO FIXTURE track: synthetic, labelled, local testing only. Never deployed.
+      const asked = (url.searchParams.get('skills') || '').split(',');
+      const step = (id, en, ar, level, hours) => ({
+        id, titleEn: `DEMO FIXTURE · ${en}`, titleAr: `بيانات تجريبية · ${ar}`, level,
+        project: { briefEn: 'DEMO FIXTURE project brief for testing the track panel.', briefAr: 'وصف مشروع تجريبي لاختبار لوحة المسار.',
+                   artifact: 'repo', rubric: ['Demo check one.', 'Demo check two.', 'Demo check three.'], estimatedHours: hours },
+        resources: [{ title: 'DEMO FIXTURE resource', provider: 'example.org', url: 'https://example.org/', language: 'en', format: 'docs', free: true }],
+        checkpoints: [{ afterDays: 3, checkEn: 'Demo follow-up?', checkAr: 'متابعة تجريبية؟' }], mentorCheckpoint: false,
+      });
+      const track = { skill: 'demo-skill', titleEn: 'DEMO FIXTURE track', titleAr: 'مسار تجريبي', whyEn: 'Demo only.', whyAr: 'للتجربة فقط.',
+        checkedBy: 'DEMO FIXTURE', checkedOn: '2026-11-18',
+        subSkills: [step('demo-basics', 'Basics', 'الأساسيات', 'beginner', 4), step('demo-practice', 'Practice', 'التطبيق', 'intermediate', 8), step('demo-project', 'Project', 'المشروع', 'advanced', 12)] };
+      return send(res, 200, { tracks: asked.includes('demo-skill') ? [track] : [] });
+    }
     if (req.method === 'GET' && url.pathname === '/api/roles') {
       await delay(400);
       return send(res, 200, { roles: ROLES.map(summary), fixtures: true });

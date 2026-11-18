@@ -8,6 +8,7 @@ import type { AnalyzeResponse, CandidateProfile, EvidenceItem } from "../../../l
 import { ROLE_FAMILY_LABELS } from "../../../lib/contract";
 import ConfidenceLabel from "./ConfidenceLabel";
 import CriterionRow from "./CriterionRow";
+import SkillGraph from "../tracks/SkillGraph";
 import EligibilityRows from "./EligibilityRows";
 import FitMeter from "./FitMeter";
 import ReadinessRing from "./ReadinessRing";
@@ -114,6 +115,8 @@ export default function ReportView({
           <p className="mt-2 text-[11px] text-muted"><T>Written by AI from the computed results. The numbers come from code.</T></p>
         </section>
       )}
+
+      <SkillGraph criteria={views.criteria} />
 
       <section aria-labelledby="evidence-heading">
         <h2 id="evidence-heading" className="text-xl font-semibold text-text"><T>The evidence behind your readiness</T></h2>
