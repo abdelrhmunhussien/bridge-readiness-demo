@@ -20,3 +20,9 @@ work/
 *.log
 faheem-fast-speed-*.jpg
 .impeccable/
+data/private/
+uploads/
+*.sqlite
+*.db
+*.pem
+.claude/settings.local.json

@@ -93,6 +93,14 @@ Successful responses contain `report`, `scoreBreakdown`, and `actionPlan`. Categ
 - Errors use a sanitized JSON `detail` string: `422` for invalid requests/unusable pasted input; `502` for unusable generated output; `503` for configuration/provider failures; `504` for a service deadline; `500` for unexpected/internal validation failures. Some parser SDK timeout failures map to `503`. Check the backend environment/key and provider availability for `503`; raw provider diagnostics are intentionally hidden.
 - The curated list in `data/opportunities.py` is still empty pending manual curation. This branch does not yet integrate PostgreSQL, provide an opportunity-list endpoint, or persist reports/plan completion.
 
+## Day 1 endpoints
+
+The same app also serves the locked Day 1 contract in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): `POST /api/evidence/cv`, `POST /api/evidence/linkedin-pdf` (multipart, exactly one of `file` or `text`), `GET /api/roles`, `POST /api/analyze` and `POST /api/score` (no AI call).
+
+- `EVIDENCE_SIGNING_KEY`: signs evidence items and criterion links. Set a long random value; if unset, a random per-process key is used and signed items stop verifying after a restart.
+- `BRIDGE_DEV_FIXTURES=true` (exactly): serves the synthetic `DEMO FIXTURE —` roles from `tests/fixtures/dev_roles.py` and returns `fixtures: true`. Never set it in a deployed demo. Without it, the curated catalogue is served and is empty (`roles: []`) until real roles are checked.
+- Uploads are parsed in memory (never written to disk) and never logged. Scanned PDFs have no text layer and return 422; paste the text instead.
+
 ## Run backend tests
 
 ```sh
@@ -109,3 +117,24 @@ cd frontend
 npm run lint
 npm run build
 ```
+
+## Sign-in (Supabase Auth)
+
+Optional. Without it, the anonymous single-session flow works as before and `GET /api/me` returns 503.
+
+1. Create a Supabase project. In **Authentication → Providers**, enable Email (magic link) and, if wanted, Google.
+2. In the **SQL editor**, run `supabase/migrations/20261117000000_auth_roles_and_sharing.sql`. It creates `profiles`, `shares` and `analyses` with row-level security.
+3. Set `SUPABASE_URL=https://<project-ref>.supabase.co` for FastAPI (Render dashboard or shell). New projects need nothing else: FastAPI fetches the project's public keys. Only legacy HS256 projects also set `SUPABASE_JWT_SECRET`.
+4. Check: `curl -H "Authorization: Bearer <access token>" http://127.0.0.1:8000/api/me` returns `{"userId": "...", "role": "learner"}`.
+
+### Give someone the mentor or company role
+
+Everyone starts as `learner`. Only an admin can grant `mentor` or `company`, in the Supabase SQL editor:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"bridge_role": "mentor"}'
+where email = 'person@example.com';
+```
+
+Use `"company"` for a company account, or remove the key to return someone to `learner`. The change applies when the person's access token refreshes (within about an hour) or when they sign in again.

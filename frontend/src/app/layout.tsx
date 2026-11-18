@@ -1,27 +1,26 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Geist is self-hosted from the `geist` package (next/font/local under the hood),
+// so builds never need to reach Google Fonts.
 
 export const metadata: Metadata = {
-  title: "BRIDGE Readiness Demo",
-  description: "Frontend demo for BRIDGE readiness analysis",
+  title: "BRIDGE — Evidence-backed readiness for tech roles",
+  description:
+    "Find credible tech internships and entry-level roles in Egypt, and see the evidence behind your readiness.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0A0E1A",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

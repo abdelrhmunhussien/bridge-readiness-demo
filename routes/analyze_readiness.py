@@ -13,6 +13,8 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from routes.auth import router as auth_router
+from routes.day1 import router as day1_router
 from models.schemas import (
     ActionPlanItem, AnalyzeReadinessRequest, AnalyzeReadinessResponse,
     Opportunity, ReadinessReport, StudentProfile,
@@ -174,10 +176,16 @@ def get_demo_fallback_request() -> AnalyzeReadinessRequest:
 # runnable here while also exporting the router for later backend integration.
 app = FastAPI(title="BRIDGE Readiness API", debug=False)
 app.include_router(router)
+app.include_router(day1_router)  # Day 1 contract endpoints (routes/day1.py)
+app.include_router(auth_router)  # Auth contract: GET /api/me (routes/auth.py)
 
 
 @app.exception_handler(RequestValidationError)
-async def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
+async def invalid_request(request: Request, _error: RequestValidationError) -> JSONResponse:
     # FastAPI's default validation payload includes invalid input values. Omit
     # those values so malformed profiles and pasted text are not echoed to clients.
-    return JSONResponse(status_code=422, content={"detail": "Invalid readiness request. Check the profile and opportunity inputs."})
+    if request.url.path == "/api/analyze-readiness":
+        detail = "Invalid readiness request. Check the profile and opportunity inputs."
+    else:
+        detail = "Invalid request. Check the fields against the API contract."
+    return JSONResponse(status_code=422, content={"detail": detail})

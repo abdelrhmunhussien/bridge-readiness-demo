@@ -1,793 +1,358 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
-import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+
 import {
-  getSampleOpportunities,
-  Opportunity,
-  StudentProfile,
-  analyzeReadiness,
-  submitFeedback,
-  AnalyzeReadinessResponse,
-} from "../lib/api";
-import ReadinessReport from "./components/ReadinessReport";
-import ActionPlan from "./components/ActionPlan";
-import Feedback, { emptyFeedback, FeedbackAnswers } from "./components/Feedback";
+  BridgeApiError,
+  analyzeRole,
+  extractCvEvidence,
+  extractLinkedInEvidence,
+  fetchRoles,
+  withApproval,
+  type UploadInput,
+  type UploadProgress,
+} from "../lib/bridgeClient";
+import type {
+  AnalyzeResponse,
+  CandidateProfile,
+  EvidenceItem,
+  RoleFamily,
+  RoleSummary,
+} from "../lib/contract";
+import ClaimReview from "./components/bridge/ClaimReview";
+import FixtureBanner from "./components/bridge/FixtureBanner";
+import Landing from "./components/bridge/Landing";
+import ReportView, { ReportSkeleton } from "./components/bridge/ReportView";
+import RoleList, { RoleListSkeleton } from "./components/bridge/RoleList";
+import SourceConnector from "./components/bridge/SourceConnector";
+import Stepper from "./components/bridge/Stepper";
 
-type EnglishLevel = "basic" | "intermediate" | "advanced" | "fluent";
-type DocumentKey =
-  "cv" | "transcript" | "portfolio" | "recommendationLetter" | "pitchDeck";
+type Step = 0 | 1 | 2 | 3;
 
-type ProfileState = {
-  name: string;
-  educationLevel: string;
-  major: string;
-  graduationYear: string;
-  location: string;
-  skills: string[];
-  experiences: string[];
-  achievements: string[];
-  englishLevel: EnglishLevel;
-  documents: Record<DocumentKey, boolean>;
-};
+type RolesState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; roles: RoleSummary[] }
+  | { status: "error"; message: string };
 
-const initialProfile: ProfileState = {
-  name: "",
-  educationLevel: "",
-  major: "",
-  graduationYear: "",
-  location: "",
-  skills: [],
-  experiences: [""],
-  achievements: [""],
-  englishLevel: "intermediate",
-  documents: {
-    cv: false,
-    transcript: false,
-    portfolio: false,
-    recommendationLetter: false,
-    pitchDeck: false,
-  },
-};
+const ANALYZE_MESSAGES = [
+  "Linking your approved evidence to this role's criteria…",
+  "Checking every quote against your evidence…",
+  "Computing confidence, eligibility, fit and readiness…",
+];
 
-const documentLabels: Record<DocumentKey, string> = {
-  cv: "CV",
-  transcript: "Transcript",
-  portfolio: "Portfolio",
-  recommendationLetter: "Recommendation letter",
-  pitchDeck: "Pitch deck",
-};
-
-function cardClassName() {
-  return "rounded-2xl border border-[#00F5FF]/20 bg-[#0A1436]/70 p-5 backdrop-blur";
+function messageOf(error: unknown, fallback: string): string {
+  return error instanceof BridgeApiError ? error.message : fallback;
 }
 
-function detectArabic(text: string) {
-  return /[\u0600-\u06FF\u0750-\u077F]/.test(text);
+function StepHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <div className="mb-6">
+      <h1 id="step-heading" tabIndex={-1} className="text-2xl font-semibold tracking-tight text-white outline-none sm:text-3xl">
+        {title}
+      </h1>
+      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{subtitle}</p>
+    </div>
+  );
 }
 
 export default function Home() {
   const [started, setStarted] = useState(false);
-  const [step, setStep] = useState<number>(2); // Steps 2–6; Step 1 is the landing screen
-  const [profile, setProfile] = useState<ProfileState>(initialProfile);
-  const [skillInput, setSkillInput] = useState("");
+  const [step, setStep] = useState<Step>(0);
+  const [maxStep, setMaxStep] = useState<Step>(0);
 
-  // Opportunity step state
-  const [mode, setMode] = useState<"sample" | "paste">("sample");
-  const [sampleOpportunities, setSampleOpportunities] = useState<Opportunity[]>(
-    [],
-  );
-  const [selectedSample, setSelectedSample] = useState<number | null>(null);
-  const [opportunityText, setOpportunityText] = useState("");
-  const [selectedOpportunityObj, setSelectedOpportunityObj] = useState<
-    Opportunity | undefined
-  >(undefined);
-  const [selectedOpportunityText, setSelectedOpportunityText] = useState("");
-  const isRtl = detectArabic(opportunityText);
+  // Step 1–2: evidence
+  const [cvBusy, setCvBusy] = useState(false);
+  const [cvProgress, setCvProgress] = useState<UploadProgress | null>(null);
+  const [cvError, setCvError] = useState<string | null>(null);
+  const [profileDraft, setProfileDraft] = useState<CandidateProfile | null>(null);
+  const [cvItems, setCvItems] = useState<EvidenceItem[]>([]);
+  const [droppedClaims, setDroppedClaims] = useState(0);
+  const [linkedInItems, setLinkedInItems] = useState<EvidenceItem[]>([]);
+  const [linkedInBusy, setLinkedInBusy] = useState(false);
+  const [linkedInProgress, setLinkedInProgress] = useState<UploadProgress | null>(null);
+  const [linkedInError, setLinkedInError] = useState<string | null>(null);
+  const [target, setTarget] = useState<RoleFamily | null | undefined>(undefined);
 
-  // Helper: convert local ProfileState (graduationYear as string) into API StudentProfile (graduationYear as number)
-  function buildApiProfile(p: ProfileState): StudentProfile {
-    const year = parseInt(p.graduationYear || "", 10);
-    return {
-      name: p.name,
-      educationLevel: p.educationLevel,
-      major: p.major,
-      graduationYear: Number.isFinite(year) ? year : 0,
-      location: p.location,
-      skills: p.skills,
-      experiences: p.experiences,
-      achievements: p.achievements,
-      englishLevel: p.englishLevel,
-      documents: p.documents as unknown as StudentProfile["documents"],
-    };
-  }
+  // Step 3: roles
+  const [rolesState, setRolesState] = useState<RolesState>({ status: "idle" });
+  const [fixtures, setFixtures] = useState(false);
 
-  // Readiness analysis state
+  // Step 4: report
   const [analyzing, setAnalyzing] = useState(false);
-  const [analysisError, setAnalysisError] = useState<string | null>(null);
-  const [analysisResult, setAnalysisResult] =
-    useState<AnalyzeReadinessResponse | null>(null);
+  const [analyzeMessage, setAnalyzeMessage] = useState(0);
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null);
+  const [report, setReport] = useState<AnalyzeResponse | null>(null);
+  const [lastRole, setLastRole] = useState<RoleSummary | null>(null);
 
-  const [feedback, setFeedback] = useState<FeedbackAnswers>(emptyFeedback);
-  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
-  const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
-  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const controller = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (started) document.getElementById("step-heading")?.focus();
+    if (!started) return;
+    window.scrollTo({ top: 0 });
+    document.getElementById("step-heading")?.focus({ preventScroll: true });
   }, [step, started]);
 
-  function toggleAction(day: number) {
-    setAnalysisResult((previous) => previous ? {
-      ...previous,
-      actionPlan: previous.actionPlan.map((item) => item.day === day ? { ...item, completed: !item.completed } : item),
-    } : previous);
-  }
-
-  async function handleFeedback(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (feedbackSubmitting || feedbackSubmitted) return;
-    if (!feedback.useful || !feedback.wouldUseBeforeApplying) {
-      setFeedbackError("Please answer both Yes/No questions.");
-      return;
-    }
-    setFeedbackSubmitting(true);
-    setFeedbackError(null);
-    try {
-      const result = await submitFeedback({
-        useful: feedback.useful === "yes",
-        comments: feedback.comments.trim(),
-        wouldUseBeforeApplying: feedback.wouldUseBeforeApplying === "yes",
-        nextOpportunity: feedback.nextOpportunity.trim(),
-      });
-      if (!result.ok) throw new Error("Feedback was not accepted.");
-      setFeedbackSubmitted(true);
-    } catch {
-      setFeedbackError("Your feedback could not be recorded. Please try again.");
-    } finally {
-      setFeedbackSubmitting(false);
-    }
-  }
-
-  async function handleAnalyze() {
-    if (analyzing) return;
-    setAnalysisError(null);
-    setAnalyzing(true);
-    try {
-      // Analyze the current selection; Save is optional and cannot leave a stale request.
-      const opportunity = mode === "sample" && selectedSample !== null
-        ? sampleOpportunities[selectedSample] : undefined;
-      if (!opportunity && (mode === "sample" || !opportunityText.trim())) {
-        throw new Error("Select a sample opportunity or paste opportunity text first.");
-      }
-      const req = {
-        profile: buildApiProfile(profile),
-        opportunity,
-        opportunityText: opportunity ? undefined : opportunityText.trim(),
-      };
-      const res = await analyzeReadiness(req);
-      setAnalysisResult(res);
-      setFeedback(emptyFeedback);
-      setFeedbackSubmitted(false);
-      setFeedbackError(null);
-      setStep(4);
-    } catch (err: unknown) {
-      setAnalysisError(err instanceof Error ? err.message : "Analysis failed. Please try again.");
-    } finally {
-      setAnalyzing(false);
-    }
-  }
-
   useEffect(() => {
-    if (step === 3 && mode === "sample") {
-      getSampleOpportunities().then(setSampleOpportunities);
-    }
-  }, [step, mode]);
+    if (!analyzing) return;
+    const id = setInterval(() => setAnalyzeMessage((m) => Math.min(m + 1, ANALYZE_MESSAGES.length - 1)), 2600);
+    return () => clearInterval(id);
+  }, [analyzing]);
 
-  const addSkill = () => {
-    const trimmed = skillInput.trim();
-    if (!trimmed) return;
-    if (profile.skills.includes(trimmed)) {
-      setSkillInput("");
+  useEffect(() => () => controller.current?.abort(), []);
+
+  const profile: CandidateProfile | null = profileDraft
+    ? { ...profileDraft, targetRoleFamily: target ?? null }
+    : null;
+  const allEvidence = [...cvItems, ...linkedInItems];
+  const approved = allEvidence.filter((item) => item.userApproved);
+
+  function go(next: Step) {
+    setStep(next);
+    setMaxStep((m) => (next > m ? next : m));
+  }
+
+  async function submitCv(input: UploadInput) {
+    controller.current?.abort();
+    const ctrl = new AbortController();
+    controller.current = ctrl;
+    setCvBusy(true);
+    setCvError(null);
+    try {
+      const result = await extractCvEvidence(input, setCvProgress, ctrl.signal);
+      setProfileDraft(result.profileDraft);
+      setCvItems(result.evidence);
+      setDroppedClaims(result.droppedClaims);
+      setLinkedInItems([]);
+      setLinkedInError(null);
+      setReport(null);
+      setMaxStep(1);
+      go(1);
+    } catch (error) {
+      if (ctrl.signal.aborted) return;
+      setCvError(messageOf(error, "Your CV could not be processed. Please try again."));
+    } finally {
+      setCvBusy(false);
+      setCvProgress(null);
+    }
+  }
+
+  async function submitLinkedIn(file: File) {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setLinkedInError("Use the PDF that LinkedIn's “Save to PDF” creates.");
       return;
     }
-    setProfile((prev) => ({ ...prev, skills: [...prev.skills, trimmed] }));
-    setSkillInput("");
-  };
-
-  const removeSkill = (skill: string) => {
-    setProfile((prev) => ({
-      ...prev,
-      skills: prev.skills.filter((entry) => entry !== skill),
-    }));
-  };
-
-  const updateListItem = (
-    field: "experiences" | "achievements",
-    index: number,
-    value: string,
-  ) => {
-    setProfile((prev) => ({
-      ...prev,
-      [field]: prev[field].map((item, itemIndex) =>
-        itemIndex === index ? value : item,
-      ),
-    }));
-  };
-
-  const addListItem = (field: "experiences" | "achievements") => {
-    setProfile((prev) => ({ ...prev, [field]: [...prev[field], ""] }));
-  };
-
-  const saveOpportunityLocal = () => {
-    const chosen =
-      mode === "sample"
-        ? selectedSample !== null
-          ? sampleOpportunities[selectedSample]
-          : undefined
-        : undefined;
-    setSelectedOpportunityObj(chosen);
-    setSelectedOpportunityText(opportunityText);
-  };
-
-  const removeListItem = (
-    field: "experiences" | "achievements",
-    index: number,
-  ) => {
-    setProfile((prev) => ({
-      ...prev,
-      [field]:
-        prev[field].length === 1
-          ? [""]
-          : prev[field].filter((_, itemIndex) => itemIndex !== index),
-    }));
-  };
-
-  const onSkillKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" || event.key === ",") {
-      event.preventDefault();
-      addSkill();
+    if (file.size > 5 * 1024 * 1024) {
+      setLinkedInError("This file is larger than 5 MB.");
+      return;
     }
-  };
+    setLinkedInBusy(true);
+    setLinkedInError(null);
+    try {
+      const result = await extractLinkedInEvidence(file, cvItems, setLinkedInProgress);
+      setLinkedInItems(result.evidence);
+      setReport(null);
+    } catch (error) {
+      setLinkedInError(messageOf(error, "Your LinkedIn PDF could not be processed. Please try again."));
+    } finally {
+      setLinkedInBusy(false);
+      setLinkedInProgress(null);
+    }
+  }
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-  };
+  function toggle(id: string, value: boolean) {
+    setReport(null);
+    setCvItems((items) => items.map((item) => (item.id === id ? withApproval(item, value) : item)));
+    setLinkedInItems((items) => items.map((item) => (item.id === id ? withApproval(item, value) : item)));
+  }
+
+  function approveAll() {
+    setReport(null);
+    setCvItems((items) => items.map((item) => withApproval(item, true)));
+    // Only LinkedIn items that back up a CV claim count as a second source; unmatched
+    // ones are suggestions ("add this to your CV") and are not approved in bulk.
+    setLinkedInItems((items) =>
+      items.map((item) => ((item.matchesEvidenceIds ?? []).length > 0 ? withApproval(item, true) : item)),
+    );
+  }
+
+  async function loadRoles() {
+    setRolesState({ status: "loading" });
+    try {
+      const result = await fetchRoles();
+      if (result.fixtures) setFixtures(true);
+      setRolesState({ status: "ready", roles: result.roles });
+    } catch (error) {
+      setRolesState({ status: "error", message: messageOf(error, "Roles could not be loaded. Please try again.") });
+    }
+  }
+
+  function goToRoles() {
+    go(2);
+    if (rolesState.status !== "ready") void loadRoles();
+  }
+
+  async function pickRole(role: RoleSummary) {
+    if (!profile) return;
+    controller.current?.abort();
+    const ctrl = new AbortController();
+    controller.current = ctrl;
+    setLastRole(role);
+    setReport(null);
+    setAnalyzeError(null);
+    setAnalyzeMessage(0);
+    setAnalyzing(true);
+    go(3);
+    try {
+      const result = await analyzeRole({ roleId: role.roleId, profile, evidence: approved }, ctrl.signal);
+      setReport(result);
+    } catch (error) {
+      if (ctrl.signal.aborted) return;
+      setAnalyzeError(messageOf(error, "The report could not be prepared. Please try again."));
+    } finally {
+      if (controller.current === ctrl) setAnalyzing(false);
+    }
+  }
+
+  function goToStep(index: number) {
+    if (index > maxStep) return;
+    if (index === 2) goToRoles();
+    else setStep(index as Step);
+  }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#050B1F] text-[#EAF8FF]">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(0,245,255,0.18),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(0,245,255,0.12),_transparent_30%)]" />
+    <div
+      className="flex min-h-screen flex-col bg-ink"
+      style={{ "--banner-h": fixtures && started ? "37px" : "0px" } as CSSProperties}
+    >
+      {fixtures && started && <FixtureBanner />}
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-6 py-16 md:px-10">
-        <p className="mb-5 inline-flex w-fit items-center rounded-full border border-[#00F5FF]/40 bg-[#00F5FF]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#7DF9FF]">
-          Opportunity to Outcome
-        </p>
-
-        <h1 className="max-w-4xl text-4xl font-bold tracking-tight text-white md:text-6xl">
-          BRIDGE helps students understand how ready they are for an opportunity{" "}
-          and what to fix before applying.
-        </h1>
-
-        <p className="mt-6 max-w-2xl text-base leading-7 text-[#CFE6F3] md:text-lg">
-          From evidence to action in one guided flow: Opportunity → Evidence →
-          Readiness → Gap → Action → Outcome.
-        </p>
-
-        {!started && <div className="mt-10">
-          <button
-            type="button"
-            className="rounded-xl bg-[#00F5FF] px-7 py-3 text-base font-semibold text-[#031023] shadow-[0_0_24px_rgba(0,245,255,0.35)] transition hover:bg-[#6AFCFF]"
-            onClick={() => {
-              setStarted(true);
-              setStep(2);
-            }}
-          >
-            Check my readiness
-          </button>
-        </div>}
-
-        {started && (
-          <>
-            <p className="mt-6 rounded-xl border border-[#00F5FF]/25 bg-[#081129] p-3 text-sm text-[#CFE6F3]">
-              Readiness reports use the connected backend. Sample opportunity cards remain fictional placeholders; any explicitly enabled fallback labels itself in the report.
-            </p>
-            {(step === 2 || step === 3) && <section className="mt-12 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
-              <div className="mb-6">
-                <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">
-                  Step {step}
-                </p>
-                <h2 id="step-heading" tabIndex={-1} className="mt-2 text-2xl font-semibold text-white md:text-3xl">
-                  {step === 2 ? "Student Profile" : "Opportunity"}
-                </h2>
-                <p className="mt-2 text-sm text-[#CFE6F3]">
-                  {step === 2
-                    ? "Add your evidence so BRIDGE can measure readiness and identify what to improve before applying."
-                    : "Select or paste the opportunity you'd like BRIDGE to evaluate."}
-                </p>
+      {!started ? (
+        <>
+          <header className="mx-auto flex w-full max-w-6xl items-center px-4 pt-6 sm:px-6">
+            <span className="text-lg font-semibold tracking-tight text-white">BRIDGE</span>
+          </header>
+          <main className="flex flex-1 items-center">
+            <Landing onStart={() => setStarted(true)} />
+          </main>
+        </>
+      ) : (
+        <>
+          <header className="border-b border-line">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex items-baseline gap-3">
+                <span className="text-lg font-semibold tracking-tight text-white">BRIDGE</span>
+                <span className="hidden text-sm text-slate-500 md:inline">Evidence-backed readiness for tech roles</span>
               </div>
+              <Stepper current={step} onGo={goToStep} />
+            </div>
+          </header>
 
-              {step === 2 ? (
-                <form className="space-y-6" onSubmit={onSubmit}>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className={cardClassName()}>
-                      <label
-                        className="mb-2 block text-sm font-medium text-white"
-                        htmlFor="name"
-                      >
-                        Name
-                      </label>
-                      <input
-                        id="name"
-                        className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                        value={profile.name}
-                        onChange={(event) =>
-                          setProfile((prev) => ({
-                            ...prev,
-                            name: event.target.value,
-                          }))
-                        }
-                        placeholder="e.g. Aya Hassan"
-                      />
-                    </div>
-
-                    <div className={cardClassName()}>
-                      <label
-                        className="mb-2 block text-sm font-medium text-white"
-                        htmlFor="educationLevel"
-                      >
-                        Education level
-                      </label>
-                      <input
-                        id="educationLevel"
-                        className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                        value={profile.educationLevel}
-                        onChange={(event) =>
-                          setProfile((prev) => ({
-                            ...prev,
-                            educationLevel: event.target.value,
-                          }))
-                        }
-                        placeholder="e.g. Undergraduate"
-                      />
-                    </div>
-
-                    <div className={cardClassName()}>
-                      <label
-                        className="mb-2 block text-sm font-medium text-white"
-                        htmlFor="major"
-                      >
-                        Major
-                      </label>
-                      <input
-                        id="major"
-                        className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                        value={profile.major}
-                        onChange={(event) =>
-                          setProfile((prev) => ({
-                            ...prev,
-                            major: event.target.value,
-                          }))
-                        }
-                        placeholder="e.g. Computer Science"
-                      />
-                    </div>
-
-                    <div className={cardClassName()}>
-                      <label
-                        className="mb-2 block text-sm font-medium text-white"
-                        htmlFor="graduationYear"
-                      >
-                        Graduation year
-                      </label>
-                      <input
-                        id="graduationYear"
-                        className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                        value={profile.graduationYear}
-                        onChange={(event) =>
-                          setProfile((prev) => ({
-                            ...prev,
-                            graduationYear: event.target.value,
-                          }))
-                        }
-                        placeholder="e.g. 2027"
-                      />
-                    </div>
-
-                    <div className={cardClassName()}>
-                      <label
-                        className="mb-2 block text-sm font-medium text-white"
-                        htmlFor="location"
-                      >
-                        Location
-                      </label>
-                      <input
-                        id="location"
-                        className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                        value={profile.location}
-                        onChange={(event) =>
-                          setProfile((prev) => ({
-                            ...prev,
-                            location: event.target.value,
-                          }))
-                        }
-                        placeholder="e.g. Cairo, Egypt"
-                      />
-                    </div>
-
-                    <div className={cardClassName()}>
-                      <label
-                        className="mb-2 block text-sm font-medium text-white"
-                        htmlFor="englishLevel"
-                      >
-                        English level
-                      </label>
-                      <select
-                        id="englishLevel"
-                        className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] focus:ring-2"
-                        value={profile.englishLevel}
-                        onChange={(event) =>
-                          setProfile((prev) => ({
-                            ...prev,
-                            englishLevel: event.target.value as EnglishLevel,
-                          }))
-                        }
-                      >
-                        <option value="basic">Basic</option>
-                        <option value="intermediate">Intermediate</option>
-                        <option value="advanced">Advanced</option>
-                        <option value="fluent">Fluent</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className={cardClassName()}>
-                    <label
-                      className="mb-2 block text-sm font-medium text-white"
-                      htmlFor="skillInput"
-                    >
-                      Skills
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        id="skillInput"
-                        className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                        value={skillInput}
-                        onChange={(event) => setSkillInput(event.target.value)}
-                        onKeyDown={onSkillKeyDown}
-                        placeholder="Type a skill and press Enter"
-                      />
-                      <button
-                        type="button"
-                        className="rounded-xl border border-[#00F5FF]/40 bg-[#00F5FF]/15 px-4 text-sm font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/25"
-                        onClick={addSkill}
-                      >
-                        Add
-                      </button>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {profile.skills.length ? (
-                        profile.skills.map((skill) => (
-                          <span
-                            key={skill}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#00F5FF]/35 bg-[#00F5FF]/10 px-3 py-1 text-xs text-[#CFFBFF]"
-                          >
-                            {skill}
-                            <button
-                              type="button"
-                              aria-label={`Remove ${skill}`}
-                              className="rounded-full p-0.5 text-[#9FE9F3] transition hover:bg-[#00F5FF]/30 hover:text-white"
-                              onClick={() => removeSkill(skill)}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </span>
-                        ))
-                      ) : (
-                        <p className="text-xs text-[#9BB7C9]">
-                          No skills added yet.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className={cardClassName()}>
-                      <div className="mb-2 flex items-center justify-between">
-                        <label className="text-sm font-medium text-white">
-                          Experiences
-                        </label>
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#00F5FF]/40 px-2.5 py-1 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/20"
-                          onClick={() => addListItem("experiences")}
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          Add
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        {profile.experiences.map((experience, index) => (
-                          <div
-                            key={`experience-${index}`}
-                            className="flex gap-2"
-                          >
-                            <input
-                              className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                              value={experience}
-                              onChange={(event) =>
-                                updateListItem(
-                                  "experiences",
-                                  index,
-                                  event.target.value,
-                                )
-                              }
-                              placeholder={`Experience ${index + 1}`}
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Remove experience ${index + 1}`}
-                              className="rounded-xl border border-[#00F5FF]/25 px-2 text-[#A7E7F1] transition hover:bg-[#00F5FF]/20 hover:text-white"
-                              onClick={() =>
-                                removeListItem("experiences", index)
-                              }
-                            >
-                              <X className="h-4 w-4" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className={cardClassName()}>
-                      <div className="mb-2 flex items-center justify-between">
-                        <label className="text-sm font-medium text-white">
-                          Achievements
-                        </label>
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#00F5FF]/40 px-2.5 py-1 text-xs font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/20"
-                          onClick={() => addListItem("achievements")}
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          Add
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        {profile.achievements.map((achievement, index) => (
-                          <div
-                            key={`achievement-${index}`}
-                            className="flex gap-2"
-                          >
-                            <input
-                              className="w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
-                              value={achievement}
-                              onChange={(event) =>
-                                updateListItem(
-                                  "achievements",
-                                  index,
-                                  event.target.value,
-                                )
-                              }
-                              placeholder={`Achievement ${index + 1}`}
-                            />
-                            <button
-                              type="button"
-                              aria-label={`Remove achievement ${index + 1}`}
-                              className="rounded-xl border border-[#00F5FF]/25 px-2 text-[#A7E7F1] transition hover:bg-[#00F5FF]/20 hover:text-white"
-                              onClick={() =>
-                                removeListItem("achievements", index)
-                              }
-                            >
-                              <X className="h-4 w-4" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={cardClassName()}>
-                    <label className="mb-3 block text-sm font-medium text-white">
-                      Documents available
-                    </label>
-                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                      {(Object.keys(documentLabels) as DocumentKey[]).map(
-                        (key) => (
-                          <label
-                            key={key}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#00F5FF]/20 bg-[#081129] px-3 py-2 text-sm text-[#DDF6FF] transition hover:border-[#00F5FF]/45"
-                          >
-                            <input
-                              type="checkbox"
-                              className="h-4 w-4 accent-[#00F5FF]"
-                              checked={profile.documents[key]}
-                              onChange={(event) =>
-                                setProfile((prev) => ({
-                                  ...prev,
-                                  documents: {
-                                    ...prev.documents,
-                                    [key]: event.target.checked,
-                                  },
-                                }))
-                              }
-                            />
-                            {documentLabels[key]}
-                          </label>
-                        ),
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between">
-                    <div />
-                    <div className="flex gap-3">
-                      <button
-                        type="button"
-                        className="rounded-lg border border-transparent bg-[#1B2540] px-4 py-2 text-sm font-semibold text-[#CFE6F3] hover:bg-[#162033]"
-                        onClick={() => {
-                          /* Save locally, stay */
-                        }}
-                      >
-                        Save
-                      </button>
-                      <button
-                        type="button"
-                        className="rounded-lg bg-[#00F5FF] px-4 py-2 text-sm font-semibold text-[#031023]"
-                        onClick={() => setStep(3)}
-                      >
-                        Next: Opportunity
-                      </button>
-                    </div>
-                  </div>
-                </form>
-              ) : (
-                // Step 3: Opportunity input
-                <div>
-                  <div className="mb-4 flex items-center gap-3">
-                    <button
-                      className={`rounded-md px-3 py-1 text-sm font-semibold ${mode === "sample" ? "bg-[#00F5FF] text-[#031023]" : "bg-[#081129] text-[#CFE6F3]"}`}
-                      onClick={() => setMode("sample")}
-                    >
-                      Sample opportunities
-                    </button>
-                    <button
-                      className={`rounded-md px-3 py-1 text-sm font-semibold ${mode === "paste" ? "bg-[#00F5FF] text-[#031023]" : "bg-[#081129] text-[#CFE6F3]"}`}
-                      onClick={() => setMode("paste")}
-                    >
-                      Paste opportunity text
-                    </button>
-                  </div>
-
-                  {mode === "sample" ? (
-                    <div className="grid gap-3">
-                      {sampleOpportunities.length === 0 ? (
-                        <div className={cardClassName()}>
-                          Loading sample opportunities…
-                        </div>
-                      ) : (
-                        sampleOpportunities.map((op, idx) => (
-                          <label
-                            key={idx}
-                            className={`block cursor-pointer rounded-xl border ${selectedSample === idx ? "border-[#00F5FF]" : "border-[#00F5FF]/20"} bg-[#081129] p-4`}
-                          >
-                            <input
-                              type="radio"
-                              name="sample"
-                              checked={selectedSample === idx}
-                              onChange={() => setSelectedSample(idx)}
-                              className="mr-2"
-                            />
-                            <div className="text-sm font-semibold text-white">
-                              {op.title}
-                            </div>
-                            <div className="mt-1 text-xs text-[#CFE6F3]">
-                              {op.description}
-                            </div>
-                          </label>
-                        ))
-                      )}
-                    </div>
-                  ) : (
-                    <div className={cardClassName()}>
-                      <label className="mb-2 block text-sm font-medium text-white">
-                        Paste opportunity text
-                      </label>
-                      <textarea
-                        value={opportunityText}
-                        onChange={(e) => setOpportunityText(e.target.value)}
-                        placeholder="Paste full opportunity description, requirements, or URL text here"
-                        className={`min-h-[120px] w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2 ${isRtl ? "text-right" : "text-left"}`}
-                        dir={isRtl ? "rtl" : "ltr"}
-                      />
-                      {isRtl && (
-                        <p className="mt-2 text-xs text-[#9BB7C9]">
-                          Arabic detected — rendering right-to-left.
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="mt-4 flex items-center justify-between">
-                    <button
-                      type="button"
-                      className="rounded-lg border border-[#00F5FF]/25 bg-[#081129] px-4 py-2 text-sm font-semibold text-[#CFE6F3]"
-                      onClick={() => setStep(2)}
-                    >
-                      Back
-                    </button>
-
-                    <div className="flex gap-3">
-                      <button
-                        type="button"
-                        className="rounded-lg bg-[#00F5FF] px-4 py-2 text-sm font-semibold text-[#031023]"
-                        onClick={saveOpportunityLocal}
-                      >
-                        Save opportunity
-                      </button>
-
-                      <button
-                        type="button"
-                        className="rounded-lg border border-[#00F5FF]/25 bg-[#081129] px-4 py-2 text-sm font-semibold text-[#CFE6F3]"
-                        onClick={handleAnalyze}
-                        disabled={analyzing}
-                      >
-                        {analyzing ? "Analyzing…" : "Analyze readiness"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Saved opportunity summary to avoid unused-var lint warnings and provide quick feedback */}
-                  {(selectedOpportunityObj || selectedOpportunityText) && (
-                    <div className="mt-4 rounded-lg border border-[#00F5FF]/20 bg-[#071027] p-3 text-sm text-[#CFE6F3]">
-                      <div className="font-semibold text-white">
-                        Saved opportunity
-                      </div>
-                      {selectedOpportunityObj ? (
-                        <div className="mt-1">
-                          <div className="text-sm">
-                            {selectedOpportunityObj.title}
-                          </div>
-                          <div className="mt-1 text-xs text-[#9BB7C9]">
-                            {selectedOpportunityObj.description}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="mt-1 text-xs text-[#9BB7C9]">
-                          {selectedOpportunityText.slice(0, 240) || "(no text)"}
-                          {selectedOpportunityText.length > 240 ? "…" : ""}
-                        </div>
-                      )}
-                    </div>
-                  )}
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-8 sm:px-6 sm:pt-10">
+            {step === 0 && (
+              <div className="animate-rise mx-auto max-w-3xl">
+                <StepHeading
+                  title="Start with your CV"
+                  subtitle="BRIDGE reads it and proposes claims, each with the exact quote it came from. You approve what is accurate."
+                />
+                <div className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+                  <SourceConnector busy={cvBusy} progress={cvProgress} error={cvError} onSubmit={submitCv} />
                 </div>
-              )}
-              {analysisError && step === 3 && <p role="alert" className="mt-4 rounded-xl border border-red-400/50 bg-red-950/30 p-3 text-sm text-red-200">{analysisError}</p>}
-            </section>}
+              </div>
+            )}
 
-            {step === 4 && <ReadinessReport
-              analysisResult={analysisResult}
-              analysisError={analysisError}
-              onBack={() => setStep(3)}
-              onNext={() => setStep(5)}
-            />}
-            {step === 5 && analysisResult && <ActionPlan
-              items={analysisResult.actionPlan}
-              onToggle={toggleAction}
-              onBack={() => setStep(4)}
-              onNext={() => setStep(6)}
-            />}
-            {step === 6 && analysisResult && <Feedback
-              answers={feedback}
-              onChange={setFeedback}
-              onSubmit={handleFeedback}
-              onBack={() => setStep(5)}
-              submitting={feedbackSubmitting}
-              submitted={feedbackSubmitted}
-              error={feedbackError}
-            />}
-          </>
-        )}
-      </div>
-    </main>
+            {step === 1 && profile && (
+              <div className="animate-rise mx-auto max-w-3xl">
+                <StepHeading
+                  title="Review your evidence"
+                  subtitle="Everything from your CV starts as Claimed: only you say it so far. Approve accurate claims, add a second source, and choose where you want to go."
+                />
+                <ClaimReview
+                  profile={profile}
+                  cvItems={cvItems}
+                  linkedInItems={linkedInItems}
+                  droppedClaims={droppedClaims}
+                  targetRoleFamily={target}
+                  linkedInBusy={linkedInBusy}
+                  linkedInProgress={linkedInProgress}
+                  linkedInError={linkedInError}
+                  onToggle={toggle}
+                  onApproveAll={approveAll}
+                  onLinkedInFile={submitLinkedIn}
+                  onTargetChange={setTarget}
+                />
+                <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-ink/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+                  <div className="flex items-center justify-between gap-3">
+                    <button type="button" onClick={() => setStep(0)} className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+                      <ArrowLeft aria-hidden className="h-4 w-4" /> New CV
+                    </button>
+                    <div className="flex items-center gap-3">
+                      <span className="hidden text-xs text-slate-400 sm:inline">
+                        {approved.length === 0 ? "Approve at least one claim" : target === undefined ? "Choose a target, or “Not sure yet”" : `${approved.length} approved`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={goToRoles}
+                        disabled={approved.length === 0 || target === undefined}
+                        className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+                      >
+                        Find roles <ArrowRight aria-hidden className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-400 sm:hidden">
+                    {approved.length === 0 ? "Approve at least one claim to continue." : target === undefined ? "Choose a target role family, or “Not sure yet”." : `${approved.length} approved.`}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="animate-rise">
+                <StepHeading
+                  title="Choose a role"
+                  subtitle="Tech internships and entry-level roles. Each shows when a person last checked it against the official source."
+                />
+                {rolesState.status === "loading" && <RoleListSkeleton />}
+                {rolesState.status === "error" && (
+                  <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-5 text-sm text-rose-200">
+                    {rolesState.message}
+                    <button type="button" onClick={loadRoles} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/40 px-3 py-1.5 text-xs font-semibold hover:bg-rose-300/10">
+                      <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Try again
+                    </button>
+                  </div>
+                )}
+                {rolesState.status === "ready" && <RoleList roles={rolesState.roles} onPick={pickRole} />}
+              </div>
+            )}
+
+            {step === 3 && (
+              <div className="animate-rise">
+                <button type="button" onClick={goToRoles} className="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+                  <ArrowLeft aria-hidden className="h-4 w-4" /> All roles
+                </button>
+                <h1 id="step-heading" tabIndex={-1} className="sr-only">Readiness report</h1>
+                {analyzing && <ReportSkeleton message={ANALYZE_MESSAGES[analyzeMessage]} />}
+                {!analyzing && analyzeError && (
+                  <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-5 text-sm text-rose-200">
+                    {analyzeError}
+                    {lastRole && (
+                      <button type="button" onClick={() => pickRole(lastRole)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/40 px-3 py-1.5 text-xs font-semibold hover:bg-rose-300/10">
+                        <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Try again
+                      </button>
+                    )}
+                  </div>
+                )}
+                {!analyzing && !analyzeError && !report && (
+                  <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-slate-300">Your evidence changed. Choose a role to see an updated report.</p>
+                )}
+                {!analyzing && report && profile && <ReportView report={report} profile={profile} evidence={approved} />}
+              </div>
+            )}
+          </main>
+        </>
+      )}
+    </div>
   );
 }
