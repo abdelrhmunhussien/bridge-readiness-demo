@@ -97,6 +97,8 @@ class Base(unittest.TestCase):
         clock = patch.object(day1, "current_date", return_value=date(2026, 11, 17))
         clock.start()
         self.addCleanup(clock.stop)
+        criterion_linking.clear_link_cache()
+        self.addCleanup(criterion_linking.clear_link_cache)
 
     def mock_ai(self, module, result=None, side_effect=None):
         patcher = patch.object(module, "call_structured", new_callable=AsyncMock,
@@ -409,10 +411,12 @@ class AnalyzeTests(Base):
     def test_explanation_with_digits_or_failure_is_null(self):
         for explanation in ["Readiness is 31 out of 100.", "الجاهزية ٣١٪", "Fine text."]:
             with self.subTest(explanation=explanation):
+                criterion_linking.clear_link_cache()
                 self.mock_ai(criterion_linking, side_effect=[
                     self.links_result([]), criterion_linking._Explanation(explanation=explanation)])
                 body = self.client.post("/api/analyze", json=self.request([cv_item()])).json()
                 self.assertEqual(body["explanation"], None if explanation != "Fine text." else "Fine text.")
+        criterion_linking.clear_link_cache()
         self.mock_ai(criterion_linking, side_effect=[self.links_result([]), AIStepError("timeout")])
         response = self.client.post("/api/analyze", json=self.request([cv_item()]))
         self.assertEqual(response.status_code, 200)
@@ -446,6 +450,48 @@ class AnalyzeTests(Base):
         self.assertEqual(body["links"], [])
         self.assertEqual(body["views"]["readiness"]["score"], 0)
         self.assertEqual(ai.await_count, 1)  # explanation only
+
+    def test_same_input_gives_same_links_without_a_second_link_call(self):
+        evidence = [cv_item("cv-1")]
+        first_links = self.links_result([
+            {"criterionId": "rest-apis", "evidenceId": "cv-1", "quote": "REST API with FastAPI"}])
+        explanation = criterion_linking._Explanation(explanation="Add SQL work next.")
+        link_results = iter([first_links, self.links_result([])])  # a 2nd link call would drop the link
+
+        async def fake(_prompt, _content, schema, **_kwargs):
+            return next(link_results) if schema is criterion_linking._Links else explanation
+        ai = self.mock_ai(criterion_linking, side_effect=fake)
+        first = self.client.post("/api/analyze", json=self.request(evidence)).json()
+        second = self.client.post("/api/analyze", json=self.request(evidence)).json()
+        self.assertEqual(second["links"], first["links"])
+        self.assertEqual(second["views"], first["views"])
+        self.assertEqual([c.args[2] for c in ai.await_args_list],
+                         [criterion_linking._Links, criterion_linking._Explanation, criterion_linking._Explanation])
+        for link in second["links"]:
+            self.assertTrue(link_signature_valid(CriterionLink.model_validate(link), "fixture-backend-intern", 1))
+
+    def test_changed_input_or_model_calls_the_ai_again(self):
+        explanation = criterion_linking._Explanation(explanation="Add SQL work next.")
+        async def fake(_prompt, _content, schema, **_kwargs):
+            return self.links_result([]) if schema is criterion_linking._Links else explanation
+        ai = self.mock_ai(criterion_linking, side_effect=fake)
+        base = [cv_item("cv-1"), cv_item("cv-2", claim="Knows SQL", quote="SQL and Git", approved=False)]
+        self.client.post("/api/analyze", json=self.request(base))
+        # Approving another item changes what the AI sees.
+        self.client.post("/api/analyze", json=self.request([base[0], cv_item("cv-2", claim="Knows SQL", quote="SQL and Git")]))
+        # The same evidence with a different model is a new cache entry.
+        with patch.dict(os.environ, {"OPENAI_OPPORTUNITY_MODEL": "another-model"}):
+            self.client.post("/api/analyze", json=self.request(base))
+        # Repeating the first request is served from the cache.
+        self.client.post("/api/analyze", json=self.request(base))
+        link_calls = [c for c in ai.await_args_list if c.args[2] is criterion_linking._Links]
+        self.assertEqual(len(link_calls), 3)
+
+    def test_failed_link_step_is_not_cached(self):
+        explanation = criterion_linking._Explanation(explanation="Add SQL work next.")
+        self.mock_ai(criterion_linking, side_effect=[AIStepError("timeout"), self.links_result([]), explanation])
+        self.assertEqual(self.client.post("/api/analyze", json=self.request([cv_item()])).status_code, 504)
+        self.assertEqual(self.client.post("/api/analyze", json=self.request([cv_item()])).status_code, 200)
 
     def test_tampered_evidence_is_rejected_before_ai(self):
         ai = self.mock_ai(criterion_linking, result=self.links_result([]))

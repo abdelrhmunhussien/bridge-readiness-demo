@@ -13,6 +13,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from routes.auth import router as auth_router
 from routes.day1 import router as day1_router
 from models.schemas import (
     ActionPlanItem, AnalyzeReadinessRequest, AnalyzeReadinessResponse,
@@ -176,6 +177,7 @@ def get_demo_fallback_request() -> AnalyzeReadinessRequest:
 app = FastAPI(title="BRIDGE Readiness API", debug=False)
 app.include_router(router)
 app.include_router(day1_router)  # Day 1 contract endpoints (routes/day1.py)
+app.include_router(auth_router)  # Auth contract: GET /api/me (routes/auth.py)
 
 
 @app.exception_handler(RequestValidationError)

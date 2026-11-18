@@ -212,6 +212,40 @@ Response `200`: `{ views: Views; baseline: { fit: number; readiness: number }; w
 
 ---
 
+## Auth contract (locked)
+
+Sign-in is handled by Supabase Auth (magic link or Google). The browser gets a Supabase access token; the Next.js server forwards it to FastAPI as `Authorization: Bearer <token>`. FastAPI never sees a password.
+
+### Roles
+
+| Role | Who | How it is set |
+| --- | --- | --- |
+| `learner` | Anyone who signs up | Default when no role is set |
+| `mentor` | Invited or approved mentors | Admin sets `app_metadata.bridge_role` |
+| `company` | Invited or approved company accounts | Admin sets `app_metadata.bridge_role` |
+
+- The role is read **only** from the token's `app_metadata.bridge_role`. Users cannot change `app_metadata`; they can change `user_metadata`, so `user_metadata` is never read for authorisation.
+- An unknown role value is treated as `learner`.
+- A company or mentor sees a learner's data only through an explicit share the learner created (see `supabase/migrations/`), never by default.
+
+### Token checks
+
+The token must: be signed by the project's Supabase key (JWKS at `SUPABASE_URL/auth/v1/.well-known/jwks.json`, algorithms RS256 or ES256; or HS256 with `SUPABASE_JWT_SECRET` for legacy projects), have issuer `SUPABASE_URL/auth/v1`, audience `authenticated`, an unexpired `exp`, and a `sub`. Any failure returns 401 with a fixed message. If auth is not configured (`SUPABASE_URL` unset), endpoints that need a user return 503 `"Sign-in is not configured."`.
+
+### `GET /api/me`
+
+Requires a valid token. Response:
+
+```ts
+{ userId: string; role: "learner" | "mentor" | "company" }
+```
+
+Errors: 401 `"Sign in to continue."` (missing or invalid token), 503 `"Sign-in is not configured."`.
+
+The Day 1 endpoints stay open (anonymous single-session flow still works). Endpoints added later declare the role they require here before they are built.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
