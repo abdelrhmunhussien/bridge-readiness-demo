@@ -31,13 +31,13 @@ type DemoKind = "weak" | "strong" | "arabic";
 type Busy = "transcribe" | "analyze" | null;
 
 const cardClassName = () =>
-  "rounded-2xl border border-[#00F5FF]/20 bg-[#0A1436]/70 p-5 backdrop-blur";
+  "rounded-2xl border border-line bg-surface p-5";
 
 const primaryButton =
-  "rounded-xl bg-[#00F5FF] px-5 py-3 text-sm font-semibold text-[#031023] transition hover:bg-[#6AFCFF] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const secondaryButton =
-  "rounded-xl border border-[#00F5FF]/30 px-5 py-3 text-sm font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-transparent px-5 py-2.5 text-sm font-semibold text-text transition hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const FACE_LABEL: Record<FaceState, string> = {
   off: "",
@@ -48,9 +48,9 @@ const FACE_LABEL: Record<FaceState, string> = {
 };
 
 function faceChipTone(state: FaceState): string {
-  if (state === "present") return "bg-emerald-500/15 text-emerald-200";
-  if (state === "absent") return "bg-amber-400/15 text-amber-100";
-  return "bg-[#031023]/80 text-[#9BB7C9]";
+  if (state === "present") return "bg-good/20 text-good";
+  if (state === "absent") return "bg-warn/20 text-warn";
+  return "bg-black/70 text-muted";
 }
 
 export default function InterviewPage() {
@@ -407,41 +407,39 @@ export default function InterviewPage() {
   const canReview = Boolean(recorded) || typedMode;
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#050B1F] text-[#EAF8FF]">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(0,245,255,0.18),_transparent_35%),radial-gradient(circle_at_bottom_left,_rgba(0,245,255,0.12),_transparent_30%)]" />
-
-      <div className="relative mx-auto w-full max-w-5xl px-6 py-10 md:px-10">
+    <main className="min-h-screen bg-ink text-text">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="text-sm font-semibold text-[#9FFBFF] transition hover:text-white"
+            className="text-sm font-medium text-muted transition hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             ← BRIDGE
           </Link>
-          <span className="rounded-full border border-[#00F5FF]/40 bg-[#00F5FF]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#7DF9FF]">
+          <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
             Interview Gym · practice only
           </span>
         </header>
 
-        <h1 className="mt-8 max-w-3xl text-3xl font-bold tracking-tight text-white md:text-4xl">
+        <h1 className="mt-8 max-w-3xl text-3xl font-bold tracking-tight text-text md:text-4xl">
           One question. One answer. Evidence you can act on.
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#CFE6F3]">
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
           Practise the panel before it counts. No video is uploaded, no emotion
           or confidence is scored, and content is always reported separately from
           delivery.
         </p>
 
         {loadError ? (
-          <div className="mt-8 rounded-2xl border border-red-400/50 bg-red-950/30 p-5 text-sm text-red-200">
+          <div className="mt-8 rounded-2xl border border-warn/40 bg-warn/10 p-5 text-sm text-warn">
             <p role="alert">{loadError}</p>
-            <p className="mt-2 text-xs text-red-200/80">
+            <p className="mt-2 text-xs text-muted">
               Start the FastAPI backend on port 8000, then reload this page.
             </p>
           </div>
         ) : !scenario ? (
           <div className={`mt-8 ${cardClassName()}`}>
-            <p className="text-sm text-[#CFE6F3]">Loading the interview room…</p>
+            <p className="text-sm text-muted">Loading the interview room…</p>
           </div>
         ) : report ? (
           <InterviewReport
@@ -457,29 +455,29 @@ export default function InterviewPage() {
             <section className={`mt-8 ${cardClassName()}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">
+                  <p className="text-xs uppercase tracking-[0.14em] text-accent">
                     Scenario
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-white">
+                  <p className="mt-1 text-sm font-semibold text-text">
                     {scenario.titleEn}
                   </p>
-                  <p className="mt-1 text-xs text-[#9BB7C9]">
+                  <p className="mt-1 text-xs text-muted">
                     {scenario.persona.role} · {scenario.targetRole}
                   </p>
                 </div>
                 <div
                   role="group"
                   aria-label="Question language"
-                  className="inline-flex overflow-hidden rounded-xl border border-[#00F5FF]/25"
+                  className="inline-flex overflow-hidden rounded-xl border border-line"
                 >
                   <button
                     type="button"
                     aria-pressed={language === "en"}
                     onClick={() => setLanguage("en")}
-                    className={`px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
                       language === "en"
-                        ? "bg-[#00F5FF] text-[#031023]"
-                        : "bg-[#081129] text-[#CFE6F3] hover:bg-[#00F5FF]/10"
+                        ? "bg-accent text-accent-ink"
+                        : "bg-surface text-muted hover:bg-raised hover:text-text"
                     }`}
                   >
                     English
@@ -488,10 +486,10 @@ export default function InterviewPage() {
                     type="button"
                     aria-pressed={language === "ar"}
                     onClick={() => setLanguage("ar")}
-                    className={`px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
                       language === "ar"
-                        ? "bg-[#00F5FF] text-[#031023]"
-                        : "bg-[#081129] text-[#CFE6F3] hover:bg-[#00F5FF]/10"
+                        ? "bg-accent text-accent-ink"
+                        : "bg-surface text-muted hover:bg-raised hover:text-text"
                     }`}
                   >
                     العربية
@@ -502,16 +500,16 @@ export default function InterviewPage() {
 
             <section className={`mt-5 ${cardClassName()}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">
+                <p className="text-xs uppercase tracking-[0.14em] text-accent">
                   Question {questionIndex + 1} of {totalQuestions}
                 </p>
-                <span className="text-xs text-[#9BB7C9]">
+                <span className="text-xs text-muted">
                   {perAnswerS}s target
                 </span>
               </div>
               <p
                 dir={language === "ar" ? "rtl" : "ltr"}
-                className="mt-3 text-xl font-medium leading-8 text-white"
+                className="mt-3 text-xl font-medium leading-8 text-text"
               >
                 {questionText}
               </p>
@@ -520,7 +518,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => goToQuestion(questionIndex - 1)}
                   disabled={questionIndex === 0 || recording || busy !== null}
-                  className="rounded-lg border border-[#00F5FF]/25 px-3 py-1.5 text-xs font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Previous
                 </button>
@@ -532,7 +530,7 @@ export default function InterviewPage() {
                     recording ||
                     busy !== null
                   }
-                  className="rounded-lg border border-[#00F5FF]/25 px-3 py-1.5 text-xs font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Next
                 </button>
@@ -542,7 +540,7 @@ export default function InterviewPage() {
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-red-400/50 bg-red-950/30 p-3 text-sm text-red-200"
+                className="mt-4 rounded-xl border border-warn/40 bg-warn/10 p-3 text-sm text-warn"
               >
                 {error}
               </p>
@@ -550,14 +548,14 @@ export default function InterviewPage() {
             {notice && (
               <p
                 role="status"
-                className="mt-4 rounded-xl border border-[#00F5FF]/25 bg-[#00F5FF]/5 p-3 text-sm text-[#CFE6F3]"
+                className="mt-4 rounded-xl border border-accent/30 bg-accent/10 p-3 text-sm text-text"
               >
                 {notice}
               </p>
             )}
 
             <section className="mt-5 grid gap-5 md:grid-cols-2">
-              <div className="relative aspect-video overflow-hidden rounded-2xl border border-[#00F5FF]/25 bg-[#02060F]">
+              <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-black">
                 <video
                   ref={videoRef}
                   muted
@@ -565,19 +563,19 @@ export default function InterviewPage() {
                   className="h-full w-full object-cover"
                 />
                 {!cameraOn && (
-                  <div className="absolute inset-0 grid place-items-center p-6 text-center text-xs leading-5 text-[#9BB7C9]">
+                  <div className="absolute inset-0 grid place-items-center p-6 text-center text-xs leading-5 text-muted">
                     Camera is off. It starts only when you begin an answer —
                     audio-only practice still works.
                   </div>
                 )}
                 {cameraOn && (
                   <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                    <div className="h-[78%] w-[46%] rounded-[50%] border border-dashed border-[#00F5FF]/40" />
+                    <div className="h-[78%] w-[46%] rounded-[50%] border border-dashed border-accent/50" />
                   </div>
                 )}
                 {recording && (
-                  <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-[#031023]/80 px-3 py-1 text-xs font-semibold text-white">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-rose-400" />
+                  <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-warn" />
                     {Math.floor(elapsedMs / 1000)}s / {perAnswerS}s
                   </div>
                 )}
@@ -589,10 +587,10 @@ export default function InterviewPage() {
                     <span
                       className={`h-2 w-2 rounded-full ${
                         faceState === "present"
-                          ? "bg-emerald-300"
+                          ? "bg-good"
                           : faceState === "absent"
-                            ? "bg-amber-300"
-                            : "bg-slate-400"
+                            ? "bg-warn"
+                            : "bg-muted"
                       }`}
                     />
                     {FACE_LABEL[faceState]}
@@ -602,16 +600,16 @@ export default function InterviewPage() {
 
               <div className={cardClassName()}>
                 {busy === "transcribe" ? (
-                  <p aria-live="polite" className="text-sm text-[#9FFBFF]">
+                  <p aria-live="polite" className="text-sm text-accent">
                     Transcribing your answer…
                   </p>
                 ) : recording ? (
                   <>
-                    <p className="text-sm text-white">
+                    <p className="text-sm text-text">
                       Recording. Keep your face in the guide and answer the
                       question.
                     </p>
-                    <p className="mt-1 text-xs text-[#9BB7C9]">
+                    <p className="mt-1 text-xs text-muted">
                       The timer stops automatically at {perAnswerS} seconds.
                     </p>
                     <button
@@ -624,7 +622,7 @@ export default function InterviewPage() {
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-[#CFE6F3]">
+                    <p className="text-sm text-muted">
                       Answer in your own words. Aim for 45–90 seconds; the panel
                       cares about specifics, not speed.
                     </p>
@@ -653,18 +651,18 @@ export default function InterviewPage() {
                     </div>
                     <label
                       htmlFor="face-toggle"
-                      className="mt-4 flex items-center gap-2 text-xs font-semibold text-[#CFE6F3]"
+                      className="mt-4 flex cursor-pointer items-center gap-2 text-xs font-semibold text-text"
                     >
                       <input
                         id="face-toggle"
                         type="checkbox"
                         checked={faceEnabled}
                         onChange={() => void toggleFace()}
-                        className="h-4 w-4 accent-[#00F5FF]"
+                        className="h-4 w-4 accent-[var(--color-accent)]"
                       />
                       Face signals (beta)
                     </label>
-                    <p className="mt-1 text-[11px] leading-4 text-[#9BB7C9]">
+                    <p className="mt-1 text-[11px] leading-4 text-muted">
                       Optional and on-device. Reports only whether a face was in
                       frame — never emotion or confidence. Audio is uploaded only
                       when you ask for a transcript.
@@ -673,13 +671,13 @@ export default function InterviewPage() {
                 )}
 
                 {canReview && !recording && busy !== "transcribe" && (
-                  <div className="mt-5 border-t border-[#00F5FF]/15 pt-5">
+                  <div className="mt-5 border-t border-line pt-5">
                     {audioUrl && (
                       <audio controls src={audioUrl} className="w-full" />
                     )}
                     <label
                       htmlFor="answer-transcript"
-                      className="mt-3 block text-xs uppercase tracking-[0.12em] text-[#7DF9FF]"
+                      className="mt-3 block text-xs uppercase tracking-[0.12em] text-accent"
                     >
                       Answer transcript
                     </label>
@@ -690,7 +688,7 @@ export default function InterviewPage() {
                       rows={6}
                       dir={language === "ar" ? "rtl" : "ltr"}
                       placeholder="Type what you said. Fix any transcription errors before scoring."
-                      className="mt-2 w-full rounded-xl border border-[#00F5FF]/25 bg-[#081129] px-3 py-2 text-sm leading-6 text-white outline-none ring-[#00F5FF] placeholder:text-[#9BB7C9] focus:ring-2"
+                      className="mt-2 w-full rounded-xl border border-line bg-raised px-3 py-2 text-sm leading-6 text-text outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
                     />
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
@@ -710,7 +708,7 @@ export default function InterviewPage() {
                         Start over
                       </button>
                     </div>
-                    <p className="mt-2 text-[11px] leading-4 text-[#9BB7C9]">
+                    <p className="mt-2 text-[11px] leading-4 text-muted">
                       {recorded
                         ? "Delivery timings were measured from this recording."
                         : "No recording for this answer, so delivery will be reported as unavailable."}
@@ -720,11 +718,11 @@ export default function InterviewPage() {
               </div>
             </section>
 
-            <details className="mt-5 rounded-2xl border border-[#00F5FF]/20 bg-[#071027]/70 p-4">
-              <summary className="cursor-pointer text-xs font-semibold text-[#9FFBFF]">
+            <details className="mt-5 rounded-2xl border border-line bg-surface p-4">
+              <summary className="cursor-pointer text-xs font-semibold text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 Stage fallback: load a labelled sample answer
               </summary>
-              <p className="mt-2 text-[11px] leading-4 text-[#9BB7C9]">
+              <p className="mt-2 text-[11px] leading-4 text-muted">
                 If the microphone or venue network fails, these synthetic answers
                 run through the same scoring path. They are not real candidate
                 data.
@@ -734,7 +732,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => void loadDemo("weak")}
                   disabled={busy !== null}
-                  className="rounded-lg border border-[#00F5FF]/25 px-3 py-1.5 text-xs font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10 disabled:opacity-50"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Weak sample
                 </button>
@@ -742,7 +740,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => void loadDemo("strong")}
                   disabled={busy !== null}
-                  className="rounded-lg border border-[#00F5FF]/25 px-3 py-1.5 text-xs font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10 disabled:opacity-50"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Strong sample
                 </button>
@@ -750,7 +748,7 @@ export default function InterviewPage() {
                   type="button"
                   onClick={() => void loadDemo("arabic")}
                   disabled={busy !== null}
-                  className="rounded-lg border border-[#00F5FF]/25 px-3 py-1.5 text-xs font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10 disabled:opacity-50"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-raised hover:text-text disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Arabic sample
                 </button>
