@@ -1,0 +1,135 @@
+{
+  "id": "stakeholder_tradeoff_sim",
+  "titleEn": "Workplace simulation: prioritization and stakeholder trade-offs",
+  "titleAr": "محاكاة واقعية: تحديد الأولويات والمفاضلة مع أصحاب المصلحة",
+  "language": "mixed",
+  "persona": {
+    "role": "Product-minded engineering manager in a small team",
+    "tone": "Collaborative but pushes for clear reasoning and decisions",
+    "patience": "medium"
+  },
+  "targetRole": "Software, product, or data intern/entry-level team member",
+  "seniority": "entry",
+  "pressure": "neutral",
+  "competencies": [
+    {
+      "id": "prioritization",
+      "labelEn": "Prioritization and judgment",
+      "labelAr": "تحديد الأولويات واتخاذ القرار",
+      "weight": 0.25,
+      "bands": {
+        "1": "Chooses based on preference or whoever asked loudest, with no criteria.",
+        "2": "Mentions importance or urgency but cannot compare options clearly.",
+        "3": "Compares options using clear criteria (user impact, effort/risk, deadlines, dependencies) and chooses a reasonable order.",
+        "4": "Makes a defensible priority call with explicit criteria, acknowledges uncertainty, and explains what would change the decision."
+      },
+      "requiredEvidence": ["priority", "impact", "users", "deadline", "effort", "risk", "first", "criteria"],
+      "requiredEvidenceAr": ["أولوية", "تأثير", "المستخدمين", "موعد", "جهد", "مخاطر", "أولا", "معايير"],
+      "drillEn": "Compare two tasks using three criteria and state which you would do first and why. 60 seconds.",
+      "drillAr": "قارن بين مهمتين باستخدام ثلاثة معايير وحدد أيهما ستنجز أولًا ولماذا. ٦٠ ثانية."
+    },
+    {
+      "id": "tradeoff_reasoning",
+      "labelEn": "Trade-off reasoning",
+      "labelAr": "التفكير في المفاضلات",
+      "weight": 0.25,
+      "bands": {
+        "1": "Claims there is no downside or ignores constraints.",
+        "2": "Names a trade-off vaguely without explaining consequences.",
+        "3": "Explains what is gained and what is given up (time, quality, scope, risk) for the chosen option.",
+        "4": "Makes trade-offs explicit, considers alternatives, and proposes how to reduce the downside (e.g. scope cut, follow-up)."
+      },
+      "requiredEvidence": ["trade-off", "instead", "cost", "benefit", "scope", "risk", "quality", "time"],
+      "requiredEvidenceAr": ["مفاضلة", "بدلا", "تكلفة", "فائدة", "نطاق", "مخاطر", "جودة", "وقت"],
+      "drillEn": "State one thing you would not do this week, what you gain by dropping it, and the risk you accept. 45 seconds.",
+      "drillAr": "اذكر شيئًا واحدًا لن تفعله هذا الأسبوع، وما الذي ستكسبه بتركه، والمخاطرة التي تقبلها. ٤٥ ثانية."
+    },
+    {
+      "id": "stakeholder_communication",
+      "labelEn": "Stakeholder communication",
+      "labelAr": "التواصل مع أصحاب المصلحة",
+      "weight": 0.2,
+      "bands": {
+        "1": "Dismisses the request or agrees to everything without discussion.",
+        "2": "Explains the situation but does not address the stakeholder's concern or propose a path forward.",
+        "3": "Acknowledges the stakeholder's goal, explains constraints clearly, and proposes a realistic plan or alternative.",
+        "4": "Aligns on the goal, communicates trade-offs transparently, negotiates scope/timing, and confirms agreement on next steps."
+      },
+      "requiredEvidence": ["understand", "goal", "constraint", "alternative", "can", "by", "agree", "propose"],
+      "requiredEvidenceAr": ["أتفهم", "الهدف", "قيد", "بديل", "يمكن", "بحلول", "نتفق", "أقترح"],
+      "drillEn": "Say no to a request while offering an alternative: acknowledge the goal, explain the constraint, propose what you can do. 60 seconds.",
+      "drillAr": "ارفض طلبًا مع تقديم بديل: اعترف بالهدف، اشرح القيد، واقترح ما يمكنك فعله. ٦٠ ثانية."
+    },
+    {
+      "id": "evidence_based_decision",
+      "labelEn": "Evidence and practicality",
+      "labelAr": "الاعتماد على الأدلة والعملية",
+      "weight": 0.15,
+      "bands": {
+        "1": "Relies on assumptions or opinion only.",
+        "2": "Mentions data or feedback but does not explain how it informs the choice.",
+        "3": "Uses available evidence (user feedback, metrics, effort estimate, risk) to support the decision.",
+        "4": "States what evidence supports the choice, what is unknown, and a practical way to learn quickly (test, prototype, check)."
+      },
+      "requiredEvidence": ["data", "feedback", "users", "measure", "evidence", "estimate", "test", "because"],
+      "requiredEvidenceAr": ["بيانات", "ملاحظات", "مستخدمين", "قياس", "دليل", "تقدير", "اختبار", "لأن"],
+      "drillEn": "Support a decision with one piece of evidence you have and one thing you would check to be more confident. 45 seconds.",
+      "drillAr": "ادعم قرارًا بدليل واحد لديك وبشيء واحد ستتحقق منه لتكون أكثر ثقة. ٤٥ ثانية."
+    },
+    {
+      "id": "clarity_structure",
+      "labelEn": "Clarity and structure",
+      "labelAr": "الوضوح والتنظيم",
+      "weight": 0.15,
+      "bands": {
+        "1": "Hard to follow; the decision and reasons are unclear.",
+        "2": "Main point is present but reasons or next steps are scattered.",
+        "3": "Clear structure: context, decision, reasons, next step.",
+        "4": "Concise and easy to act on; separates facts, decision, and open questions."
+      },
+      "requiredEvidence": ["because", "therefore", "first", "so", "decide", "next"],
+      "requiredEvidenceAr": ["لأن", "لذلك", "أولا", "إذن", "قررت", "التالي"],
+      "alwaysAssessed": true,
+      "drillEn": "Give your answer as: decision, two reasons, one next step. 45 seconds.",
+      "drillAr": "قدّم إجابتك كالتالي: القرار، سببان، خطوة تالية واحدة. ٤٥ ثانية."
+    }
+  ],
+  "questions": [
+    {
+      "id": "two_deadlines",
+      "textEn": "You have one week: a demo for an important stakeholder and a bug that affects a few users daily. You cannot finish both well. What do you do and why?",
+      "textAr": "لديك أسبوع واحد: عرض تجريبي لصاحب مصلحة مهم، وعطل يؤثر على بعض المستخدمين يوميًا. لا يمكنك إنجاز الاثنين بإتقان. ماذا تفعل ولماذا؟",
+      "targetCompetencies": ["prioritization", "tradeoff_reasoning", "evidence_based_decision"]
+    },
+    {
+      "id": "pushback_request",
+      "textEn": "A stakeholder insists you add a new feature before launch, but it will delay the release. How do you respond?",
+      "textAr": "صاحب مصلحة يصرّ على إضافة ميزة جديدة قبل الإطلاق، لكنها ستؤخر الإصدار. كيف ترد؟",
+      "targetCompetencies": ["stakeholder_communication", "tradeoff_reasoning", "prioritization"]
+    },
+    {
+      "id": "limited_information",
+      "textEn": "You must choose between two solutions, but you do not have enough data to be sure. How do you decide and move forward?",
+      "textAr": "يجب أن تختار بين حلّين، لكن لا تملك بيانات كافية لتكون متأكدًا. كيف تقرر وتتحرك قدمًا؟",
+      "targetCompetencies": ["evidence_based_decision", "prioritization"]
+    },
+    {
+      "id": "explain_tradeoff",
+      "textEn": "Explain a time you had to give up something good (speed, quality, or scope) to deliver value. What did you choose and what happened?",
+      "textAr": "اشرح موقفًا اضطررت فيه للتنازل عن شيء جيد (السرعة أو الجودة أو النطاق) لتقديم قيمة. ماذا اخترت وماذا حدث؟",
+      "targetCompetencies": ["tradeoff_reasoning", "evidence_based_decision", "stakeholder_communication"]
+    }
+  ],
+  "probes": {
+    "vague_answer": [
+      "What criteria are you using to choose?",
+      "What will you tell the stakeholder, exactly?"
+    ],
+    "no_tradeoff": ["What are you giving up with that choice?"],
+    "no_evidence": ["What information would make this decision easier?"]
+  },
+  "budget": {
+    "totalS": 720,
+    "perAnswerS": 120
+  }
+}

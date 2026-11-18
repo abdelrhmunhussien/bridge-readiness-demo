@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import {
@@ -20,14 +21,37 @@ import type {
   RoleFamily,
   RoleSummary,
 } from "../lib/contract";
-import ClaimReview from "./components/bridge/ClaimReview";
-import FixtureBanner from "./components/bridge/FixtureBanner";
-import Landing from "./components/bridge/Landing";
-import ReportView, { ReportSkeleton } from "./components/bridge/ReportView";
-import RoleList, { RoleListSkeleton } from "./components/bridge/RoleList";
-import SourceConnector from "./components/bridge/SourceConnector";
-import Stepper from "./components/bridge/Stepper";
 import { READINESS_DISCLAIMER } from "./components/bridge/system";
+
+// Defer route-step UI so the initial (landing) home bundle stays small.
+const Landing = dynamic(() => import("./components/bridge/Landing"));
+const ClaimReview = dynamic(() => import("./components/bridge/ClaimReview"));
+const FixtureBanner = dynamic(() => import("./components/bridge/FixtureBanner"));
+const SourceConnector = dynamic(() => import("./components/bridge/SourceConnector"));
+const Stepper = dynamic(() => import("./components/bridge/Stepper"));
+const RoleList = dynamic(() => import("./components/bridge/RoleList"));
+const ReportView = dynamic(() => import("./components/bridge/ReportView"));
+
+function RoleListSkeleton() {
+  return (
+    <div aria-busy="true" aria-live="polite" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }, (_, i) => (
+        <div key={i} className="h-40 animate-pulse rounded-2xl border border-line bg-raised" />
+      ))}
+    </div>
+  );
+}
+
+function ReportSkeleton({ message }: { message: string }) {
+  return (
+    <div aria-busy="true" aria-live="polite" className="mx-auto max-w-3xl space-y-4">
+      <p className="text-sm text-muted">{message}</p>
+      <div className="h-28 animate-pulse rounded-2xl border border-line bg-raised" />
+      <div className="h-44 animate-pulse rounded-2xl border border-line bg-raised" />
+      <div className="h-36 animate-pulse rounded-2xl border border-line bg-raised" />
+    </div>
+  );
+}
 
 type Step = 0 | 1 | 2 | 3;
 

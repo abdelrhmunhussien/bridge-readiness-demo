@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type {
   ScenarioSession,
+  ScenarioSummary,
   TurnReport,
 } from "../../lib/interviewApi";
 import {
@@ -54,8 +55,10 @@ function faceChipTone(state: FaceState): string {
 }
 
 export default function InterviewPage() {
+  const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [scenario, setScenario] = useState<ScenarioSession | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [scenarioBusy, setScenarioBusy] = useState(false);
 
   const [questionIndex, setQuestionIndex] = useState(0);
   const [language, setLanguage] = useState<"ar" | "en">("en");
@@ -109,9 +112,10 @@ export default function InterviewPage() {
     getInterviewScenarios()
       .then(async (items) => {
         if (!active) return;
-        const first = items[0];
-        if (!first) throw new Error("No interview scenarios are configured.");
-        const session = await getInterviewScenario(first.id);
+        setScenarios(items);
+        const preferred = items.find((item) => item.id === "tech_intern_panel") ?? items[0];
+        if (!preferred) throw new Error("No interview scenarios are configured.");
+        const session = await getInterviewScenario(preferred.id);
         if (!active) return;
         setScenario(session);
         setLanguage(session.language === "ar" ? "ar" : "en");
@@ -293,6 +297,32 @@ export default function InterviewPage() {
     setEvidenceSaved(false);
   }, []);
 
+  const selectScenario = useCallback(
+    async (scenarioId: string) => {
+      if (!scenarioId || scenario?.id === scenarioId || recording || busy || scenarioBusy) {
+        return;
+      }
+      resetTake();
+      setScenarioBusy(true);
+      setLoadError(null);
+      try {
+        const session = await getInterviewScenario(scenarioId);
+        setScenario(session);
+        setQuestionIndex(0);
+        setLanguage(session.language === "ar" ? "ar" : "en");
+      } catch (err: unknown) {
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : "That simulation could not be loaded.",
+        );
+      } finally {
+        setScenarioBusy(false);
+      }
+    },
+    [busy, recording, resetTake, scenario?.id, scenarioBusy],
+  );
+
   const goToQuestion = useCallback(
     (index: number) => {
       if (!scenario) return;
@@ -403,7 +433,7 @@ export default function InterviewPage() {
     }
   }, [report]);
 
-  const canRecord = Boolean(question) && busy === null && !recording;
+  const canRecord = Boolean(question) && busy === null && !recording && !scenarioBusy;
   const canReview = Boolean(recorded) || typedMode;
 
   return (
@@ -452,7 +482,59 @@ export default function InterviewPage() {
           />
         ) : (
           <>
-            <section className={`mt-8 ${cardClassName()}`}>
+            {scenarios.length > 1 && (
+              <section className={`mt-8 ${cardClassName()}`} aria-label="Choose a simulation">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.14em] text-accent">
+                      Real-life simulations
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      Pick a situation to practise. You’ll answer one question at a time and get evidence-backed feedback.
+                    </p>
+                  </div>
+                  {scenarioBusy && (
+                    <span className="text-xs text-muted" aria-live="polite">Loading simulation…</span>
+                  )}
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {scenarios.map((item) => {
+                    const active = scenario?.id === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => void selectScenario(item.id)}
+                        disabled={recording || busy !== null || scenarioBusy}
+                        aria-pressed={active}
+                        className={`rounded-xl border p-4 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${
+                          active
+                            ? "border-accent bg-accent/10"
+                            : "border-line bg-raised hover:border-accent/40 hover:bg-surface"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-sm font-semibold text-text">{item.titleEn}</p>
+                          {active && (
+                            <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs leading-5 text-muted">
+                          {item.targetRole}
+                        </p>
+                        <p className="mt-2 text-[11px] text-muted">
+                          {item.questionCount} questions · {item.competencyCount} skills · {item.pressure} pressure
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            <section className={`mt-5 ${cardClassName()}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-xs uppercase tracking-[0.14em] text-accent">
