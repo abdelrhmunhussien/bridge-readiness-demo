@@ -2,8 +2,10 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent } from "react";
-import { BoxGeometry, MeshBasicMaterial, Object3D } from "three";
-import type { Group, InstancedMesh } from "three";
+import {
+  BoxGeometry, BufferAttribute, BufferGeometry, GridHelper, Line, LineBasicMaterial, MeshBasicMaterial, Object3D, SphereGeometry,
+} from "three";
+import type { Group, InstancedMesh, Mesh } from "three";
 
 type PaletteColors = {
   ink: string;
@@ -16,35 +18,40 @@ type SceneProps = {
   onReady: () => void;
   onFailure: () => void;
 };
-type Tier = 0 | 1 | 2 | 3;
-type Block = { x: number; y: number; rotation: number; tier: Tier; order: number };
+/*
+ * 3D evidence graph: one bar per selection criterion. Height and look follow the trust
+ * ladder (claimed 1/4 wireframe, supported 1/2 translucent, verified 3/4 solid green,
+ * demonstrated full Bridge blue). Every STEP seconds one bar gains a level, a readiness
+ * line over the bar tops rises with it, and the loop restarts once every bar is full.
+ * Illustrative only: no real candidate data.
+ */
+type Level = 1 | 2 | 3 | 4;
 
-const BLOCK_COUNT = 20;
-const RISE_DELAY = 0.13;
-const RISE_DURATION = 0.48;
+const BAR_COUNT = 8;
+const BAR_GAP = 0.78;
+const BAR_SIZE = 0.44;
+const MAX_HEIGHT = 2.6;
+const BASE_Y = -1.35;
+const STEP = 1.4;
+const HOLD = 2.4;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const damp = (current: number, target: number, smoothing: number, delta: number) =>
   current + (target - current) * (1 - Math.exp(-smoothing * delta));
-const BLOCKS: Block[] = Array.from({ length: BLOCK_COUNT }, (_, index) => {
-  const progress = index / (BLOCK_COUNT - 1);
-  const tier = Math.min(3, Math.floor(progress * 4)) as Tier;
-  return {
-    x: (progress - 0.5) * 6.2,
-    y: 0.08 + Math.sin(progress * Math.PI) * 0.48,
-    rotation: -Math.cos(progress * Math.PI) * 0.075,
-    tier,
-    order: BLOCKS_ORDER(index, tier),
-  };
-});
+const barX = (index: number) => (index - (BAR_COUNT - 1) / 2) * BAR_GAP;
 
-function BLOCKS_ORDER(index: number, tier: Tier): number {
-  return index - Math.floor((tier * BLOCK_COUNT) / 4);
+// Small deterministic generator so the loop varies without Math.random in render.
+function nextSeed(seed: number) {
+  return (seed * 1103515245 + 12345) % 2147483648;
 }
-
-const TIER_BLOCKS: Block[][] = [0, 1, 2, 3].map((tier) =>
-  BLOCKS.filter((block) => block.tier === tier),
-);
-const RISE_END_TIME = Math.max(0, ...BLOCKS.map((block) => block.order)) * RISE_DELAY + RISE_DURATION;
+function startingLevels(seed: number): Level[] {
+  let s = seed;
+  return Array.from({ length: BAR_COUNT }, () => {
+    s = nextSeed(s);
+    return (1 + (s % 2)) as Level; // claimed or supported to start
+  });
+}
+const INITIAL_SEED = 7;
+const INITIAL_LEVELS = startingLevels(INITIAL_SEED);
 
 function readPalette(): PaletteColors {
   const style = getComputedStyle(document.documentElement);
@@ -69,7 +76,7 @@ function usePaletteColors() {
     const observer = new MutationObserver(syncPalette);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-palette", "data-mode"],
+      attributeFilter: ["data-mode"],
     });
     return () => observer.disconnect();
   }, []);
@@ -128,69 +135,102 @@ function CanvasReadySignal({ onReady, onFailure }: SceneProps) {
   return null;
 }
 
-function BridgeBlocks({ colors }: { colors: PaletteColors }) {
-  const meshRefs = useRef<(InstancedMesh | null)[]>([]);
-  const settled = useRef(false);
-  const animationTime = useRef(0);
-  const geometry = useMemo(() => new BoxGeometry(0.3, 0.22, 0.34), []);
-  const materials = useMemo(() => [
-    new MeshBasicMaterial({
-      color: colors.muted,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.9,
-      depthWrite: false,
-    }),
-    new MeshBasicMaterial({
-      color: colors.accent,
-      transparent: true,
-      opacity: 0.52,
-      depthWrite: false,
-    }),
-    new MeshBasicMaterial({
-      color: colors.good,
-    }),
-    new MeshBasicMaterial({
-      color: colors.accent,
-      toneMapped: false,
-    }),
-  ], [colors]);
+function EvidenceGraph({ colors }: { colors: PaletteColors }) {
+  const barRefs = useRef<(Mesh | null)[]>([]);
+  const dotsRef = useRef<InstancedMesh | null>(null);
+  const seed = useRef(INITIAL_SEED);
+  const levels = useRef<Level[]>([...INITIAL_LEVELS]);
+  const heights = useRef<number[]>(INITIAL_LEVELS.map((level) => (level / 4) * MAX_HEIGHT));
+  const clock = useRef(0);
   const dummy = useMemo(() => new Object3D(), []);
+  const geometry = useMemo(() => new BoxGeometry(BAR_SIZE, 1, BAR_SIZE), []);
+  const dotGeometry = useMemo(() => new SphereGeometry(0.07, 12, 12), []);
+  const materials = useMemo(() => [
+    new MeshBasicMaterial({ color: colors.muted, wireframe: true, transparent: true, opacity: 0.9, depthWrite: false }),
+    new MeshBasicMaterial({ color: colors.accent, transparent: true, opacity: 0.45, depthWrite: false }),
+    new MeshBasicMaterial({ color: colors.good }),
+    new MeshBasicMaterial({ color: colors.accent, toneMapped: false }),
+  ], [colors]);
+  const dotMaterial = useMemo(() => new MeshBasicMaterial({ color: colors.accent, toneMapped: false }), [colors]);
+  const line = useMemo(() => {
+    const lineGeometry = new BufferGeometry();
+    lineGeometry.setAttribute("position", new BufferAttribute(new Float32Array(BAR_COUNT * 3), 3));
+    return new Line(lineGeometry, new LineBasicMaterial({ color: colors.accent, transparent: true, opacity: 0.9 }));
+  }, [colors]);
+  const grid = useMemo(() => {
+    const helper = new GridHelper(BAR_COUNT * BAR_GAP + 1.2, 12, colors.muted, colors.muted);
+    const material = helper.material as LineBasicMaterial;
+    material.transparent = true;
+    material.opacity = 0.22;
+    helper.position.y = BASE_Y;
+    return helper;
+  }, [colors]);
 
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  useEffect(() => () => materials.forEach((material) => material.dispose()), [materials]);
+  useEffect(() => () => {
+    geometry.dispose();
+    dotGeometry.dispose();
+  }, [geometry, dotGeometry]);
+  useEffect(() => () => {
+    materials.forEach((material) => material.dispose());
+    dotMaterial.dispose();
+    line.geometry.dispose();
+    (line.material as LineBasicMaterial).dispose();
+    grid.geometry.dispose();
+    (grid.material as LineBasicMaterial).dispose();
+  }, [materials, dotMaterial, line, grid]);
 
   useFrame((_, delta) => {
-    if (settled.current) return;
-    animationTime.current += Math.min(delta, 0.05);
-    const time = animationTime.current;
-    TIER_BLOCKS.forEach((blocks, tier) => {
-      const mesh = meshRefs.current[tier];
-      if (!mesh) return;
-      blocks.forEach((block, instanceIndex) => {
-        const stage = clamp((time - block.order * RISE_DELAY) / RISE_DURATION, 0, 1);
-        const eased = stage * stage * (3 - 2 * stage);
-        dummy.position.set(block.x, -1.75 + (block.y + 1.75) * eased, 0);
-        dummy.rotation.set(0, 0, block.rotation);
-        dummy.scale.setScalar(0.94 + eased * 0.06);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(instanceIndex, dummy.matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
+    const dt = Math.min(delta, 0.05);
+    clock.current += dt;
+    const full = levels.current.every((level) => level === 4);
+    if (clock.current >= (full ? HOLD : STEP)) {
+      clock.current = 0;
+      if (full) {
+        seed.current = nextSeed(seed.current);
+        levels.current = startingLevels(seed.current);
+      } else {
+        // Raise the lowest bar (ties broken by the seed) by one trust level.
+        seed.current = nextSeed(seed.current);
+        const lowest = Math.min(...levels.current);
+        const candidates = levels.current.map((level, index) => (level === lowest ? index : -1)).filter((index) => index >= 0);
+        const pick = candidates[seed.current % candidates.length];
+        levels.current[pick] = Math.min(4, levels.current[pick] + 1) as Level;
+      }
+    }
+    const positions = line.geometry.getAttribute("position") as BufferAttribute;
+    levels.current.forEach((level, index) => {
+      heights.current[index] = damp(heights.current[index], (level / 4) * MAX_HEIGHT, 5, dt);
+      const height = Math.max(0.05, heights.current[index]);
+      const bar = barRefs.current[index];
+      if (bar) {
+        bar.scale.set(1, height, 1);
+        bar.position.set(barX(index), BASE_Y + height / 2, 0);
+        bar.material = materials[level - 1];
+      }
+      const top = BASE_Y + height + 0.16;
+      positions.setXYZ(index, barX(index), top, 0);
+      dummy.position.set(barX(index), top, 0);
+      dummy.updateMatrix();
+      dotsRef.current?.setMatrixAt(index, dummy.matrix);
     });
-    if (time >= RISE_END_TIME) settled.current = true;
+    positions.needsUpdate = true;
+    if (dotsRef.current) dotsRef.current.instanceMatrix.needsUpdate = true;
   });
 
   return (
     <>
-      {TIER_BLOCKS.map((blocks, tier) => (
-        <instancedMesh
-          key={tier}
-          ref={(mesh) => { meshRefs.current[tier] = mesh; }}
-          args={[geometry, materials[tier], blocks.length]}
+      <primitive object={grid} />
+      {Array.from({ length: BAR_COUNT }, (_, index) => (
+        <mesh
+          key={index}
+          ref={(mesh) => { barRefs.current[index] = mesh; }}
+          geometry={geometry}
+          material={materials[0]}
           frustumCulled={false}
         />
       ))}
+      <primitive object={line} />
+      <instancedMesh ref={dotsRef} args={[dotGeometry, dotMaterial, BAR_COUNT]} frustumCulled={false} />
     </>
   );
 }
@@ -203,25 +243,21 @@ function BridgeModel({ colors, tilt }: { colors: PaletteColors; tilt: MutableRef
     if (!group) return;
     group.rotation.y = damp(
       group.rotation.y,
-      tilt.current.x * 0.12 + Math.sin(clock.elapsedTime * 0.22) * 0.035,
+      -0.42 + tilt.current.x * 0.18 + Math.sin(clock.elapsedTime * 0.22) * 0.06,
       2.2,
       delta,
     );
     group.rotation.x = damp(
       group.rotation.x,
-      tilt.current.y * 0.035 - tilt.current.scroll * 0.055,
+      0.08 + tilt.current.y * 0.05 - tilt.current.scroll * 0.06,
       2.2,
       delta,
     );
   });
 
   return (
-    <group ref={groupRef}>
-      <BridgeBlocks colors={colors} />
-      <mesh position={[3.55, 1.1, 0]}>
-        <boxGeometry args={[0.18, 0.18, 0.18]} />
-        <meshBasicMaterial color={colors.accent} />
-      </mesh>
+    <group ref={groupRef} position={[0, 0.15, 0]}>
+      <EvidenceGraph colors={colors} />
     </group>
   );
 }
