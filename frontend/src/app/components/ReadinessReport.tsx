@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { AnalyzeReadinessResponse } from "../../lib/api";
 
 function cardClassName() {
@@ -92,6 +93,24 @@ export default function ReadinessReport({
             </div>
 
           </div>
+        </div>
+      )}
+      {analysisResult && !analysisError && (
+        <div className="mt-6 rounded-2xl border border-[#00F5FF]/30 bg-[#00F5FF]/5 p-5">
+          <p className="text-sm font-semibold text-white">
+            Communication is the self-declared part
+          </p>
+          <p className="mt-1 text-xs leading-5 text-[#CFE6F3]">
+            Practise one panel question on camera. You get a content band with the
+            exact quote behind it, plus measured delivery — and the evidence line
+            can come back to this readiness view.
+          </p>
+          <Link
+            href="/interview"
+            className="mt-3 inline-flex rounded-xl bg-[#00F5FF] px-5 py-2.5 text-sm font-semibold text-[#031023] transition hover:bg-[#6AFCFF]"
+          >
+            Practice the interview →
+          </Link>
         </div>
       )}
       {analysisResult && !analysisError && <div className="mt-6 flex flex-wrap justify-between gap-3">

@@ -45,6 +45,19 @@ async def get_scenario(scenario_id: str) -> ScenarioSessionView:
         raise HTTPException(500, "Scenario configuration is invalid.") from None
 
 
+@router.get("/api/interview/demo/{kind}", response_model=AnalyzeTurnRequest)
+async def get_demo_fixture(kind: str) -> AnalyzeTurnRequest:
+    """Synthetic answer used when the microphone or venue network fails.
+
+    It is clearly labelled demo content, not real candidate data. Exposing it
+    keeps the stage fallback identical to the fixtures the tests exercise.
+    """
+    try:
+        return get_demo_fallback(kind)
+    except ValueError:
+        raise HTTPException(404, "Unknown demo fixture.") from None
+
+
 @router.post("/api/interview/transcribe", response_model=TranscribeResponse)
 async def transcribe_answer(file: UploadFile = File(...)) -> TranscribeResponse:
     """Transcribe one recorded answer and return timings ready for ``/analyze``.
@@ -154,7 +167,7 @@ def get_demo_fallback(kind: str = "strong") -> AnalyzeTurnRequest:
     transcript = {"weak": _WEAK_TRANSCRIPT, "strong": _STRONG_TRANSCRIPT,
                   "arabic": _ARABIC_TRANSCRIPT}.get(kind)
     if transcript is None:
-        raise HTTPException(400, "Demo kind must be 'weak', 'strong' or 'arabic'.")
+        raise ValueError("Demo kind must be 'weak', 'strong' or 'arabic'.")
     _words, speech_ms, total_ms, pauses, language, question_id = fixtures[kind]
     return AnalyzeTurnRequest(
         scenarioId="daad_masters_panel",

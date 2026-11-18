@@ -288,6 +288,15 @@ class RouteTests(unittest.TestCase):
         self.assertNotIn("bands", response.text)
         self.assertEqual(response.json()["questions"][0]["id"], "why_programme")
 
+    def test_demo_fixtures_are_served_for_the_stage_fallback(self):
+        for kind in ("weak", "strong", "arabic"):
+            response = self.client.get(f"/api/interview/demo/{kind}")
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json()["scenarioId"], "daad_masters_panel")
+        self.assertEqual(
+            self.client.get("/api/interview/demo/unknown").status_code, 404,
+        )
+
     def test_transcribe_returns_analyze_ready_payload(self):
         payload = TranscribeResponse(
             transcript="I led a team of four.",
@@ -333,6 +342,16 @@ class RouteTests(unittest.TestCase):
             files={"file": ("notes.txt", b"hello", "text/plain")},
         )
         self.assertEqual(response.status_code, 415)
+
+
+class CombinedAppTests(unittest.TestCase):
+    def test_demo_entrypoint_mounts_readiness_and_interview(self):
+        from app import app as combined
+
+        paths = combined.openapi()["paths"]
+        self.assertIn("/api/analyze-readiness", paths)
+        self.assertIn("/api/interview/analyze", paths)
+        self.assertIn("/api/interview/scenarios/{scenario_id}", paths)
 
 
 if __name__ == "__main__":

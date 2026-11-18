@@ -143,22 +143,47 @@ echoes transcript text), `500` only for a broken bundled scenario file.
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt httpx
-python -m uvicorn routes.interview:app --host 127.0.0.1 --port 8000
+python -m uvicorn app:app --host 127.0.0.1 --port 8000   # all demo routes
 python -m unittest discover -s tests -v
+```
+
+`app.py` mounts readiness, verified opportunities and interview together.
+`routes.interview:app` remains available when working on this module alone.
+The frontend proxies to `BACKEND_API_URL` (default `http://127.0.0.1:8000`).
+
+```bash
+cd frontend && npm run dev    # /          readiness flow
+                              # /interview  interview room
 ```
 
 No API key is required. With no provider configured, `judge` reports
 `"heuristic"` and the endpoints still return a complete report.
 
+### What the browser measures
+
+The room records audio only, then sends the blob to `/api/interview/transcribe`.
+While recording, an `AnalyserNode` samples energy at 20 Hz on the device and
+derives `totalDurationMs`, `speechDurationMs` and internal pauses of 250 ms or
+more. That measurement is what `/api/interview/analyze` receives, so delivery
+does not depend on Whisper's silence handling. A typed answer has no
+measurement and is reported as `insufficient_data`, never as a zero.
+
+Transcription failure is not fatal: the measured timing is kept, the transcript
+box opens, and the candidate can type what they said. The report labels its
+scoring tier (`llm`, `mixed`, `heuristic`) on every answer.
+
 ## Demo fixtures (stage fallback)
 
 `routes/interview.py::get_demo_fallback(kind)` returns a synthetic request for
-`weak`, `strong`, or `arabic`. POST it to the same endpoint when the microphone
-or venue network fails.
+`weak`, `strong`, or `arabic`. The room exposes the same fixtures under
+"Stage fallback" and can also fetch them directly:
 
 ```bash
-python -c 'from routes.interview import get_demo_fallback; print(get_demo_fallback("strong").model_dump_json())'
+curl http://127.0.0.1:8000/api/interview/demo/strong
 ```
+
+They run through the real scoring path when the microphone or venue network
+fails, and are labelled as synthetic in the UI.
 
 Expected offline results on the bundled scenario: `weak` ≈ 1.7/4,
 `strong` ≈ 3.5/4, `arabic` ≈ 3.5/4, with `judge: "heuristic"`.
@@ -166,10 +191,19 @@ Expected offline results on the bundled scenario: `weak` ≈ 1.7/4,
 ## Demo arc (90 seconds)
 
 1. Readiness report shows `communicationReadiness` as self-reported.
-2. Open the DAAD panel scenario; the question is shown (and read aloud by the browser).
-3. Answer on camera; the page overlays face-mesh and a gaze indicator.
-4. Report: overall band, the quote that earned it, delivery observations, one drill.
-5. Load the improved answer → band rises → "evidence added to readiness".
+2. Click "Practice the interview"; the DAAD panel question appears in English or
+   Arabic.
+3. Answer on camera inside the framing guide. Audio is measured on device; the
+   preview never leaves the browser.
+4. Report: overall band, the quote that earned it, delivery observations, and
+   one drill.
+5. Answer again or load the stronger sample → the band rises → the evidence line
+   is saved locally for the readiness card.
+
+Face aggregates (`facePresentRatio`, `offCameraRatio`, `blinkRatePerMin`) are in
+the request contract and are rendered when present, but the MediaPipe capture
+that fills them is not wired yet. The camera step currently shows the preview
+and guide only; no face data is inferred or uploaded.
 
 ## Deliberately not in this MVP
 
@@ -179,7 +213,9 @@ Those are P1–P4, not Friday.
 
 ## Next, in order
 
-1. Frontend interview room: question card, recorder, MediaPipe face aggregates.
-2. Report card: band ring, evidence quote, delivery strip, one drill.
-3. Golden set and the four eval layers in `INTERVIEW_GYM.md`.
+1. On-device face aggregates via MediaPipe FaceLandmarker (bundled WASM + model,
+   no network at demo time), with the plain preview as fallback.
+2. Golden set and the four eval layers in `INTERVIEW_GYM.md`.
+3. Read the saved evidence line on the readiness card instead of only
+   `sessionStorage`.
 4. Human-agreement check against a labelled sample before any public claim.
