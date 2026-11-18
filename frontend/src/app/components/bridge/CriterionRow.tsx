@@ -7,6 +7,7 @@ import type { CriterionResult, EvidenceItem } from "../../../lib/contract";
 import Importance from "./Importance";
 import TrustBadge from "./TrustBadge";
 import { SOURCE_LABELS, STATUS_META, TONE_TEXT, cx } from "./system";
+import T from "../brand/T";
 
 export default function CriterionRow({
   criterion,
@@ -42,7 +43,7 @@ export default function CriterionRow({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <p dir="auto" className="break-words text-[15px] font-medium leading-snug text-text">{criterion.label}</p>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <span className={cx("text-xs font-semibold", TONE_TEXT[status.tone])}>{status.label}</span>
+              <span className={cx("text-xs font-semibold", TONE_TEXT[status.tone])}><T>{status.label}</T></span>
               <TrustBadge level={criterion.bestTrustLevel} size="xs" />
             </div>
           </div>

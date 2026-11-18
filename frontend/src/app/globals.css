@@ -107,3 +107,19 @@ body {
   .animate-spin { animation: none !important; }
   * { transition-duration: 0ms !important; }
 }
+
+/* Right-to-left: directional icons point the other way. The logo mark is never
+   flipped (brand rule); it is not a lucide icon, so it is not matched here. */
+html[dir="rtl"] svg.lucide-arrow-right,
+html[dir="rtl"] svg.lucide-arrow-left,
+html[dir="rtl"] svg.lucide-arrow-up-right,
+html[dir="rtl"] svg.lucide-chevron-right,
+html[dir="rtl"] svg.lucide-chevron-left {
+  transform: scaleX(-1);
+}
+
+/* Language-specific lines (the other-language line under the hero headline). */
+html[lang="ar"] .hide-in-ar,
+html:not([lang="ar"]) .hide-in-en {
+  display: none;
+}

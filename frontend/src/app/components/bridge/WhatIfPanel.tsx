@@ -15,6 +15,7 @@ import type {
 import { TRUST_ORDER } from "../../../lib/contract";
 import TrustBadge from "./TrustBadge";
 import { TONE_TEXT, TRUST_META, cx } from "./system";
+import T from "../brand/T";
 
 const WHAT_IF_LEVELS: TrustLevel[] = ["supported", "verified", "demonstrated"];
 const DEBOUNCE_MS = 300;
@@ -206,7 +207,7 @@ export default function WhatIfPanel({
                         )}
                       >
                         <Icon aria-hidden className={cx("h-4 w-4 shrink-0", TONE_TEXT[meta.tone])} />
-                        <span className="max-w-full truncate">{meta.label}</span>
+                        <span className="max-w-full truncate"><T>{meta.label}</T></span>
                       </button>
                     );
                   })}

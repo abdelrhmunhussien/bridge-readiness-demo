@@ -2,6 +2,7 @@ import { CircleMinus } from "lucide-react";
 
 import type { TrustLevel } from "../../../lib/contract";
 import { TONE_CHIP, TRUST_META, cx } from "./system";
+import T from "../brand/T";
 
 /**
  * Trust level chip: icon + label + a four-rung ladder indicator, so the level
@@ -32,7 +33,7 @@ export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel |
       )}
     >
       <Icon aria-hidden className={size === "xs" ? "h-3 w-3" : "h-3.5 w-3.5"} strokeWidth={2.25} />
-      {meta.label}
+      <T>{meta.label}</T>
       <span aria-hidden className="ml-0.5 inline-flex items-end gap-[2px]">
         {[1, 2, 3, 4].map((rung) => (
           <span

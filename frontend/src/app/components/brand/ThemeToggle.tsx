@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { useT } from "./i18n";
 
 /**
  * Light / dark switch. The first paint is set by the inline script in layout.tsx
@@ -37,14 +38,15 @@ function setMode(mode: Mode) {
 
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const mode = useSyncExternalStore(subscribe, readMode, () => "dark" as Mode);
+  const t = useT();
   const next: Mode = mode === "dark" ? "light" : "dark";
   const Icon = mode === "dark" ? Sun : Moon;
   return (
     <button
       type="button"
       onClick={() => setMode(next)}
-      aria-label={next === "light" ? "Switch to light mode" : "Switch to dark mode"}
-      title={next === "light" ? "Light mode" : "Dark mode"}
+      aria-label={t(next === "light" ? "Switch to light mode" : "Switch to dark mode")}
+      title={t(next === "light" ? "Light mode" : "Dark mode")}
       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line text-muted transition-colors hover:bg-raised hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
     >
       <Icon aria-hidden className="h-[18px] w-[18px]" />

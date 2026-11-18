@@ -1,3 +1,7 @@
+"use client";
+
+import { useLang } from "./i18n";
+
 /**
  * BRIDGE logo, drawn from the brand kit ("the check that crosses").
  *
@@ -48,6 +52,7 @@ export function LogoMark({ size = 20, className = "" }: { size?: number; classNa
 }
 
 export default function Logo({ size = 20, variant = "full", className = "" }: LogoProps) {
+  const lang = useLang();
   if (variant === "mark") {
     return (
       <span role="img" aria-label="BRIDGE" className={`inline-flex ${className}`}>
@@ -71,6 +76,14 @@ export default function Logo({ size = 20, variant = "full", className = "" }: Lo
       >
         bridge
       </span>
+      {lang === "ar" && (
+        <>
+          <span aria-hidden className="self-stretch border-s border-line" />
+          <span aria-hidden lang="ar" className="font-semibold leading-none" style={{ fontSize: size * 1.15 }}>
+            بريدج
+          </span>
+        </>
+      )}
     </span>
   );
 }

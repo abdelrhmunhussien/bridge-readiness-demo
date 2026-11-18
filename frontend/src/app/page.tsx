@@ -24,6 +24,8 @@ import type {
 import { READINESS_DISCLAIMER } from "./components/bridge/system";
 import Logo from "./components/brand/Logo";
 import ThemeToggle from "./components/brand/ThemeToggle";
+import LanguageToggle from "./components/brand/LanguageToggle";
+import T from "./components/brand/T";
 
 // Defer route-step UI so the initial (landing) home bundle stays small.
 const Landing = dynamic(() => import("./components/bridge/Landing"));
@@ -77,9 +79,9 @@ function StepHeading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="mb-6">
       <h1 id="step-heading" tabIndex={-1} className="text-2xl font-semibold tracking-tight text-text outline-none sm:text-3xl">
-        {title}
+        <T>{title}</T>
       </h1>
-      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">{subtitle}</p>
+      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-base"><T>{subtitle}</T></p>
     </div>
   );
 }
@@ -258,7 +260,7 @@ export default function Home() {
         href="#main-content"
         className="skip-link fixed left-3 z-[60] rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-accent-ink shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        Skip to main content
+        <T>Skip to main content</T>
       </a>
       {fixtures && started && <FixtureBanner />}
 
@@ -266,7 +268,10 @@ export default function Home() {
         <>
           <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-6 sm:px-6">
             <Logo size={22} />
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
           </header>
           <main id="main-content" tabIndex={-1} className="flex flex-1 items-center">
             <Landing onStart={() => setStarted(true)} />
@@ -279,13 +284,19 @@ export default function Home() {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Logo size={20} />
-                  <span className="hidden text-sm text-muted md:inline">Find the right opportunity. Prove you&apos;re ready.</span>
+                  <span className="hidden text-sm text-muted md:inline"><T>Find the right opportunity. Prove you&apos;re ready.</T></span>
                 </div>
-                <ThemeToggle className="lg:hidden" />
+                <div className="flex items-center gap-2 lg:hidden">
+                  <LanguageToggle />
+                  <ThemeToggle />
+                </div>
               </div>
               <div className="flex items-center gap-3">
                 <Stepper current={step} onGo={goToStep} />
-                <ThemeToggle className="hidden lg:inline-flex" />
+                <div className="hidden items-center gap-2 lg:flex">
+                  <LanguageToggle />
+                  <ThemeToggle />
+                </div>
               </div>
             </div>
           </header>
@@ -326,7 +337,7 @@ export default function Home() {
                 <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-ink/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
                   <div className="flex items-center justify-between gap-3">
                     <button type="button" onClick={() => setStep(0)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                      <ArrowLeft aria-hidden className="h-4 w-4" /> New CV
+                      <ArrowLeft aria-hidden className="h-4 w-4" /> <T>New CV</T>
                     </button>
                     <div className="flex items-center gap-3">
                       <span className="hidden text-xs text-muted sm:inline">
@@ -338,7 +349,7 @@ export default function Home() {
                         disabled={approved.length === 0 || target === undefined}
                         className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-raised disabled:text-muted"
                       >
-                        Find roles <ArrowRight aria-hidden className="h-4 w-4" />
+                        <T>Find roles</T> <ArrowRight aria-hidden className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -360,7 +371,7 @@ export default function Home() {
                   <div dir="auto" role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-warn/30 bg-warn/10 p-5 text-sm text-warn">
                     <span className="break-words">{rolesState.message}</span>
                     <button type="button" onClick={loadRoles} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warn/40 px-3 py-1.5 text-xs font-semibold hover:bg-warn/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                      <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Try again
+                      <RotateCcw aria-hidden className="h-3.5 w-3.5" /> <T>Try again</T>
                     </button>
                   </div>
                 )}
@@ -371,29 +382,29 @@ export default function Home() {
             {step === 3 && (
               <div className="animate-rise">
                 <button type="button" onClick={goToRoles} className="mb-5 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                  <ArrowLeft aria-hidden className="h-4 w-4" /> All roles
+                  <ArrowLeft aria-hidden className="h-4 w-4" /> <T>All roles</T>
                 </button>
-                <h1 id="step-heading" tabIndex={-1} className="sr-only">Readiness report</h1>
+                <h1 id="step-heading" tabIndex={-1} className="sr-only"><T>Readiness report</T></h1>
                 {analyzing && <ReportSkeleton message={ANALYZE_MESSAGES[analyzeMessage]} />}
                 {!analyzing && analyzeError && (
                   <div dir="auto" role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-warn/30 bg-warn/10 p-5 text-sm text-warn">
                     <span className="break-words">{analyzeError}</span>
                     {lastRole && (
                       <button type="button" onClick={() => pickRole(lastRole)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warn/40 px-3 py-1.5 text-xs font-semibold hover:bg-warn/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                        <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Try again
+                        <RotateCcw aria-hidden className="h-3.5 w-3.5" /> <T>Try again</T>
                       </button>
                     )}
                   </div>
                 )}
                 {!analyzing && !analyzeError && !report && (
-                  <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted">Your evidence changed. Choose a role to see an updated report.</p>
+                  <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted"><T>Your evidence changed. Choose a role to see an updated report.</T></p>
                 )}
                 {!analyzing && report && profile && <ReportView report={report} profile={profile} evidence={approved} />}
               </div>
             )}
           </main>
           <footer className="mx-auto w-full max-w-6xl px-4 pb-6 text-xs leading-relaxed text-muted sm:px-6">
-            {READINESS_DISCLAIMER}
+            <T>{READINESS_DISCLAIMER}</T>
           </footer>
         </>
       )}

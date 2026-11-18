@@ -25,6 +25,7 @@ import type {
   SourceType,
   TrustLevel,
 } from "../../../lib/contract";
+import T from "../brand/T";
 
 export type Tone = "slate" | "sky" | "emerald" | "violet" | "amber" | "rose" | "cyan";
 
@@ -131,7 +132,7 @@ export function StateChip({
       )}
     >
       <Icon aria-hidden className={size === "xs" ? "h-3 w-3" : "h-3.5 w-3.5"} strokeWidth={2.25} />
-      {label}
+      <T>{label}</T>
     </span>
   );
 }

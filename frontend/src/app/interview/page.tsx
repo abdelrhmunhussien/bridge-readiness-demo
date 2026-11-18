@@ -29,6 +29,7 @@ import {
 import InterviewReport from "../components/InterviewReport";
 import Logo from "../components/brand/Logo";
 import ThemeToggle from "../components/brand/ThemeToggle";
+import LanguageToggle from "../components/brand/LanguageToggle";
 
 type DemoKind = "weak" | "strong" | "arabic";
 type Busy = "transcribe" | "analyze" | null;
@@ -452,6 +453,7 @@ export default function InterviewPage() {
             <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
               Interview Gym · practice only
             </span>
+            <LanguageToggle />
             <ThemeToggle />
           </div>
         </header>

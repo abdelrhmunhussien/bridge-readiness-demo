@@ -9,6 +9,7 @@ import { READINESS_DISCLAIMER, TRUST_META, TONE_TEXT, cx } from "./system";
 import { TRUST_ORDER } from "../../../lib/contract";
 import BridgeSceneBoundary from "./BridgeSceneBoundary";
 import Logo from "../brand/Logo";
+import T from "../brand/T";
 
 const loadMotionFeatures = () => import("./motionFeatures").then((module) => module.default);
 
@@ -55,8 +56,8 @@ function BridgePoster({ scene, sceneReady }: { scene: ReactNode; sceneReady: boo
     <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-surface p-4 shadow-[0_24px_70px_-38px_color-mix(in_srgb,var(--color-accent)_30%,transparent)] sm:p-6">
       <div className="absolute inset-x-8 top-8 h-px bg-line/80" aria-hidden />
       <div className="relative flex items-center justify-between gap-3 px-1 pb-3">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Evidence becomes a clearer path</span>
-        <span className="rounded-full border border-line px-2.5 py-1 text-[10px] font-medium text-muted">A simple guide</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted"><T>Evidence becomes a clearer path</T></span>
+        <span className="rounded-full border border-line px-2.5 py-1 text-[10px] font-medium text-muted"><T>A simple guide</T></span>
       </div>
       <div className="relative">
         <div className={`transition-opacity duration-500 ${sceneReady ? "pointer-events-none opacity-0" : "opacity-100"}`} aria-hidden={sceneReady}>
@@ -123,10 +124,10 @@ function BridgePoster({ scene, sceneReady }: { scene: ReactNode; sceneReady: boo
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-3 text-[11px] text-muted">
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-dashed border-muted" />Claimed</span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-accent/60 bg-accent/20" />Supported</span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-good" />Verified</span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-accent" />Demonstrated</span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-dashed border-muted" /><T>Claimed</T></span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-accent/60 bg-accent/20" /><T>Supported</T></span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-good" /><T>Verified</T></span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-accent" /><T>Demonstrated</T></span>
       </div>
     </div>
   );
@@ -136,7 +137,7 @@ function IllustratedWhatIf({ reduceMotion }: { reduceMotion: boolean }) {
   return (
     <div className="relative mx-auto flex min-h-72 w-full max-w-sm items-center justify-center rounded-[1.75rem] border border-line bg-raised p-8">
       <div className="absolute left-5 top-5 rounded-full border border-line bg-surface px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-        Illustration
+        <T>Illustration</T>
       </div>
       <svg viewBox="0 0 240 240" role="img" aria-label="Illustration of readiness changing as evidence is strengthened" className="h-52 w-52 overflow-visible">
         <circle cx="120" cy="120" r="78" fill="none" stroke="var(--color-line)" strokeWidth="9" />
@@ -167,7 +168,7 @@ function IllustratedWhatIf({ reduceMotion }: { reduceMotion: boolean }) {
       </svg>
       <div className="absolute bottom-5 left-5 right-5 flex items-center gap-2 text-xs text-muted">
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-good/15 text-good"><Check aria-hidden className="h-3 w-3" /></span>
-        A stronger source changes the evidence picture.
+        <T>A stronger source changes the evidence picture.</T>
       </div>
     </div>
   );
@@ -281,16 +282,20 @@ export default function Landing({ onStart }: { onStart: () => void }) {
         <div className="relative z-10">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-good" />
-            Built for the first steps into tech
+            <T>Built for the first steps into tech</T>
           </div>
           <h1 className="max-w-3xl text-[2.65rem] font-semibold leading-[1.04] tracking-[-0.045em] text-text sm:text-6xl lg:text-[4.25rem]">
-            See how ready you are, <span className="text-accent">and prove it.</span>
+            <T>See how ready you are,</T> <span className="text-accent"><T>and prove it.</T></span>
           </h1>
-          <p lang="ar" dir="rtl" className="mt-5 w-fit max-w-xl text-right text-xl leading-relaxed text-muted sm:text-2xl">
+          {/* Second-language line: Arabic under the English headline, English under the Arabic one. */}
+          <p lang="ar" dir="rtl" className="hide-in-ar mt-5 w-fit max-w-xl text-right text-xl leading-relaxed text-muted sm:text-2xl">
             اعرف مدى جاهزيتك، واستند إلى أدلة واضحة.
           </p>
+          <p lang="en" dir="ltr" className="hide-in-en mt-5 w-fit max-w-xl text-left text-xl leading-relaxed text-muted sm:text-2xl">
+            See how ready you are, and prove it with clear evidence.
+          </p>
           <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-            BRIDGE reads your CV, checks the evidence behind each claim, and shows the one gap to close first for real tech roles in Egypt.
+            <T>BRIDGE reads your CV, checks the evidence behind each claim, and shows the one gap to close first for real tech roles in Egypt.</T>
           </p>
           <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <button
@@ -298,14 +303,14 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               onClick={onStart}
               className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-xl bg-accent px-6 py-3.5 text-base font-semibold text-accent-ink shadow-sm transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-              Check my readiness
+              <T>Check my readiness</T>
               <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
-            <p className="max-w-xs text-sm leading-6 text-muted">No account needed. You approve what counts.</p>
+            <p className="max-w-xs text-sm leading-6 text-muted"><T>No account needed. You approve what counts.</T></p>
           </div>
           <div className="mt-7 flex items-center gap-3 border-l-2 border-accent/45 pl-4">
             <Quote aria-hidden className="h-4 w-4 shrink-0 text-accent" />
-            <p className="text-xs leading-5 text-muted">A readiness measure, not a hiring prediction.</p>
+            <p className="text-xs leading-5 text-muted"><T>A readiness measure, not a hiring prediction.</T></p>
           </div>
         </div>
         <div ref={sceneHostRef} className="relative lg:translate-x-4">
@@ -325,10 +330,10 @@ export default function Landing({ onStart }: { onStart: () => void }) {
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
           <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">A clearer route</p>
-              <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl">From your CV to a next step you can explain.</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent"><T>A clearer route</T></p>
+              <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl"><T>From your CV to a next step you can explain.</T></h2>
             </div>
-            <p className="max-w-sm text-sm leading-6 text-muted">Start with your own evidence. The report shows where each conclusion comes from.</p>
+            <p className="max-w-sm text-sm leading-6 text-muted"><T>Start with your own evidence. The report shows where each conclusion comes from.</T></p>
           </div>
           <div className="grid gap-0 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
             {STEPS.map((step, index) => (
@@ -341,10 +346,10 @@ export default function Landing({ onStart }: { onStart: () => void }) {
                 transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }}
                 className={cx("scroll-reveal relative border-t border-line py-6 md:py-5", index === 1 && "md:border-l md:pl-7", index === 2 && "md:border-l md:pl-7")}
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">{step.mark}</p>
-                <p className="mt-7 text-sm text-muted">{step.lead}</p>
-                <h3 className="mt-1.5 text-xl font-semibold text-text">{step.title}</h3>
-                <p className="mt-3 max-w-sm text-sm leading-6 text-muted">{step.description}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent"><T>{step.mark}</T></p>
+                <p className="mt-7 text-sm text-muted"><T>{step.lead}</T></p>
+                <h3 className="mt-1.5 text-xl font-semibold text-text"><T>{step.title}</T></h3>
+                <p className="mt-3 max-w-sm text-sm leading-6 text-muted"><T>{step.description}</T></p>
               </m.div>
             ))}
           </div>
@@ -360,9 +365,9 @@ export default function Landing({ onStart }: { onStart: () => void }) {
         className="scroll-reveal mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16"
       >
         <div className="max-w-md">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">A visible trust ladder</p>
-          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl">A claim is a start. Evidence gives it weight.</h2>
-          <p className="mt-5 text-sm leading-7 text-muted">Every item keeps its source and trust level in view. Colour is only one cue; each step is named and shaped differently.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent"><T>A visible trust ladder</T></p>
+          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl"><T>A claim is a start. Evidence gives it weight.</T></h2>
+          <p className="mt-5 text-sm leading-7 text-muted"><T>Every item keeps its source and trust level in view. Colour is only one cue; each step is named and shaped differently.</T></p>
         </div>
         <ol className="space-y-3">
           {TRUST_ORDER.map((level) => {
@@ -381,8 +386,8 @@ export default function Landing({ onStart }: { onStart: () => void }) {
                 <span className={cx("flex h-9 w-9 items-center justify-center rounded-lg border-2", TRUST_BLOCKS[level])} aria-hidden />
                 <Icon aria-hidden className={cx("h-5 w-5", TONE_TEXT[meta.tone])} strokeWidth={2} />
                 <span>
-                  <span className={cx("block text-sm font-semibold", TONE_TEXT[meta.tone])}>{meta.label}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-muted">{meta.description}</span>
+                  <span className={cx("block text-sm font-semibold", TONE_TEXT[meta.tone])}><T>{meta.label}</T></span>
+                  <span className="mt-0.5 block text-xs leading-5 text-muted"><T>{meta.description}</T></span>
                 </span>
               </m.li>
             );
@@ -400,10 +405,10 @@ export default function Landing({ onStart }: { onStart: () => void }) {
       >
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_0.8fr] lg:gap-20">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">What if?</p>
-            <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl">When the evidence grows stronger, the picture can change.</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent"><T>What if?</T></p>
+            <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl"><T>When the evidence grows stronger, the picture can change.</T></h2>
             <p className="mt-5 max-w-lg text-sm leading-7 text-muted">
-              This small illustration shows the idea—not a prediction or a result for any real candidate. Your report uses the evidence you approve and the role you choose.
+              <T>This small illustration shows the idea—not a prediction or a result for any real candidate. Your report uses the evidence you approve and the role you choose.</T>
             </p>
           </div>
           <IllustratedWhatIf reduceMotion={reduceMotion} />
@@ -412,9 +417,9 @@ export default function Landing({ onStart }: { onStart: () => void }) {
 
       <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <Logo size={16} />
-        <p>{READINESS_DISCLAIMER}</p>
+        <p><T>{READINESS_DISCLAIMER}</T></p>
         <a href="#top" className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
-          Back to top <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+          <T>Back to top</T> <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
         </a>
       </footer>
     </div>
