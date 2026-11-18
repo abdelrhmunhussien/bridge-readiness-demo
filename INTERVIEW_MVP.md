@@ -42,8 +42,36 @@ provider failure). A degraded answer is visible, never silent.
 ```http
 GET  /api/interview/scenarios
 GET  /api/interview/scenarios/{scenarioId}
+POST /api/interview/transcribe      (multipart: file)
 POST /api/interview/analyze
 ```
+
+### `POST /api/interview/transcribe`
+
+Multipart upload of one answer recording (`webm`, `wav`, `mp3`, `m4a`, `ogg`;
+25 MB ceiling). Returns a transcript plus timings shaped as `AudioSignals`, so
+the browser can forward them straight into `/analyze` or replace them with its
+own finer-grained VAD measurement.
+
+```ts
+type TranscribeResponse = {
+  transcript: string;
+  language: string | null;   // provider's label, e.g. "english"
+  durationMs: number;
+  segments: Array<{ index: number; startMs: number; endMs: number; text: string }>;
+  audio: AudioSignals;
+};
+```
+
+Status codes: `422` empty audio or no speech detected, `413` too large, `415`
+not an audio upload, `503` speech-to-text not configured, `504` provider
+timeout, `502` provider error. It never invents a transcript — on failure the UI
+should offer typed input or the demo fixture.
+
+Whisper-style segments absorb some leading and trailing silence, so
+server-derived pauses under-count hesitation. That is why the browser may send
+its own VAD timings to `/analyze`; the endpoint is a conservative floor, and
+`sttConfidence` stays `null` because Whisper reports no calibrated confidence.
 
 ### `POST /api/interview/analyze`
 
@@ -151,7 +179,7 @@ Those are P1–P4, not Friday.
 
 ## Next, in order
 
-1. `POST /api/interview/transcribe` (audio → transcript + server-derived pauses).
-2. Frontend interview room + report card.
-3. On-device face aggregates (MediaPipe blendshapes, no frames leave the browser).
-4. Golden set and the four eval layers in `INTERVIEW_GYM.md`.
+1. Frontend interview room: question card, recorder, MediaPipe face aggregates.
+2. Report card: band ring, evidence quote, delivery strip, one drill.
+3. Golden set and the four eval layers in `INTERVIEW_GYM.md`.
+4. Human-agreement check against a labelled sample before any public claim.

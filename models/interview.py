@@ -265,6 +265,27 @@ class TurnReport(BaseModel):
     readinessEvidence: str
 
 
+class TranscriptSegment(BaseModel):
+    index: int
+    startMs: NonNegativeInt
+    endMs: NonNegativeInt
+    text: str
+
+
+class TranscribeResponse(BaseModel):
+    """Transcript plus the timings the analyze endpoint expects.
+
+    ``audio`` is shaped as ``AudioSignals`` so the browser can forward it
+    unchanged, or replace it with its own finer-grained VAD measurement.
+    """
+
+    transcript: str
+    language: str | None = None
+    durationMs: NonNegativeInt
+    segments: list[TranscriptSegment] = Field(default_factory=list)
+    audio: AudioSignals
+
+
 class ScenarioSummary(BaseModel):
     """List item for the scenario picker; never includes the rubric."""
 

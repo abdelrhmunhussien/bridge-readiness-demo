@@ -7,13 +7,13 @@ Or mount ``router`` in an existing backend. Nothing here persists user data:
 the request is scored in memory and the transcript is returned in the response.
 """
 
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from models.interview import (
     AnalyzeTurnRequest, AudioSignals, FaceSignals, ScenarioSessionView,
-    ScenarioSummary, TurnReport,
+    ScenarioSummary, TranscribeResponse, TurnReport,
 )
 from services.interview.delivery import build_delivery_profile
 from services.interview.judge import judge_answer
@@ -21,6 +21,9 @@ from services.interview.report import build_turn_report
 from services.interview.scenario import (
     ScenarioInvalid, ScenarioNotFound, list_scenarios, load_scenario,
     session_view,
+)
+from services.interview.transcribe import (
+    TranscribeError, transcribe, validate_upload,
 )
 
 
@@ -40,6 +43,37 @@ async def get_scenario(scenario_id: str) -> ScenarioSessionView:
         raise HTTPException(404, "Unknown scenario.") from None
     except ScenarioInvalid:
         raise HTTPException(500, "Scenario configuration is invalid.") from None
+
+
+@router.post("/api/interview/transcribe", response_model=TranscribeResponse)
+async def transcribe_answer(file: UploadFile = File(...)) -> TranscribeResponse:
+    """Transcribe one recorded answer and return timings ready for ``/analyze``.
+
+    This never fabricates a transcript: when speech-to-text is unavailable the
+    request fails with a stable code so the UI can offer typed input or the demo
+    fixture instead.
+    """
+    if file.content_type and not file.content_type.lower().startswith(("audio/", "video/", "application/octet-stream")):
+        raise HTTPException(415, "Send an audio recording.")
+    data = await file.read()
+    try:
+        validate_upload(size=len(data), content_type=file.content_type)
+        return await transcribe(
+            data,
+            filename=file.filename or "answer.webm",
+            content_type=file.content_type or "audio/webm",
+        )
+    except TranscribeError as error:
+        status = {
+            "empty_audio": 422,
+            "no_speech": 422,
+            "too_large": 413,
+            "unsupported_type": 415,
+            "configuration_error": 503,
+            "timeout": 504,
+            "provider_error": 502,
+        }.get(error.code, 502)
+        raise HTTPException(status, str(error)) from None
 
 
 @router.post("/api/interview/analyze", response_model=TurnReport)
