@@ -1,0 +1,157 @@
+"""Interview Gym endpoints: scenarios, one-answer analysis, demo fixtures.
+
+Run the standalone demo app from the repository root:
+    python -m uvicorn routes.interview:app --host 127.0.0.1 --port 8000
+
+Or mount ``router`` in an existing backend. Nothing here persists user data:
+the request is scored in memory and the transcript is returned in the response.
+"""
+
+from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from models.interview import (
+    AnalyzeTurnRequest, AudioSignals, FaceSignals, ScenarioSessionView,
+    ScenarioSummary, TurnReport,
+)
+from services.interview.delivery import build_delivery_profile
+from services.interview.judge import judge_answer
+from services.interview.report import build_turn_report
+from services.interview.scenario import (
+    ScenarioInvalid, ScenarioNotFound, list_scenarios, load_scenario,
+    session_view,
+)
+
+
+router = APIRouter()
+
+
+@router.get("/api/interview/scenarios", response_model=list[ScenarioSummary])
+async def get_scenarios() -> list[ScenarioSummary]:
+    return list_scenarios()
+
+
+@router.get("/api/interview/scenarios/{scenario_id}", response_model=ScenarioSessionView)
+async def get_scenario(scenario_id: str) -> ScenarioSessionView:
+    try:
+        return session_view(load_scenario(scenario_id))
+    except ScenarioNotFound:
+        raise HTTPException(404, "Unknown scenario.") from None
+    except ScenarioInvalid:
+        raise HTTPException(500, "Scenario configuration is invalid.") from None
+
+
+@router.post("/api/interview/analyze", response_model=TurnReport)
+async def analyze_turn(payload: AnalyzeTurnRequest) -> TurnReport:
+    """Score one answer: deterministic delivery plus rubric-anchored content.
+
+    Provider failure is not a request failure. ``judge`` states which path
+    produced the bands, so a degraded answer is visible rather than hidden.
+    """
+    try:
+        scenario = load_scenario(payload.scenarioId)
+    except ScenarioNotFound:
+        raise HTTPException(404, "Unknown scenario.") from None
+    except ScenarioInvalid:
+        raise HTTPException(500, "Scenario configuration is invalid.") from None
+
+    try:
+        scenario.question(payload.questionId)
+    except KeyError:
+        raise HTTPException(404, "Unknown question for this scenario.") from None
+
+    delivery = build_delivery_profile(payload.transcript, payload.audio, payload.face)
+    competencies, judge = await judge_answer(
+        scenario, payload.questionId, payload.transcript,
+    )
+    return build_turn_report(
+        scenario=scenario,
+        question_id=payload.questionId,
+        transcript=payload.transcript,
+        delivery=delivery,
+        competencies=competencies,
+        judge=judge,
+        asked_language=payload.askedLanguage,
+    )
+
+
+# --- Demo fixtures ---------------------------------------------------------
+# LIVE-DEMO FALLBACK: if the microphone or the venue network fails, POST one of
+# these to the SAME endpoint. They are clearly synthetic practice answers, not
+# real candidate data and not claims about any real person.
+#
+# Print one from the repository root:
+#   python -c 'from routes.interview import get_demo_fallback; print(get_demo_fallback("strong").model_dump_json())'
+
+_WEAK_TRANSCRIPT = (
+    "Um, I worked on a project with my team. It was, uh, good and we finished it. "
+    "I learned a lot from the experience."
+)
+
+_STRONG_TRANSCRIPT = (
+    "I led a four-person team building a clinic booking system for a local NGO in Cairo. "
+    "I ran the interviews with the clinic staff myself, cut the booking steps from seven to three, "
+    "and shipped it in six weeks. Missed appointments dropped by about thirty percent in the "
+    "first month. I learned that the hard part was the handover, not the code, so I wrote a "
+    "one-page guide and trained two staff members to run it without me. Because of that, the "
+    "system was still in use three months later."
+)
+
+_ARABIC_TRANSCRIPT = (
+    "أنا اخترت هذا البرنامج لأنني عملت سنتين في منظمة محلية على تنظيم مواعيد العيادات، "
+    "وأدركت أن المشكلة الأساسية في إدارة البيانات. هدفي أن أعود وأبني نظامًا صغيرًا "
+    "للمنظمات في مصر، والبرنامج يعطيني الأدوات التي أحتاجها. تعلمت من تجربتي أن الخطة "
+    "بدون قياس لا تتغير، ولذلك سأقيس كل خطوة في الماجستير."
+)
+
+
+def get_demo_fallback(kind: str = "strong") -> AnalyzeTurnRequest:
+    """Return a fresh synthetic request for manual demo bypass.
+
+    ``kind`` is ``weak``, ``strong`` or ``arabic``. Timings are plausible and
+    internally consistent; the spoken rate is roughly 95–105 wpm.
+    """
+    fixtures = {
+        "weak": (18, 22_000, 30_000, [2_500, 1_800], "en", "project_you_led"),
+        "strong": (85, 45_000, 52_000, [2_100, 1_500, 900], "en", "project_you_led"),
+        "arabic": (43, 30_000, 36_000, [1_900, 1_200], "ar", "arabic_motivation"),
+    }
+    transcript = {"weak": _WEAK_TRANSCRIPT, "strong": _STRONG_TRANSCRIPT,
+                  "arabic": _ARABIC_TRANSCRIPT}.get(kind)
+    if transcript is None:
+        raise HTTPException(400, "Demo kind must be 'weak', 'strong' or 'arabic'.")
+    _words, speech_ms, total_ms, pauses, language, question_id = fixtures[kind]
+    return AnalyzeTurnRequest(
+        scenarioId="daad_masters_panel",
+        questionId=question_id,
+        transcript=transcript,
+        audio=AudioSignals(
+            totalDurationMs=total_ms,
+            speechDurationMs=speech_ms,
+            pauseDurationsMs=pauses,
+            sttConfidence=0.92,
+        ),
+        face=FaceSignals(
+            facePresentRatio=0.94,
+            offCameraRatio=0.12 if kind == "strong" else 0.41,
+            blinkRatePerMin=17.0,
+            smileRatio=0.08,
+        ),
+        askedLanguage=language,
+    )
+
+
+# Keep a standalone app runnable for the demo while exporting the router for
+# integration. Mirrors routes/analyze_readiness.py.
+app = FastAPI(title="BRIDGE Interview Gym API", debug=False)
+app.include_router(router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, _error: RequestValidationError) -> JSONResponse:
+    # Never echo answer text or face aggregates back in a validation error.
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Invalid interview request. Check the scenario, question, and signals."},
+    )

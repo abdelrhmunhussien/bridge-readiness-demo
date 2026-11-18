@@ -1,0 +1,127 @@
+{
+  "id": "daad_masters_panel",
+  "titleEn": "DAAD Master's Scholarship — Selection Panel",
+  "titleAr": "منحة DAAD للماجستير — لجنة الاختيار",
+  "language": "mixed",
+  "persona": {
+    "role": "Selection panel, DAAD-style master's scholarship",
+    "tone": "Warm but probing; follows up on vague answers",
+    "patience": "medium"
+  },
+  "targetRole": "Master's applicant, development-related field",
+  "seniority": "entry",
+  "pressure": "neutral",
+  "competencies": [
+    {
+      "id": "motivation_fit",
+      "labelEn": "Motivation and programme fit",
+      "labelAr": "الدافع والتوافق مع البرنامج",
+      "weight": 0.3,
+      "bands": {
+        "1": "Generic enthusiasm. No link between the candidate's own trajectory and this programme.",
+        "2": "Names the programme and field, but the reason could apply to any scholarship.",
+        "3": "Specific link between the candidate's history, the programme's focus, and a concrete next step.",
+        "4": "Specific link plus realistic awareness of what the programme demands and what the candidate will contribute."
+      },
+      "requiredEvidence": ["because", "goal", "return", "contribute", "plan", "career"],
+      "requiredEvidenceAr": ["هدفي", "أعود", "البرنامج", "أضيف", "خطة", "مسار"],
+      "drillEn": "Answer in one sentence: 'I want X because of Y in my past, and it leads to Z after I return.' Then say it out loud twice without notes.",
+      "drillAr": "أجب في جملة واحدة: «أريد كذا بسبب كذا في ماضي، ويؤدي إلى كذا بعد عودتي». ثم قلها بصوت عالٍ مرتين بدون ورق."
+    },
+    {
+      "id": "evidence_specificity",
+      "labelEn": "Evidence and specificity",
+      "labelAr": "الأدلة والتحديد",
+      "weight": 0.35,
+      "bands": {
+        "1": "Claims only: 'I worked on a project.' No action, no result, no scale.",
+        "2": "Describes activity and team, but the candidate's own contribution is unclear.",
+        "3": "States a personal action, a concrete result, and how it was measured or verified.",
+        "4": "Personal action, quantified result, and a clear explanation of what would have happened without it."
+      },
+      "requiredEvidence": ["I led", "team", "result", "impact", "weeks", "percent"],
+      "requiredEvidenceAr": ["قدت", "فريق", "نتيجة", "أثر", "أسابيع", "بالمئة"],
+      "drillEn": "Rewrite your last answer with three numbers: how many people, how long, and how much it changed. No adjectives.",
+      "drillAr": "أعد كتابة إجابتك السابقة بثلاثة أرقام: كم شخصًا، وكم استغرق، وكم تغيّر الناتج. بدون صفات."
+    },
+    {
+      "id": "english_fluency",
+      "labelEn": "Clarity and structure",
+      "labelAr": "الوضوح والتنظيم",
+      "weight": 0.2,
+      "bands": {
+        "1": "Fragmented; the listener must reconstruct the point.",
+        "2": "Understandable but meandering; the main point arrives late or never.",
+        "3": "Clear main point, signposted structure, understandable throughout.",
+        "4": "Clear, compact, and responsive to the exact question asked; no wasted setup."
+      },
+      "requiredEvidence": ["because", "however", "therefore", "for example", "first", "then"],
+      "requiredEvidenceAr": ["لذلك", "لأنني", "لكن", "مثلا", "أولا", "ثم"],
+      "alwaysAssessed": true,
+      "drillEn": "Use a three-beat structure out loud: point, evidence, link back to the question. 45 seconds maximum.",
+      "drillAr": "استخدم بنية من ثلاث خطوات بصوت عالٍ: الفكرة، الدليل، الربط بالسؤال. ٤٥ ثانية كحد أقصى."
+    },
+    {
+      "id": "self_awareness",
+      "labelEn": "Self-awareness and reflection",
+      "labelAr": "الوعي الذاتي والتأمل",
+      "weight": 0.15,
+      "bands": {
+        "1": "No reflection; difficulty is blamed on others or not addressed.",
+        "2": "Admits a difficulty but draws no lesson from it.",
+        "3": "Names a specific lesson and a change in behaviour that followed.",
+        "4": "Names the lesson, the change, and evidence that the change held in a later situation."
+      },
+      "requiredEvidence": ["learned", "changed", "realised", "realized", "mistake", "next time"],
+      "requiredEvidenceAr": ["تعلمت", "غيرت", "أدركت", "خطأ", "المرة القادمة"],
+      "drillEn": "Answer 'what did you change?' with one behaviour, not one feeling. Then name the situation where you used it again.",
+      "drillAr": "أجب عن «ما الذي غيّرته؟» بسلوك واحد، لا بشعور. ثم اذكر الموقف الذي استخدمته فيه مرة أخرى."
+    }
+  ],
+  "questions": [
+    {
+      "id": "why_programme",
+      "textEn": "Walk us through why this programme, and why now.",
+      "textAr": "حدّثنا عن سبب اختيارك لهذا البرنامج تحديدًا، ولماذا الآن.",
+      "targetCompetencies": ["motivation_fit", "self_awareness"]
+    },
+    {
+      "id": "project_you_led",
+      "textEn": "Tell us about a project you led. What did you personally do, and what changed because of it?",
+      "textAr": "حدّثنا عن مشروع قدته. ما الذي فعلته أنت شخصيًا، وما الذي تغيّر بسببه؟",
+      "targetCompetencies": ["evidence_specificity", "self_awareness"]
+    },
+    {
+      "id": "failure",
+      "textEn": "Describe a time you failed at something that mattered. What did you change afterwards?",
+      "textAr": "صف موقفًا فشلت فيه في أمر كان مهمًا. ما الذي غيّرته بعد ذلك؟",
+      "targetCompetencies": ["self_awareness", "evidence_specificity"]
+    },
+    {
+      "id": "funding_plan",
+      "textEn": "How will you fund your stay, and what will you do if that plan breaks?",
+      "textAr": "كيف ستغطي تكاليف إقامتك، وماذا ستفعل إذا انهارت هذه الخطة؟",
+      "targetCompetencies": ["motivation_fit", "evidence_specificity"]
+    },
+    {
+      "id": "arabic_motivation",
+      "textEn": "In Arabic, please: why this programme, and what will you bring to the cohort?",
+      "textAr": "بالعربية: لماذا هذا البرنامج تحديدًا، وماذا ستضيف إلى دفعتك؟",
+      "targetCompetencies": ["motivation_fit", "self_awareness"]
+    }
+  ],
+  "probes": {
+    "vague_answer": [
+      "What exactly did you do, step by step?",
+      "What was the result, in numbers?"
+    ],
+    "contradiction": [
+      "Earlier you mentioned something different. Help me reconcile that."
+    ],
+    "no_evidence": ["Who can confirm that?"]
+  },
+  "budget": {
+    "totalS": 900,
+    "perAnswerS": 120
+  }
+}
