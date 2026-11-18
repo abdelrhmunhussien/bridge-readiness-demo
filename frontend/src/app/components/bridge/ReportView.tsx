@@ -116,7 +116,7 @@ export default function ReportView({
         </section>
       )}
 
-      <SkillGraph criteria={views.criteria} />
+      <SkillGraph criteria={views.criteria} evidence={evidence} />
 
       <section aria-labelledby="evidence-heading">
         <h2 id="evidence-heading" className="text-xl font-semibold text-text"><T>The evidence behind your readiness</T></h2>

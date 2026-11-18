@@ -254,6 +254,16 @@ const AR: Record<string, string> = {
   "Day": "اليوم",
   "Checked by": "راجعه",
 
+  "Done": "مكتمل",
+  "Recommended next": "الخطوة التالية المقترحة",
+  "Later": "لاحقًا",
+  "Skipped": "تم تخطيها",
+  "A mentor reviewed this project against the rubric.": "راجع مرشدٌ هذا المشروع وفق معايير التقييم.",
+  "Your evidence for this skill is already verified, so the beginner step is skipped.": "أدلتك على هذه المهارة موثّقة بالفعل، لذلك تُخطّت خطوة المبتدئين.",
+  "Recommended next: the first step you have not completed.": "الخطوة التالية المقترحة: أول خطوة لم تُكملها بعد.",
+  "Unlocks after the steps before it.": "تُفتح بعد إكمال الخطوات التي قبلها.",
+  "Your path through this skill: done steps are full, your recommended next step is highlighted.": "مسارك في هذه المهارة: الخطوات المكتملة ممتلئة، وخطوتك التالية المقترحة مميّزة.",
+
   // Language switch
   "Switch to Arabic": "التبديل إلى العربية",
   "Switch to English": "التبديل إلى الإنجليزية",
