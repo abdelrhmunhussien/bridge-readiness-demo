@@ -135,7 +135,21 @@ def fixtures_enabled() -> bool:
 
 
 def load_role_catalogue() -> RoleCatalogue:
-    """Curated roles, or (dev only) the labelled fixtures. Never both mixed."""
+    """Curated roles, or (dev only) the labelled fixtures. Never both mixed.
+
+    Local testing only: BRIDGE_DEV_FIXTURES=candidates loads the imported real postings in
+    tests/fixtures/candidate_roles.json (checked by the project owner, self-reviewed).
+    """
+    if os.environ.get("BRIDGE_DEV_FIXTURES") == "candidates":
+        import json
+        from pathlib import Path
+
+        rows = json.loads((Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "candidate_roles.json").read_text())
+        return RoleCatalogue(
+            roles=[RoleSeed(**row["role"]) for row in rows],
+            requirement_sets=[RequirementSet(**row["requirements"]) for row in rows],
+            fixtures=False,
+        )
     if fixtures_enabled():
         from tests.fixtures.dev_roles import DEV_REQUIREMENT_SETS, DEV_ROLES
 
