@@ -35,14 +35,14 @@ const RELIABILITY_COPY = {
 } as const;
 
 function cardClassName(): string {
-  return "rounded-2xl border border-[#00F5FF]/20 bg-[#0A1436]/70 p-5 backdrop-blur";
+  return "rounded-2xl border border-line bg-surface p-5 backdrop-blur";
 }
 
 function bandTone(band: number): string {
-  if (band >= 3.5) return "border-emerald-300/40 bg-emerald-400/10 text-emerald-200";
-  if (band >= 2.5) return "border-[#00F5FF]/45 bg-[#00F5FF]/10 text-[#9FFBFF]";
-  if (band >= 1.5) return "border-amber-300/40 bg-amber-400/10 text-amber-200";
-  return "border-rose-300/40 bg-rose-400/10 text-rose-200";
+  if (band >= 3.5) return "border-good/40 bg-good/10 text-good";
+  if (band >= 2.5) return "border-accent/45 bg-accent/10 text-accent";
+  if (band >= 1.5) return "border-warn/40 bg-warn/10 text-warn";
+  return "border-warn/40 bg-warn/10 text-warn";
 }
 
 function overallLabel(band: number): string {
@@ -122,37 +122,37 @@ export default function InterviewReport({
   ];
 
   return (
-    <section className="mt-8 rounded-3xl border border-[#00F5FF]/25 bg-[#071233]/90 p-6 md:p-8">
+    <section className="mt-8 rounded-3xl border border-line bg-surface p-6 md:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.14em] text-[#7DF9FF]">
+          <p className="text-xs uppercase tracking-[0.14em] text-accent">
             Answer report
           </p>
-          <h2 className="mt-2 text-2xl font-semibold text-white md:text-3xl">
+          <h2 className="mt-2 text-2xl font-semibold text-text md:text-3xl">
             What the panel heard
           </h2>
         </div>
-        <span className="rounded-full border border-[#00F5FF]/30 bg-[#00F5FF]/10 px-3 py-1 text-xs font-semibold text-[#9FFBFF]">
+        <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
           Practice only · not a hiring decision
         </span>
       </div>
 
       <p
         dir={arabic ? "rtl" : "ltr"}
-        className="mt-4 rounded-xl border border-[#00F5FF]/20 bg-[#081129] p-4 text-sm text-[#DFF6FF]"
+        className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm text-text"
       >
-        <span className="text-[#9BB7C9]">Question: </span>
+        <span className="text-muted">Question: </span>
         {report.questionText}
       </p>
 
       <div className="mt-5 grid gap-5 md:grid-cols-3">
-        <div className="rounded-2xl border border-[#00F5FF]/25 bg-[#081129] p-6 text-center">
-          <div className="text-xs text-[#9BB7C9]">Content band</div>
+        <div className="rounded-2xl border border-line bg-surface p-6 text-center">
+          <div className="text-xs text-muted">Content band</div>
           <div className="mt-2 flex items-end justify-center gap-1">
-            <span className="text-6xl font-bold leading-none text-white">
+            <span className="text-6xl font-bold leading-none text-text">
               {report.overallBand.toFixed(1)}
             </span>
-            <span className="pb-2 text-sm text-[#9BB7C9]">/ 4</span>
+            <span className="pb-2 text-sm text-muted">/ 4</span>
           </div>
           <div
             className={`mt-3 inline-flex rounded-full border px-3 py-1 text-sm font-semibold ${bandTone(report.overallBand)}`}
@@ -161,11 +161,11 @@ export default function InterviewReport({
           </div>
           <p
             dir={arabic ? "rtl" : "ltr"}
-            className="mt-4 text-xs leading-5 text-[#CFE6F3]"
+            className="mt-4 text-xs leading-5 text-text"
           >
             {report.readinessEvidence}
           </p>
-          <p className="mt-3 text-[11px] leading-4 text-[#9BB7C9]">
+          <p className="mt-3 text-[11px] leading-4 text-muted">
             Content and delivery are reported separately and never summed into
             one score.
           </p>
@@ -174,17 +174,17 @@ export default function InterviewReport({
         <div className="md:col-span-2 space-y-4">
           <div className={cardClassName()}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-sm font-semibold text-white">
+              <div className="text-sm font-semibold text-text">
                 Competencies
               </div>
               <span
-                className="rounded-full border border-[#00F5FF]/25 px-2.5 py-1 text-[11px] text-[#9FFBFF]"
+                className="rounded-full border border-line px-2.5 py-1 text-[11px] text-accent"
                 title={judge.detail}
               >
                 {judge.label}
               </span>
             </div>
-            <p className="mt-1 text-[11px] leading-4 text-[#9BB7C9]">
+            <p className="mt-1 text-[11px] leading-4 text-muted">
               {judge.detail}
             </p>
 
@@ -192,10 +192,10 @@ export default function InterviewReport({
               {report.competencies.map((competency) => (
                 <li
                   key={competency.id}
-                  className="rounded-xl border border-[#00F5FF]/15 bg-[#081129] p-4"
+                  className="rounded-xl border border-line bg-surface p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-sm font-semibold text-white">
+                    <div className="text-sm font-semibold text-text">
                       {arabic ? competency.labelAr : competency.labelEn}
                     </div>
                     <span
@@ -206,7 +206,7 @@ export default function InterviewReport({
                   </div>
                   <blockquote
                     dir={arabic ? "rtl" : "ltr"}
-                    className={`mt-3 border-[#00F5FF]/40 text-sm italic leading-6 text-[#DFF6FF] ${
+                    className={`mt-3 border-accent/40 text-sm italic leading-6 text-text ${
                       arabic ? "border-r-2 pr-3" : "border-l-2 pl-3"
                     }`}
                   >
@@ -214,7 +214,7 @@ export default function InterviewReport({
                   </blockquote>
                   <p
                     dir={arabic ? "rtl" : "ltr"}
-                    className="mt-2 text-xs leading-5 text-[#9BB7C9]"
+                    className="mt-2 text-xs leading-5 text-muted"
                   >
                     {competency.why}
                   </p>
@@ -224,13 +224,13 @@ export default function InterviewReport({
           </div>
 
           <div className={cardClassName()}>
-            <div className="text-sm font-semibold text-white">
+            <div className="text-sm font-semibold text-text">
               Delivery observations
             </div>
             {report.delivery.reliability !== "ok" && (
               <p
                 role="status"
-                className="mt-2 rounded-lg border border-amber-300/40 bg-amber-400/10 p-2.5 text-xs leading-5 text-amber-100"
+                className="mt-2 rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs leading-5 text-warn"
               >
                 {RELIABILITY_COPY[report.delivery.reliability]}
               </p>
@@ -239,17 +239,17 @@ export default function InterviewReport({
               {metrics.map((metric) => (
                 <div
                   key={metric.label}
-                  className="rounded-xl border border-[#00F5FF]/15 bg-[#081129] p-3"
+                  className="rounded-xl border border-line bg-surface p-3"
                   title={metric.hint}
                 >
-                  <dt className="text-[11px] text-[#9BB7C9]">{metric.label}</dt>
-                  <dd className="mt-1 text-sm font-semibold text-white">
+                  <dt className="text-[11px] text-muted">{metric.label}</dt>
+                  <dd className="mt-1 text-sm font-semibold text-text">
                     {metric.value}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-[11px] leading-4 text-[#9BB7C9]">
+            <p className="mt-3 text-[11px] leading-4 text-muted">
               These are observations, not grades. Faster or slower is not better
               on its own, and no emotion or confidence is inferred. A dash means
               that signal was not measured for this answer.
@@ -257,13 +257,13 @@ export default function InterviewReport({
           </div>
 
           <div className={cardClassName()}>
-            <div className="text-sm font-semibold text-white">Next drill</div>
-            <p className="mt-1 text-xs text-[#7DF9FF]">
+            <div className="text-sm font-semibold text-text">Next drill</div>
+            <p className="mt-1 text-xs text-accent">
               {arabic ? report.nextDrill.labelAr : report.nextDrill.labelEn}
             </p>
             <p
               dir={arabic ? "rtl" : "ltr"}
-              className="mt-2 text-sm leading-6 text-[#CFE6F3]"
+              className="mt-2 text-sm leading-6 text-text"
             >
               {arabic
                 ? report.nextDrill.instructionAr
@@ -277,7 +277,7 @@ export default function InterviewReport({
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-xl bg-[#00F5FF] px-5 py-3 text-sm font-semibold text-[#031023] transition hover:bg-[#6AFCFF]"
+          className="rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110"
         >
           Answer this again
         </button>
@@ -285,7 +285,7 @@ export default function InterviewReport({
           <button
             type="button"
             onClick={onNextQuestion}
-            className="rounded-xl border border-[#00F5FF]/30 px-5 py-3 text-sm font-semibold text-[#CFE6F3] transition hover:bg-[#00F5FF]/10"
+            className="rounded-xl border border-accent/30 px-5 py-3 text-sm font-semibold text-text transition hover:bg-accent/10"
           >
             Next question
           </button>
@@ -293,12 +293,12 @@ export default function InterviewReport({
         <button
           type="button"
           onClick={onSaveEvidence}
-          className="rounded-xl border border-[#00F5FF]/25 px-5 py-3 text-sm font-semibold text-[#9FFBFF] transition hover:bg-[#00F5FF]/10"
+          className="rounded-xl border border-line px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent/10"
         >
           {evidenceSaved ? "Evidence saved ✓" : "Save as readiness evidence"}
         </button>
       </div>
-      <p className="mt-3 text-[11px] leading-4 text-[#9BB7C9]">
+      <p className="mt-3 text-[11px] leading-4 text-muted">
         Saved locally in this browser for the demo. Nothing is stored on a server.
       </p>
     </section>
