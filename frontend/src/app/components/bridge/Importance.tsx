@@ -1,27 +1,12 @@
-import { cx } from "./system";
-
-export function importanceLevel(weight: number, maxWeight: number): { label: string; bars: number } {
-  const relative = maxWeight > 0 ? weight / maxWeight : 0;
-  if (relative >= 0.75) return { label: "High importance", bars: 3 };
-  if (relative >= 0.4) return { label: "Medium importance", bars: 2 };
-  return { label: "Low importance", bars: 1 };
-}
-
-/** Criterion weight shown as relative importance (bars + text), not a raw number. */
+/** API-returned weight shown as visual progress only; no rank is inferred in the browser. */
 export default function Importance({ weight, maxWeight }: { weight: number; maxWeight: number }) {
-  const level = importanceLevel(weight, maxWeight);
+  const progress = maxWeight > 0 ? Math.max(0, Math.min(100, (weight / maxWeight) * 100)) : 0;
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-slate-400 whitespace-nowrap">
-      <span aria-hidden className="inline-flex items-end gap-[3px]">
-        {[1, 2, 3].map((bar) => (
-          <span
-            key={bar}
-            className={cx("w-1 rounded-sm", bar <= level.bars ? "bg-slate-300" : "bg-slate-700")}
-            style={{ height: 4 + bar * 3 }}
-          />
-        ))}
+    <span className="inline-flex items-center gap-2 text-xs text-muted whitespace-nowrap" role="img" aria-label="Relative criterion weight">
+      <span aria-hidden className="h-1.5 w-14 overflow-hidden rounded-full bg-line">
+        <span className="block h-full rounded-full bg-muted" style={{ width: `${progress}%` }} />
       </span>
-      {level.label}
+      Relative weight
     </span>
   );
 }

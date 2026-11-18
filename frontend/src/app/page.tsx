@@ -27,6 +27,7 @@ import ReportView, { ReportSkeleton } from "./components/bridge/ReportView";
 import RoleList, { RoleListSkeleton } from "./components/bridge/RoleList";
 import SourceConnector from "./components/bridge/SourceConnector";
 import Stepper from "./components/bridge/Stepper";
+import { READINESS_DISCLAIMER } from "./components/bridge/system";
 
 type Step = 0 | 1 | 2 | 3;
 
@@ -49,10 +50,10 @@ function messageOf(error: unknown, fallback: string): string {
 function StepHeading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="mb-6">
-      <h1 id="step-heading" tabIndex={-1} className="text-2xl font-semibold tracking-tight text-white outline-none sm:text-3xl">
+      <h1 id="step-heading" tabIndex={-1} className="text-2xl font-semibold tracking-tight text-text outline-none sm:text-3xl">
         {title}
       </h1>
-      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">{subtitle}</p>
+      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">{subtitle}</p>
     </div>
   );
 }
@@ -223,17 +224,24 @@ export default function Home() {
 
   return (
     <div
-      className="flex min-h-screen flex-col bg-ink"
+      id="top"
+      className="flex min-h-[100dvh] flex-col bg-ink"
       style={{ "--banner-h": fixtures && started ? "37px" : "0px" } as CSSProperties}
     >
+      <a
+        href="#main-content"
+        className="skip-link fixed left-3 z-[60] rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-accent-ink shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Skip to main content
+      </a>
       {fixtures && started && <FixtureBanner />}
 
       {!started ? (
         <>
           <header className="mx-auto flex w-full max-w-6xl items-center px-4 pt-6 sm:px-6">
-            <span className="text-lg font-semibold tracking-tight text-white">BRIDGE</span>
+            <span className="text-lg font-semibold tracking-tight text-text">BRIDGE</span>
           </header>
-          <main className="flex flex-1 items-center">
+          <main id="main-content" tabIndex={-1} className="flex flex-1 items-center">
             <Landing onStart={() => setStarted(true)} />
           </main>
         </>
@@ -242,14 +250,14 @@ export default function Home() {
           <header className="border-b border-line">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-baseline gap-3">
-                <span className="text-lg font-semibold tracking-tight text-white">BRIDGE</span>
-                <span className="hidden text-sm text-slate-500 md:inline">Evidence-backed readiness for tech roles</span>
+                <span className="text-lg font-semibold tracking-tight text-text">BRIDGE</span>
+                <span className="hidden text-sm text-muted md:inline">Evidence-backed readiness for tech roles</span>
               </div>
               <Stepper current={step} onGo={goToStep} />
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-8 sm:px-6 sm:pt-10">
+          <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-8 sm:px-6 sm:pt-10">
             {step === 0 && (
               <div className="animate-rise mx-auto max-w-3xl">
                 <StepHeading
@@ -282,26 +290,26 @@ export default function Home() {
                   onLinkedInFile={submitLinkedIn}
                   onTargetChange={setTarget}
                 />
-                <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-ink/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+                <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-ink/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
                   <div className="flex items-center justify-between gap-3">
-                    <button type="button" onClick={() => setStep(0)} className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+                    <button type="button" onClick={() => setStep(0)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                       <ArrowLeft aria-hidden className="h-4 w-4" /> New CV
                     </button>
                     <div className="flex items-center gap-3">
-                      <span className="hidden text-xs text-slate-400 sm:inline">
+                      <span className="hidden text-xs text-muted sm:inline">
                         {approved.length === 0 ? "Approve at least one claim" : target === undefined ? "Choose a target, or “Not sure yet”" : `${approved.length} approved`}
                       </span>
                       <button
                         type="button"
                         onClick={goToRoles}
                         disabled={approved.length === 0 || target === undefined}
-                        className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+                        className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-raised disabled:text-muted"
                       >
                         Find roles <ArrowRight aria-hidden className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
-                  <p className="mt-2 text-xs text-slate-400 sm:hidden">
+                  <p className="mt-2 text-xs text-muted sm:hidden">
                     {approved.length === 0 ? "Approve at least one claim to continue." : target === undefined ? "Choose a target role family, or “Not sure yet”." : `${approved.length} approved.`}
                   </p>
                 </div>
@@ -316,9 +324,9 @@ export default function Home() {
                 />
                 {rolesState.status === "loading" && <RoleListSkeleton />}
                 {rolesState.status === "error" && (
-                  <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-5 text-sm text-rose-200">
-                    {rolesState.message}
-                    <button type="button" onClick={loadRoles} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/40 px-3 py-1.5 text-xs font-semibold hover:bg-rose-300/10">
+                  <div dir="auto" role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-warn/30 bg-warn/10 p-5 text-sm text-warn">
+                    <span className="break-words">{rolesState.message}</span>
+                    <button type="button" onClick={loadRoles} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warn/40 px-3 py-1.5 text-xs font-semibold hover:bg-warn/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                       <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Try again
                     </button>
                   </div>
@@ -329,28 +337,31 @@ export default function Home() {
 
             {step === 3 && (
               <div className="animate-rise">
-                <button type="button" onClick={goToRoles} className="mb-5 inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
+                <button type="button" onClick={goToRoles} className="mb-5 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                   <ArrowLeft aria-hidden className="h-4 w-4" /> All roles
                 </button>
                 <h1 id="step-heading" tabIndex={-1} className="sr-only">Readiness report</h1>
                 {analyzing && <ReportSkeleton message={ANALYZE_MESSAGES[analyzeMessage]} />}
                 {!analyzing && analyzeError && (
-                  <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-5 text-sm text-rose-200">
-                    {analyzeError}
+                  <div dir="auto" role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-warn/30 bg-warn/10 p-5 text-sm text-warn">
+                    <span className="break-words">{analyzeError}</span>
                     {lastRole && (
-                      <button type="button" onClick={() => pickRole(lastRole)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/40 px-3 py-1.5 text-xs font-semibold hover:bg-rose-300/10">
+                      <button type="button" onClick={() => pickRole(lastRole)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warn/40 px-3 py-1.5 text-xs font-semibold hover:bg-warn/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                         <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Try again
                       </button>
                     )}
                   </div>
                 )}
                 {!analyzing && !analyzeError && !report && (
-                  <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-slate-300">Your evidence changed. Choose a role to see an updated report.</p>
+                  <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted">Your evidence changed. Choose a role to see an updated report.</p>
                 )}
                 {!analyzing && report && profile && <ReportView report={report} profile={profile} evidence={approved} />}
               </div>
             )}
           </main>
+          <footer className="mx-auto w-full max-w-6xl px-4 pb-6 text-xs leading-relaxed text-muted sm:px-6">
+            {READINESS_DISCLAIMER}
+          </footer>
         </>
       )}
     </div>

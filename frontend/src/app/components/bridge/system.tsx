@@ -28,24 +28,26 @@ import type {
 
 export type Tone = "slate" | "sky" | "emerald" | "violet" | "amber" | "rose" | "cyan";
 
+export const READINESS_DISCLAIMER = "This is a readiness measure, not a hiring prediction.";
+
 export const TONE_TEXT: Record<Tone, string> = {
-  slate: "text-slate-300",
-  sky: "text-sky-300",
-  emerald: "text-emerald-300",
-  violet: "text-violet-300",
-  amber: "text-amber-300",
-  rose: "text-rose-300",
-  cyan: "text-cyan-300",
+  slate: "text-muted",
+  sky: "text-accent",
+  emerald: "text-good",
+  violet: "text-accent",
+  amber: "text-warn",
+  rose: "text-warn",
+  cyan: "text-accent",
 };
 
 export const TONE_CHIP: Record<Tone, string> = {
-  slate: "border-slate-500/40 bg-slate-500/10 text-slate-200",
-  sky: "border-sky-400/40 bg-sky-400/10 text-sky-200",
-  emerald: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
-  violet: "border-violet-400/40 bg-violet-400/10 text-violet-200",
-  amber: "border-amber-400/40 bg-amber-400/10 text-amber-200",
-  rose: "border-rose-400/40 bg-rose-400/10 text-rose-200",
-  cyan: "border-cyan-400/40 bg-cyan-400/10 text-cyan-200",
+  slate: "border-line bg-raised text-muted",
+  sky: "border-accent/40 bg-accent/10 text-accent",
+  emerald: "border-good/40 bg-good/10 text-good",
+  violet: "border-accent/40 bg-accent/10 text-accent",
+  amber: "border-warn/40 bg-warn/10 text-warn",
+  rose: "border-warn/40 bg-warn/10 text-warn",
+  cyan: "border-accent/40 bg-accent/10 text-accent",
 };
 
 type StateMeta = { label: string; icon: LucideIcon; tone: Tone; description: string };

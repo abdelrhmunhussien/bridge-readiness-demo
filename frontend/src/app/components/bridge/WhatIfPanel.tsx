@@ -2,6 +2,7 @@
 
 import { FlaskConical, LoaderCircle, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
 
 import { BridgeApiError, scoreWhatIf } from "../../../lib/bridgeClient";
 import type {
@@ -14,7 +15,6 @@ import type {
 import { TRUST_ORDER } from "../../../lib/contract";
 import TrustBadge from "./TrustBadge";
 import { TONE_TEXT, TRUST_META, cx } from "./system";
-import { useCountUp } from "./useCountUp";
 
 const WHAT_IF_LEVELS: TrustLevel[] = ["supported", "verified", "demonstrated"];
 const DEBOUNCE_MS = 300;
@@ -27,23 +27,22 @@ function levelsAbove(current: TrustLevel | null): TrustLevel[] {
 }
 
 function Delta({ value }: { value: number }) {
-  if (value === 0) return <span className="text-xs text-slate-500">No change</span>;
+  if (value === 0) return <span className="text-xs text-muted">No change</span>;
   const up = value > 0;
   return (
-    <span className={cx("rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums", up ? "bg-emerald-400/15 text-emerald-200" : "bg-rose-400/15 text-rose-200")}>
+    <span className={cx("rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums", up ? "bg-good/15 text-good" : "bg-warn/15 text-warn")}>
       {up ? "+" : "−"}{Math.abs(value)} vs now
     </span>
   );
 }
 
 function ScenarioStat({ label, value, baseline, active }: { label: string; value: number; baseline: number; active: boolean }) {
-  const shown = useCountUp(value, 700, baseline);
   return (
     <div className="min-w-0 flex-1 rounded-xl border border-line bg-raised px-3.5 py-3" aria-live="polite">
-      <p className="text-xs text-slate-400">{label}</p>
+      <p className="text-xs text-muted">{label}</p>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-3xl font-semibold tabular-nums text-white" aria-label={`${label} ${value}`}>{shown}</span>
-        {active ? <Delta value={value - baseline} /> : <span className="text-xs text-slate-500">now</span>}
+        <span className="text-3xl font-semibold tabular-nums text-text" aria-label={`${label} ${value}`}>{value}</span>
+        {active ? <Delta value={value - baseline} /> : <span className="text-xs text-muted">now</span>}
       </div>
     </div>
   );
@@ -66,6 +65,7 @@ export default function WhatIfPanel({
   baseline: Scores;
   focusCriterionId: string | null;
 }) {
+  const reduceMotion = useReducedMotion() ?? false;
   const [choices, setChoices] = useState<Record<string, TrustLevel>>({});
   const [scenario, setScenario] = useState<Scores>(baseline);
   const [serverBaseline, setServerBaseline] = useState<Scores>(baseline);
@@ -135,14 +135,14 @@ export default function WhatIfPanel({
   }
 
   return (
-    <section aria-labelledby="whatif-heading" className="rounded-2xl border border-line bg-surface">
+    <section aria-labelledby="whatif-heading" aria-busy={pending} className="rounded-2xl border border-line bg-surface">
       <div className="sticky top-[var(--banner-h,0px)] z-10 rounded-t-2xl lg:top-0 border-b border-line bg-surface/95 p-4 backdrop-blur sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="whatif-heading" className="flex items-center gap-2 text-base font-semibold text-white">
-              <FlaskConical aria-hidden className="h-4 w-4 text-cyan-300" /> What if you added evidence?
+            <h2 id="whatif-heading" className="flex items-center gap-2 text-base font-semibold text-text">
+              <FlaskConical aria-hidden className="h-4 w-4 text-accent" /> What if you added evidence?
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+            <p className="mt-1 text-xs leading-relaxed text-muted">
               Recalculated by BRIDGE&apos;s scoring rules, with no AI. A scenario only: it adds no evidence.
             </p>
           </div>
@@ -150,7 +150,7 @@ export default function WhatIfPanel({
             type="button"
             onClick={reset}
             disabled={!active}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-medium text-muted hover:border-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RotateCcw aria-hidden className="h-3.5 w-3.5" /> Reset
           </button>
@@ -159,15 +159,15 @@ export default function WhatIfPanel({
           <ScenarioStat label="Fit" value={active ? scenario.fit : serverBaseline.fit} baseline={serverBaseline.fit} active={active} />
           <ScenarioStat label="Readiness" value={active ? scenario.readiness : serverBaseline.readiness} baseline={serverBaseline.readiness} active={active} />
         </div>
-        <p className="mt-2 flex h-4 items-center gap-1.5 text-xs text-slate-400" role="status">
-          {pending && <><LoaderCircle aria-hidden className="h-3.5 w-3.5 animate-spin" /> Recalculating…</>}
-          {!pending && error && <span className="text-rose-300">{error}</span>}
+        <p className="mt-2 flex min-h-5 items-center gap-1.5 text-xs leading-5 text-muted" role="status">
+          {pending && <><LoaderCircle aria-hidden className={cx("h-3.5 w-3.5", !reduceMotion && "animate-spin")} /> Recalculating…</>}
+          {!pending && error && <span dir="auto" role="alert" className="break-words text-warn">{error}</span>}
           {!pending && !error && !active && candidates.length > 0 && "Pick a level below to see the change."}
         </p>
       </div>
 
       {candidates.length === 0 ? (
-        <p className="p-5 text-sm text-slate-400">Every criterion already has strong evidence. Nothing to simulate.</p>
+        <p className="p-5 text-sm text-muted">No criteria are available for a what-if scenario.</p>
       ) : (
         <ul className="divide-y divide-line">
           {candidates.map((criterion) => {
@@ -177,13 +177,13 @@ export default function WhatIfPanel({
               <li
                 key={criterion.criterionId}
                 id={`whatif-${criterion.criterionId}`}
-                className={cx("scroll-mt-48 p-4 sm:px-5", focusCriterionId === criterion.criterionId && "bg-cyan-400/[0.04]")}
+                className={cx("scroll-mt-48 p-4 sm:px-5", focusCriterionId === criterion.criterionId && "bg-accent/[0.04]")}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p dir="auto" className="min-w-0 text-sm font-medium text-white">{criterion.label}</p>
+                  <p dir="auto" className="min-w-0 break-words text-sm font-medium text-text">{criterion.label}</p>
                   <TrustBadge level={criterion.bestTrustLevel} size="xs" />
                 </div>
-                <p className="mt-2.5 text-xs text-slate-400">If I add evidence at level</p>
+                <p className="mt-2.5 text-xs text-muted">If I add evidence at level</p>
                 <div className="mt-1.5 grid grid-cols-3 gap-1.5" role="group" aria-label={`Assumed evidence level for ${criterion.label}`}>
                   {WHAT_IF_LEVELS.map((level) => {
                     const meta = TRUST_META[level];
@@ -198,10 +198,10 @@ export default function WhatIfPanel({
                         aria-pressed={isOn}
                         onClick={() => choose(criterion.criterionId, level)}
                         className={cx(
-                          "flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs font-medium transition-colors",
+                          "flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                           isOn
-                            ? "border-cyan-300 bg-cyan-300/15 text-white"
-                            : "border-line bg-raised text-slate-300 hover:border-slate-500",
+                            ? "border-accent bg-accent/15 text-text"
+                            : "border-line bg-raised text-muted hover:border-muted",
                           !available && "cursor-not-allowed opacity-35 hover:border-line",
                         )}
                       >

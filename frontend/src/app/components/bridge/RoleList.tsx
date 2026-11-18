@@ -24,9 +24,9 @@ export default function RoleList({ roles, onPick }: { roles: RoleSummary[]; onPi
   if (roles.length === 0) {
     return (
       <div className="flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-14 text-center">
-        <SearchX aria-hidden className="h-8 w-8 text-slate-500" />
-        <p className="mt-3 text-base font-medium text-white">No checked roles yet.</p>
-        <p className="mt-1 max-w-sm text-sm text-slate-400">
+        <SearchX aria-hidden className="h-8 w-8 text-muted" />
+        <p className="mt-3 text-base font-medium text-text">No checked roles yet.</p>
+        <p className="mt-1 max-w-sm text-sm text-muted">
           Roles appear here only after a person checks them against the official source. Check back soon.
         </p>
       </div>
@@ -41,18 +41,18 @@ export default function RoleList({ roles, onPick }: { roles: RoleSummary[]; onPi
             <button
               type="button"
               onClick={() => onPick(role)}
-              className="group flex h-full w-full flex-col rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-cyan-400/50 hover:bg-raised sm:p-5"
+              className="group flex h-full w-full flex-col rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent/50 hover:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p dir="auto" className="text-base font-semibold leading-snug text-white">{role.title}</p>
-                  <p dir="auto" className="mt-1 text-sm text-slate-300">{role.company}</p>
+                  <p dir="auto" className="break-words text-base font-semibold leading-snug text-text">{role.title}</p>
+                  <p dir="auto" className="mt-1 break-words text-sm text-muted">{role.company}</p>
                 </div>
-                <ArrowRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan-300" />
+                <ArrowRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
               </div>
-              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400">
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
                 <li className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="h-3.5 w-3.5" />{TYPE_LABELS[role.type]} · {ROLE_FAMILY_LABELS[role.roleFamily]}</li>
-                <li dir="auto" className="inline-flex items-center gap-1.5"><MapPin aria-hidden className="h-3.5 w-3.5" />{role.location}</li>
+                <li dir="auto" className="inline-flex min-w-0 items-center gap-1.5 break-words"><MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />{role.location}</li>
                 <li className="inline-flex items-center gap-1.5"><CalendarClock aria-hidden className="h-3.5 w-3.5" />{deadline ? `Deadline ${deadline}` : "Deadline not published"}</li>
               </ul>
               <div className="mt-auto pt-4">

@@ -12,13 +12,13 @@ import FitMeter from "./FitMeter";
 import ReadinessRing from "./ReadinessRing";
 import TopGapCard from "./TopGapCard";
 import WhatIfPanel from "./WhatIfPanel";
-import { formatDate } from "./system";
+import { formatDate, READINESS_DISCLAIMER } from "./system";
 
 function ViewCard({ title, question, children }: { title: string; question: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col rounded-2xl border border-line bg-surface p-5">
-      <h3 className="text-sm font-semibold text-white">{title}</h3>
-      <p className="mt-0.5 text-xs text-slate-400">{question}</p>
+      <h3 className="text-sm font-semibold text-text">{title}</h3>
+      <p className="mt-0.5 text-xs text-muted">{question}</p>
       <div className="mt-5 flex-1">{children}</div>
     </section>
   );
@@ -27,7 +27,7 @@ function ViewCard({ title, question, children }: { title: string; question: stri
 export function ReportSkeleton({ message }: { message: string }) {
   return (
     <div aria-busy="true">
-      <p role="status" className="mb-4 text-sm text-slate-300">{message}</p>
+      <p role="status" className="mb-4 text-sm text-muted">{message}</p>
       <div className="skeleton h-28 rounded-2xl" />
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {[0, 1, 2].map((i) => <div key={i} className="skeleton h-64 rounded-2xl" />)}
@@ -55,7 +55,10 @@ export default function ReportView({
   function tryTopGap() {
     if (!views.topGap) return;
     setFocus(views.topGap.criterionId);
-    document.getElementById(`whatif-${views.topGap.criterionId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById(`whatif-${views.topGap.criterionId}`)?.scrollIntoView({
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "center",
+    });
   }
 
   return (
@@ -63,20 +66,20 @@ export default function ReportView({
       <header className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <h2 dir="auto" className="text-2xl font-semibold leading-tight text-white sm:text-3xl">{role.title}</h2>
-            <p dir="auto" className="mt-1 text-base text-slate-300">{role.company}</p>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-400">
+            <h2 dir="auto" className="break-words text-2xl font-semibold leading-tight text-text sm:text-3xl">{role.title}</h2>
+            <p dir="auto" className="mt-1 break-words text-base text-muted">{role.company}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
               <li className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="h-3.5 w-3.5" />{role.type === "internship" ? "Internship" : "Entry-level job"} · {ROLE_FAMILY_LABELS[role.roleFamily]}</li>
-              <li dir="auto" className="inline-flex items-center gap-1.5"><MapPin aria-hidden className="h-3.5 w-3.5" />{role.location}</li>
+              <li dir="auto" className="inline-flex min-w-0 items-center gap-1.5 break-words"><MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />{role.location}</li>
               <li className="inline-flex items-center gap-1.5"><CalendarClock aria-hidden className="h-3.5 w-3.5" />{deadline ? `Deadline ${deadline}` : "Deadline not published"}</li>
             </ul>
           </div>
           <div className="flex shrink-0 flex-col gap-2 lg:items-end">
-            <p className="text-xs text-slate-400">Opportunity confidence</p>
+            <p className="text-xs text-muted">Opportunity confidence</p>
             <ConfidenceLabel confidence={views.confidence} />
           </div>
         </div>
-        <p className="mt-4 border-t border-line pt-3 font-mono text-[11px] text-slate-500">
+        <p className="mt-4 border-t border-line pt-3 font-mono text-[11px] text-muted">
           Rules {ruleVersions.readiness} · {ruleVersions.fit} · {ruleVersions.eligibility} · requirement set v{ruleVersions.requirementSet}
         </p>
       </header>
@@ -93,38 +96,46 @@ export default function ReportView({
             <EligibilityRows rows={views.eligibility} />
           </ViewCard>
         </div>
-        <p className="mt-3 flex items-center gap-2 text-sm text-slate-400">
-          <Info aria-hidden className="h-4 w-4 shrink-0" /> {views.disclaimer}
-        </p>
+        {views.disclaimer && views.disclaimer !== READINESS_DISCLAIMER && (
+          <p className="mt-3 flex items-center gap-2 text-sm text-muted">
+            <Info aria-hidden className="h-4 w-4 shrink-0" /> <span dir="auto" className="break-words">{views.disclaimer}</span>
+          </p>
+        )}
       </div>
 
       {report.explanation && (
         <section className="rounded-2xl border border-line bg-surface p-5">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-            <MessageSquareText aria-hidden className="h-4 w-4 text-slate-400" /> In plain words
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-text">
+            <MessageSquareText aria-hidden className="h-4 w-4 text-muted" /> In plain words
           </h3>
-          <p dir="auto" className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">{report.explanation}</p>
-          <p className="mt-2 text-[11px] text-slate-500">Written by AI from the computed results. The numbers come from code.</p>
+            <p dir="auto" className="mt-2 max-w-3xl break-words text-sm leading-relaxed text-muted">{report.explanation}</p>
+          <p className="mt-2 text-[11px] text-muted">Written by AI from the computed results. The numbers come from code.</p>
         </section>
       )}
 
       <section aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading" className="text-xl font-semibold text-white">The evidence behind your readiness</h2>
-        <p className="mt-1 text-sm text-slate-400">Each selection criterion, its best evidence and where that evidence came from.</p>
+        <h2 id="evidence-heading" className="text-xl font-semibold text-text">The evidence behind your readiness</h2>
+        <p className="mt-1 text-sm text-muted">Each selection criterion, its best evidence and where that evidence came from.</p>
         <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div className="space-y-4">
             <TopGapCard gap={views.topGap} maxWeight={maxWeight} onTryWhatIf={tryTopGap} />
-            <ul className="space-y-2.5">
-              {views.criteria.map((criterion) => (
-                <CriterionRow
-                  key={criterion.criterionId}
-                  criterion={criterion}
-                  maxWeight={maxWeight}
-                  evidenceById={evidenceById}
-                  highlighted={criterion.criterionId === views.topGap?.criterionId}
-                />
-              ))}
-            </ul>
+            {views.criteria.length > 0 ? (
+              <ul className="space-y-2.5">
+                {views.criteria.map((criterion) => (
+                  <CriterionRow
+                    key={criterion.criterionId}
+                    criterion={criterion}
+                    maxWeight={maxWeight}
+                    evidenceById={evidenceById}
+                    highlighted={criterion.criterionId === views.topGap?.criterionId}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <div className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted">
+                No selection criteria were returned for this report.
+              </div>
+            )}
           </div>
           <div className="rounded-2xl lg:sticky lg:top-14 lg:max-h-[calc(100vh-4.5rem)] lg:overflow-y-auto">
             <WhatIfPanel
