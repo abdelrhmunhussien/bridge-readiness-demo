@@ -185,6 +185,17 @@ export default function Landing({ onStart }: { onStart: () => void }) {
 
   useEffect(() => {
     if (reduceMotion) return;
+
+    // The 3D scene is decorative. Skip it on small/coarse-pointer devices
+    // (and Lighthouse mobile) to keep the home page's main-thread cost low;
+    // the SVG poster remains the visual.
+    const canRenderScene =
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      window.innerWidth >= 1024 &&
+      (navigator.hardwareConcurrency ?? 4) >= 4 &&
+      !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!canRenderScene) return;
+
     const host = sceneHostRef.current;
     if (!host) return;
 
