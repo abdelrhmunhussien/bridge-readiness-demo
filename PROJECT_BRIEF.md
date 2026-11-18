@@ -257,6 +257,18 @@ The full contract is in [INTERVIEW_MVP.md](INTERVIEW_MVP.md): `GET /api/intervie
 
 ---
 
+## Usage limits and logs (locked)
+
+Endpoints that call a paid AI provider are rate limited: `POST /api/evidence/cv`, `POST /api/evidence/linkedin-pdf`, `POST /api/analyze`, `POST /api/analyze-readiness`, `POST /api/interview/transcribe`, `POST /api/interview/analyze`. Code-only endpoints (`/api/score`, `/api/roles`, `/api/me`, interview scenarios and demo fixtures) are not limited.
+
+- **Who is counted.** A signed-in user (valid token) is counted by user id. Otherwise by client IP: the `X-Bridge-Client-IP` header is used only when `X-Bridge-Proxy-Secret` equals `BRIDGE_PROXY_SECRET` (set on both the Next.js server and FastAPI); without a match the header is ignored and the connecting address is used.
+- **Limits** (environment overrides in brackets): per client 20 per minute [`BRIDGE_RATE_PER_MINUTE`] and 200 per hour [`BRIDGE_RATE_PER_HOUR`]; all clients together 2000 per hour [`BRIDGE_RATE_GLOBAL_PER_HOUR`]. Per-IP limits are generous because testers at one venue share one IP.
+- **Over the limit:** 429 `{"detail": "Too many requests. Try again in N seconds."}` with a `Retry-After` header. Nothing is processed and no AI call is made.
+- **Usage logs:** one JSON line per request on the `bridge.usage` logger: time, method, path, status, duration in ms, whether it is an AI endpoint, and a salted hash of the client key. Never request or response bodies, file names, CV, answer or transcript text, tokens, raw IPs or user ids.
+- Counters live in memory per process (reset on restart), like the link cache.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:

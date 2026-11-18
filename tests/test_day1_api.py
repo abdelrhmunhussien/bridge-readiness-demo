@@ -20,6 +20,7 @@ from data.opportunities import RoleSeed
 from models.evidence import CriterionLink, EvidenceItem
 from routes import analyze_readiness as app_module
 from routes import day1
+from services import usage
 from services import criterion_linking, evidence_extraction as ex
 from services.evidence_signing import evidence_signature_valid, link_signature_valid, sign_evidence, sign_link
 from services.roles import compute_confidence
@@ -92,6 +93,9 @@ class Base(unittest.TestCase):
         patcher = patch.dict(os.environ, self.env, clear=True)
         patcher.start()
         self.addCleanup(patcher.stop)
+        # Fresh rate-limit counters per test (limits are tested in test_usage.py).
+        usage.reset_usage()
+        self.addCleanup(usage.reset_usage)
         self.client = TestClient(app_module.app)
         self.addCleanup(self.client.close)
         clock = patch.object(day1, "current_date", return_value=date(2026, 11, 17))

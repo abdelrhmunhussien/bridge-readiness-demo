@@ -16,6 +16,7 @@ from models.interview import (
     AudioSignals, CompetencyResult, FaceSignals, TranscribeResponse,
 )
 from routes.interview import app, get_demo_fallback
+from services import usage
 from services.ai_provider import ProviderConfigurationError
 from services.interview import delivery, judge
 from services.interview import transcribe as transcribe_mod
@@ -229,6 +230,9 @@ class TranscribeTests(unittest.TestCase):
 
 class RouteTests(unittest.TestCase):
     def setUp(self):
+        # Fresh rate-limit counters per test (limits are tested in test_usage.py).
+        usage.reset_usage()
+        self.addCleanup(usage.reset_usage)
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
 

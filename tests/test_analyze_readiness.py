@@ -13,6 +13,7 @@ from openai import AsyncOpenAI
 
 from models.schemas import AnalyzeReadinessResponse, ReadinessReport
 from routes import analyze_readiness as route
+from services import usage
 from services.ai_provider import (
     GROQ_BASE_URL, ProviderConfigurationError, create_ai_client,
     get_ai_provider_config,
@@ -24,6 +25,9 @@ from services.scoring import calculate_score
 
 class AnalyzeReadinessTests(unittest.TestCase):
     def setUp(self):
+        # Fresh rate-limit counters per test (limits are tested in test_usage.py).
+        usage.reset_usage()
+        self.addCleanup(usage.reset_usage)
         self.client = TestClient(route.app)
         self.addCleanup(self.client.close)
         self.request = route.get_demo_fallback_request()
