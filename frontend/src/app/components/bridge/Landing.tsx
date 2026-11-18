@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { READINESS_DISCLAIMER, TRUST_META, TONE_TEXT, cx } from "./system";
 import { TRUST_ORDER } from "../../../lib/contract";
 import BridgeSceneBoundary from "./BridgeSceneBoundary";
+import Logo from "../brand/Logo";
 
 const loadMotionFeatures = () => import("./motionFeatures").then((module) => module.default);
 
@@ -410,7 +411,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
       </m.section>
 
       <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <span className="font-semibold tracking-wide text-text">BRIDGE</span>
+        <Logo size={16} />
         <p>{READINESS_DISCLAIMER}</p>
         <a href="#top" className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
           Back to top <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />

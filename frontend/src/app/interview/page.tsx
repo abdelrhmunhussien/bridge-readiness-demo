@@ -27,6 +27,8 @@ import {
   type FaceState,
 } from "../../lib/faceSignals";
 import InterviewReport from "../components/InterviewReport";
+import Logo from "../components/brand/Logo";
+import ThemeToggle from "../components/brand/ThemeToggle";
 
 type DemoKind = "weak" | "strong" | "arabic";
 type Busy = "transcribe" | "analyze" | null;
@@ -444,11 +446,14 @@ export default function InterviewPage() {
             href="/"
             className="text-sm font-medium text-muted transition hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            ← BRIDGE
+            <span className="inline-flex items-center gap-2"><span aria-hidden>←</span><Logo size={18} /></span>
           </Link>
-          <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-            Interview Gym · practice only
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+              Interview Gym · practice only
+            </span>
+            <ThemeToggle />
+          </div>
         </header>
 
         <h1 className="mt-8 max-w-3xl text-3xl font-bold tracking-tight text-text md:text-4xl">

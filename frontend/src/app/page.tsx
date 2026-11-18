@@ -22,6 +22,8 @@ import type {
   RoleSummary,
 } from "../lib/contract";
 import { READINESS_DISCLAIMER } from "./components/bridge/system";
+import Logo from "./components/brand/Logo";
+import ThemeToggle from "./components/brand/ThemeToggle";
 
 // Defer route-step UI so the initial (landing) home bundle stays small.
 const Landing = dynamic(() => import("./components/bridge/Landing"));
@@ -262,8 +264,9 @@ export default function Home() {
 
       {!started ? (
         <>
-          <header className="mx-auto flex w-full max-w-6xl items-center px-4 pt-6 sm:px-6">
-            <span className="text-lg font-semibold tracking-tight text-text">BRIDGE</span>
+          <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-6 sm:px-6">
+            <Logo size={22} />
+            <ThemeToggle />
           </header>
           <main id="main-content" tabIndex={-1} className="flex flex-1 items-center">
             <Landing onStart={() => setStarted(true)} />
@@ -273,11 +276,17 @@ export default function Home() {
         <>
           <header className="border-b border-line">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-baseline gap-3">
-                <span className="text-lg font-semibold tracking-tight text-text">BRIDGE</span>
-                <span className="hidden text-sm text-muted md:inline">Evidence-backed readiness for tech roles</span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <Logo size={20} />
+                  <span className="hidden text-sm text-muted md:inline">Find the right opportunity. Prove you&apos;re ready.</span>
+                </div>
+                <ThemeToggle className="lg:hidden" />
               </div>
-              <Stepper current={step} onGo={goToStep} />
+              <div className="flex items-center gap-3">
+                <Stepper current={step} onGo={goToStep} />
+                <ThemeToggle className="hidden lg:inline-flex" />
+              </div>
             </div>
           </header>
 

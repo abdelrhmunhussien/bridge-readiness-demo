@@ -11,120 +11,48 @@
   --color-accent-ink: var(--palette-accent-ink);
   --color-good: var(--palette-good);
   --color-warn: var(--palette-warn);
+  --color-mark: var(--palette-mark);
   /* Geist first; Arabic glyphs fall back to a system Arabic face. */
   --font-sans: var(--font-geist-sans), "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-html[data-palette="nile"][data-mode="dark"] {
-  --palette-ink: #0b1716;
-  --palette-surface: #10211f;
-  --palette-raised: #152a27;
-  --palette-line: #1f3733;
-  --palette-text: #eef5f2;
-  --palette-muted: #93aca6;
-  --palette-accent: #e3b34c;
-  --palette-accent-ink: #1c1303;
+/*
+ * BRIDGE identity (brand kit, 2026-11-17): Night navy #0F1430, Bridge blue #4F7DFF,
+ * Ivory #F5F3EE, Slate #8A90A6. Dark mode is the brand default; light mode uses Ivory.
+ * --palette-mark is always Bridge blue: the logo never changes colour between modes.
+ * Light mode uses a darker blue for buttons and links so small text passes WCAG AA
+ * (Bridge blue on Ivory is 3.3:1). Checked ratios: text >= 14:1, muted >= 5:1,
+ * accent >= 4.6:1 on page and cards (4.3:1 on raised chips in dark mode).
+ */
+html,
+html[data-mode="dark"] {
+  --palette-ink: #0f1430;
+  --palette-surface: #141a3a;
+  --palette-raised: #181f44;
+  --palette-line: #283061;
+  --palette-text: #f5f3ee;
+  --palette-muted: #8a90a6;
+  --palette-accent: #4f7dff;
+  --palette-accent-ink: #0f1430;
   --palette-good: #5fd4a4;
-  --palette-warn: #f0a24b;
+  --palette-warn: #f2b04e;
+  --palette-mark: #4f7dff;
   color-scheme: dark;
 }
 
-html[data-palette="nile"][data-mode="light"] {
-  --palette-ink: #f4f7f5;
+html[data-mode="light"] {
+  --palette-ink: #f5f3ee;
   --palette-surface: #ffffff;
-  --palette-raised: #e9f0ed;
-  --palette-line: #d5e1dc;
-  --palette-text: #0c1f1c;
-  --palette-muted: #4b645f;
-  --palette-accent: #0f6b5c;
+  --palette-raised: #ece9e1;
+  --palette-line: #dad6cb;
+  --palette-text: #0f1430;
+  --palette-muted: #565c74;
+  --palette-accent: #2f5bd8;
   --palette-accent-ink: #ffffff;
-  --palette-good: #15803d;
-  --palette-warn: #a15c07;
-  color-scheme: light;
-}
-
-html[data-palette="trust-blue"][data-mode="dark"] {
-  --palette-ink: #0e1116;
-  --palette-surface: #151a21;
-  --palette-raised: #1b212a;
-  --palette-line: #272e39;
-  --palette-text: #f2f5f8;
-  --palette-muted: #9aa4b3;
-  --palette-accent: #5b9cff;
-  --palette-accent-ink: #06142b;
-  --palette-good: #4ade80;
-  --palette-warn: #fbbf24;
-  color-scheme: dark;
-}
-
-html[data-palette="trust-blue"][data-mode="light"] {
-  --palette-ink: #f7f9fc;
-  --palette-surface: #ffffff;
-  --palette-raised: #edf2f9;
-  --palette-line: #dde4ee;
-  --palette-text: #0d1a2d;
-  --palette-muted: #4b5a70;
-  --palette-accent: #1d4ed8;
-  --palette-accent-ink: #ffffff;
-  --palette-good: #15803d;
-  --palette-warn: #b45309;
-  color-scheme: light;
-}
-
-html[data-palette="plum-apricot"][data-mode="dark"] {
-  --palette-ink: #160f1c;
-  --palette-surface: #1f1627;
-  --palette-raised: #271c31;
-  --palette-line: #362a42;
-  --palette-text: #f7f1f8;
-  --palette-muted: #b5a5bb;
-  --palette-accent: #ffb37a;
-  --palette-accent-ink: #2a1405;
-  --palette-good: #6ee7b7;
-  --palette-warn: #fcd34d;
-  color-scheme: dark;
-}
-
-html[data-palette="plum-apricot"][data-mode="light"] {
-  --palette-ink: #fbf8fb;
-  --palette-surface: #ffffff;
-  --palette-raised: #f4ecf4;
-  --palette-line: #e9dde9;
-  --palette-text: #1e1224;
-  --palette-muted: #66536d;
-  --palette-accent: #8e3b7a;
-  --palette-accent-ink: #ffffff;
-  --palette-good: #15803d;
-  --palette-warn: #b45309;
-  color-scheme: light;
-}
-
-html[data-palette="evergreen-mint"][data-mode="dark"] {
-  --palette-ink: #0c1410;
-  --palette-surface: #121d17;
-  --palette-raised: #18261e;
-  --palette-line: #22342a;
-  --palette-text: #eef6f0;
-  --palette-muted: #95ac9e;
-  --palette-accent: #7dd3a8;
-  --palette-accent-ink: #06180f;
-  --palette-good: #7dd3a8;
-  --palette-warn: #f5b94a;
-  color-scheme: dark;
-}
-
-html[data-palette="evergreen-mint"][data-mode="light"] {
-  --palette-ink: #f5f9f6;
-  --palette-surface: #ffffff;
-  --palette-raised: #eaf2ec;
-  --palette-line: #d6e4da;
-  --palette-text: #0d1f15;
-  --palette-muted: #4a6354;
-  --palette-accent: #17714a;
-  --palette-accent-ink: #ffffff;
-  --palette-good: #15803d;
-  --palette-warn: #b45309;
+  --palette-good: #1b6e45;
+  --palette-warn: #92500a;
+  --palette-mark: #4f7dff;
   color-scheme: light;
 }
 
