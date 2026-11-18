@@ -1,6 +1,8 @@
-# Replit brief: BRIDGE UI redesign (branch `ui/replit`)
+# Replit brief: BRIDGE UI (brand identity applied)
 
 Paste the **Agent prompt** section into the Replit agent. Work one task per prompt, in the order listed under "Tasks".
+
+**Before starting:** pull the latest `buildcamp` and create a new branch from it (for example `ui/replit-brand`). The brand palette, logo, light/dark toggle, home page, 3D scene and interview room already exist; build on them, do not recreate them. Read `WORKBOARD.md` for who owns which files.
 
 ## Run in Replit
 
@@ -42,32 +44,56 @@ and which evidence backs each claim. The tone is calm, credible and youthful. It
 10. Every screen handles loading, empty and error states, and shows the API's error message as it is.
 11. After each task run `npm run lint` and `npm run build`, and fix every error before moving on.
 
-### Four palettes to compare
+### Brand identity (fixed; do not invent new colours)
 
-Add all four as themes, so we can switch between them and choose one.
+Source: the BRIDGE brand kit (2026-11-17). Already implemented in `src/app/globals.css`,
+`src/app/components/brand/Logo.tsx` and `src/app/components/brand/ThemeToggle.tsx`. Use them; do not replace them.
 
-- Put the tokens in `src/app/globals.css` as CSS variables on `html[data-palette="…"][data-mode="dark|light"]`,
-  and map them into Tailwind 4 with `@theme inline` (`--color-ink`, `--color-surface`, `--color-raised`,
-  `--color-line`, `--color-text`, `--color-muted`, `--color-accent`, `--color-accent-ink`, `--color-good`, `--color-warn`).
-- Components use only these tokens. No hard-coded hex values in components.
-- Add a small floating **Palette switcher**, bottom-right, with four palettes × dark/light.
-  Also read `?palette=nile&mode=light` from the URL, so a link opens a given look.
-  Store the choice in `localStorage` (wrapped in try/catch). The switcher shows only when
-  `process.env.NEXT_PUBLIC_PALETTE_SWITCHER === "true"` or in `next dev`.
-- Default: `nile`, `dark`.
+**Brand colours**
 
-| Token | Nile Teal + Gold dark | light | Trust Blue dark | light | Plum + Apricot dark | light | Evergreen + Mint dark | light |
-|---|---|---|---|---|---|---|---|---|
-| ink (page bg) | #0b1716 | #f4f7f5 | #0e1116 | #f7f9fc | #160f1c | #fbf8fb | #0c1410 | #f5f9f6 |
-| surface | #10211f | #ffffff | #151a21 | #ffffff | #1f1627 | #ffffff | #121d17 | #ffffff |
-| raised | #152a27 | #e9f0ed | #1b212a | #edf2f9 | #271c31 | #f4ecf4 | #18261e | #eaf2ec |
-| line | #1f3733 | #d5e1dc | #272e39 | #dde4ee | #362a42 | #e9dde9 | #22342a | #d6e4da |
-| text | #eef5f2 | #0c1f1c | #f2f5f8 | #0d1a2d | #f7f1f8 | #1e1224 | #eef6f0 | #0d1f15 |
-| muted | #93aca6 | #4b645f | #9aa4b3 | #4b5a70 | #b5a5bb | #66536d | #95ac9e | #4a6354 |
-| accent | #e3b34c | #0f6b5c | #5b9cff | #1d4ed8 | #ffb37a | #8e3b7a | #7dd3a8 | #17714a |
-| accent-ink (text on accent) | #1c1303 | #ffffff | #06142b | #ffffff | #2a1405 | #ffffff | #06180f | #ffffff |
-| good | #5fd4a4 | #15803d | #4ade80 | #15803d | #6ee7b7 | #15803d | #7dd3a8 | #15803d |
-| warn | #f0a24b | #a15c07 | #fbbf24 | #b45309 | #fcd34d | #b45309 | #f5b94a | #b45309 |
+| Name | Hex | Use |
+|---|---|---|
+| Night navy | `#0F1430` | Dark backgrounds (default brand look); text on light backgrounds |
+| Bridge blue | `#4F7DFF` | The logo mark (always), primary buttons and highlights in dark mode |
+| Ivory | `#F5F3EE` | Light-mode background; wordmark and text on navy |
+| Slate | `#8A90A6` | Secondary text in dark mode |
+
+**UI tokens** (CSS variables on `html[data-mode="dark|light"]`, mapped into Tailwind with `@theme inline`).
+Components use only these classes: `bg-ink`, `bg-surface`, `bg-raised`, `border-line`, `text-text`, `text-muted`,
+`bg-accent`/`text-accent`, `text-accent-ink`, `text-good`, `text-warn`, and `--color-mark` for the logo.
+No hex values in components. Errors use `warn`, like the existing screens.
+
+| Token | Dark | Light |
+|---|---|---|
+| ink (page) | #0F1430 | #F5F3EE |
+| surface (cards) | #141A3A | #FFFFFF |
+| raised (chips, hovers) | #181F44 | #ECE9E1 |
+| line | #283061 | #DAD6CB |
+| text | #F5F3EE | #0F1430 |
+| muted | #8A90A6 | #565C74 |
+| accent | #4F7DFF | #2F5BD8 (Bridge blue fails AA for small text on Ivory) |
+| accent-ink (text on accent) | #0F1430 | #FFFFFF |
+| good | #5FD4A4 | #1B6E45 |
+| warn | #F2B04E | #92500A |
+| mark (logo, both modes) | #4F7DFF | #4F7DFF |
+
+All text tokens are checked at 4.5:1 or more on page and cards. Keep it that way for anything new.
+
+**Light / dark:** the sun/moon `ThemeToggle` sits in every header. First paint: saved choice, then `?mode=`,
+then the system setting (inline script in `layout.tsx`). Every new screen must look right in both modes.
+
+**Logo rules** (`Logo` component; the mark path comes from the official SVG export):
+- The mark is one Bridge blue stroke with round ends: the short arm is the check (evidence that is checked),
+  the long arm is the span (the crossing to the role).
+- Never mirror it (also in Arabic layouts), rotate or tilt it, thin the stroke, square the ends,
+  add gradients or new colours.
+- Clear space on every side equals the height of the letter "b". Minimum: mark 16 px, full logo 96 px wide.
+- Lockups: horizontal (default, headers), bilingual `bridge | بريدج` for Arabic-first screens, stacked for square spaces,
+  Arabic stacked so the check never reverses.
+- Wordmark: lowercase "bridge", Geist semibold, tight tracking. In body copy the product name stays "BRIDGE".
+
+**Voice:** tagline "Find the right opportunity. Prove you're ready." /
+«اعثر على الفرصة المناسبة. وأثبت أنك جاهز.» Calm, credible, youthful. Sentence-case headings.
 
 ### Home page: 3D and motion
 
@@ -79,8 +105,8 @@ trust ladder: a wireframe block for claimed, translucent for supported, solid fo
 for demonstrated. The span completes into a path toward a target. The camera drifts slowly, and the scene tilts
 a little with the pointer on desktop and with scroll on phones.
 
-The scene's colours come from the active palette's CSS variables (read with `getComputedStyle`), so all four
-palettes and both modes change the scene too.
+The scene's colours come from the brand tokens (read with `getComputedStyle`), so light and dark mode both
+change the scene. Bridge blue stays the accent of the span.
 
 **Stack:**
 - 3D: `three`, `@react-three/fiber`, `@react-three/drei`. Load the scene with `next/dynamic` and `ssr: false`.
@@ -113,12 +139,14 @@ the evidence behind each claim, and shows the one gap to close first for real te
 
 ### Tasks, one prompt each
 
-1. Palettes: tokens, `@theme` mapping, the switcher and the URL parameter. Move all existing components onto the tokens.
-2. Home page: layout, copy and motion, with the static poster and no 3D yet.
-3. 3D bridge scene, palette-aware, within the performance budget.
-4. Report screen polish: ring, top gap, ladder, evidence rows and what-if. Motion stays subtle here.
-5. Claim review, and the source upload screens.
-6. Mobile pass at 360–414 px, plus a keyboard-only pass and a reduced-motion pass.
+Done already (do not redo): palette tokens, home page, 3D scene (desktop and laptop only; phones get the static poster),
+report polish, claim review, upload screens, interview room, brand palette, logo, light/dark toggle.
+
+1. Brand pass: walk every screen in both modes and fix anything that is off-brand (hard-coded colours, plain "BRIDGE"
+   text where the logo belongs, low contrast, missing hover/focus states). Screenshot each screen in both modes.
+2. Arabic/English toggle: a language switch in the header that sets `lang` and `dir="rtl"` on the page and swaps the
+   interface strings. Use the bilingual lockup in Arabic mode. The logo mark must not mirror in RTL.
+3. Mobile pass at 360–414 px, plus a keyboard-only pass and a reduced-motion pass, in both modes and both languages.
 
 ---
 
@@ -127,6 +155,7 @@ the evidence behind each claim, and shows the one gap to close first for real te
 - [ ] No edits to `contract.ts`, `bridgeClient.ts`, `src/lib/server/*`, `src/app/api/*` or the mock.
 - [ ] No score, trust or eligibility logic in components. Signatures pass through untouched.
 - [ ] No invented data or numbers about BRIDGE. The fixture banner shows when `fixtures` is true.
-- [ ] All four palettes in both modes pass AA for body text and button labels.
+- [ ] Both modes pass AA for body text and button labels; no hex values in components.
+- [ ] Logo used per the rules: never mirrored, tilted or recoloured; clear space and minimum size respected.
 - [ ] Three.js is absent from the report and review bundles. The home page has a static fallback.
 - [ ] `npm run lint` and `npm run build` pass. Works with the real FastAPI backend, not only the mock.

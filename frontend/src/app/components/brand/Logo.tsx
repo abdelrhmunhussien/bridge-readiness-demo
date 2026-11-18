@@ -6,11 +6,13 @@
  * Minimum size: mark 16 px, full logo 96 px wide. The mark keeps Bridge blue in
  * both modes; the wordmark follows the text colour (Ivory on navy, navy on Ivory).
  *
- * Replace MARK_PATH with the designer's SVG export when available; this path was
- * traced from the PNG kit.
+ * MARK_PATH and the stroke are copied from the official export
+ * (bridge-fb-profile.svg, 2026-11-17): one 10-unit round stroke.
  */
 
-const MARK_PATH = "M6 31 L20 44 C33 28 51 9 73 9 C83 9 90 12 95 16";
+const MARK_PATH = "M12 40 L27 54 C42 36 60 18 82 16 C94 15 103 18 110 22";
+// Path bounds plus half the stroke on every side.
+const VIEW_BOX = { x: 6, y: 8, w: 110, h: 54 };
 
 type LogoProps = {
   /** Height of the mark in px. The wordmark scales with it. */
@@ -23,8 +25,8 @@ type LogoProps = {
 export function LogoMark({ size = 20, className = "" }: { size?: number; className?: string }) {
   return (
     <svg
-      viewBox="0 0 100 52"
-      width={Math.round((size * 100) / 52)}
+      viewBox={`${VIEW_BOX.x} ${VIEW_BOX.y} ${VIEW_BOX.w} ${VIEW_BOX.h}`}
+      width={Math.round((size * VIEW_BOX.w) / VIEW_BOX.h)}
       height={size}
       aria-hidden
       focusable="false"
@@ -36,7 +38,8 @@ export function LogoMark({ size = 20, className = "" }: { size?: number; classNa
         d={MARK_PATH}
         fill="none"
         stroke="var(--color-mark)"
-        strokeWidth={size < 24 ? 10 : 8.5}
+        // Kit: below 32 px the stroke thickens so the check still reads.
+        strokeWidth={size < 32 ? 11.5 : 10}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
