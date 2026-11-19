@@ -444,6 +444,65 @@ Errors: 422 invalid username (no request made); 404 `"No public GitHub account w
 
 Rate limit: added to the rate-limited list in "Usage limits and logs" (it spends the shared GitHub API quota), same limits and 429 response.
 
+### `POST /api/evidence/github-repo`
+
+Repository-level proof for one public repository (a plan project or any repo the learner points to). Code only, no AI, same fetching rules as `/api/evidence/github` (fixed host, no redirects, `GITHUB_TOKEN` when set, 5-second timeout per request, nothing stored, nothing about the repo or username logged).
+
+Request: `{ "repoUrl": string, "username"?: string }`.
+
+- `repoUrl` must be exactly `https://github.com/{owner}/{repo}` (one optional trailing `/`, surrounding whitespace trimmed). `owner` follows the username format above; `repo` is 1 to 100 characters of ASCII letters, digits, `.`, `_`, `-`, and is not `.` or `..`. Any other scheme, host, port, user info, extra path segment, query, fragment or `.git` suffix → 422 `"Enter a public GitHub repository link like https://github.com/owner/repo."` and no request is made.
+- `username` (optional) is the learner's GitHub account, same format as `/api/evidence/github`; invalid → 422 `"Enter a valid GitHub username."` and no request is made. When omitted, the repository owner is the account checked against the contributor list.
+
+Fetching (only `https://api.github.com`, at most 5 requests):
+
+1. `GET /repos/{owner}/{repo}`: must return `private: false` (a private repository is treated as not found, even when the token could read it).
+2. `GET /repos/{owner}/{repo}/languages`.
+3. `GET /repos/{owner}/{repo}/contents/` (root listing only; an empty repository has none).
+4. `GET /repos/{owner}/{repo}/contents/.github/workflows`, only when the root listing has a `.github` folder.
+5. `GET /repos/{owner}/{repo}/contributors?per_page=100` (first page only).
+
+Facts BRIDGE derives (rule version `repo-facts-v1`, deterministic):
+
+- **Tests present:** the root listing has a folder named `test`, `tests`, `__tests__`, `spec` or `specs` (any case), or a root file named like `test_*.py`, `*_test.py`, `*_test.go`, `*.test.{js,jsx,ts,tsx}` or `*.spec.{js,jsx,ts,tsx}`. Presence only; BRIDGE never runs tests.
+- **CI present:** `.github/workflows` contains at least one `.yml` or `.yaml` file. Presence only.
+- **README present:** a root file whose name starts with `readme` (any case).
+- **Main languages:** up to 3 languages from the languages endpoint with at least 10% of the bytes, largest first.
+- **Account commits:** the `contributions` count of the contributor whose login equals the account (case-insensitive). This is GitHub's attribution by commit email, not proof of who typed the code.
+
+Response `200`:
+
+```ts
+{
+  repo: string;               // "owner/name" as GitHub returns it
+  account: string;            // the account checked against contributors (username, or the owner)
+  evidence: EvidenceItem[];   // sourceType "github" → trustLevel "verified"; signed; userApproved false
+  notes: Array<{ code: "fork" | "no_commits_by_account" | "empty_repository"; message: string }>;
+  fetchedAt: string;          // ISO date (UTC)
+}
+```
+
+Items (at most 8), each with `sourceRef: "https://github.com/<owner>/<name>"`:
+
+| Category | When | Claim wording | Quote (example) |
+| --- | --- | --- | --- |
+| `project` | always, unless a note below suppresses items | "Public GitHub repository owner/name exists and is not a fork (confirmed by BRIDGE)" | "owner/name is public and not a fork; last push 2026-10-02" |
+| `skill` | per main language | "Repository owner/name uses Python (language data confirmed by BRIDGE)" | "Python: 72% of the repository's code by size" |
+| `project` | tests present | "Repository owner/name contains tests (presence confirmed by BRIDGE, not that tests pass)" | "tests folder at the repository root" |
+| `project` | CI present | "Repository owner/name has CI workflow files (presence confirmed by BRIDGE, not that they run or pass)" | "2 workflow files in .github/workflows" |
+| `project` | README present | "Repository owner/name has a README (presence confirmed by BRIDGE, not its quality)" | "README.md at the repository root" |
+| `project` | account has commits | "GitHub attributes commits in owner/name to account X (count confirmed by BRIDGE)" | "X: 42 commits in GitHub's contributor list" |
+
+Anti-gaming, worded honestly:
+
+- **Fork:** no items at all; note `fork`: "This repository is a fork, so it is not counted as this account's own work."
+- **Account not among contributors:** no items at all; note `no_commits_by_account`: "This account has no commits in this repository." (A repository without the account's commits says nothing about the learner.)
+- **Empty repository:** no items; note `empty_repository`: "This repository has no files yet."
+- Claims never say the account wrote, built or owns the code, never judge quality, and never say tests or CI pass. Same forbidden words as `/api/evidence/github`.
+
+Errors: as `/api/evidence/github`, except 404 is `"No public GitHub repository was found at that link."` (GitHub 404, a redirect such as a renamed repository, or a private repository) and the bad-link 422 above. 503 `"GitHub evidence is temporarily unavailable."` when the signing key or the HTTP client is missing.
+
+Rate limit: limited exactly like `/api/evidence/github` (same counters, limits and 429), because it spends the shared GitHub API quota.
+
 ### `POST /api/evidence/missing-from-cv`
 
 Compares CV claims with items from other sources. Deterministic code, no AI, not rate limited.
@@ -487,6 +546,61 @@ Response `200`:
 ```
 
 Rules: this endpoint changes no score and creates no evidence; `effectiveTrustLevel` is a display aid, and credit still comes only from `/api/analyze` and `/api/score`. A suggestion is not a penalty: an approved GitHub item still counts on its own in scoring. Disagreements are never described as fraud or dishonesty.
+
+### `POST /api/plan/precheck`
+
+An automated, code-only pre-check of a plan project before a human mentor reviews it, so the mentor starts from facts instead of opening the repository cold. No AI call.
+
+**It creates no evidence, changes no trust level, score, plan step or badge, and never replaces the mentor review.** Only `POST /api/mentor-review` turns a project into `demonstrated` evidence. A `pass` here raises nothing.
+
+Request:
+
+```ts
+{
+  skill: string;        // track tag, ^[a-z0-9]+(-[a-z0-9]+)*$
+  subSkillId: string;   // sub-skill id in that track, same pattern
+  repoUrl: string;      // same strict rule as /api/evidence/github-repo
+  username?: string;    // the learner's GitHub account; same format rule
+  note?: string;        // learner's note to the mentor, at most 1000 characters; not read by the checks, not echoed
+}
+```
+
+Errors: 404 `"Unknown track step."` (no checked track or sub-skill); 422 `"This project does not take a repository link."` when the sub-skill's `project.artifact` is not `repo`; the repo-link and username 422s; GitHub errors exactly as `/api/evidence/github-repo`. All 422/404 checks happen before any GitHub request.
+
+Response `200` (model in `models/precheck.py`; other services may store it as-is, so it is versioned and only extended by adding optional fields):
+
+```ts
+{
+  repo: string;                 // "owner/name" as GitHub returns it
+  skill: string;
+  subSkillId: string;
+  checks: Array<{
+    id: string;                 // "repo-not-fork" | "repo-not-empty" | "repo-account-commits" | "rubric-1".."rubric-5"
+    kind: "repo" | "rubric";
+    label: string;              // repo checks: fixed text; rubric checks: the human-written rubric line
+    status: "pass" | "fail" | "needs_human";
+    reason: string;             // fixed wording built by code
+  }>;
+  readyForMentor: boolean;      // true when no check is "fail"
+  checkedAt: string;            // ISO date (UTC)
+  ruleVersion: "precheck-v1";
+}
+```
+
+Rules (`precheck-v1`), using the repo facts of `/api/evidence/github-repo`:
+
+1. **Repo checks** (always, in this order):
+   - `repo-not-fork`: `pass` when not a fork, else `fail`.
+   - `repo-not-empty`: `pass` when the root listing has files, else `fail`.
+   - `repo-account-commits`: with `username`, `pass` when GitHub's contributor list attributes commits to it, else `fail` ("This account has no commits in this repository."). Without `username`, `needs_human` ("No GitHub account was given; a mentor confirms whose work this is.").
+2. **Rubric checks**, one per rubric line of the sub-skill, in order:
+   - A line that needs judgement (it mentions architecture, design, quality, clean, readable, maintainable, idiomatic, structure, security, performance or style) is **always** `needs_human`. If it also names a fact that is missing, the reason says so.
+   - Otherwise, a line that names a checkable fact (README; tests or testing; CI, continuous integration, GitHub Actions, workflow or pipeline) is `fail` when that fact is absent from the repository, and `needs_human` when it is present: presence does not prove the line is met (a README existing is not a README that explains how to run the project; tests existing is not tests passing).
+   - Any other line is `needs_human`.
+   - Code never marks a rubric line `pass`; only the mentor does, through `/api/mentor-review`.
+3. `readyForMentor` is true when no check is `fail`. A `fail` is a reason to fix the submission first, not a judgement of the learner.
+
+Rate limit: limited exactly like `/api/evidence/github` (it spends the shared GitHub API quota).
 
 ---
 
