@@ -19,6 +19,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from models.evidence import EvidenceItem
+
 
 Band = Annotated[int, Field(ge=1, le=4)]
 Ratio = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
@@ -28,6 +30,7 @@ NonNegativeInt = Annotated[int, Field(ge=0)]
 Language = Literal["ar", "en", "mixed"]
 Reliability = Literal["ok", "low_quality_capture", "insufficient_data"]
 JudgeKind = Literal["llm", "heuristic", "mixed"]
+EvidenceStatus = Literal["proposed", "not_eligible", "unavailable"]
 
 
 def _require_text(value: str) -> str:
@@ -262,6 +265,11 @@ class TurnReport(BaseModel):
     delivery: DeliveryProfile
     nextDrill: NextDrill
     readinessEvidence: str
+    # Signed `recorded_answer` items (trust level `demonstrated`), proposed for the
+    # learner's approval. Built by code from content bands only, never from delivery
+    # (PROJECT_BRIEF.md "Trust layer contract", interview-evidence-v1).
+    evidence: list[EvidenceItem] = Field(default_factory=list)
+    evidenceStatus: EvidenceStatus = "not_eligible"
 
 
 class TranscriptSegment(BaseModel):
