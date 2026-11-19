@@ -11,8 +11,10 @@ import { AI_TIMEOUT_MS, FAST_TIMEOUT_MS, MAX_JSON_BYTES } from './backend';
  *   /api/roles, /api/analyze, /api/score, /api/plan, /api/tracks, /api/analyze-readiness,
  *   /api/evidence/cv, /api/evidence/linkedin-pdf, /api/interview/*.
  *
- * Deliberately absent: POST /api/badges/{id}/revoke (an operator action that needs
- * X-Bridge-Admin-Secret; it has no browser route at all).
+ * Deliberately absent: POST /api/badges/{id}/revoke and every market-signal operator
+ * endpoint (/api/market-signals, /api/requirement-proposals/*). They need
+ * X-Bridge-Admin-Secret and have no browser route at all; the operator uses
+ * scripts/market_admin.py against FastAPI directly.
  *
  * To add an endpoint: add one line below (method, path pattern, timeout, body kind,
  * allowed query params), add a function to `src/lib/api/client.ts`, run `npm run gen:api`.
@@ -53,6 +55,8 @@ export const ENDPOINTS: readonly Endpoint[] = [
   { method: 'GET', pattern: 'opportunities', timeoutMs: FAST, body: 'none', query: ['lens', 'targetRoleId'], fallback: 'Roles could not be loaded. Please try again.' },
   { method: 'POST', pattern: 'opportunities', timeoutMs: FAST, body: 'json', fallback: 'Roles could not be loaded. Please try again.' },
   { method: 'POST', pattern: 'progression', timeoutMs: FAST, body: 'json', fallback: 'Progression could not be loaded. Please try again.' },
+  // Public "what changed and why" list. The market-signal operator endpoints are never listed.
+  { method: 'GET', pattern: 'roles/:id/requirement-sets', timeoutMs: FAST, body: 'none', fallback: 'Requirement updates could not be loaded. Please try again.' },
 
   // Plan, pre-check, mentors, review queue
   { method: 'POST', pattern: 'plan/precheck', timeoutMs: GH, body: 'json', fallback: 'The pre-check could not run. Please try again.' },
