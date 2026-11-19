@@ -10,6 +10,7 @@ export async function GET(request: Request) {
   const tags = skills.split(',').map((tag) => tag.trim()).filter(Boolean);
   if (tags.length > 20 || !tags.every((tag) => TAG.test(tag))) return errorJson('Invalid skills.', 422);
   return forwardToBackend(
+    request,
     `/api/tracks?skills=${encodeURIComponent(tags.join(','))}`,
     { method: 'GET' },
     FAST_TIMEOUT_MS,

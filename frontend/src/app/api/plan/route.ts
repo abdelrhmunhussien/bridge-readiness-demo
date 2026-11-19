@@ -11,8 +11,9 @@ export async function POST(request: Request) {
     return errorJson('Provide criteria and evidence.', 422);
   }
   return forwardToBackend(
+    request,
     '/api/plan',
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+    { method: 'POST', contentType: 'application/json', body: JSON.stringify(body) },
     FAST_TIMEOUT_MS,
     'The learning plan could not be loaded. Please try again.',
   );

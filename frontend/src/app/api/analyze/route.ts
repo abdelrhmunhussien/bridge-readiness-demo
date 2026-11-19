@@ -16,8 +16,9 @@ export async function POST(request: Request) {
   if (!parsed.ok) return parsed.response;
   if (!isAnalyzeShape(parsed.body)) return errorJson('Provide a role, a profile and your evidence.', 422);
   return forwardToBackend(
+    request,
     '/api/analyze',
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parsed.body) },
+    { method: 'POST', contentType: 'application/json', body: JSON.stringify(parsed.body) },
     AI_TIMEOUT_MS,
     'The report could not be prepared. Please try again.',
   );

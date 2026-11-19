@@ -75,6 +75,7 @@ export async function forwardEvidenceUpload(
   }
 
   return forwardToBackend(
+    request,
     backendPath,
     { method: 'POST', body: outgoing },
     AI_TIMEOUT_MS,

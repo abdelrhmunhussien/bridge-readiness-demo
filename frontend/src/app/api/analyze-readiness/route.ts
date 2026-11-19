@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import type { AnalyzeReadinessRequest } from '../../../lib/api';
 import { createExplicitDemoFallback } from '../../../lib/demoFallback';
+import { bridgeHeaders, retryAfterHeader } from '../../../lib/server/backend';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     const upstream = await fetch(`${backendBaseUrl}/api/analyze-readiness`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await bridgeHeaders(request, 'application/json'),
       body: JSON.stringify(body),
       cache: 'no-store',
       signal: AbortSignal.timeout(65_000),
@@ -59,7 +60,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (fallbackEnabled() && upstream.status >= 500) return demoResponse(body);
     return NextResponse.json({
       detail: safeDetail(upstreamBody, 'Readiness analysis could not be completed. Please try again.'),
-    }, { status: upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502 });
+    }, {
+      status: upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502,
+      headers: retryAfterHeader(upstream),
+    });
   } catch {
     if (fallbackEnabled()) return demoResponse(body);
     return NextResponse.json({
