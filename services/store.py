@@ -582,7 +582,8 @@ class SupabaseReviewRequestStore:
     """``review_requests`` over PostgREST with the caller's own token (never the service role).
 
     Ids in filters are UUIDs validated by the routes or a verified token's subject.
-    Timestamps sent here are overwritten by the table's trigger with ``now()``.
+    Status timestamps are set by the table's trigger with ``now()``; only ``claimed_at``
+    is sent (as a marker), and the trigger replaces its value too.
     """
 
     def __init__(self, client: PostgrestClient) -> None:
@@ -630,8 +631,7 @@ class SupabaseReviewRequestStore:
         return await self._get(caller, learner_id=f"eq.{caller.user_id}", order="created_at.desc", limit="200")
 
     async def withdraw_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
-        return await self._transition(caller, request_id, "learner_id",
-                                      {"status": "withdrawn", "withdrawn_at": _now()})
+        return await self._transition(caller, request_id, "learner_id", {"status": "withdrawn"})
 
     async def mentor_queue(self, caller: Caller) -> list[ReviewRequestRecord]:
         return await self._get(caller, mentor_id=f"eq.{caller.user_id}", status="eq.pending",
