@@ -4,8 +4,6 @@ POST /api/badges/issue, GET /api/badges/{id}, POST /api/badges/{id}/visibility,
 POST /api/badges/{id}/revoke. No AI call. Errors are fixed strings.
 """
 
-import hmac
-import os
 from dataclasses import replace
 from datetime import date
 from functools import lru_cache
@@ -15,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from data.opportunities import load_role_catalogue
 from models.badges import BadgePage, IssueBadgeRequest, IssueBadgeResponse, RevokeRequest, VisibilityRequest
 from services import auth
+from services.admin import require_operator
 from services.auth import CurrentUser, current_user
 from services import store as storage
 from services.badges import (
@@ -27,7 +26,6 @@ router = APIRouter()
 
 NOT_FOUND = "Badge not found."
 UNVERIFIED_EVIDENCE = "Evidence could not be verified. Re-add the source and try again."
-_MIN_ADMIN_SECRET_BYTES = 32
 
 _MEMORY_STORE = InMemoryBadgeStore()
 
@@ -167,12 +165,7 @@ async def set_visibility(
 
 
 def _require_operator(request: Request) -> None:
-    secret = os.environ.get("BRIDGE_ADMIN_SECRET", "")
-    if len(secret.encode("utf-8")) < _MIN_ADMIN_SECRET_BYTES:
-        raise HTTPException(503, "Badge revocation is not configured.")
-    sent = request.headers.get("x-bridge-admin-secret", "")
-    if not hmac.compare_digest(sent.encode("utf-8"), secret.encode("utf-8")):
-        raise HTTPException(403, auth.NOT_ALLOWED)
+    require_operator(request, "Badge revocation is not configured.")
 
 
 @router.post("/api/badges/{badge_id}/revoke", response_model=BadgePage)
