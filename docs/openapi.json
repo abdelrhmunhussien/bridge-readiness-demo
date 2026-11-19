@@ -2701,6 +2701,25 @@
       "type": "string",
       "title": "Company"
      },
+     "type": {
+      "type": "string",
+      "enum": [
+       "internship",
+       "entry_level_job",
+       "experienced_job"
+      ],
+      "title": "Type"
+     },
+     "employer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Employer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "readiness": {
       "$ref": "#/components/schemas/AnalysedScore"
      }
@@ -2710,6 +2729,7 @@
      "roleId",
      "title",
      "company",
+     "type",
      "readiness"
     ],
     "title": "CurrentRole"
@@ -3045,6 +3065,42 @@
      "evidenceIds"
     ],
     "title": "EligibilityRow"
+   },
+   "Employer": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "legalEntity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Legalentity"
+     },
+     "logoPath": {
+      "type": "string",
+      "title": "Logopath"
+     },
+     "careersHost": {
+      "type": "string",
+      "title": "Careershost"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "legalEntity",
+     "logoPath",
+     "careersHost"
+    ],
+    "title": "Employer",
+    "description": "Who posted the role and where. Never who checked it (PROJECT_BRIEF.md \"Employer is not the checker\")."
    },
    "EvidenceExtractionResponse": {
     "properties": {
@@ -4702,6 +4758,25 @@
       "type": "string",
       "title": "Company"
      },
+     "type": {
+      "type": "string",
+      "enum": [
+       "internship",
+       "entry_level_job",
+       "experienced_job"
+      ],
+      "title": "Type"
+     },
+     "employer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Employer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "confidence": {
       "$ref": "#/components/schemas/OpportunityConfidence"
      },
@@ -4745,6 +4820,7 @@
      "roleId",
      "title",
      "company",
+     "type",
      "confidence",
      "requirementVersion",
      "readiness",
@@ -5252,7 +5328,8 @@
       "type": "string",
       "enum": [
        "internship",
-       "entry_level_job"
+       "entry_level_job",
+       "experienced_job"
       ],
       "title": "Type"
      },
@@ -5294,6 +5371,38 @@
      "requirementVersion": {
       "type": "integer",
       "title": "Requirementversion"
+     },
+     "employer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Employer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "postingId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Postingid"
+     },
+     "sourceUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sourceurl"
      }
     },
     "type": "object",
