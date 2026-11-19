@@ -321,6 +321,79 @@ Rules, in order:
 
 ---
 
+## Storage and sharing contract (proposed by data agent)
+
+Signed-in learners can save analyses and share them with one mentor or company account at a time; mentors and companies read them only through an active share. The anonymous single-session flow is unchanged: no Day 1 endpoint reads or writes storage.
+
+### Configuration
+
+| Variable | Use |
+| --- | --- |
+| `SUPABASE_URL` | Already used by sign-in. |
+| `SUPABASE_ANON_KEY` | Backend copy of the publishable/anon key. Reads, deletes and shares go to PostgREST with this key **and the user's own token**, so row-level security applies. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Used for one thing: inserting a saved analysis after the server has recomputed it (users have no insert grant on `analyses`, so a browser can never write a forged score). |
+| `BRIDGE_MEMORY_STORE` | Local development only: exactly `"true"` keeps saves in process memory (lost on restart). Tests use the same in-memory store. |
+
+All three Supabase variables set → Supabase store. `BRIDGE_MEMORY_STORE=true` → in-memory store. Otherwise every endpoint below returns 503 `"Saving is not configured."` (checked before sign-in). Sign-in errors are those of the Auth contract (401 `"Sign in to continue."`, 403 `"Your account does not have access to this."`, 503 `"Sign-in is not configured."`). Supabase unreachable or failing → 503 `"Saving is temporarily unavailable."`. Ids in paths are UUIDs (anything else → 422). No user id ever appears in a path, because usage logs record paths.
+
+### What is stored (privacy, AGENTS.md section 8)
+
+- Only a **packet**: the role summary, the code-computed `views`, `ruleVersions`, and the approved, signed evidence items and signed links that the views use. No CV text beyond each item's verified `quote`, no raw files, exports, recordings or transcripts, no profile fields (education, major, graduation year, location, English level), no AI `explanation`.
+- File names are not stored: `sourceRef` is emptied (except `track:<skill>/<subSkillId>` references) and the item is re-signed by the server.
+- The server never accepts `views` from the client. It verifies every signature and recomputes the views with the same code as `/api/score` with an empty `whatIf` (no AI call), so a saved number always equals its code-computed value.
+- Deleting the auth user deletes their analyses, shares and badges (`on delete cascade`).
+
+### Types
+
+```ts
+type SavedAnalysis = {
+  id: string;                 // UUID
+  createdAt: string;          // ISO timestamp
+  role: RoleSummary;          // as on the save date
+  views: Views;               // recomputed by code at save time
+  ruleVersions: RuleVersions; // { readiness, fit, eligibility, requirementSet }
+  evidence: EvidenceItem[];   // approved items the views use; signed; sourceRef emptied (see above)
+  links: CriterionLink[];     // signed links for those items; valid for /api/score while the requirement set is unchanged
+};
+
+type AnalysisSummary = { id: string; createdAt: string; role: RoleSummary; fit: { score: number; goalAlignment: string }; readiness: { score: number } };
+
+type Share = { id: string; viewerId: string; createdAt: string; revokedAt: string | null; active: boolean };
+
+type IncomingShare = { shareId: string; learnerId: string; createdAt: string };   // active shares only
+
+type SharedEvidence = { id: string; claim: string; category: EvidenceCategory; sourceType: SourceType; trustLevel: TrustLevel; quote: string };
+
+type SharedAnalysis = { id: string; createdAt: string; role: RoleSummary; views: Views; ruleVersions: RuleVersions; evidence: SharedEvidence[] };
+```
+
+### Learner endpoints (role: `learner`)
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `POST /api/analyses` | `{ roleId, profile: CandidateProfile, evidence: EvidenceItem[], links: CriterionLink[] }`: the same values sent to `/api/score` (evidence ≤ 200, links ≤ 2000). The profile is used only to recompute eligibility and is not stored | `201 SavedAnalysis`. 422 unknown role or a signature that does not verify (including links signed for an older requirement set: re-run the analysis) |
+| `GET /api/analyses` | – | `200 { analyses: AnalysisSummary[] }`, newest first, owner's only |
+| `GET /api/analyses/{analysisId}` | – | `200 SavedAnalysis`; 404 `"Analysis not found."` when missing or not the caller's |
+| `DELETE /api/analyses/{analysisId}` | – | `204`; 404 as above |
+| `POST /api/shares` | `{ viewerId: string }` (the mentor's or company's user id) | `201 Share`. Sharing again with the same viewer returns the existing share, re-activated if it was revoked. 422 `"Shares can go only to a mentor or company account."` when the viewer is not a `mentor` or `company` account (role from `app_metadata.bridge_role`, checked in the database) or is the caller |
+| `GET /api/shares` | – | `200 { shares: Share[] }`, active and revoked, newest first |
+| `DELETE /api/shares/{shareId}` | – | `204`. Revokes at once (sets `revokedAt`; the row is kept so the learner sees the history). 404 `"Share not found."` |
+
+### Viewer endpoints (role: `mentor` or `company`)
+
+| Endpoint | Response |
+| --- | --- |
+| `GET /api/shared-with-me` | `200 { shares: IncomingShare[] }`: active shares to the caller only |
+| `GET /api/shared-with-me/{shareId}/analyses` | `200 { learnerId, analyses: SharedAnalysis[] }`. 404 `"Share not found."` when the share does not exist, is not to the caller, or is revoked. The packet omits signatures, links and `sourceRef` |
+
+### Database (`supabase/migrations/`)
+
+- `analyses` gains `role`, `rule_versions`, `evidence`, `links` (jsonb, type and size checked). Policies unchanged: owner reads and deletes; a viewer reads only while an unrevoked share exists; users cannot insert or update.
+- `shares`: a share can be created or re-activated only toward a user whose `app_metadata.bridge_role` is `mentor` or `company` (restrictive policies using `public.can_receive_shares(uuid)`, a security-definer function that returns only a boolean).
+- `badges` (for the trust agent's `BadgeStore`): `id, holder_id, type, scope, not_covered, evidence_ids, reviewer, rubric_version, issued_on, expires_on, status (active | renewal_due | revoked), revoked_reason, visibility (private by default | public), pilot (always true), created_at`. The holder reads their own; anyone (including signed-out) reads a badge only when `visibility = 'public'`; only the service role writes. Python badge logic is not part of this contract.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
