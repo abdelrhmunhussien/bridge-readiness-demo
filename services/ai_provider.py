@@ -24,9 +24,17 @@ class AIProviderConfig:
     report_model: str
 
     @property
-    def response_options(self) -> dict[str, bool]:
-        # Groq's Responses API currently rejects the OpenAI `store` parameter.
-        return {} if self.name == "groq" else {"store": False}
+    def response_options(self) -> dict[str, object]:
+        # Groq's Responses API rejects the OpenAI `store` parameter. For gpt-oss
+        # reasoning models, low effort keeps reasoning tokens from eating the
+        # max_output_tokens budget (otherwise long CVs end as incomplete output).
+        # Other Groq models reject the parameter, so it is sent only for gpt-oss.
+        if self.name == "groq":
+            models = (self.opportunity_model, self.report_model)
+            if all("gpt-oss" in model for model in models):
+                return {"reasoning": {"effort": "low"}}
+            return {}
+        return {"store": False}
 
 
 def get_ai_provider_config(*, require_api_key: bool = True) -> AIProviderConfig:

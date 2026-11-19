@@ -1,0 +1,45 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting.",
+  "id": "synthetic_cv_en_backend",
+  "step": "cv",
+  "text": "Sample Candidate (synthetic)\nCairo, Egypt\nEducation\nBSc Computer Science, Example University, expected 2027\nExperience\nBackend Intern, Example Startup (synthetic), Summer 2025\nBuilt a REST API with FastAPI and PostgreSQL that served the internal dashboard.\nWrote unit tests with pytest and raised coverage to 80%.\nProjects\nTask Tracker: a Django web app with user login and a SQLite database.\nSkills\nPython, SQL, Git, Docker\nLanguages\nArabic (native), English (fluent)",
+  "expected": [
+    {
+      "quote": "BSc Computer Science",
+      "category": "education"
+    },
+    {
+      "quote": "Built a REST API with FastAPI and PostgreSQL",
+      "category": "experience"
+    },
+    {
+      "quote": "Wrote unit tests with pytest",
+      "category": "experience"
+    },
+    {
+      "quote": "a Django web app with user login and a SQLite database",
+      "category": "project"
+    },
+    {
+      "quote": "Python",
+      "category": "skill"
+    },
+    {
+      "quote": "SQL",
+      "category": "skill"
+    },
+    {
+      "quote": "Git",
+      "category": "skill"
+    },
+    {
+      "quote": "Docker",
+      "category": "skill"
+    },
+    {
+      "quote": "English (fluent)",
+      "category": "language"
+    }
+  ]
+}

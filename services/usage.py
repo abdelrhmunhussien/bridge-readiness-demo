@@ -33,6 +33,7 @@ AI_PATHS = frozenset({
     "/api/analyze-readiness",
     "/api/interview/transcribe",
     "/api/interview/analyze",
+    "/api/opportunities/decode",
 })
 
 _MINUTE = 60.0

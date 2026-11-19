@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting.",
+  "id": "synthetic_decode_ar",
+  "step": "decode",
+  "text": "متدرب تحليل بيانات - شركة مثال للتجزئة (اصطناعية)\nالقاهرة\nالمتطلبات:\n- طالب في السنة الأخيرة أو خريج حديث في نظم المعلومات أو علوم الحاسب.\n- يجب إجادة Excel.\n- معرفة جيدة بلغة SQL.\nمن المميزات:\n- خبرة في Power BI.\nالمزايا: مواصلات ومكافأة شهرية.",
+  "expected": [
+    {
+      "quote": "طالب في السنة الأخيرة أو خريج حديث في نظم المعلومات أو علوم الحاسب",
+      "mandatory": true
+    },
+    {
+      "quote": "يجب إجادة Excel",
+      "mandatory": true
+    },
+    {
+      "quote": "معرفة جيدة بلغة SQL",
+      "mandatory": true
+    },
+    {
+      "quote": "خبرة في Power BI",
+      "mandatory": false
+    }
+  ]
+}

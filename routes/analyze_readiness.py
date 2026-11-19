@@ -189,6 +189,8 @@ app.include_router(tracks_router)  # Learning tracks (PROJECT_BRIEF.md)
 app.include_router(plan_router)  # Adaptive plan and mentor reviews
 app.include_router(badges_router)  # Pilot badges (PROJECT_BRIEF.md "Trust layer contract")
 app.include_router(evidence_sources_router)  # GitHub evidence and missing-from-CV (PROJECT_BRIEF.md)
+from routes.decode import router as decode_router  # noqa: E402  (kept next to its mount line)
+app.include_router(decode_router)  # Decode contract (PROJECT_BRIEF.md)
 # Rate limits on AI-cost endpoints and privacy-safe usage logs (PROJECT_BRIEF.md "Usage limits and logs").
 app.middleware("http")(usage_middleware)
 

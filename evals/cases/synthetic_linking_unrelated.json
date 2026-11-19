@@ -1,0 +1,31 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting.",
+  "id": "synthetic_linking_unrelated",
+  "step": "linking",
+  "criteria": [
+    {
+      "id": "kubernetes",
+      "label": "Deploying services on Kubernetes"
+    },
+    {
+      "id": "java",
+      "label": "Java programming"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "category": "experience",
+      "claim": "Prepared weekly dashboards",
+      "quote": "Prepared weekly dashboards in Power BI for the sales team."
+    },
+    {
+      "id": "e2",
+      "category": "skill",
+      "claim": "Excel",
+      "quote": "Excel, Power BI"
+    }
+  ],
+  "expected": []
+}
