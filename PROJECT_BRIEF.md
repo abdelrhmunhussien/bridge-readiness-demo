@@ -628,6 +628,82 @@ Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the m
 
 ---
 
+## Mentor review queue contract (proposed)
+
+A learner asks one listed mentor to review a track project; the mentor sees it in a queue and completes it through the existing rubric review (`POST /api/mentor-review`). Only a signed-in account whose token says `app_metadata.bridge_role = "mentor"` can open the queue or complete a review; nobody can type a reviewer name. A learner can never review their own request. Payment never buys a result (AGENTS.md section 7): the only way a request produces evidence is the mentor answering every rubric line.
+
+Configuration, 503 messages, sign-in errors and UUID path rules are those of the Storage and sharing contract (same store selection: `BRIDGE_MEMORY_STORE=true` or all three Supabase variables; otherwise 503 `"Saving is not configured."`, checked before sign-in).
+
+### What a request carries (privacy, AGENTS.md sections 7 and 8)
+
+Only the preparation packet the learner typed or chose: the gap (`skill` + `subSkillId` of a checked track step), the project link, a short note and, optionally, an automated pre-check. No profile fields, CV text, saved analyses or other evidence. The mentor never sees the learner's user id. The step title and rubric shown to the mentor come from `data/tracks.py` at read time, not from the request.
+
+`precheck` is an opaque JSON object from `POST /api/plan/precheck` (another agent's contract), at most 16 KB when serialised. It is stored as-is and always returned wrapped as `{ label: "automated pre-check, not a review", data }`. It never changes status, `passed`, trust levels or any score; the mentor's rubric answers alone decide.
+
+Timestamps are set by the database (or the in-memory store) when the status changes, so turnaround can be measured later. Nothing about a request is logged beyond the usual usage line (path, status, time).
+
+### Types
+
+```ts
+type ReviewStatus = "pending" | "reviewed" | "withdrawn" | "declined";
+type Precheck = { label: "automated pre-check, not a review"; data: object };
+
+type ReviewRequest = {            // learner view (own requests only)
+  id: string;                     // UUID
+  mentorId: string | null;        // mentor slug from data/mentors.py; null if no longer listed
+  skill: string; subSkillId: string;
+  repoUrl: string;                // https
+  note: string;                   // <= 1000 chars, may be ""
+  precheck: Precheck | null;
+  status: ReviewStatus;
+  createdAt: string; claimedAt: string | null; reviewedAt: string | null;
+  declinedAt: string | null; withdrawnAt: string | null;
+  declineReason: string | null;   // <= 300 chars
+  passed: boolean | null;         // set when reviewed
+  evidenceId: string | null;      // id of the resulting EvidenceItem when passed
+  item: EvidenceItem | null;      // the signed project_review item (userApproved false); the learner approves it like any other item
+};
+
+type QueueItem = {                // mentor view: requests addressed to the caller
+  id: string; skill: string; subSkillId: string;
+  stepTitleEn: string | null;     // from data/tracks.py
+  rubric: string[];               // the rubric lines to answer, in order
+  repoUrl: string; note: string; precheck: Precheck | null;
+  createdAt: string; claimedAt: string | null;
+};
+```
+
+### Learner endpoints (role: `learner`)
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `POST /api/review-requests` | `{ mentorId, skill, subSkillId, repoUrl, note?, precheck? }` | `201 ReviewRequest`. Unknown track step: 404 `"Unknown track step."`. `repoUrl` not https: 422. `mentorId` resolved like shares: unknown slug or unlinked mentor → 422 `"This mentor cannot take review requests yet."`; resolved account not a `mentor` (checked in the database) or the caller → 422 `"Review requests can go only to a mentor account."`. Precheck over 16 KB → 422 |
+| `GET /api/review-requests` | – | `200 { requests: ReviewRequest[] }`, newest first, all statuses |
+| `DELETE /api/review-requests/{requestId}` | – | `204`: status becomes `withdrawn` (row kept as history). 404 `"Review request not found."`; 409 `"This request is no longer pending."` |
+
+### Mentor endpoints (role: `mentor`)
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `GET /api/mentor/queue` | – | `200 { requests: QueueItem[] }`: pending requests addressed to the caller, oldest first |
+| `POST /api/mentor/queue/{requestId}/claim` | – | `200 QueueItem`; sets `claimedAt` once (repeat claims keep the first time). Status stays `pending` and the learner may still withdraw. 404 / 409 as above |
+| `POST /api/mentor/queue/{requestId}/decline` | `{ reason }` (1–300 chars) | `204`; status `declined`. 404 / 409 as above |
+
+### Completing a review: `POST /api/mentor-review` gains optional `requestId`
+
+Without `requestId` the endpoint is unchanged (no storage needed). With `requestId` (UUID):
+- Storage must be configured (503 otherwise). The request must be addressed to the caller (404 `"Review request not found."` otherwise, also for other mentors) and `pending` (409). A request whose learner is the caller → 403 (cannot occur through the API; guarded anyway).
+- `skill`, `subSkillId` and `artifactUrl` must equal the request's `skill`, `subSkillId` and `repoUrl` → otherwise 422 `"The review does not match the request."`.
+- The response is the same `{ passed, item }`. The request becomes `reviewed` with `passed`, and, when passed, `evidenceId` and the signed `item`, so the learner can fetch and approve it. A failed review is still a completed review (`passed: false`, no item).
+
+### Database (`supabase/migrations/20261119030000_review_requests.sql`)
+
+- `review_requests`: learner and mentor ids (`on delete cascade` to `auth.users`), request fields with size checks, status and timestamps, result fields. Check constraints tie fields to status (e.g. an item only when `reviewed`).
+- RLS, all with `(select auth.uid())`: the learner reads own rows, inserts own `pending` rows only toward an account whose `bridge_role` is `mentor` (restrictive policy, security-definer `public.is_bridge_mentor(uuid)` that returns only a boolean), and moves own `pending` rows to `withdrawn`. The addressed mentor reads rows addressed to them and moves `pending` rows to `pending` (claim), `reviewed` or `declined`. Nobody else reads or writes; no delete policy (deleting the account deletes the rows). Column-level grants limit what users can update; a trigger rejects changes to request content and to closed requests and sets every timestamp to `now()` itself.
+- The signed `item` stored on a reviewed row is verified by its signature wherever it is used, so a row edited through PostgREST cannot create evidence.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
