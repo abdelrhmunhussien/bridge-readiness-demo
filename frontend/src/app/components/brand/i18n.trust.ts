@@ -26,7 +26,6 @@ export const TRUST_AR: Record<string, string> = {
   "Delete": "حذف",
   "Revoke": "إلغاء المشاركة",
   "Sending…": "جارٍ الإرسال…",
-  "Checking…": "جارٍ التحقق…",
   "Status": "الحالة",
   "Reason": "السبب",
   "Source": "المصدر",
@@ -37,7 +36,6 @@ export const TRUST_AR: Record<string, string> = {
   "Selection criteria": "معايير الاختيار",
   "Saved on": "حُفظ في",
   "Shared on": "شورك في",
-  "Experienced role": "وظيفة لذوي الخبرة",
   "No evidence is stored with this analysis.": "لا توجد أدلة محفوظة مع هذا التحليل.",
 
   // Saved analyses and shares
