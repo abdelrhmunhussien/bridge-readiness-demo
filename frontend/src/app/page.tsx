@@ -348,9 +348,10 @@ export default function Home() {
 
       {!started ? (
         <>
-          <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-6 sm:px-6">
+          {/* Wraps instead of overflowing: in Arabic at 390 px the controls move under the logo. */}
+          <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6">
             <Logo size={22} />
-            <div className="flex items-center gap-2">
+            <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
               <AccountButton />
               <LanguageToggle />
               <ThemeToggle />
@@ -364,12 +365,12 @@ export default function Home() {
         <>
           <header className="border-b border-line">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Logo size={20} />
                   <span className="hidden text-sm text-muted md:inline"><T>Find the right opportunity. Prove you&apos;re ready.</T></span>
                 </div>
-                <div className="flex items-center gap-2 lg:hidden">
+                <div className="ms-auto flex items-center gap-1.5 sm:gap-2 lg:hidden">
                   <AccountButton />
                   <LanguageToggle />
                   <ThemeToggle />

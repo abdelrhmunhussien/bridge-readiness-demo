@@ -25,7 +25,7 @@ export default function TrustLayout({ children }: { children: ReactNode }) {
         >
           <Logo size={22} />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
           <AccountButton />
           <LanguageToggle />
           <ThemeToggle />
