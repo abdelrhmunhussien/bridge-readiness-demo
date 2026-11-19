@@ -1004,6 +1004,105 @@ Without `requestId` the endpoint is unchanged (no storage needed). With `request
 
 ---
 
+## Market signals contract (proposed)
+
+AGENTS.md section 5 "Change-driven updates" and demo step 8. Recorded market signals can lead, after a person approves, to a new `RequirementSet` version for a role. Everything is computed by code (`services/market_analysis.py`, rule `market-signals-v1`): no AI call, no scraping, no network beyond the store. Operator walkthrough: `MARKET_ANALYSIS.md`.
+
+### Rules (`market-signals-v1`)
+
+- A `MarketSignal` is a dated observation from a real recruiter, engineer, mentor or alumnus, never an instruction. Its free-text `observation` is shown to the operator and is never parsed. Only the structured `skills` and `criterionIds` tags can support a change.
+- Explicit `criterionIds` are authoritative for existing criteria: when a signal has any, its skill tags do not also reweight other criteria (so one signal cannot spread across overlapping criteria). Skill tags still propose new criteria.
+- A change needs at least `minMentions` distinct signals (default 2, range 1 to 10) for the role (and region, when the proposal names one).
+- An existing non-mandatory, applicable criterion gains +1 weight, capped at 5. A tag that matches no existing criterion becomes a new non-mandatory criterion with weight 1 (an Arabic-only tag gets a stable `market-<hash>` id and keeps its Arabic label). Nothing is removed or down-weighted. Mandatory criteria, `not_applicable` criteria, rules and Eligibility are never changed by a signal.
+- A proposal is inert: it changes nothing until approved. Approval checks that the proposal still targets the role's current version; otherwise it is marked `stale` and refused (409). Approval appends version `current + 1`; past versions are never edited.
+- **Region.** A proposal may filter signals by region, but the approved version applies to the whole role (`appliesTo: "role"`). Region-specific requirement sets are a later data-model change.
+- A signal's `observedOn` cannot be in the future (Cairo date). Signal ids are unique (409 on reuse).
+
+### Effect of an approved version
+
+- `load_role_catalogue()` overlays the approved versions from the store on top of `data/requirement_sets.py`, so `GET /api/roles` (`requirementVersion`), `/api/analyze`, `/api/score`, `/api/analyses`, `/api/progression`, `/api/opportunities`, mentor matching and badges all read the same current version. An approved version is used only when it continues the data file's versions (`latest + 1`, `+ 2`, …); a gap stops the overlay.
+- Links are signed for a role and version, so links from an older version are rejected by `/api/score` and `/api/analyses` (422, as today): the student re-runs `/api/analyze`. A badge whose scope names an older version reads `renewal_due` (Trust layer contract).
+- The backend reloads approved versions from the store at most every 30 seconds (in-memory store: on every request) and right after an approval. If the store cannot be read, it keeps the versions it last loaded and retries; on a cold start with no successful load it serves the data-file versions.
+
+### Public: `GET /api/roles/{roleId}/requirement-sets` (no sign-in)
+
+Reached through the Next.js proxy (GET only). Unknown role → 422 `"Unknown role. Choose a role from the role list."`.
+
+```ts
+type RequirementSetsResponse = {
+  roleId: string;
+  appliesTo: "role";                 // approved versions apply to the whole role, every region
+  currentVersion: number;            // equals RoleSummary.requirementVersion
+  versions: RequirementVersionView[]; // oldest first
+};
+
+type RequirementVersionView = {
+  version: number;
+  changedOn: string;                 // ISO date
+  changeNote: string;                // public "why"; never contributor names or observations
+  origin: "posting" | "market_signals"; // data file vs an approved market-signal proposal
+  supportingSignals: number;         // how many market signals supported this version (0 for posting imports)
+  criteria: Array<{ id: string; label: string; labelAr: string | null; weight: number; mandatory: boolean }>;
+  changes: VersionChange[];          // against the previous version; [] for the first
+};
+
+type VersionChange = {
+  kind: "added" | "reweighted" | "removed";   // "removed" only between hand-edited data-file versions
+  criterionId: string;
+  label: string;
+  labelAr: string | null;
+  oldWeight: number | null;          // raw requirement-set weights (not normalised)
+  newWeight: number | null;
+};
+```
+
+Privacy (AGENTS.md section 8): this response never contains a signal's `contributor`, `observation`, `source` or id, the proposal, or the reviewer's name. `changeNote` is written by the operator for students to read: 10 to 500 characters, no private names and no confidential employer details (the operator is responsible; the CLI repeats the rule).
+
+### Operator endpoints (no browser route)
+
+Every endpoint below needs the header `X-Bridge-Admin-Secret` equal to `BRIDGE_ADMIN_SECRET` (at least 32 bytes), the same operator check as badge revocation. Unset or shorter → 503 `"Admin access is not configured."`; missing or wrong → 403 `"Your account does not have access to this."`. There is no loopback or local-development exception: behind the Next.js proxy every request comes from 127.0.0.1. These paths are never in the proxy allowlist (`frontend/src/lib/server/allowlist.ts`); the operator uses `scripts/market_admin.py` against the backend directly. Storage is chosen like saved analyses: `BRIDGE_MEMORY_STORE=true` → memory; all three Supabase variables → Supabase; otherwise 503 `"Saving is not configured."`. Store failure → 503 `"Saving is temporarily unavailable."`.
+
+```ts
+type MarketSignal = {
+  id: string;            // slug; server-made "signal-<hex>" when omitted
+  role: string;          // roleId in the catalogue
+  region: string;        // 1..200
+  observation: string;   // 1..1000, context for the operator only, never parsed
+  contributor: string;   // 1..200, role and organisation ("Engineering manager, fintech"), not a private name unless consented
+  observedOn: string;    // ISO date, not in the future
+  source: string;        // 1..200, how it was collected, e.g. "interview, 2026-11-18"
+  skills: string[];      // ≤ 20 tags of ≤ 100 chars
+  criterionIds: string[]; // ≤ 20 ids from the role's current version
+};                        // at least one skill or criterion id
+
+type CriterionChange = { kind: "reweight" | "add"; criterionId: string; label: string;
+                         oldWeight: number | null; newWeight: number; signalIds: string[]; reason: string };
+
+type RequirementProposal = {
+  id: string; roleId: string; region: string | null; baseVersion: number; createdOn: string;
+  signalIds: string[]; changes: CriterionChange[]; proposedCriteria: Criterion[]; rationale: string;
+  status: "proposed" | "approved" | "stale";
+  approvedVersion: number | null; approvedBy: string | null; approvedOn: string | null;
+};
+```
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `POST /api/market-signals` | `MarketSignal` (id optional) | `200 MarketSignal`. 422 unknown role, unknown criterion id, no tags, future date; 409 duplicate id |
+| `GET /api/market-signals?roleId=&region=` | – | `200 { signals: MarketSignal[] }`, newest first; region compared case-insensitively |
+| `POST /api/requirement-proposals` | `{ roleId, region?: string, minMentions?: 1..10 }` | `200 RequirementProposal` (stored, `proposed`). 422 `"No market signals match this role and region."` or `"No supported change yet. Add corroborating signals or skill tags."` |
+| `GET /api/requirement-proposals?roleId=` | – | `200 { proposals: RequirementProposal[] }`, newest first |
+| `GET /api/requirement-proposals/{id}` | – | `200 RequirementProposal`; 404 `"Unknown proposal."` |
+| `POST /api/requirement-proposals/{id}/approve` | `{ reviewer: 1..100, note: 10..500 }` (`note` becomes the public `changeNote`) | `200 { proposal, requirementSet: { roleId, version, changedOn, changeNote, criteria } }`. 404 unknown; 409 already approved, or stale (the proposal is then stored as `stale`) |
+
+### Database (`supabase/migrations/20261120000000_market_signals.sql`)
+
+- `market_signals` (signal fields above, `created_at`) and `requirement_proposals` (proposal fields, `changes` and `proposed_criteria` as jsonb): RLS on with **no policies**, and every grant revoked from `anon` and `authenticated`. Only the backend's service role reads or writes them.
+- `requirement_set_versions` (`role_id`, `version`, `changed_on`, `change_note`, `criteria` jsonb, `signal_count`, plus service-only `source_urls`, `market_signal_ids`, `proposal_id`, `approved_by`, `created_at`); primary key (`role_id`, `version`), so two approvals cannot both create the same version. A row exists only for an approved version. RLS on; `anon` and `authenticated` may `select` only the public columns (`role_id, version, changed_on, change_note, criteria, signal_count`, column-level grant) through a read-all policy; no user insert, update or delete. The backend reads and writes with the service role.
+- Check constraints mirror the length limits above (`change_note` 10 to 500 characters, `version >= 2`, `status` values, jsonb types and sizes).
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
