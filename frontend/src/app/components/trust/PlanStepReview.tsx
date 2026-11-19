@@ -13,7 +13,7 @@ import {
 import { useRole, useSession } from "../../../lib/auth/session";
 import { useT } from "../brand/i18n";
 import PrecheckResult from "./PrecheckResult";
-import { MENTOR_LABEL } from "./MentorCardView";
+import { MENTOR_LABEL, NotSetUp } from "./MentorCardView";
 import { ApiErrorNotice, BTN_PRIMARY, BTN_SECONDARY, INPUT, LINK } from "./ui";
 
 type Mentors = { kind: "loading" } | { kind: "ready"; mentors: Schemas["MentorCard"][] } | { kind: "error"; error: ApiError };
@@ -147,9 +147,9 @@ export default function PlanStepReview({ skill, subSkillId }: { skill: string; s
             <p role="status" className="text-sm text-muted">{t("Loading mentors…")}</p>
           ) : mentors.kind === "error" ? (
             <ApiErrorNotice error={mentors.error} />
-          ) : mentors.mentors.length === 0 ? (
+          ) : !mentors.mentors.some((m) => m.canReceiveShares) ? (
             <p className="text-sm text-muted">
-              {t("No mentors are listed yet.")}{" "}
+              {t(mentors.mentors.length === 0 ? "No mentors are listed yet." : "No listed mentor can take review requests yet.")}{" "}
               <Link href="/mentors" className={LINK}>{t("Mentors")}</Link>
             </p>
           ) : sent ? (
@@ -161,7 +161,7 @@ export default function PlanStepReview({ skill, subSkillId }: { skill: string; s
               <fieldset>
                 <legend className="text-xs text-muted">{t("Choose a mentor")}</legend>
                 <ul className="mt-2 space-y-2">
-                  {mentors.mentors.map((mentor) => (
+                  {mentors.mentors.filter((m) => m.canReceiveShares).map((mentor) => (
                     <li key={mentor.id}>
                       <label className={`flex min-h-11 items-center gap-3 rounded-xl border border-line px-3 py-2 text-sm ${mentor.canReceiveShares ? "cursor-pointer hover:bg-raised" : "opacity-60"}`}>
                         <input
@@ -180,6 +180,7 @@ export default function PlanStepReview({ skill, subSkillId }: { skill: string; s
                     </li>
                   ))}
                 </ul>
+                <NotSetUp mentors={mentors.mentors} />
               </fieldset>
               <button type="button" onClick={onRequest} disabled={!selected?.canReceiveShares || sending} aria-busy={sending} className={BTN_PRIMARY}>
                 {sending ? t("Sending…") : t("Request a review")}

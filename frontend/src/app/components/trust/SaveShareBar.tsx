@@ -12,7 +12,7 @@ import type {
   EvidenceItem as ContractEvidence,
 } from "../../../lib/contract";
 import { useT } from "../brand/i18n";
-import { MENTOR_LABEL } from "./MentorCardView";
+import { MENTOR_LABEL, NotSetUp } from "./MentorCardView";
 import { ApiErrorNotice, BTN_PRIMARY, BTN_SECONDARY, LINK, isSavingUnavailable } from "./ui";
 
 type Mentors = { kind: "loading" } | { kind: "ready"; mentors: Schemas["MentorCard"][] } | { kind: "error"; error: ApiError };
@@ -122,13 +122,16 @@ export default function SaveShareBar({ roleId, profile, evidence, links }: SaveS
           <p role="status" className="text-sm text-muted">{t("Loading mentors…")}</p>
         ) : mentors.kind === "error" ? (
           <ApiErrorNotice error={mentors.error} onRetry={openShare} />
-        ) : mentors.mentors.length === 0 ? (
-          <p className="text-sm text-muted">{t("No mentors are listed yet.")} <Link href="/mentors" className={LINK}>{t("Mentors")}</Link></p>
+        ) : !mentors.mentors.some((m) => m.canReceiveShares) ? (
+          <p className="text-sm text-muted">
+            {t(mentors.mentors.length === 0 ? "No mentors are listed yet." : "No listed mentor can receive shares yet.")}{" "}
+            <Link href="/mentors" className={LINK}>{t("Mentors")}</Link>
+          </p>
         ) : (
           <fieldset className="space-y-2">
             <legend className="text-xs text-muted">{t("Choose a mentor. They see only your saved analyses, until you revoke the share.")}</legend>
             <ul className="space-y-2">
-              {mentors.mentors.map((mentor) => (
+              {mentors.mentors.filter((m) => m.canReceiveShares).map((mentor) => (
                 <li key={mentor.id}>
                   <label className={`flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-line px-3 py-2 text-sm ${mentor.canReceiveShares ? "cursor-pointer hover:bg-raised" : "opacity-60"}`}>
                     <input
@@ -147,6 +150,7 @@ export default function SaveShareBar({ roleId, profile, evidence, links }: SaveS
                 </li>
               ))}
             </ul>
+            <NotSetUp mentors={mentors.mentors} />
             <button
               type="button"
               onClick={onShare}
