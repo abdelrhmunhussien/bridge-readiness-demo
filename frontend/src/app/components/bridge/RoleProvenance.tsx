@@ -22,10 +22,11 @@ export function EmployerLogo({ employer, size = 28 }: { employer: Employer; size
       className="logo-tile inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md ring-1 ring-line"
       style={{ width: size + 8, height: size + 8 }}
     >
-      {/* Same-origin file from public/logos, served as-is: never mirrored, filtered or recoloured. */}
+      {/* Same-origin file from public/logos, served as-is: never mirrored, filtered or recoloured.
+          Decorative (alt=""): the employer name is always visible next to it (FRONTEND_HANDOFF.md). */}
       <Image
         src={employer.logoPath}
-        alt={employer.name}
+        alt=""
         width={size}
         height={size}
         unoptimized
