@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 import {
   BridgeApiError,
@@ -14,6 +14,13 @@ import {
   type UploadProgress,
 } from "../lib/bridgeClient";
 import { listRoles, type ApiError } from "../lib/api/client";
+import {
+  APPROVED_EVIDENCE_EVENT,
+  approvedEvidenceSnapshot,
+  parseApprovedEvidence,
+  readApprovedEvidence,
+  subscribeApprovedEvidence,
+} from "../lib/approvedEvidence";
 import type {
   AnalyzeResponse,
   CandidateProfile,
@@ -41,6 +48,7 @@ const GithubSources = dynamic(() => import("./components/bridge/GithubSources"))
 const MissingFromCv = dynamic(() => import("./components/bridge/MissingFromCv"));
 const RoleLenses = dynamic(() => import("./components/bridge/RoleLenses"));
 const DecodePanel = dynamic(() => import("./components/bridge/DecodePanel"));
+const ApprovedElsewhere = dynamic(() => import("./components/bridge/ApprovedElsewhere"));
 
 function RoleListSkeleton() {
   return (
@@ -76,6 +84,18 @@ const ANALYZE_MESSAGES = [
   "Checking every quote against your evidence…",
   "Computing confidence, eligibility, fit and readiness…",
 ];
+
+/** Flow evidence first, then items approved elsewhere (interview, reviews) whose id is not already in it. */
+function mergeApproved(flowApproved: EvidenceItem[], flowIds: ReadonlySet<string>, stored: EvidenceItem[]): EvidenceItem[] {
+  const seen = new Set(flowApproved.map((item) => item.id));
+  const extra: EvidenceItem[] = [];
+  for (const item of stored) {
+    if (flowIds.has(item.id) || seen.has(item.id)) continue;
+    seen.add(item.id);
+    extra.push(item);
+  }
+  return [...flowApproved, ...extra];
+}
 
 function messageOf(error: unknown, fallback: string): string {
   return error instanceof BridgeApiError ? error.message : fallback;
@@ -139,12 +159,45 @@ export default function Home() {
 
   useEffect(() => () => controller.current?.abort(), []);
 
+  // When approvals change elsewhere (an interview answer or review approved or switched off),
+  // the open report is re-run with the new evidence so it links and scores it.
+  const reanalyse = useRef<() => void>(() => {});
+  useEffect(() => {
+    reanalyse.current = () => {
+      if (step === 3 && lastRole && profile) {
+        const flowApproved = allEvidence.filter((item) => item.userApproved);
+        const stored = readApprovedEvidence() as unknown as EvidenceItem[];
+        void pickRole(lastRole, mergeApproved(flowApproved, flowIds, stored));
+      } else {
+        setReport(null);
+      }
+    };
+  });
+  useEffect(() => {
+    const listener = () => reanalyse.current();
+    window.addEventListener(APPROVED_EVIDENCE_EVENT, listener);
+    return () => window.removeEventListener(APPROVED_EVIDENCE_EVENT, listener);
+  }, []);
+
   const profile: CandidateProfile | null = profileDraft
     ? { ...profileDraft, targetRoleFamily: target ?? null }
     : null;
   // Memoised so the evidence panels only re-check when items or approvals change.
   const allEvidence = useMemo(() => [...cvItems, ...linkedInItems, ...githubItems], [cvItems, linkedInItems, githubItems]);
-  const approved = useMemo(() => allEvidence.filter((item) => item.userApproved), [allEvidence]);
+  // Evidence approved outside this flow (lib/approvedEvidence.ts, sessionStorage): interview
+  // answers and reviewed projects. Merged in by id, so the report, what-if, progression,
+  // save and badges all send it. The stored JSON string is the stable snapshot.
+  const storedRaw = useSyncExternalStore(subscribeApprovedEvidence, approvedEvidenceSnapshot, () => "[]");
+  const storedApproved = useMemo(
+    () => parseApprovedEvidence(storedRaw) as unknown as EvidenceItem[],
+    [storedRaw],
+  );
+  const flowIds = useMemo(() => new Set(allEvidence.map((item) => item.id)), [allEvidence]);
+  const elsewhere = useMemo(() => storedApproved.filter((item) => !flowIds.has(item.id)), [storedApproved, flowIds]);
+  const approved = useMemo(
+    () => mergeApproved(allEvidence.filter((item) => item.userApproved), flowIds, storedApproved),
+    [allEvidence, flowIds, storedApproved],
+  );
   // The report's signed links and the evidence they were made from: the base for both lenses.
   const currentAnalysis = useMemo<CurrentAnalysis | null>(
     () => (report ? { roleId: report.role.roleId, evidence: approved, links: report.links } : null),
@@ -251,7 +304,7 @@ export default function Home() {
     if (role) void pickRole(role);
   }
 
-  async function pickRole(role: ApiRole) {
+  async function pickRole(role: ApiRole, evidence: EvidenceItem[] = approved) {
     if (!profile) return;
     controller.current?.abort();
     const ctrl = new AbortController();
@@ -263,7 +316,7 @@ export default function Home() {
     setAnalyzing(true);
     go(3);
     try {
-      const result = await analyzeRole({ roleId: role.roleId, profile, evidence: approved }, ctrl.signal);
+      const result = await analyzeRole({ roleId: role.roleId, profile, evidence }, ctrl.signal);
       setReport(result);
     } catch (error) {
       if (ctrl.signal.aborted) return;
@@ -368,6 +421,7 @@ export default function Home() {
                 />
                 <div className="mt-8 space-y-6">
                   <GithubSources items={githubItems} onItems={addGithubItems} onToggle={toggle} />
+                  <ApprovedElsewhere items={elsewhere} />
                   <MissingFromCv evidence={allEvidence} />
                 </div>
                 <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-ink/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
@@ -411,13 +465,13 @@ export default function Home() {
                       current={currentAnalysis}
                       targetRoleId={targetRoleId}
                       onTargetChange={setTargetRoleId}
-                      onPick={pickRole}
+                      onPick={(role) => void pickRole(role)}
                     />
                     <DecodePanel />
                     <section aria-labelledby="all-roles-heading">
                       <h2 id="all-roles-heading" className="text-xl font-semibold text-text"><T>All checked roles</T></h2>
                       <p className="mb-4 mt-1 text-sm text-muted"><T>Every role BRIDGE lists, as returned, with its check status and date.</T></p>
-                      <RoleList roles={rolesState.roles} onPick={pickRole} />
+                      <RoleList roles={rolesState.roles} onPick={(role) => void pickRole(role)} />
                     </section>
                   </div>
                 )}

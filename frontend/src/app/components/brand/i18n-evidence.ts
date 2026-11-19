@@ -118,4 +118,11 @@ export const EVIDENCE_AR: Record<string, string> = {
   "None of your linked evidence carries to this role yet.": "لا ينتقل أي من أدلتك المرتبطة إلى هذه الوظيفة بعد.",
   "Biggest gap there": "أكبر فجوة هناك",
   "Analyse this role": "حلّل هذه الوظيفة",
+
+  // Evidence approved outside the CV flow
+  "Evidence from interview practice and reviews": "أدلة من التدرّب على المقابلة والمراجعات",
+  "You approved these elsewhere in BRIDGE. They count toward your readiness while approved. Switch one off to stop it counting.":
+    "وافقت على هذه العناصر في مكان آخر داخل BRIDGE. تُحتسب في جاهزيتك ما دامت موافَقًا عليها. أوقف أيًّا منها ليتوقف احتسابه.",
+  "Approved. Switch off to stop this counting.": "موافَق عليه. أوقفه ليتوقف احتسابه.",
+  "This browser blocked storage, so your change could not be kept.": "منع هذا المتصفح التخزين، لذلك تعذّر حفظ التغيير.",
 };

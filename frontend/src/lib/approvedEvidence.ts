@@ -55,3 +55,27 @@ export function approveEvidence(item: EvidenceItem): boolean {
 export function unapproveEvidence(id: string): boolean {
   return write(readApprovedEvidence().filter((existing) => existing.id !== id));
 }
+
+/** For useSyncExternalStore: re-render when approvals change in this tab. */
+export function subscribeApprovedEvidence(listener: () => void): () => void {
+  window.addEventListener(APPROVED_EVIDENCE_EVENT, listener);
+  return () => window.removeEventListener(APPROVED_EVIDENCE_EVENT, listener);
+}
+
+/** A stable snapshot (the stored JSON string) for useSyncExternalStore; parse it with parseApprovedEvidence. */
+export function approvedEvidenceSnapshot(): string {
+  try {
+    return window.sessionStorage.getItem(APPROVED_EVIDENCE_KEY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+export function parseApprovedEvidence(raw: string): EvidenceItem[] {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isItem) : [];
+  } catch {
+    return [];
+  }
+}
