@@ -243,6 +243,10 @@ class CompetencyResult(BaseModel):
     band: Band
     evidenceQuote: str
     why: str
+    # Which judge banded this competency: "llm" (the AI, against the anchors, quote
+    # checked) or "heuristic" (keyword fallback). Decides interview-evidence-v2
+    # eligibility in a "mixed" answer; never changes a band or the report.
+    judgedBy: Literal["llm", "heuristic"] = "heuristic"
 
 
 class NextDrill(BaseModel):
@@ -267,7 +271,7 @@ class TurnReport(BaseModel):
     readinessEvidence: str
     # Signed `recorded_answer` items (trust level `demonstrated`), proposed for the
     # learner's approval. Built by code from content bands only, never from delivery
-    # (PROJECT_BRIEF.md "Trust layer contract", interview-evidence-v1).
+    # (PROJECT_BRIEF.md "Trust layer contract", interview-evidence-v2).
     evidence: list[EvidenceItem] = Field(default_factory=list)
     evidenceStatus: EvidenceStatus = "not_eligible"
 

@@ -2434,6 +2434,15 @@
      "why": {
       "type": "string",
       "title": "Why"
+     },
+     "judgedBy": {
+      "type": "string",
+      "enum": [
+       "llm",
+       "heuristic"
+      ],
+      "title": "Judgedby",
+      "default": "heuristic"
      }
     },
     "type": "object",

@@ -137,7 +137,9 @@ async def analyze_turn(payload: AnalyzeTurnRequest) -> TurnReport:
 
 # --- Interview answer -> evidence (PROJECT_BRIEF.md "Trust layer contract") ----
 
-INTERVIEW_EVIDENCE_RULES = "interview-evidence-v1"
+# interview-evidence-v2 (2026-11-19): "mixed" answers also qualify, but only for the
+# competencies the AI banded. v1 accepted only judge == "llm".
+INTERVIEW_EVIDENCE_RULES = "interview-evidence-v2"
 _MIN_EVIDENCE_BAND = 3
 
 
@@ -152,17 +154,23 @@ def interview_evidence(
     """Turn content bands into signed ``recorded_answer`` items, by code only.
 
     Deliberately takes no delivery, audio or face input: those signals can never
-    create evidence. Only a full rubric judgement (``judge == "llm"``) qualifies;
-    the keyword fallback is not an assessment. Each item needs band >= 3 and a
+    create evidence. Only competencies the AI banded against the anchors qualify:
+    all of them when ``judge == "llm"``, only those with ``judgedBy == "llm"`` when
+    ``judge == "mixed"``, none when ``judge == "heuristic"``. The keyword fallback
+    is not an assessment of skill. Each item needs band >= 3 and a
     substantial quote found verbatim in the transcript. The trust level is set by
     ``sign_evidence`` from the source type (``demonstrated``), never by the AI.
     Items start unapproved; the learner approves them like any other item.
     """
-    if judge != "llm":
+    if judge == "llm":
+        ai_banded = competencies
+    elif judge == "mixed":
+        ai_banded = [result for result in competencies if result.judgedBy == "llm"]
+    else:
         return [], "not_eligible"
     question = scenario.question(question_id)
     candidates: list[EvidenceItem] = []
-    for result in competencies:
+    for result in ai_banded:
         quote = tidy(result.evidenceQuote)
         if result.band < _MIN_EVIDENCE_BAND or not quote:
             continue
