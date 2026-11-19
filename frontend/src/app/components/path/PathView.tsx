@@ -10,10 +10,12 @@ import Link from "next/link";
 import { ArrowLeft, Route } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { useFlow, type FlowSnapshot } from "../../../lib/flowStore";
+import { analyzeRole } from "../../../lib/bridgeClient";
+import { useFlow, writeFlow, type FlowSnapshot } from "../../../lib/flowStore";
 import type { AnalyzeResponse, CandidateProfile, EvidenceItem } from "../../../lib/contract";
 import AccountButton from "../auth/AccountButton";
 import FlowLinks from "../bridge/FlowLinks";
+import RequirementUpdates from "../bridge/RequirementUpdates";
 import { fill } from "../bridge/flow";
 import { READINESS_DISCLAIMER, TRUST_META } from "../bridge/system";
 import LanguageToggle from "../brand/LanguageToggle";
@@ -108,7 +110,20 @@ function PathBody({
   const gap = report.views.topGap;
   const maxWeight = Math.max(0, ...report.views.criteria.map((c) => c.weight));
   const [targetRoleId, setTargetRoleId] = useState<string | null>(null);
+  const [recheckError, setRecheckError] = useState<string | null>(null);
   const current = useMemo(() => ({ roleId, evidence: approved, links }), [roleId, approved, links]);
+
+  // The role's requirements changed since this analysis: re-run /api/analyze with the
+  // same profile and approved evidence, and save the new report and links to the flow.
+  async function recheck() {
+    setRecheckError(null);
+    try {
+      const result = await analyzeRole({ roleId, profile, evidence: approved });
+      writeFlow({ analysis: result, links: result.links, roleId });
+    } catch {
+      setRecheckError(t("The re-check could not be completed. Please try again."));
+    }
+  }
 
   const [progressionState, retryProgression] = useProgression(roleId, approved, links, targetRoleId);
   const [scenarios, retryScenarios] = useGapScenarios(roleId, profile, approved, links, gap);
@@ -126,6 +141,8 @@ function PathBody({
 
   return (
     <div className="space-y-12">
+      <RequirementUpdates roleId={roleId} analysedVersion={report.ruleVersions.requirementSet} onRecheck={recheck} />
+      {recheckError && <p role="alert" className="text-sm text-warn">{recheckError}</p>}
       <BridgeSpan
         now={{ title: report.role.title, detail: fill(t("Readiness {score}"), { score: report.views.readiness.score }) }}
         gap={{ title: gap?.label ?? t("No gap returned"), detail: gapDetail }}

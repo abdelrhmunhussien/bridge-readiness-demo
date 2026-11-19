@@ -678,7 +678,7 @@ export default function Home() {
                 {!analyzing && !analyzeError && !report && (
                   <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted"><T>Your evidence changed. Choose a role to see an updated report.</T></p>
                 )}
-                {!analyzing && !analyzeError && report && profile && <ReportView report={report} profile={profile} evidence={approved} targetRoleId={targetRoleId} onOpenRole={pickRoleById} />}
+                {!analyzing && !analyzeError && report && profile && <ReportView report={report} profile={profile} evidence={approved} targetRoleId={targetRoleId} onOpenRole={pickRoleById} onRecheck={() => pickRole(lastRole ?? (report.role as unknown as ApiRole), { keepReport: true })} />}
               </div>
             )}
           </main>

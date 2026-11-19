@@ -15,6 +15,7 @@ import ReadinessRing from "./ReadinessRing";
 import TopGapCard from "./TopGapCard";
 import WhatIfPanel from "./WhatIfPanel";
 import ProgressionPanel from "./ProgressionPanel";
+import RequirementUpdates from "./RequirementUpdates";
 import RoleProvenance, { EmployerName } from "./RoleProvenance";
 import SaveShareBar from "../trust/SaveShareBar";
 import { RoleTypeLabel, fill, type ApiRole } from "./flow";
@@ -51,12 +52,15 @@ export default function ReportView({
   evidence,
   targetRoleId = null,
   onOpenRole,
+  onRecheck,
 }: {
   report: AnalyzeResponse;
   profile: CandidateProfile;
   evidence: EvidenceItem[];
   targetRoleId?: string | null;
   onOpenRole?: (roleId: string) => void;
+  /** Re-runs /api/analyze for this role when its requirement set has a newer version. */
+  onRecheck?: () => void | Promise<void>;
 }) {
   const t = useT();
   const lang = useLang();
@@ -103,6 +107,8 @@ export default function ReportView({
           Rules {ruleVersions.readiness} · {ruleVersions.fit} · {ruleVersions.eligibility} · requirement set v{ruleVersions.requirementSet}
         </p>
       </header>
+
+      <RequirementUpdates roleId={role.roleId} analysedVersion={ruleVersions.requirementSet} onRecheck={onRecheck} />
 
       {/* Save and share (owned by the trust/people screens; placeholder until replaced). */}
       <SaveShareBar roleId={role.roleId} profile={profile} evidence={evidence} links={report.links} />
