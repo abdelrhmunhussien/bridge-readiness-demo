@@ -8,9 +8,11 @@ Run from the repo root: python -m unittest discover -s tests -v
 import asyncio
 import json
 import os
+import re
 import unittest
 import uuid
 from dataclasses import replace
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
@@ -28,6 +30,9 @@ from test_shares import BASE, COMPANY, LEARNER, MENTOR, OTHER_LEARNER, OTHER_MEN
 from test_tracks import sub_skill, track
 
 REPO = "https://example.org/synthetic-repo"
+MIGRATION = Path(__file__).resolve().parent.parent / "supabase" / "migrations" / "20261119030000_review_requests.sql"
+STEPS = [sub_skill(id="basics"), sub_skill(id="practice", level="intermediate"),
+         sub_skill(id="capstone", level="advanced")]
 PRECHECK = {"tool": "synthetic-precheck", "verdict": "pass", "trustLevel": "verified", "score": 100, "passed": True}
 ENV = {
     "EVIDENCE_SIGNING_KEY": "test-signing-key-0123456789abcdef-0123",
@@ -45,7 +50,7 @@ class Base(unittest.TestCase):
                    fixture_mentor("pretender", PRETENDER), fixture_mentor("unlinked", None)]
         for p in (patch.dict(os.environ, self.env, clear=True),
                   patch.object(mentor_data, "MENTORS", mentors),
-                  patch.object(tracks_data, "TRACKS", [track("rest-apis", subSkills=[sub_skill(id="basics")])])):
+                  patch.object(tracks_data, "TRACKS", [track("rest-apis", subSkills=STEPS)])):
             p.start()
             self.addCleanup(p.stop)
         store_module._memory_review_store = None
@@ -138,6 +143,45 @@ class LearnerTests(Base):
         self.assertEqual(self.client.delete("/api/review-requests/not-a-uuid", headers=auth(LEARNER)).status_code, 422)
 
 
+    def test_no_second_pending_request_for_the_same_mentor_and_step(self) -> None:
+        first = self.asked()["id"]
+        again = self.ask()
+        self.assertEqual((again.status_code, again.json()["detail"]),
+                         (409, "You already asked this mentor to review this step."))
+        self.asked(subSkillId="practice")        # another step: fine
+        self.asked(mentorId="mentor-b")          # another mentor: fine
+        self.client.delete(f"/api/review-requests/{first}", headers=auth(LEARNER))
+        self.asked()                             # once closed, the learner may ask again
+
+    def test_at_most_five_pending_requests(self) -> None:
+        pairs = [(m, step["id"]) for m in ("mentor-a", "mentor-b") for step in STEPS][:5]
+        ids = [self.asked(mentorId=m, subSkillId=step_id)["id"] for m, step_id in pairs]
+        self.assertEqual(len(self.mine()), 5)
+        sixth = self.ask(mentorId="mentor-b", subSkillId="capstone")
+        self.assertEqual((sixth.status_code, sixth.json()["detail"]), (422, "You have too many open review requests."))
+        self.assertEqual(self.ask(OTHER_LEARNER, mentorId="mentor-b", subSkillId="capstone").status_code, 201)
+        self.client.delete(f"/api/review-requests/{ids[0]}", headers=auth(LEARNER))
+        self.assertEqual(self.ask(mentorId="mentor-b", subSkillId="capstone").status_code, 201)
+
+    def test_purge_deletes_only_own_closed_requests(self) -> None:
+        pending = self.asked()["id"]
+        purge = f"/api/review-requests/{pending}?purge=true"
+        refused = self.client.delete(purge, headers=auth(LEARNER))
+        self.assertEqual((refused.status_code, refused.json()["detail"]), (409, "Withdraw this request before deleting it."))
+        self.client.delete(f"/api/review-requests/{pending}", headers=auth(LEARNER))
+        self.assertEqual(self.client.delete(purge, headers=auth(OTHER_LEARNER)).status_code, 404)
+        self.assertEqual(self.client.delete(purge, headers=auth(MENTOR, "mentor")).status_code, 403)
+        self.assertEqual(self.client.delete(purge, headers=auth(LEARNER)).status_code, 204)
+        self.assertEqual(self.client.delete(purge, headers=auth(LEARNER)).status_code, 404)
+
+        reviewed = self.asked()["id"]
+        item = self.review(requestId=reviewed).json()["item"]
+        self.assertEqual(self.client.delete(f"/api/review-requests/{reviewed}?purge=true", headers=auth(LEARNER)).status_code, 204)
+        self.assertEqual(self.mine(), [])
+        # The evidence the learner already holds is untouched: still a valid signed item.
+        self.assertTrue(evidence_signature_valid(EvidenceItem(**item)))
+
+
 class QueueTests(Base):
     def test_only_the_addressed_mentor_sees_a_request(self) -> None:
         request_id = self.asked(precheck=PRECHECK)["id"]
@@ -159,7 +203,7 @@ class QueueTests(Base):
         self.assertEqual(self.mine()[0]["status"], "pending")
 
     def test_queue_is_oldest_first(self) -> None:
-        ids = [self.asked(repoUrl=f"{REPO}-{n}")["id"] for n in range(3)]
+        ids = [self.asked(subSkillId=step["id"])["id"] for step in STEPS]
         self.assertEqual([i["id"] for i in self.queue().json()["requests"]], ids)
 
     def test_a_learner_cannot_open_the_queue(self) -> None:
@@ -297,16 +341,26 @@ class SupabaseReviewStoreTests(unittest.TestCase):
 
     def test_create_uses_the_learners_token_and_maps_rls_refusal(self) -> None:
         new = store_module.NewReviewRequest(MENTOR, "rest-apis", "basics", REPO, "", PRECHECK)
-        self.responses.append(httpx.Response(201, json=[self.row()]))
+        self.responses += [httpx.Response(200, json=[]), httpx.Response(201, json=[self.row()])]
         record = asyncio.run(self.store.create_review_request(self.learner, new))
         self.assertEqual((record.status, record.precheck), ("pending", PRECHECK))
-        sent = self.calls[0]
+        self.assertEqual(self.calls[0].url.params["status"], "eq.pending")
+        sent = self.calls[1]
         self.assertEqual((sent.method, sent.url.path), ("POST", "/rest/v1/review_requests"))
         self.assertEqual(sent.headers["authorization"], "Bearer learner-token")
         self.assertEqual(sent.headers["apikey"], "anon-key")
         self.assertNotIn("status", json.loads(sent.content))
-        self.responses.append(httpx.Response(403, json={"message": "row-level security"}))
+        self.responses += [httpx.Response(200, json=[]), httpx.Response(403, json={"message": "row-level security"})]
         with self.assertRaises(store_module.ReviewTargetRejected):
+            asyncio.run(self.store.create_review_request(self.learner, new))
+        self.responses += [httpx.Response(200, json=[]), httpx.Response(409, json={"code": "23505"})]
+        with self.assertRaises(store_module.ReviewRequestDuplicate):   # the partial unique index
+            asyncio.run(self.store.create_review_request(self.learner, new))
+        self.responses.append(httpx.Response(200, json=[self.row()]))
+        with self.assertRaises(store_module.ReviewRequestDuplicate):   # checked in code first
+            asyncio.run(self.store.create_review_request(self.learner, new))
+        self.responses.append(httpx.Response(200, json=[self.row(skill="other", sub_skill_id=f"s{n}") for n in range(5)]))
+        with self.assertRaises(store_module.ReviewRequestLimit):
             asyncio.run(self.store.create_review_request(self.learner, new))
         with self.assertRaises(store_module.ReviewTargetRejected):
             asyncio.run(self.store.create_review_request(self.learner, replace(new, mentor_id=LEARNER)))
@@ -322,8 +376,30 @@ class SupabaseReviewStoreTests(unittest.TestCase):
         self.assertEqual(json.loads(self.calls[0].content), {"status": "withdrawn"})   # trigger sets the time
         self.responses += [httpx.Response(200, json=[]), httpx.Response(200, json=[])]
         self.assertIsNone(asyncio.run(self.store.complete_review_request(self.mentor, request_id, True, None)))
-        self.assertEqual(self.calls[2].url.params["mentor_id"], f"eq.{MENTOR}")
-        self.assertEqual(self.calls[2].headers["authorization"], "Bearer mentor-token")
+        # Completion is the one service-role write, so its filters are the guard.
+        completion = self.calls[2]
+        self.assertEqual(completion.headers["authorization"], "Bearer service-key")
+        self.assertEqual((completion.url.params["mentor_id"], completion.url.params["status"], completion.url.params["id"]),
+                         (f"eq.{MENTOR}", "eq.pending", f"eq.{request_id}"))
+        self.assertEqual(self.calls[3].headers["authorization"], "Bearer mentor-token")
+        # Claim and decline stay on the mentor's own token.
+        self.responses.append(httpx.Response(200, json=[self.row(id=request_id, status="declined", declined_at="t",
+                                                                 decline_reason="Busy")]))
+        asyncio.run(self.store.decline_review_request(self.mentor, request_id, "Busy"))
+        self.assertEqual(self.calls[4].headers["authorization"], "Bearer mentor-token")
+
+    def test_purge_deletes_only_closed_rows_with_the_learners_token(self) -> None:
+        request_id = str(uuid.uuid4())
+        self.responses.append(httpx.Response(200, json=[{"id": request_id}]))
+        self.assertTrue(asyncio.run(self.store.purge_review_request(self.learner, request_id)))
+        sent = self.calls[0]
+        self.assertEqual((sent.method, sent.headers["authorization"]), ("DELETE", "Bearer learner-token"))
+        self.assertEqual((sent.url.params["status"], sent.url.params["learner_id"]), ("neq.pending", f"eq.{LEARNER}"))
+        self.responses += [httpx.Response(200, json=[]), httpx.Response(200, json=[self.row(id=request_id)])]
+        with self.assertRaises(store_module.ReviewRequestStillPending):
+            asyncio.run(self.store.purge_review_request(self.learner, request_id))
+        self.responses += [httpx.Response(200, json=[]), httpx.Response(200, json=[])]
+        self.assertFalse(asyncio.run(self.store.purge_review_request(self.learner, request_id)))
 
     def test_queue_is_pending_oldest_first_for_the_caller(self) -> None:
         self.responses.append(httpx.Response(200, json=[self.row()]))
@@ -332,6 +408,42 @@ class SupabaseReviewStoreTests(unittest.TestCase):
         params = self.calls[0].url.params
         self.assertEqual((params["mentor_id"], params["status"], params["order"]),
                          (f"eq.{MENTOR}", "eq.pending", "created_at.asc"))
+
+
+class ReviewRequestMigrationTests(unittest.TestCase):
+    """Static checks on 20261119030000_review_requests.sql."""
+
+    def setUp(self) -> None:
+        self.sql = MIGRATION.read_text()
+
+    def policy(self, name: str) -> str:
+        match = re.search(rf'create policy "review_requests: {re.escape(name)}".*?;', self.sql, re.S)
+        self.assertIsNotNone(match, name)
+        return match.group(0)
+
+    def test_users_can_never_set_reviewed_or_the_result(self) -> None:
+        mentor = self.policy("mentor claims or declines addressed pending")
+        self.assertIn("status in ('pending', 'declined')", mentor)
+        for line in re.findall(r"grant update \(([^)]*)\)", self.sql):
+            for column in ("passed", "evidence_id", "evidence", "reviewed_at", "learner_id", "mentor_id"):
+                self.assertNotIn(column, [c.strip() for c in line.split(",")])
+        policies = re.findall(r"create policy .*?;", self.sql, re.S)
+        self.assertFalse(any("'reviewed'" in p for p in policies))
+
+    def test_learner_deletes_only_own_closed_rows(self) -> None:
+        delete = self.policy("learner deletes own closed")
+        self.assertIn("for delete to authenticated", delete)
+        self.assertIn("(select auth.uid()) = learner_id and status <> 'pending'", delete)
+
+    def test_one_pending_request_per_step_and_mentor(self) -> None:
+        self.assertRegex(self.sql, r"create unique index \w+\s+on public\.review_requests "
+                                   r"\(learner_id, mentor_id, skill, sub_skill_id\) where status = 'pending'")
+
+    def test_policies_use_select_auth_uid_and_the_mentor_check(self) -> None:
+        self.assertNotIn("user_metadata", self.sql)
+        self.assertNotRegex(self.sql, r"[^(]auth\.uid\(\)\s*=")
+        self.assertIn("with check (public.is_bridge_mentor(mentor_id))", self.sql)
+        self.assertIn("revoke all on public.review_requests from anon", self.sql)
 
 
 if __name__ == "__main__":
