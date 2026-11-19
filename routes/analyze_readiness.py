@@ -21,6 +21,7 @@ from routes.interview import router as interview_router
 from routes.mentors import router as mentors_router
 from routes.tracks import router as tracks_router
 from routes.plan import router as plan_router
+from routes.progression import router as progression_router
 from routes.evidence_sources import router as evidence_sources_router
 from routes.shares import router as shares_router
 from services.usage import usage_middleware
@@ -197,6 +198,7 @@ app.include_router(decode_router)  # Decode contract (PROJECT_BRIEF.md)
 app.include_router(analyses_router)  # Saved analyses (PROJECT_BRIEF.md "Storage and sharing contract")
 app.include_router(shares_router)  # Learner-controlled sharing (same contract)
 app.include_router(mentors_router)  # GET /api/mentors (same contract)
+app.include_router(progression_router)  # Progression and two-lens role list (PROJECT_BRIEF.md)
 # Rate limits on AI-cost endpoints and privacy-safe usage logs (PROJECT_BRIEF.md "Usage limits and logs").
 app.middleware("http")(usage_middleware)
 
