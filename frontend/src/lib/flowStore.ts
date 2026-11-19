@@ -50,6 +50,11 @@ export type FlowSnapshot = {
   roleId: string | null;
   /** The last /api/analyze (or /api/score) response, or null. */
   analysis: FlowAnalysis | null;
+  /**
+   * A role picked on another page (/path) for the home flow to analyse on its next
+   * `/?resume=1`. Absent when nothing is pending; older snapshots simply lack it.
+   */
+  pendingRoleId?: string;
   /** ISO timestamp of the last write. */
   updatedAt: string;
 };
@@ -110,6 +115,7 @@ export function parseFlow(raw: string | null): FlowSnapshot | null {
   if (!Array.isArray(value.evidence) || !Array.isArray(value.links)) return null;
   if (!isNullableString(value.roleId) || typeof value.updatedAt !== "string") return null;
   if (value.analysis !== null && !isAnalysis(value.analysis)) return null;
+  const pendingRoleId = typeof value.pendingRoleId === "string" && value.pendingRoleId ? value.pendingRoleId : undefined;
   return {
     version: 1,
     profile: value.profile as CandidateProfile | null,
@@ -118,6 +124,7 @@ export function parseFlow(raw: string | null): FlowSnapshot | null {
     links: value.links.filter(isLink),
     roleId: value.roleId as string | null,
     analysis: value.analysis as FlowAnalysis | null,
+    ...(pendingRoleId ? { pendingRoleId } : {}),
     updatedAt: value.updatedAt,
   };
 }
@@ -166,6 +173,8 @@ export function writeFlow(update: FlowUpdate): boolean {
     analysis: pick("analysis", null) ?? null,
     updatedAt: new Date().toISOString(),
   };
+  const pendingRoleId = pick("pendingRoleId", undefined);
+  if (pendingRoleId) next.pendingRoleId = pendingRoleId;
   try {
     window.sessionStorage.setItem(FLOW_KEY, JSON.stringify(next));
   } catch {
@@ -215,6 +224,11 @@ export type FlowState = {
   elsewhere: EvidenceItem[];
   /** True once the flow holds at least one evidence item. */
   hasEvidence: boolean;
+  /**
+   * False on the server render and the hydration pass (browser storage not read yet),
+   * true from the first client read on. Pages show a skeleton until then, not an empty state.
+   */
+  ready: boolean;
 };
 
 function subscribe(listener: () => void): () => void {
@@ -236,18 +250,22 @@ const SEP = "\u0000";
 function snapshot(): string {
   return `${rawFlow() ?? ""}${SEP}${approvedEvidenceSnapshot()}`;
 }
+// Never produced by snapshot() (which always contains SEP): marks "storage not read yet".
+const SERVER_SNAPSHOT = "\u0001";
 function serverSnapshot(): string {
-  return `${SEP}[]`;
+  return SERVER_SNAPSHOT;
 }
 
 /**
  * The current flow for any client component. Re-renders on writes in this tab
  * (FLOW_EVENT, APPROVED_EVIDENCE_EVENT) and on `storage` events from other
- * windows sharing this sessionStorage. On the server and first paint: empty.
+ * windows sharing this sessionStorage. On the server and first paint: empty, with
+ * `ready: false`.
  */
 export function useFlow(): FlowState {
   const raw = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   return useMemo(() => {
+    if (raw === SERVER_SNAPSHOT) return { flow: null, approved: [], elsewhere: [], hasEvidence: false, ready: false };
     const cut = raw.indexOf(SEP);
     const flow = parseFlow(raw.slice(0, cut));
     const stored = parseApprovedEvidence(raw.slice(cut + 1)) as unknown as EvidenceItem[];
@@ -258,6 +276,7 @@ export function useFlow(): FlowState {
       approved: mergeApproved(evidence.filter((item) => item.userApproved), flowIds, stored),
       elsewhere: stored.filter((item) => !flowIds.has(item.id)),
       hasEvidence: evidence.length > 0,
+      ready: true,
     };
   }, [raw]);
 }
