@@ -84,6 +84,8 @@ Response `200`:
 
 Rules: extract text server-side (pypdf / python-docx). The AI proposes claims, each with a verbatim `quote`; code keeps a claim only if its normalised quote appears in the normalised extracted text. The raw file is processed in memory and never written to disk or logged. Arabic and English CVs are both supported.
 
+Never inflate (since 2026-11-19): a claim uses only what the document states. Code removes any proficiency, level or quality word (proficient, skilled, expert, advanced, strong, excellent, fluent, mastery; Arabic محترف، متمكن، خبير، متقدم، إتقان، طلاقة and their common forms) that the item's own `quote` does not contain, e.g. "Proficient in SQL" with quote "SQL" becomes "SQL"; when nothing meaningful is left the claim becomes the quote. An item is never dropped for this. `profileDraft.educationLevel` is the degree as written; when the AI leaves it null (or proposes a value not in the text), code fills it from the first degree the text states ("BSc", "BS", "BA", "BEng", "Bachelor…", "MSc", "MBA", "Master's…" / "Master of…", "PhD", بكالوريوس، ليسانس، ماجستير، دكتوراه), never from a university name alone.
+
 ### `POST /api/evidence/linkedin-pdf`
 
 **File only, PDF only** (the PDF saved from the LinkedIn profile; pasted text or other file types → 422). Otherwise the same response shape as the CV endpoint, with `sourceType: "linkedin_pdf"` and `trustLevel: "supported"`. Additionally, each returned item may include `matchesEvidenceIds: string[]`: the ids of CV items (sent as an optional `existingEvidence` JSON form field of signed items) that the LinkedIn item supports. Matching is proposed by the AI with quotes and kept only when both quotes verify.
