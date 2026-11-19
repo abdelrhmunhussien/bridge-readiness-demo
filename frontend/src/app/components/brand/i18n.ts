@@ -127,6 +127,9 @@ const AR: Record<string, string> = {
   "Strong evidence linked": "دليل قوي مرتبط",
   "Some evidence linked": "بعض الأدلة مرتبطة",
   "No evidence linked yet": "لا يوجد دليل مرتبط بعد",
+  "No evidence": "لا يوجد دليل",
+  "Relative weight": "الوزن النسبي",
+  "Relative criterion weight": "الوزن النسبي للمعيار",
 
   // Opportunity confidence
   "A person checked the official source within 30 days": "راجع شخصٌ المصدر الرسمي خلال آخر 30 يومًا",
