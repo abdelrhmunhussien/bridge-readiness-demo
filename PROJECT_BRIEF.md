@@ -730,17 +730,32 @@ type AnalysisSummary = { id: string; createdAt: string; role: RoleSummary; fit: 
 type Share = { id: string; viewerId: string; mentorId: string | null; createdAt: string; revokedAt: string | null; active: boolean };
 // mentorId: the data-file slug when viewerId belongs to a mentor in data/mentors.py, else null.
 
-type MentorCard = {           // public fields from data/mentors.py only; never the account id
-  id: string;                 // slug, e.g. "first-last"
+type MentorCard = {           // public fields from data/mentors.py only; never the account id, never a photo URL
+  id: string;                 // slug, e.g. "first-last" or "bitroot-f48eecb55a4b"
   displayName: string;
   label: "founding" | "alumni" | "expert";
-  roles: string[];
-  languages: ("ar" | "en")[];
-  styles: ("direct" | "encouraging" | "structured" | "open")[];
-  bookingUrl: string;
+  roles: string[];            // headline lines as the mentor wrote them
+  experience: string[];       // short self-reported lines; may repeat roles[0]
+  topics: { id: string; label: string; labelAr: string | null }[];  // areas the mentor says they can help with
+  languages: ("ar" | "en")[]; // confirmed only; [] = not confirmed (never guessed)
+  styles: ("direct" | "encouraging" | "structured" | "open")[];   // confirmed only; [] = not confirmed
+  bookingUrl: string | null;  // null = the mentor gave no booking link
+  linkedinUrl: string | null; // a link the mentor supplied; not a verification claim
   companyDisclosure: string | null;
-  expertise: { skill: string; evidenceSummary: string; trustLevel: TrustLevel }[];
+  expertise: { skill: string; evidenceSummary: string; trustLevel: TrustLevel }[];  // self-reported = "claimed"
+  acceptingRequests: boolean; // false = listed but excluded from matching
+  verificationStatus: "unverified" | "link_checked" | "mentor_confirmed";
+  verificationNote: string | null;   // what was and was not checked, in plain words
+  profileSource: "bitroot_companion" | "linkedin_pdf" | "official_linkedin_api" | "manual" | null;
+  featured: boolean;          // in FEATURED_MENTOR_IDS (data/mentors.py); used by the landing page; not a rank
   canReceiveShares: boolean;  // true once the mentor's BRIDGE account is linked in the data file
+};
+
+type MentorMatch = {
+  mentor: MentorCard;
+  reasons: string[];              // plain sentences built by code from what matched
+  matchedKeywords: string[];      // the request's skills that matched, as sent
+  matchedCriterionIds: string[];  // the request's criterion ids that matched
 };
 
 type IncomingShare = { shareId: string; learnerId: string; createdAt: string };   // active shares only
@@ -762,11 +777,14 @@ type SharedAnalysis = { id: string; createdAt: string; role: RoleSummary; views:
 | `GET /api/shares` | – | `200 { shares: Share[] }`, active and revoked, newest first |
 | `DELETE /api/shares/{shareId}` | – | `204`. Revokes at once (sets `revokedAt`; the row is kept so the learner sees the history). 404 `"Share not found."` |
 
-### Mentor list (no sign-in)
+### Mentor list and matching (no sign-in)
 
 | Endpoint | Response |
 | --- | --- |
-| `GET /api/mentors` | `200 { mentors: MentorCard[] }`: code only, not rate limited. Lists only mentors in `data/mentors.py`, who all consented to be listed (AGENTS.md sections 7 and 9). The list is empty until real mentors consent; the frontend shows an empty state, never placeholders |
+| `GET /api/mentors` | `200 { mentors: MentorCard[] }`: code only, not rate limited. Lists only mentors in `data/mentors.py` (loaded from `data/mentors_directory.json`), who all consented to be listed (AGENTS.md sections 7 and 9). File order; no ranking. Fields the mentor did not confirm are empty or null, never guessed. No photo URL is returned (a mentor photo must be the mentor's own file, served same-origin). An empty list still shows an empty state, never placeholders |
+| `POST /api/mentors/match` | Request `{ skills?: string[], criterionIds?: string[], roleId?: string, language?: "ar" \| "en", style?: "direct" \| "encouraging" \| "structured" \| "open", limit?: 1..3 }` (each list ≤ 20 items of ≤ 100 chars; blanks dropped). `200 { matches: MentorMatch[] }`: code only (`services/mentor_matching.py`), no AI, no free text. Up to `limit` (default 3) mentors with `acceptingRequests`, ordered by matched criteria, then matched skills, then known language/style, then name and id (deterministic). No score is returned. Skills match a mentor's topic ids, labels, keywords and expertise skills by whole words (`Java` never matches `JavaScript`); generic fragments such as "go" or "business" never match alone. `language` and `style` count only when the mentor's value is known: an unknown value never excludes a mentor; a known language that differs does. No skill or criterion → 422 `"Provide at least one skill or criterion."`; unknown `roleId` → 422 `"Unknown role. Choose a role from the role list."`. No mentor covers the need → `{ matches: [] }` (honest empty state) |
+
+Featured mentors (landing page): `featured` is true exactly for the ids in `FEATURED_MENTOR_IDS` in `data/mentors.py`, a short hand-kept list (at most 6) of listed mentors who accept requests, chosen so their topics differ (e.g. fundraising, software and AI, go-to-market, data and engineering, team and culture, finance). It changes only when a person edits that list; ids that are no longer listed are ignored. It is not a ranking: the landing shows featured mentors in name order, with their initials, name, first role line, two or three topics and "Unverified profile" when `verificationStatus` is `unverified`.
 
 Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the mentor's Supabase auth user id. A person fills it in by hand once the mentor has signed up and an admin has set their `app_metadata.bridge_role` to `mentor` (no admin API, no email invites). `GET /api/mentors` never returns it; `canReceiveShares` only says whether it is set. The one place it appears is the `viewerId` of a `Share`, which only the learner who created that share can read (unchanged Share shape). The database role check still applies when a share is created.
 
@@ -991,7 +1009,7 @@ Without `requestId` the endpoint is unchanged (no storage needed). With `request
 From AGENTS.md section 11, in build order:
 
 - **Day 2:** `POST /api/evidence/github`, `/social-export`, `/screenshot`; "missing from CV" suggestions.
-- **Day 3:** `POST /api/plan`, `POST /api/plan/recompute` (what-changed diff); `POST /api/mentors/match`, `POST /api/mentor-review`; `POST /api/badges/issue`, `GET /api/badges/{id}`; `POST /api/recorded-answer`; `POST /api/evidence/project`.
+- **Day 3:** `POST /api/plan`, `POST /api/plan/recompute` (what-changed diff); `POST /api/mentor-review`; `POST /api/badges/issue`, `GET /api/badges/{id}`; `POST /api/recorded-answer`; `POST /api/evidence/project`.
 
 ---
 
