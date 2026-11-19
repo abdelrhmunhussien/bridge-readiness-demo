@@ -212,6 +212,10 @@ class _Conflict(StoreError):
     pass
 
 
+# Public name for other stores (a unique or primary key already exists).
+StoreConflict = _Conflict
+
+
 def _analysis(row: dict) -> AnalysisRecord:
     return AnalysisRecord(
         id=str(row["id"]), user_id=str(row["user_id"]), created_at=str(row["created_at"]),

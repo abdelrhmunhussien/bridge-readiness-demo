@@ -46,6 +46,10 @@ class MarketSignal(BaseModel):
     contributor: str = Field(min_length=1, description="Role and organisation, not a private name unless consented")
     observed_on: date
     source: str = Field(min_length=1, description="How it was collected, e.g. 'interview, 2026-11-18'")
+    # Structured tags (PROJECT_BRIEF.md "Market signals contract"). Only these can
+    # support a requirement change; ``observation`` is context and is never parsed.
+    skills: list[str] = Field(default_factory=list)
+    criterion_ids: list[str] = Field(default_factory=list)
 
 
 class RequirementSet(BaseModel):
@@ -266,6 +270,43 @@ REQUIREMENT_SETS: list[RequirementSet] = [
     ),
 ]
 MARKET_SIGNALS: list[MarketSignal] = []
+
+
+# Approved market-signal versions loaded from the store (services/market_store.py).
+# Process-local cache; ``data.opportunities.load_role_catalogue`` overlays them on top
+# of the versions above. Never edited by hand.
+_RUNTIME_REQUIREMENT_SETS: list[RequirementSet] = []
+
+
+def set_runtime_requirement_sets(sets: list[RequirementSet]) -> None:
+    """Replace the cached approved versions (called after each store load)."""
+    _RUNTIME_REQUIREMENT_SETS[:] = [rs.model_copy(deep=True) for rs in sets]
+
+
+def runtime_requirement_sets() -> list[RequirementSet]:
+    return [rs.model_copy(deep=True) for rs in _RUNTIME_REQUIREMENT_SETS]
+
+
+def clear_runtime_requirement_sets() -> None:
+    _RUNTIME_REQUIREMENT_SETS.clear()
+
+
+def overlay_requirement_sets(base: list[RequirementSet], role_ids: set[str]) -> list[RequirementSet]:
+    """Base versions plus approved runtime versions that continue them without a gap.
+
+    Only roles in ``role_ids`` get an overlay, and a runtime version is used only when
+    it is exactly one above the role's latest version so far, so a hand-edited data
+    file and an approved version can never both claim the same number.
+    """
+    result = [rs.model_copy(deep=True) for rs in base]
+    latest = {}
+    for rs in result:
+        latest[rs.role_id] = max(latest.get(rs.role_id, 0), rs.version)
+    for rs in sorted(_RUNTIME_REQUIREMENT_SETS, key=lambda item: (item.role_id, item.version)):
+        if rs.role_id in role_ids and rs.role_id in latest and rs.version == latest[rs.role_id] + 1:
+            result.append(rs.model_copy(deep=True))
+            latest[rs.role_id] = rs.version
+    return result
 
 
 def get_requirement_versions(role_id: str) -> list[RequirementSet]:

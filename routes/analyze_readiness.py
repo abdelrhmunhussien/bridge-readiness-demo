@@ -18,6 +18,7 @@ from routes.auth import router as auth_router
 from routes.badges import router as badges_router
 from routes.day1 import router as day1_router
 from routes.interview import router as interview_router
+from routes.market import router as market_router
 from routes.mentors import router as mentors_router
 from routes.tracks import router as tracks_router
 from routes.plan import router as plan_router
@@ -26,6 +27,7 @@ from routes.evidence_sources import router as evidence_sources_router
 from routes.precheck import router as precheck_router
 from routes.shares import router as shares_router
 from routes.review_requests import router as review_requests_router
+from services.market_store import overlay_middleware
 from services.usage import usage_middleware
 from models.schemas import (
     ActionPlanItem, AnalyzeReadinessRequest, AnalyzeReadinessResponse,
@@ -203,7 +205,10 @@ app.include_router(shares_router)  # Learner-controlled sharing (same contract)
 app.include_router(mentors_router)  # GET /api/mentors, POST /api/mentors/match (PROJECT_BRIEF.md)
 app.include_router(progression_router)  # Progression and two-lens role list (PROJECT_BRIEF.md)
 app.include_router(review_requests_router)  # Mentor review queue (PROJECT_BRIEF.md)
+app.include_router(market_router)  # Market signals contract (PROJECT_BRIEF.md)
 # Rate limits on AI-cost endpoints and privacy-safe usage logs (PROJECT_BRIEF.md "Usage limits and logs").
+# Approved market-signal versions are loaded before any request reads the role catalogue.
+app.middleware("http")(overlay_middleware)
 app.middleware("http")(usage_middleware)
 
 

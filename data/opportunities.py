@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, HttpUrl, model_validator
 
-from data.requirement_sets import REQUIREMENT_SETS, RequirementSet
+from data.requirement_sets import REQUIREMENT_SETS, RequirementSet, overlay_requirement_sets
 from models.schemas import Opportunity
 
 
@@ -271,17 +271,18 @@ def load_role_catalogue() -> RoleCatalogue:
 
     BRIDGE_DEV_FIXTURES=candidates is kept as an alias for the curated catalogue: the
     imported postings it used to load now live in CURATED_ROLES.
+
+    Approved market-signal versions (PROJECT_BRIEF.md "Market signals contract") are
+    overlaid on the data-file versions, so every endpoint sees the same current version.
     """
     if fixtures_enabled():
         from tests.fixtures.dev_roles import DEV_REQUIREMENT_SETS, DEV_ROLES
 
-        return RoleCatalogue(
-            roles=[role.model_copy(deep=True) for role in DEV_ROLES],
-            requirement_sets=[rs.model_copy(deep=True) for rs in DEV_REQUIREMENT_SETS],
-            fixtures=True,
-        )
+        roles, base, fixtures = DEV_ROLES, DEV_REQUIREMENT_SETS, True
+    else:
+        roles, base, fixtures = CURATED_ROLES, REQUIREMENT_SETS, False
     return RoleCatalogue(
-        roles=[role.model_copy(deep=True) for role in CURATED_ROLES],
-        requirement_sets=[rs.model_copy(deep=True) for rs in REQUIREMENT_SETS],
-        fixtures=False,
+        roles=[role.model_copy(deep=True) for role in roles],
+        requirement_sets=overlay_requirement_sets(base, {role.id for role in roles}),
+        fixtures=fixtures,
     )
