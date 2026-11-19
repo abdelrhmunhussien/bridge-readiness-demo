@@ -321,6 +321,94 @@ Rules, in order:
 
 ---
 
+## Evidence sources contract (proposed by sources agent)
+
+Day 2 evidence sources (AGENTS.md sections 4 and 6). Same conventions as the Day 1 contract: camelCase JSON, fixed sanitised error strings, nothing from the user echoed back in errors, and the same signing key (503 when no usable `EVIDENCE_SIGNING_KEY`). No AI call in either endpoint.
+
+### `POST /api/evidence/github`
+
+Request: `{ "username": string }`. The username must match GitHub's format before any network request: 1 to 39 characters, ASCII letters, digits and single hyphens, not starting or ending with a hyphen (`^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$`). Surrounding whitespace is trimmed; anything else (a URL, `@name`, spaces, other characters) → 422 `"Enter a valid GitHub username."` and no request is made.
+
+Fetching (server-side, code only):
+
+- Only `https://api.github.com`: `GET /users/{username}` and `GET /users/{username}/repos?type=owner&sort=pushed&per_page=100` (first page only). The host is fixed in code; no user-supplied URL is ever fetched and redirects are not followed.
+- `Authorization: Bearer $GITHUB_TOKEN` when the variable is set, unauthenticated otherwise. The token is never logged or returned.
+- 5-second timeout per request. Nothing is stored; logs carry counts and timings only, never the username.
+- Forked repositories are ignored (a fork proves nothing about the account's own activity).
+
+Response `200`:
+
+```ts
+{
+  login: string;              // the account name as GitHub returns it
+  evidence: EvidenceItem[];   // sourceType "github" → trustLevel "verified"; signed; userApproved false
+  fetchedAt: string;          // ISO date (UTC) of the fetch
+}
+```
+
+Items built by code (at most 10), each with `sourceRef: "https://github.com/<login>"` and a short factual `quote` built from the API data:
+
+| Category | When | Claim wording (example) | Quote (example) |
+| --- | --- | --- | --- |
+| `project` | at least one public non-fork repository | "Has public GitHub repositories (activity confirmed by BRIDGE)" | "6 public repositories that are not forks" |
+| `skill` | per primary language, up to 6, most repositories first | "Public GitHub repositories in Python (activity confirmed by BRIDGE)" | "Python: 4 public repositories, latest push 2026-10-02" |
+| `project` | at least one push in the last 365 days | "Recent public GitHub activity (activity confirmed by BRIDGE)" | "3 public repositories pushed since 2025-11-19" |
+| `achievement` | total stars above 0 | "Public GitHub repositories have received stars (count confirmed by BRIDGE)" | "23 stars across public repositories" |
+
+Wording rule: GitHub proves that public activity exists, not skill level, mastery or authorship. Claims never use words such as "expert", "proficient", "mastery", "wrote" or "built". A user with no public non-fork repositories gets `evidence: []`.
+
+These items flow through `/api/analyze` and `/api/score` unchanged: they are ordinary signed items and count once the user approves them.
+
+Errors: 422 invalid username (no request made); 404 `"No public GitHub account with that username was found."` (GitHub 404 or a redirect); 503 `"GitHub is limiting requests right now. Please try again later."` (GitHub 403 or 429), with `Retry-After` when GitHub sent a reset time; 504 `"GitHub did not respond in time. Please try again."`; 502 `"GitHub returned an unusable response. Please try again."` (any other status, bad JSON, connection failure); 503 `"GitHub evidence is temporarily unavailable."` when the signing key or the HTTP client is missing.
+
+Rate limit: added to the rate-limited list in "Usage limits and logs" (it spends the shared GitHub API quota), same limits and 429 response.
+
+### `POST /api/evidence/missing-from-cv`
+
+Compares CV claims with items from other sources. Deterministic code, no AI, not rate limited.
+
+Request: `{ "evidence": EvidenceItem[] }` (signed, at most 200; 422 `UNVERIFIED_EVIDENCE` message if any signature fails).
+
+- **CV side:** approved `cv` and `manual` items.
+- **Other side:** every other item, approved or not (suggestions are shown before approval).
+
+Matching (rule version `missing-from-cv-v1`), for each (CV item, other item) pair:
+
+1. A `linkedin_pdf` item matches only the CV items named in its signed `matchesEvidenceIds`, the same rule that decides whether it earns credit in `/api/score`.
+2. Any other item matches when the categories are compatible (the same category, or `skill` with `project`) and either
+   - **skill tags:** both mention the same known technology tag (fixed list in `services/missing_from_cv.py`, whole-token match on normalised claim + quote; e.g. "Python", "React", "SQL"); or
+   - **text:** after normalisation and stop-word removal, they share at least 2 content words and at least half of the smaller item's content words.
+3. **Disagreement:** for a matched `experience` or `education` pair, if both quotes mention years and the sets of years differ, the pair is reported as a disagreement and does not raise the claim.
+
+Response `200`:
+
+```ts
+{
+  claims: Array<{                    // one per CV-side item, in request order
+    evidenceId: string;
+    claim: string;
+    ownTrustLevel: "claimed";
+    effectiveTrustLevel: TrustLevel; // highest level among the CV item and its matching items
+    backedBy: Array<{ evidenceId: string; sourceType: SourceType; trustLevel: TrustLevel;
+                      matchedBy: "signed_match" | "skill_tag" | "text" }>;
+  }>;
+  suggestions: Array<{               // other-side items that match no CV claim
+    evidenceId: string; claim: string; category: EvidenceCategory;
+    sourceType: SourceType; trustLevel: TrustLevel;
+    message: "Add this to your CV.";
+  }>;
+  disagreements: Array<{
+    cvEvidenceId: string; otherEvidenceId: string;
+    message: "Sources disagree, please check.";
+  }>;
+  ruleVersion: "missing-from-cv-v1";
+}
+```
+
+Rules: this endpoint changes no score and creates no evidence; `effectiveTrustLevel` is a display aid, and credit still comes only from `/api/analyze` and `/api/score`. A suggestion is not a penalty: an approved GitHub item still counts on its own in scoring. Disagreements are never described as fraud or dishonesty.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
