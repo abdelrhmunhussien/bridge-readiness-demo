@@ -67,7 +67,7 @@ export default function TrustLadder({ approved }: { approved: readonly EvidenceI
                   <T>{meta.label}</T>
                 </span>
                 <span className="text-2xl font-semibold tabular-nums text-text" aria-hidden>{count}</span>
-                <span className="sr-only">{fill(t("{count} approved items"), { count })}</span>
+                <span className="sr-only">{fill(t("Approved items: {count}"), { count })}</span>
               </div>
               <div className="flex-1 rounded-b-xl border border-t-0 border-line bg-raised/50 p-3.5">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted">

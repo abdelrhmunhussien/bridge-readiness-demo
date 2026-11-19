@@ -231,7 +231,7 @@ export default function ClaimsWallet({ claims, backings, checking, onApprove, bl
           <T>No CV claims yet. Add your CV to start.</T>
         </p>
       ) : (
-        <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ul className="mt-4 grid grid-cols-1 items-start gap-3 md:grid-cols-2">
           {claims.map((item) => (
             <ClaimCard
               key={item.id}

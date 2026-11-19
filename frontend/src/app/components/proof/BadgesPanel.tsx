@@ -16,7 +16,7 @@ const LINK_CLASS =
 
 function Seal() {
   const t = useT();
-  const ring = `BRIDGE · ${t("Pilot")} · ${t("Specimen")} · BRIDGE · ${t("Pilot")} · ${t("Specimen")} ·`;
+  const ring = `BRIDGE · ${t("Pilot")} · ${t("Specimen")} · BRIDGE · ${t("Pilot")} · ${t("Specimen")} · `;
   return (
     <div dir="ltr" className="relative mx-auto flex h-44 w-44 shrink-0 items-center justify-center rounded-full border border-line bg-raised/50">
       <svg viewBox="0 0 200 200" aria-hidden className="absolute inset-0 h-full w-full">
@@ -26,7 +26,7 @@ function Seal() {
         <circle cx="100" cy="100" r="62" fill="none" stroke="var(--color-mark)" strokeWidth="1.5" />
         <circle cx="100" cy="100" r="92" fill="none" stroke="var(--color-line)" strokeWidth="1" strokeDasharray="2 4" />
         <text fill="var(--color-muted)" fontSize="10" letterSpacing="2" className="font-mono">
-          <textPath href="#proof-seal-ring">{ring}</textPath>
+          <textPath href="#proof-seal-ring" textLength="486" lengthAdjust="spacing">{ring}</textPath>
         </text>
       </svg>
       <div className="relative flex flex-col items-center gap-1.5 text-center">
