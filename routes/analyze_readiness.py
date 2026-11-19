@@ -18,6 +18,7 @@ from routes.auth import router as auth_router
 from routes.badges import router as badges_router
 from routes.day1 import router as day1_router
 from routes.interview import router as interview_router
+from routes.mentors import router as mentors_router
 from routes.tracks import router as tracks_router
 from routes.plan import router as plan_router
 from routes.evidence_sources import router as evidence_sources_router
@@ -195,6 +196,7 @@ from routes.decode import router as decode_router  # noqa: E402  (kept next to i
 app.include_router(decode_router)  # Decode contract (PROJECT_BRIEF.md)
 app.include_router(analyses_router)  # Saved analyses (PROJECT_BRIEF.md "Storage and sharing contract")
 app.include_router(shares_router)  # Learner-controlled sharing (same contract)
+app.include_router(mentors_router)  # GET /api/mentors (same contract)
 # Rate limits on AI-cost endpoints and privacy-safe usage logs (PROJECT_BRIEF.md "Usage limits and logs").
 app.middleware("http")(usage_middleware)
 

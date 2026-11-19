@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 
 from models.evidence import CriterionLink, EvidenceItem
 from routes import analyze_readiness as app_module
+from data import mentors as mentor_data
 from routes import day1
 from services import store as store_module
 from services import usage
@@ -48,6 +49,17 @@ def token(sub: str, role: str | None = None, **extra) -> str:
 
 def auth(sub: str, role: str | None = None, **extra) -> dict:
     return {"Authorization": f"Bearer {token(sub, role, **extra)}"}
+
+
+def fixture_mentor(slug: str, account_id: str | None) -> mentor_data.Mentor:
+    """A synthetic mentor for tests only; never added to data/mentors.py."""
+    return mentor_data.Mentor(
+        id=slug, display_name=f"Synthetic Mentor {slug}", label="expert", roles=["Synthetic backend role"],
+        based_in_egypt=True, languages=["en"], styles=["direct"], booking_url="https://example.com/book",
+        expertise=[mentor_data.MentorExpertise(skill="rest-apis", evidence_summary="Synthetic summary",
+                                               trust_level="supported")],
+        consent_to_list=True, account_id=account_id,
+    )
 
 
 def item(item_id: str, claim: str, quote: str, source="cv", ref="Synthetic_Person_CV.pdf", approved=True,
@@ -258,7 +270,7 @@ class ShareTests(Base):
         created = self.share(MENTOR)
         self.assertEqual(created.status_code, 201, created.text)
         share = created.json()
-        self.assertEqual(set(share), {"id", "viewerId", "createdAt", "revokedAt", "active"})
+        self.assertEqual(set(share), {"id", "viewerId", "mentorId", "createdAt", "revokedAt", "active"})
         self.assertEqual((share["viewerId"], share["active"], share["revokedAt"]), (MENTOR, True, None))
 
         incoming = self.client.get("/api/shared-with-me", headers=auth(MENTOR, "mentor")).json()["shares"]
@@ -342,6 +354,81 @@ class ShareTests(Base):
             self.assertEqual(self.client.get("/api/shares", headers=headers).status_code, 403)
             self.assertEqual(self.client.post("/api/analyses", json=self.payload(), headers=headers).status_code, 403)
         self.assertEqual(self.client.get("/api/shared-with-me", headers=auth(LEARNER)).status_code, 403)
+
+
+class ShareByMentorIdTests(Base):
+    """POST /api/shares with { mentorId }: resolved from a patched, synthetic MENTORS list."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        mentors = [fixture_mentor("linked-mentor", MENTOR), fixture_mentor("unlinked-mentor", None),
+                   fixture_mentor("pretend-mentor", PRETENDER), fixture_mentor("other-mentor", OTHER_MENTOR)]
+        patcher = patch.object(mentor_data, "MENTORS", mentors)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def share_mentor(self, slug: str, sub: str = LEARNER):
+        return self.client.post("/api/shares", json={"mentorId": slug}, headers=auth(sub))
+
+    def test_sharing_by_mentor_id_reaches_the_linked_account(self) -> None:
+        self.register_viewers()
+        analysis = self.save()
+        response = self.share_mentor("linked-mentor")
+        self.assertEqual(response.status_code, 201, response.text)
+        share = response.json()
+        self.assertEqual(set(share), {"id", "viewerId", "mentorId", "createdAt", "revokedAt", "active"})
+        self.assertEqual((share["viewerId"], share["mentorId"], share["active"]), (MENTOR, "linked-mentor", True))
+        # Same share whether the learner used the slug or the id.
+        self.assertEqual(self.share(MENTOR).json()["id"], share["id"])
+        listed = self.client.get("/api/shares", headers=auth(LEARNER)).json()["shares"]
+        self.assertEqual([(s["id"], s["mentorId"]) for s in listed], [(share["id"], "linked-mentor")])
+        # The mentor reads it through the normal viewer endpoints; no other mentor does.
+        packet = self.client.get(f"/api/shared-with-me/{share['id']}/analyses", headers=auth(MENTOR, "mentor"))
+        self.assertEqual(packet.status_code, 200)
+        self.assertEqual([a["id"] for a in packet.json()["analyses"]], [analysis["id"]])
+        self.assertEqual(self.client.get(f"/api/shared-with-me/{share['id']}/analyses",
+                                         headers=auth(OTHER_MENTOR, "mentor")).status_code, 404)
+
+    def test_share_response_never_names_other_mentors_accounts(self) -> None:
+        self.register_viewers()
+        body = self.share_mentor("linked-mentor").text + self.client.get("/api/shares", headers=auth(LEARNER)).text
+        self.assertNotIn(OTHER_MENTOR, body)
+        self.assertNotIn(PRETENDER, body)
+        # A company share has no mentorId.
+        self.assertIsNone(self.share(COMPANY).json()["mentorId"])
+
+    def test_unknown_or_unlinked_mentor_is_422_with_one_message(self) -> None:
+        self.register_viewers()
+        for slug in ("no-such-mentor", "unlinked-mentor"):
+            response = self.share_mentor(slug)
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.json(), {"detail": "This mentor cannot receive shares yet."})
+        self.assertEqual(self.store._shares, {})
+
+    def test_exactly_one_of_mentor_id_or_viewer_id(self) -> None:
+        self.register_viewers()
+        for body in ({}, {"mentorId": "linked-mentor", "viewerId": MENTOR}, {"mentorId": None, "viewerId": None},
+                     {"mentorId": ""}, {"mentorId": "x" * 101}):
+            response = self.client.post("/api/shares", json=body, headers=auth(LEARNER))
+            self.assertEqual(response.status_code, 422, body)
+            self.assertNotIn(MENTOR, response.text)
+        self.assertEqual(self.store._shares, {})
+
+    def test_role_check_still_applies_to_a_linked_account(self) -> None:
+        # The data file links a slug to an account whose token role is really "learner".
+        self.store.register_user(PRETENDER, "learner")
+        response = self.share_mentor("pretend-mentor")
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json(), {"detail": "Shares can go only to a mentor or company account."})
+        # A linked account the database has never seen is rejected too.
+        self.assertEqual(self.share_mentor("other-mentor").status_code, 422)
+        self.assertEqual(self.store._shares, {})
+
+    def test_only_learners_share_by_mentor_id(self) -> None:
+        self.register_viewers()
+        response = self.client.post("/api/shares", json={"mentorId": "linked-mentor"}, headers=auth(COMPANY, "company"))
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.client.post("/api/shares", json={"mentorId": "linked-mentor"}).status_code, 401)
 
 
 if __name__ == "__main__":
