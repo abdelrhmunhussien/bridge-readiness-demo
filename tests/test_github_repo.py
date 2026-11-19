@@ -207,9 +207,16 @@ class ItemTests(Base):
 
     def test_items_count_through_existing_pipeline(self) -> None:
         item = EvidenceItem(**self.call(Recorder()).json()["evidence"][2])
+        from services.missing_from_cv import skill_tags
         from services.readiness_v1 import countable_evidence
         approved = item.model_copy(update={"userApproved": True})
-        self.assertEqual(countable_evidence([approved]), [approved])
+        # readiness-v2: alone it is a suggestion, not credit; backing a CV claim it counts.
+        self.assertEqual(countable_evidence([approved]), [])
+        tag = sorted(skill_tags(approved))[0]
+        cv = EvidenceItem(id="cv-1", claim=f"Uses {tag}", category="skill", sourceType="cv",
+                          sourceRef="cv.pdf", quote=f"Experience with {tag}",
+                          trustLevel="claimed", userApproved=True)
+        self.assertEqual(countable_evidence([cv, approved]), [cv, approved])
 
 
 class ErrorTests(Base):

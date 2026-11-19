@@ -391,7 +391,7 @@ class AnalyzeTests(Base):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(set(body), {"role", "links", "views", "explanation", "ruleVersions"})
-        self.assertEqual(body["ruleVersions"], {"readiness": "readiness-v1", "fit": "fit-v1",
+        self.assertEqual(body["ruleVersions"], {"readiness": "readiness-v2", "fit": "fit-v1",
                                                 "eligibility": "eligibility-v1", "requirementSet": 1})
         self.assertEqual(len(body["links"]), 1)
         self.assertEqual(set(body["links"][0]), {"criterionId", "evidenceId", "quote", "signature"})

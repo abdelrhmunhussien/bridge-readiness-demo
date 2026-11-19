@@ -125,8 +125,13 @@ class ItemTests(Base):
         item = EvidenceItem(**self.call(Recorder()).json()["evidence"][1])
         from services.readiness_v1 import countable_evidence
         approved = item.model_copy(update={"userApproved": True})
-        self.assertEqual(countable_evidence([approved]), [approved])
         self.assertTrue(evidence_signature_valid(approved))
+        # readiness-v2: alone it is a suggestion, not credit; backing a CV claim it counts.
+        self.assertEqual(countable_evidence([approved]), [])
+        cv = EvidenceItem(id="cv-1", claim="Python scripting", category="skill", sourceType="cv",
+                          sourceRef="cv.pdf", quote="Python scripting for data cleaning",
+                          trustLevel="claimed", userApproved=True)
+        self.assertEqual(countable_evidence([cv, approved]), [cv, approved])
 
 
 class ErrorTests(Base):

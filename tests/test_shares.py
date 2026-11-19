@@ -180,7 +180,7 @@ class SaveAnalysisTests(Base):
         self.assertEqual(set(saved), {"id", "createdAt", "role", "views", "ruleVersions", "evidence", "links"})
         score = self.client.post("/api/score", json=payload | {"whatIf": []})
         self.assertEqual(saved["views"], score.json()["views"])
-        self.assertEqual(saved["ruleVersions"], {"readiness": "readiness-v1", "fit": "fit-v1",
+        self.assertEqual(saved["ruleVersions"], {"readiness": "readiness-v2", "fit": "fit-v1",
                                                  "eligibility": "eligibility-v1", "requirementSet": 1})
         # The saved packet alone reproduces the same numbers through /api/score.
         replay = self.client.post("/api/score", json={"roleId": ROLE_ID, "profile": PROFILE,
