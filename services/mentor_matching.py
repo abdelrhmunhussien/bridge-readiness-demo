@@ -55,14 +55,15 @@ def _contains(longer: str, shorter: str) -> bool:
     return f" {shorter} " in f" {longer} "
 
 
-def _term_matches(need: str, candidate: str) -> bool:
+def _term_match(need: str, candidate: str) -> int:
+    """2 = the whole skill is in the mentor's term; 1 = only part of the skill is; 0 = no match."""
     if not need or not candidate:
-        return False
+        return 0
     if need == candidate:
-        return need not in GENERIC_TERMS
+        return 0 if need in GENERIC_TERMS else 2
     if need not in GENERIC_TERMS and _contains(candidate, need):
-        return True
-    return candidate not in GENERIC_TERMS and _contains(need, candidate)
+        return 2
+    return 1 if candidate not in GENERIC_TERMS and _contains(need, candidate) else 0
 
 
 def _topic_terms(mentor: Mentor) -> list[tuple[str, set[str]]]:
@@ -101,7 +102,7 @@ def match_mentors(
     style: MentorStyle | None = None,
     limit: int = 3,
 ) -> list[MatchResult]:
-    """The top ``limit`` (at most 3) mentors, in a fixed order, with reasons."""
+    """The top ``limit`` (at most 3) mentors, in a fixed order, with reasons; several skills are each covered first."""
     criteria = _unique(criterion_ids or [])
     criterion_keys = {_normalize(c) for c in criteria}
     needs = [s for s in _unique(skills or []) if _normalize(s) not in criterion_keys]
@@ -122,14 +123,21 @@ def match_mentors(
         topics = _topic_terms(mentor)
         matched_skills: list[str] = []
         matched_labels: list[str] = []
+        whole = 0  # skills matched in full, e.g. "software architecture" by a "Software Architecture" topic
         for need in needs:
             key = _normalize(need)
+            best: tuple[int, str] | None = None
             for label, terms in topics:
-                if any(_term_matches(key, term) for term in terms):
-                    matched_skills.append(need)
-                    if label not in matched_labels:
-                        matched_labels.append(label)
-                    break
+                strength = max((_term_match(key, term) for term in terms), default=0)
+                if strength and (best is None or strength > best[0]):
+                    best = (strength, label)
+                    if strength == 2:
+                        break
+            if best:
+                matched_skills.append(need)
+                whole += best[0] == 2
+                if best[1] not in matched_labels:
+                    matched_labels.append(best[1])
         if not matched_criteria and not matched_skills:
             continue
 
@@ -147,7 +155,7 @@ def match_mentors(
             reasons.append(STYLE_REASONS[style])
 
         order = (
-            -len(matched_criteria), -len(matched_skills), -int(role_matched),
+            -len(matched_criteria), -len(matched_skills), -whole, -int(role_matched),
             -int(language_matched), -int(style_matched), mentor.display_name.casefold(), mentor.id,
         )
         rows.append((order, MatchResult(
@@ -156,4 +164,39 @@ def match_mentors(
         )))
 
     rows.sort(key=lambda row: row[0])
-    return [result for _, result in rows[:limit]]
+    return [result for _, result in _cover(rows, criteria + needs, limit)]
+
+
+def _cover(rows: list[tuple[tuple, MatchResult]], terms: list[str], limit: int) -> list[tuple[tuple, MatchResult]]:
+    """Pick up to ``limit`` rows so every requested term gets a mentor before any term gets a second.
+
+    ``rows`` is already in rank order. Take the top row, then, for each term not yet covered
+    (in request order), the best-ranked row that matches it; then fill by rank. The picks are
+    returned in rank order, so the result is deterministic.
+    """
+    def covers(result: MatchResult) -> set[str]:
+        return set(result.matched_criterion_ids) | set(result.matched_keywords)
+
+    picked: list[int] = []
+    covered: set[str] = set()
+
+    def take(index: int) -> None:
+        picked.append(index)
+        covered.update(covers(rows[index][1]))
+
+    if rows and limit > 0:
+        take(0)
+    for term in terms:
+        if len(picked) >= limit:
+            break
+        if term in covered:
+            continue
+        index = next((i for i, (_, r) in enumerate(rows) if i not in picked and term in covers(r)), None)
+        if index is not None:
+            take(index)
+    for index in range(len(rows)):
+        if len(picked) >= limit:
+            break
+        if index not in picked:
+            take(index)
+    return [rows[i] for i in sorted(picked)]

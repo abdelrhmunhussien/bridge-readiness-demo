@@ -94,6 +94,8 @@ It prints `REVIEW-ONLY PREVIEW` and changes nothing.
 
 - Only consenting mentors who accept requests are matched.
 - `criterionIds` match exactly and rank first; then the number of matched skills.
+- With several skills, every requested skill gets a mentor before any skill gets a
+  second (for example, fundraising and software architecture both appear).
 - Skills match topic ids, labels, keywords and expertise tags by whole words, so
   `Java` never matches `JavaScript`. Generic fragments ("go", "business",
   "market", …) never match alone; "go to market" does.

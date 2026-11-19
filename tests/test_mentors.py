@@ -146,6 +146,24 @@ class MatchTests(Base):
         # Deterministic: same request, same answer.
         self.assertEqual(self.match(skills=["fundraising"]).json(), response.json())
 
+    def test_several_skills_are_each_covered_before_any_gets_a_second(self) -> None:
+        matches = self.match(skills=["fundraising", "software architecture"]).json()["matches"]
+        names = [m["mentor"]["displayName"] for m in matches]
+        self.assertEqual(len(names), 3)
+        self.assertIn("Khaled Fakharany", names)
+        self.assertTrue(any("fundraising" in m["matchedKeywords"] for m in matches))
+        self.assertEqual(self.match(skills=["fundraising", "software architecture"]).json()["matches"], matches)
+
+    def test_more_distinct_matches_rank_first_then_coverage(self) -> None:
+        mentors = [topic_mentor("a-sql", "Alpha SQL", [("sql", "SQL", ["sql"])]),
+                   topic_mentor("b-sql", "Beta SQL", [("sql", "SQL", ["sql"])]),
+                   topic_mentor("c-sql", "Gamma SQL", [("sql", "SQL", ["sql"])]),
+                   topic_mentor("z-both", "Zed Both", [("sql", "SQL", ["sql"]), ("react", "React", ["react"])]),
+                   topic_mentor("y-ai", "Yara AI", [("ai", "AI", ["ai"])])]
+        with patch.object(mentor_data, "MENTORS", mentors):
+            matches = self.match(skills=["sql", "react", "ai"]).json()["matches"]
+        self.assertEqual([m["mentor"]["id"] for m in matches], ["z-both", "a-sql", "y-ai"])
+
     def test_mentors_not_accepting_requests_are_never_matched(self) -> None:
         self.assertTrue(all(m.accepting_requests for m in mentor_data.MENTORS))
         topic = [("sql", "SQL", ["sql"])]
