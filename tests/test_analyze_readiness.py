@@ -123,7 +123,8 @@ class AnalyzeReadinessTests(unittest.TestCase):
         self.assertEqual(config.base_url, GROQ_BASE_URL)
         self.assertEqual(config.opportunity_model, "openai/gpt-oss-20b")
         self.assertEqual(config.report_model, "openai/gpt-oss-20b")
-        self.assertEqual(config.response_options, {})
+        # No `store` for Groq; low reasoning effort for gpt-oss models only.
+        self.assertEqual(config.response_options, {"reasoning": {"effort": "low"}})
         constructor.assert_called_once_with(api_key="groq-test-key", base_url=GROQ_BASE_URL)
 
     def test_missing_groq_key_does_not_fall_back_to_openai(self):
@@ -162,6 +163,7 @@ class AnalyzeReadinessTests(unittest.TestCase):
             self.assertEqual(body["model"], "openai/gpt-oss-20b")
             self.assertTrue(body["text"]["format"]["strict"])
             self.assertNotIn("store", body)
+            self.assertEqual(body["reasoning"], {"effort": "low"})
             result = self.report.model_dump(exclude={"score", "fitLevel"})
             return httpx.Response(200, json=self._provider_response(result))
         environment = {"AI_PROVIDER": "groq", "GROQ_API_KEY": "groq-test-key"}

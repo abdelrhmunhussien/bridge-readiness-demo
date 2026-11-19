@@ -10,9 +10,18 @@ failure (connection error, 429, 500, 502, 503, 504), only if enough of the same
 overall deadline is left. Never after a timeout, a refusal or a bad output. Both
 attempts share one deadline, so the call never runs longer than ``timeout_seconds``
 and stays inside the 65-second proxy limit.
+
+Groq rejects output that breaks the JSON schema with a 400 ``json_validate_failed``
+and returns the raw text in ``failed_generation``. When that text is near-valid JSON
+(e.g. stray separators inside a list of objects) it is parsed and validated against
+the same Pydantic schema; anything else fails as ``invalid_output``. This is not a
+retry and makes no second call. Callers still run their own checks (verbatim quote
+check, id checks) on the result, exactly as for a normal response.
 """
 
 import asyncio
+import json
+from dataclasses import dataclass
 from typing import Literal, TypeVar
 
 from openai import APIConnectionError, APIError, APIStatusError, APITimeoutError, AsyncOpenAI
@@ -27,7 +36,10 @@ TIMEOUT_SECONDS = 30.0
 RETRY_DELAY_SECONDS = 1.0
 MAX_RETRY_AFTER_SECONDS = 3.0      # a provider asking us to wait longer gets no retry
 MIN_RETRY_BUDGET_SECONDS = 10.0    # time that must remain for the second attempt
+# 413 (request too large, e.g. Groq's per-minute token cap) is not transient:
+# the same request fails again, so it is never retried.
 _RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
+_MAX_FAILED_GENERATION_CHARS = 200_000
 T = TypeVar("T", bound=BaseModel)
 
 
@@ -39,6 +51,12 @@ class _Transient(Exception):
         self.delay = delay
 
 
+@dataclass
+class _FailedGeneration:
+    """Internal: raw text the provider rejected against the schema (400)."""
+    text: str
+
+
 def _retry_after(error: APIStatusError) -> float | None:
     """Seconds from a numeric Retry-After header; None when absent or unusable."""
     try:
@@ -46,6 +64,38 @@ def _retry_after(error: APIStatusError) -> float | None:
     except (AttributeError, TypeError, ValueError):
         return None
     return value if value >= 0 else None
+
+
+def _failed_generation(error: APIStatusError) -> str | None:
+    """The rejected text from a 400 json_validate_failed body; None for any other error.
+    The SDK stores the inner ``error`` object as ``error.body``; both shapes are accepted."""
+    if error.status_code != 400 or not isinstance(error.body, dict):
+        return None
+    inner = error.body.get("error")
+    body = inner if isinstance(inner, dict) else error.body
+    failed = body.get("failed_generation")
+    if body.get("code") != "json_validate_failed" or not isinstance(failed, str):
+        return None
+    if not failed.strip() or len(failed) > _MAX_FAILED_GENERATION_CHARS:
+        return None
+    return failed
+
+
+def _parse_failed_generation(text: str, schema: type[T]) -> T:
+    """Validate rejected text against ``schema``. Only one repair: in a top-level list
+    of objects, drop non-object entries (stray separators). Raises AIStepError."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        raise AIStepError("invalid_output") from None
+    if isinstance(data, dict):
+        for key, value in list(data.items()):
+            if isinstance(value, list) and any(isinstance(item, dict) for item in value):
+                data[key] = [item for item in value if isinstance(item, dict)]
+    try:
+        return schema.model_validate(data)
+    except ValidationError:
+        raise AIStepError("invalid_output") from None
 
 
 class AIStepError(ValueError):
@@ -104,6 +154,9 @@ async def call_structured(
         except APIStatusError as error:
             if error.status_code in _RETRYABLE_STATUS:
                 raise _Transient(_retry_after(error)) from None
+            failed = _failed_generation(error)
+            if failed is not None:
+                return _FailedGeneration(failed)
             raise
 
     try:
@@ -118,6 +171,9 @@ async def call_structured(
                 response = await attempt()
             except _Transient:
                 raise AIStepError("provider_error") from None
+
+        if isinstance(response, _FailedGeneration):
+            return _parse_failed_generation(response.text, schema)
         if response.status != "completed":
             raise AIStepError("incomplete_output")
         for item in response.output:
