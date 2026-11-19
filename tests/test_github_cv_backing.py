@@ -185,14 +185,17 @@ class SavedPacketTests(ShareBase):
         python = next(c for c in saved["views"]["criteria"] if c["criterionId"] == "python")
         self.assertEqual(python["credit"], 0.75)
 
-    def test_analysis_saved_under_readiness_v1_still_reads_back(self) -> None:
+    def test_analysis_saved_under_v1_rules_still_reads_back(self) -> None:
         saved = self.save()
+        self.assertEqual(saved["ruleVersions"], {"readiness": "readiness-v2", "fit": "fit-v2",
+                                                 "eligibility": "eligibility-v2", "requirementSet": 1})
+        v1 = {"readiness": "readiness-v1", "fit": "fit-v1", "eligibility": "eligibility-v1"}
         record = self.store._analyses[saved["id"]]
-        old = dataclasses.replace(record[1], rule_versions=record[1].rule_versions | {"readiness": "readiness-v1"})
+        old = dataclasses.replace(record[1], rule_versions=record[1].rule_versions | v1)
         self.store._analyses[saved["id"]] = (record[0], old)
         response = self.client.get(f"/api/analyses/{saved['id']}", headers=auth(LEARNER))
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual(response.json()["ruleVersions"]["readiness"], "readiness-v1")
+        self.assertEqual(response.json()["ruleVersions"], v1 | {"requirementSet": 1})
         self.assertEqual(response.json()["views"], saved["views"])
 
 
