@@ -81,7 +81,7 @@ class CurrentRole(BaseModel):
 
 class ProgressionResponse(BaseModel):
     rule: Literal["progression-v1"] = PROGRESSION_VERSION
-    readinessRule: Literal["readiness-v1"] = "readiness-v1"
+    readinessRule: Literal["readiness-v2"] = "readiness-v2"
     sortedBy: Literal["readiness desc, then roleId asc"] = "readiness desc, then roleId asc"
     fixtures: bool
     current: CurrentRole

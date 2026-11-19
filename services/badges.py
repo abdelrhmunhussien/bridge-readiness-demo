@@ -1,4 +1,4 @@
-"""Pilot badges: code-checked eligibility, status on read, revocation (badge-rules-v1).
+"""Pilot badges: code-checked eligibility, status on read, revocation (badge-rules-v2).
 
 Every decision here is deterministic code. The AI is never consulted, and no
 payment field exists or is read: payment never buys a badge (AGENTS.md section 7).
@@ -22,10 +22,12 @@ from data.requirement_sets import RequirementSet
 from models.badges import BadgeEvidence, BadgePage, BadgeScope, RefusalCode, Visibility
 from models.evidence import CriterionLink, EvidenceItem, trust_level_for
 from services.evidence_signing import verify_evidence, verify_links
+from services.readiness_v1 import countable_evidence
 from services.store import PostgrestClient, StoreUnavailable
 
 
-BADGE_RULES_VERSION = "badge-rules-v1"
+# badge-rules-v2 (2026-11-19): linked evidence must also be countable (readiness-v2).
+BADGE_RULES_VERSION = "badge-rules-v2"
 VALIDITY_DAYS = 365
 BADGE_TRUST_LEVELS = frozenset({"verified", "demonstrated"})
 NOT_A_HIRING_DECISION = "A hiring decision or prediction"
@@ -188,13 +190,15 @@ class SupabaseBadgeStore:
 def qualifying_evidence(
     criterion_id: str, evidence: list[EvidenceItem], links: list[CriterionLink],
 ) -> tuple[list[EvidenceItem], RefusalCode | None]:
-    """Approved items linked to the criterion, kept only at verified or demonstrated.
+    """Countable items linked to the criterion, kept only at verified or demonstrated.
 
-    Assumes signatures were already verified. The trust level is recomputed from
-    the source type here as well, so nothing the client sent can raise it.
+    Countable is the readiness-v2 rule (services.readiness_v1.countable_evidence), so
+    a signed link alone is not enough: an unmatched GitHub or LinkedIn item never
+    qualifies. Assumes signatures were already verified. The trust level is
+    recomputed from the source type here as well, so nothing the client sent can raise it.
     """
     linked_ids = {link.evidenceId for link in links if link.criterionId == criterion_id}
-    linked = [item for item in evidence if item.userApproved and item.id in linked_ids]
+    linked = [item for item in countable_evidence(evidence) if item.id in linked_ids]
     if not linked:
         return [], "no_linked_evidence"
     strong = [item for item in linked if trust_level_for(item.sourceType) in BADGE_TRUST_LEVELS]

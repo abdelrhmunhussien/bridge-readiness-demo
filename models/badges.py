@@ -1,4 +1,4 @@
-"""Pilot badge contracts (PROJECT_BRIEF.md "Trust layer contract", badge-rules-v1).
+"""Pilot badge contracts (PROJECT_BRIEF.md "Trust layer contract", badge-rules-v2).
 
 camelCase JSON like the rest of the API. Nothing here decides eligibility or
 status; that is code in ``services/badges.py``.

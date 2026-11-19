@@ -108,7 +108,7 @@ class ProgressionTests(Base):
         self.assertEqual(response.status_code, 200, response.text)
         data = response.json()
         self.assertEqual(data["rule"], "progression-v1")
-        self.assertEqual(data["readinessRule"], "readiness-v1")
+        self.assertEqual(data["readinessRule"], "readiness-v2")
         self.assertEqual(data["sortedBy"], "readiness desc, then roleId asc")
         self.assertIn("estimate", data["note"])
         self.assertEqual([r["roleId"] for r in data["roles"]], [DATA, FRONTEND])

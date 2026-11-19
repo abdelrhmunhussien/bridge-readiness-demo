@@ -2434,6 +2434,15 @@
      "why": {
       "type": "string",
       "title": "Why"
+     },
+     "judgedBy": {
+      "type": "string",
+      "enum": [
+       "llm",
+       "heuristic"
+      ],
+      "title": "Judgedby",
+      "default": "heuristic"
      }
     },
     "type": "object",
@@ -4622,9 +4631,9 @@
      },
      "readinessRule": {
       "type": "string",
-      "const": "readiness-v1",
+      "const": "readiness-v2",
       "title": "Readinessrule",
-      "default": "readiness-v1"
+      "default": "readiness-v2"
      },
      "sortedBy": {
       "type": "string",
@@ -5325,21 +5334,30 @@
     "properties": {
      "readiness": {
       "type": "string",
-      "const": "readiness-v1",
+      "enum": [
+       "readiness-v1",
+       "readiness-v2"
+      ],
       "title": "Readiness",
-      "default": "readiness-v1"
+      "default": "readiness-v2"
      },
      "fit": {
       "type": "string",
-      "const": "fit-v1",
+      "enum": [
+       "fit-v1",
+       "fit-v2"
+      ],
       "title": "Fit",
-      "default": "fit-v1"
+      "default": "fit-v2"
      },
      "eligibility": {
       "type": "string",
-      "const": "eligibility-v1",
+      "enum": [
+       "eligibility-v1",
+       "eligibility-v2"
+      ],
       "title": "Eligibility",
-      "default": "eligibility-v1"
+      "default": "eligibility-v2"
      },
      "requirementSet": {
       "type": "integer",

@@ -1,9 +1,10 @@
-"""Pilot badges (PROJECT_BRIEF.md "Trust layer contract", badge-rules-v1).
+"""Pilot badges (PROJECT_BRIEF.md "Trust layer contract", badge-rules-v2).
 
 Synthetic fixtures only (tests/fixtures/dev_roles.py). Auth is mocked; no AI call exists.
 """
 
 import json
+from dataclasses import replace
 import os
 import unittest
 from datetime import date, timedelta
@@ -94,7 +95,7 @@ class IssueTests(Base):
         self.assertEqual(badge["evidenceIds"], ["review-1"])
         self.assertEqual(badge["evidence"][0]["trustLevel"], "demonstrated")
         self.assertEqual(badge["reviewer"], "BRIDGE mentor, against the track rubric")
-        self.assertEqual(badge["rubricVersion"], "badge-rules-v1")
+        self.assertEqual(badge["rubricVersion"], "badge-rules-v2")
         self.assertEqual((badge["issuedOn"], badge["expiresOn"]), ("2026-11-19", "2027-11-19"))
         self.assertIn("Python programming", badge["notCovered"])
         self.assertNotIn("Building REST APIs", badge["notCovered"])
@@ -104,9 +105,33 @@ class IssueTests(Base):
         self.assertNotIn("quote", badge["evidence"][0])
 
     def test_verified_and_interview_evidence_also_qualify(self):
-        for source in ("github", "recorded_answer"):
-            response = self.issue([item(f"{source}-1", source)], [link(f"{source}-1")]).json()
-            self.assertTrue(response["issued"], source)
+        response = self.issue([item("recorded_answer-1", "recorded_answer")], [link("recorded_answer-1")]).json()
+        self.assertTrue(response["issued"])
+        # badge-rules-v2: a GitHub item qualifies only when it backs an approved CV claim.
+        evidence = [item("cv-1", "cv"), item("github-1", "github")]
+        response = self.issue(evidence, [link("github-1")]).json()
+        self.assertTrue(response["issued"])
+        self.assertEqual(response["badge"]["evidenceIds"], ["github-1"])
+        self.assertEqual(response["badge"]["rubricVersion"], "badge-rules-v2")
+
+    def test_signed_link_to_uncountable_github_item_earns_no_badge(self):
+        # A link signed for an unmatched GitHub item (for example before readiness-v2)
+        # is not enough: the item must also be countable.
+        for evidence in ([item("github-1", "github")],
+                         [item("cv-1", "cv", quote="Plays chess at the club"), item("github-1", "github")],
+                         [item("cv-1", "cv", approved=False), item("github-1", "github")]):
+            response = self.issue(evidence, [link("github-1")])
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual((response.json()["issued"], response.json()["reasonCode"]),
+                             (False, "no_linked_evidence"))
+        self.assertEqual(len(self.store._records), 0)
+
+    def test_badge_issued_under_v1_rules_is_renewal_due(self):
+        badge = self.issued_badge()
+        record = self.store._records[badge["id"]]
+        self.store._records[badge["id"]] = replace(record, rubric_version="badge-rules-v1")
+        page = self.get(badge["id"]).json()
+        self.assertEqual((page["status"], page["rubricVersion"]), ("renewal_due", "badge-rules-v1"))
 
     def test_claimed_or_supported_only_evidence_is_refused(self):
         evidence = [item("cv-1", "cv"), item("li-1", "linkedin_pdf")]
@@ -203,7 +228,7 @@ class PageTests(Base):
 
     def test_renewal_due_when_badge_rules_change(self):
         badge = self.issued_badge()
-        with patch.object(badges_service, "BADGE_RULES_VERSION", "badge-rules-v2"):
+        with patch.object(badges_service, "BADGE_RULES_VERSION", "badge-rules-v3"):
             self.assertEqual(self.get(badge["id"]).json()["status"], "renewal_due")
 
     def test_revocation_with_reason(self):

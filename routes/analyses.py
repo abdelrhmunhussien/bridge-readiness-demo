@@ -17,6 +17,7 @@ from models.evidence import CriterionLink, EvidenceItem, RoleSummary, RuleVersio
 from models.store import AnalysesResponse, AnalysisSummary, SaveAnalysisRequest, SavedAnalysis
 from routes import day1
 from services.evidence_signing import SignatureError, sign_evidence, verify_evidence, verify_links
+from services.missing_from_cv import CV_SOURCES, backs
 from services.readiness_v1 import compute_views
 from services.roles import compute_confidence, role_summary
 from services.store import AnalysisRecord, Caller, NewAnalysis, Store, require_caller, require_store, run
@@ -36,13 +37,18 @@ def _packet_item(item: EvidenceItem) -> EvidenceItem:
 
 
 def _packet(request: SaveAnalysisRequest, views: Views) -> tuple[list[EvidenceItem], list[CriterionLink]]:
-    """The approved evidence the views use (plus the CV items LinkedIn items match), and their links."""
+    """The approved evidence the views use, plus the CV/manual items that make a used LinkedIn
+    or GitHub item countable (readiness-v2), and their links. Without those CV items the
+    saved packet, scored again, would drop the LinkedIn or GitHub credit."""
     approved = {item.id: item for item in request.evidence if item.userApproved}
     used = {eid for c in views.criteria for eid in c.evidenceIds}
     used |= {eid for row in views.eligibility for eid in row.evidenceIds}
     keep = used & approved.keys()
+    primary = [item for item in approved.values() if item.sourceType in CV_SOURCES]
     for eid in list(keep):
         keep |= set(approved[eid].matchesEvidenceIds) & approved.keys()
+        if approved[eid].sourceType == "github":
+            keep |= {p.id for p in primary if backs(p, approved[eid]) is not None}
     items, seen = [], set()
     for item in request.evidence:
         if item.id in keep and item.id not in seen and item.userApproved:

@@ -62,6 +62,7 @@ type RoleFamily =
 - Every item the server returns is signed with HMAC-SHA256 using `EVIDENCE_SIGNING_KEY` over the canonical JSON of the item without `signature` and `userApproved`. `/api/analyze` and `/api/score` reject (422) any item whose signature does not verify. This stops a browser from forging higher trust.
 - Only items with `userApproved: true` count toward any view.
 - A `linkedin_pdf` item counts only when one of its signed `matchesEvidenceIds` is an approved `cv` or `manual` item in the same request. Unmatched LinkedIn items are "add this to your CV" suggestions and never earn credit.
+- A `github` item (from `/api/evidence/github` or `/api/evidence/github-repo`) counts only when it backs an approved `cv` or `manual` item in the same request, decided by the same deterministic matcher as `/api/evidence/missing-from-cv` (`missing-from-cv-v1`: compatible categories plus a shared skill tag or enough shared content words; a matched pair reported as a disagreement does not back the claim). Unmatched GitHub items are "Add this to your CV." suggestions and never earn credit, exactly like LinkedIn (since `readiness-v2`). Other sources (`recorded_answer`, `project_review`, `mentor_review`, and the rest) are unaffected.
 - `EVIDENCE_SIGNING_KEY` must be at least 32 bytes. A random per-process key is used only when `BRIDGE_DEV_FIXTURES=true` or `BRIDGE_ALLOW_EPHEMERAL_KEY=true`; otherwise the Day 1 endpoints return 503.
 
 ### `POST /api/evidence/cv`
@@ -137,7 +138,10 @@ Response `200`:
   links: CriterionLink[];           // reuse unchanged in /api/score calls
   views: Views;
   explanation: string | null;      // optional AI narrative; null if generation failed. Must not state numbers.
-  ruleVersions: { readiness: "readiness-v1"; fit: "fit-v1"; eligibility: "eligibility-v1"; requirementSet: number };
+  ruleVersions: { readiness: "readiness-v2"; fit: "fit-v2"; eligibility: "eligibility-v2"; requirementSet: number };
+  // New responses always say "readiness-v2", "fit-v2", "eligibility-v2". A saved analysis keeps the versions it was
+  // computed with, so one saved before the change reads back as "readiness-v1" / "fit-v1" / "eligibility-v1"
+  // (its stored views are not recomputed).
 }
 
 type CriterionLink = {
@@ -182,10 +186,11 @@ Pipeline: (1) verify signatures; (2) the AI proposes links from countable approv
 
 Scoring rules (code, versioned):
 
-- **Credit per criterion** = best trust level among linked approved evidence: none 0, claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0.
-- **Readiness (`readiness-v1`)** = round(100 × Σ weight × credit) over non-mandatory criteria.
-- **Fit (`fit-v1`)** = round(100 × Σ weight × covered) where covered = 1 if the criterion has any linked approved evidence, else 0. Goal alignment: `toward_target` if role family equals the target family; `adjacent` for these pairs (either order): backend–fullstack, frontend–fullstack, data–ml_ai, devops_cloud–backend, mobile–frontend; `off_path` otherwise; `no_target` if no target is set.
-- **Eligibility (`eligibility-v1`)**, mandatory criteria only, never a number: with a `rule`, evaluate it against the profile (satisfied / unmet); a rule referencing a missing profile field is `unresolved`; without a rule, `appears_satisfied` if linked approved evidence exists, else `unresolved`. `not_applicable` only when the requirement set marks it so.
+- **Countable evidence** (part of `readiness-v2`) = approved items, except that a `linkedin_pdf` item needs a signed match to an approved `cv`/`manual` item and a `github` item must back an approved `cv`/`manual` item under the `missing-from-cv-v1` matcher (see "Trust rules enforced by the server"). Only countable items are sent for linking, and links to uncountable items are ignored. Fit and Eligibility read the same countable set.
+- **Credit per criterion** = best trust level among linked countable evidence: none 0, claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0. A matched GitHub item gives `verified` credit (0.75) to the criterion it is linked to; it is linked on its own, not through the CV item it backs.
+- **Readiness (`readiness-v2`)** = round(100 × Σ weight × credit) over non-mandatory criteria. `readiness-v1` was the same formula with every approved GitHub item countable on its own; it is kept only as the label on analyses saved before the change.
+- **Fit (`fit-v2`)** = round(100 × Σ weight × covered) where covered = 1 if the criterion has any linked countable evidence, else 0. `fit-v1` was the same formula over the `readiness-v1` countable set. Goal alignment: `toward_target` if role family equals the target family; `adjacent` for these pairs (either order): backend–fullstack, frontend–fullstack, data–ml_ai, devops_cloud–backend, mobile–frontend; `off_path` otherwise; `no_target` if no target is set.
+- **Eligibility (`eligibility-v2`)**, mandatory criteria only, never a number: with a `rule`, evaluate it against the profile (satisfied / unmet); a rule referencing a missing profile field is `unresolved`; without a rule, `appears_satisfied` if linked countable evidence exists, else `unresolved`. `not_applicable` only when the requirement set marks it so. `eligibility-v1` was the same rule over the `readiness-v1` countable set.
 - **Top gap** = the non-mandatory criterion with the largest `impact`; ties go to the earlier criterion. `null` when every impact is 0.
 
 ### `POST /api/score`
@@ -325,26 +330,31 @@ Rules, in order:
 
 Two additions: a content-scored interview answer becomes signed `demonstrated` evidence, and pilot badges. Every trust and badge decision is made by code; the AI only bands answers against the rubric, as before.
 
-### Interview answer → evidence (`interview-evidence-v1`)
+### Interview answer → evidence (`interview-evidence-v2`)
 
-`POST /api/interview/analyze` keeps its request and every existing `TurnReport` field. `TurnReport` gains two fields:
+`POST /api/interview/analyze` keeps its request and every existing `TurnReport` field. `TurnReport` gains two fields, and each `CompetencyResult` gains one:
 
 ```ts
 evidence: EvidenceItem[];      // signed, userApproved false; [] unless evidenceStatus is "proposed"
 evidenceStatus: "proposed" | "not_eligible" | "unavailable";
+
+// on each TurnReport.competencies[] entry (additive; scores and other fields unchanged)
+judgedBy: "llm" | "heuristic"; // "llm" = banded by the AI against the anchors with its quote checked;
+                               // "heuristic" = filled by the keyword fallback. Defaults to "heuristic".
 ```
 
 Rules (code):
 
 - Only **content** bands count: the rubric competencies judged from the transcript (structure, relevance, clarity, specificity, reasoning, reflection). Delivery signals (`audio`, `face`, speech rate, pauses, fillers, off-camera ratio) never create, change or block evidence. No face, expression, emotion or personality signal exists or is read.
-- Eligible only when `judge` is `"llm"` (every competency banded against the anchors by the model, each quote checked). `"heuristic"` (keyword fallback) and `"mixed"` answers give `evidenceStatus: "not_eligible"`.
-- One item per competency with band ≥ 3, whose `evidenceQuote` passes `services/quote_check.py` against the transcript (`quote_found` and `substantial`). No qualifying competency → `"not_eligible"`.
+- Only competencies **the AI banded** can produce evidence. `judge: "llm"` (every competency banded by the model, each quote checked): every competency is a candidate, as in v1. `judge: "mixed"` (the model banded some competencies; the keyword fallback filled the rest): only competencies with `judgedBy: "llm"` are candidates; those filled by the fallback never produce evidence. `judge: "heuristic"` gives `evidenceStatus: "not_eligible"`: keyword matching is not demonstrated skill.
+- `interview-evidence-v1` (until 2026-11-19) allowed only `judge: "llm"` answers and treated every `"mixed"` answer as `"not_eligible"`. Items already issued under v1 stay valid; their ids and fields are built the same way.
+- One item per candidate competency with band ≥ 3, whose `evidenceQuote` passes `services/quote_check.py` against the transcript (`quote_found` and `substantial`). No qualifying competency → `"not_eligible"`.
 - Item fields: `id` `"interview-" + sha256(scenarioId|questionId|competencyId|transcript)[:16]`; `sourceType: "recorded_answer"` (so `trustLevel: "demonstrated"`, assigned by code from the source type); `category: "skill"`; `claim` `"<competency label>: band <n> of 4 in BRIDGE interview practice (<question>)"`; `sourceRef` `"interview:<scenarioId>/<questionId>/<competencyId>"`; `quote` the verbatim transcript excerpt; `matchesEvidenceIds: []`. The full transcript is never put in the item.
 - Signed with the existing evidence signing service, so `/api/analyze` and `/api/score` accept it unchanged. Like every item it counts only after the learner sets `userApproved: true`.
 - When no signing key is usable, the answer is still analysed and `evidenceStatus` is `"unavailable"` with `evidence: []`.
 - `EvidenceItem` is **unchanged**.
 
-### Pilot badges (`badge-rules-v1`)
+### Pilot badges (`badge-rules-v2`)
 
 ```ts
 type BadgeStatus = "active" | "renewal_due" | "expired" | "revoked";
@@ -360,7 +370,7 @@ type BadgePage = {
                     trustLevel: "verified" | "demonstrated"; reviewer: string }>;
   evidenceIds: string[];
   reviewer: string;                        // derived by code from the evidence source types
-  rubricVersion: "badge-rules-v1";
+  rubricVersion: "badge-rules-v2";
   issuedOn: string; expiresOn: string;     // ISO dates; expiresOn = issuedOn + 365 days
   status: BadgeStatus;                     // computed on every read
   statusReason: string | null;
@@ -381,7 +391,7 @@ type BadgePage = {
 
 Response `200`: `{ issued: boolean; reasonCode: "no_linked_evidence" | "insufficient_trust" | null; reason: string | null; badge: BadgePage | null }`.
 
-Eligibility (code): verify every evidence signature and every link signature (422 if any fail); the role and criterion must exist in the current requirement set (422 otherwise). Linked evidence = approved items with a signed link to `criterionId`. None → `no_linked_evidence`. Only `verified` or `demonstrated` linked items qualify; if all linked items are `claimed` or `supported` → `insufficient_trust` ("Only verified or demonstrated evidence can earn a badge. The evidence linked to this criterion is claimed or supported."). Payment or any other field never affects the decision; unknown fields are ignored. Errors: 401/503 sign-in, 503 signing key missing.
+Eligibility (code): verify every evidence signature and every link signature (422 if any fail); the role and criterion must exist in the current requirement set (422 otherwise). Linked evidence = countable items (`countable_evidence()`, the `readiness-v2` rule: approved; LinkedIn and GitHub only when they back an approved CV/manual item in the same request) with a signed link to `criterionId`. A signed link alone is not enough: an unmatched GitHub item never earns a badge, even through a link signed before `readiness-v2`. (`badge-rules-v1` accepted any approved item with a signed link.) None → `no_linked_evidence`. Only `verified` or `demonstrated` linked items qualify; if all linked items are `claimed` or `supported` → `insufficient_trust` ("Only verified or demonstrated evidence can earn a badge. The evidence linked to this criterion is claimed or supported."). Payment or any other field never affects the decision; unknown fields are ignored. Errors: 401/503 sign-in, 503 signing key missing.
 
 **`GET /api/badges/{id}`** → `BadgePage`. A private badge is returned only to its holder (bearer token); anyone else gets 404 `"Badge not found."`. A `link` badge is returned to anyone with the id.
 
@@ -389,7 +399,7 @@ Eligibility (code): verify every evidence signature and every link signature (42
 
 **`POST /api/badges/{id}/revoke`** (BRIDGE operator: header `X-Bridge-Admin-Secret` must equal `BRIDGE_ADMIN_SECRET`, at least 32 bytes; unset → 503, mismatch → 403). Request `{ reason: string }` (3–500 chars) → `BadgePage` with `status: "revoked"`, the reason in `statusReason` and an `appeal` route.
 
-Status, computed on every read, first match wins: `revoked`; `expired` when today is after `expiresOn`; `renewal_due` when the badge's `rubricVersion` differs from the current `badge-rules-v1` constant, or its `requirementVersion` differs from the role's current requirement-set version (or the role is gone); otherwise `active`.
+Status, computed on every read, first match wins: `revoked`; `expired` when today is after `expiresOn`; `renewal_due` when the badge's `rubricVersion` differs from the current `badge-rules-v2` constant, or its `requirementVersion` differs from the role's current requirement-set version (or the role is gone); otherwise `active`.
 
 Storage: an async `BadgeStore` protocol (`services/badges.py`, `get` and `save`). The store is chosen like the saved-analysis store ("Storage and sharing contract"): `BRIDGE_MEMORY_STORE=true` → in memory (lost on restart; tests use it); all three Supabase variables set → `SupabaseBadgeStore` on `public.badges`; otherwise every badge endpoint returns 503 `"Saving is not configured."` before sign-in. Supabase unreachable or failing → 503 `"Saving is temporarily unavailable."`.
 
@@ -397,6 +407,8 @@ Storage: an async `BadgeStore` protocol (`services/badges.py`, `get` and `save`)
 - **Reads also use the service role, and the visibility check stays in code** (`GET /api/badges/{id}`): a `private` badge goes only to its holder's verified token; anyone else gets the same 404 as a missing id. Why: revocation has no user token to forward; anonymous viewers of a `link` badge have none either; and one code check covers both the in-memory and Supabase stores, so the same tests guard both. Ids that are not UUIDs never reach PostgREST.
 - **Stored:** `id, holder_id, type ('skill_evidence'), scope (jsonb), not_covered (text[]), evidence (jsonb, no quote or source file), evidence_ids, reviewer, rubric_version, issued_on, expires_on, visibility ('private' | 'link'), revoked_on, revoked_reason, pilot`. `active`, `expired` and `renewal_due` are never stored; they are computed on every read. Revocation is stored as `revoked_on` plus `revoked_reason` (both or neither). Migration `20261119020000_badges_align.sql` aligns the earlier table with this.
 - **Row-level security** (for direct PostgREST reads; the backend does not rely on it): the holder reads their own (`(select auth.uid()) = holder_id`). There is no anon read policy: link badges are served only through `GET /api/badges/{id}`, so they can never be listed with the public anon key.
+
+Rule versions: a badge's status depends on `rubricVersion` and its scope's `requirementVersion`, not directly on the readiness or interview-evidence rule version. Any badge issued under `badge-rules-v1` reads as `renewal_due` (no badge had been issued when v2 was adopted on 2026-11-19).
 
 Badge text never says "certified". Payment never buys a badge.
 
@@ -438,7 +450,7 @@ Items built by code (at most 10), each with `sourceRef: "https://github.com/<log
 
 Wording rule: GitHub proves that public activity exists, not skill level, mastery or authorship. Claims never use words such as "expert", "proficient", "mastery", "wrote" or "built". A user with no public non-fork repositories gets `evidence: []`.
 
-These items flow through `/api/analyze` and `/api/score` unchanged: they are ordinary signed items and count once the user approves them.
+These items flow through `/api/analyze` and `/api/score` as ordinary signed items, but under `readiness-v2` an approved GitHub item counts only when it backs an approved CV or manual claim (same matcher as `/api/evidence/missing-from-cv`). An unmatched item stays an "Add this to your CV." suggestion and earns no credit.
 
 Errors: 422 invalid username (no request made); 404 `"No public GitHub account with that username was found."` (GitHub 404 or a redirect); 503 `"GitHub is limiting requests right now. Please try again later."` (GitHub 403 or 429), with `Retry-After` when GitHub sent a reset time; 504 `"GitHub did not respond in time. Please try again."`; 502 `"GitHub returned an unusable response. Please try again."` (any other status, bad JSON, connection failure); 503 `"GitHub evidence is temporarily unavailable."` when the signing key or the HTTP client is missing.
 
@@ -545,7 +557,7 @@ Response `200`:
 }
 ```
 
-Rules: this endpoint changes no score and creates no evidence; `effectiveTrustLevel` is a display aid, and credit still comes only from `/api/analyze` and `/api/score`. A suggestion is not a penalty: an approved GitHub item still counts on its own in scoring. Disagreements are never described as fraud or dishonesty.
+Rules: this endpoint changes no score and creates no evidence; `effectiveTrustLevel` is a display aid, and credit still comes only from `/api/analyze` and `/api/score`. A suggestion is not a penalty, but it earns no credit: since `readiness-v2`, `/api/analyze` and `/api/score` call the same matcher (`services/missing_from_cv.py`), so a `github` item counts only when it appears here in some claim's `backedBy`, and an item listed under `suggestions` (or only in a disagreement) counts for nothing until the learner adds the matching claim to their CV. The screen and the score therefore never disagree for the same evidence. (Decided 2026-11-19.) Disagreements are never described as fraud or dishonesty.
 
 ### `POST /api/plan/precheck`
 
@@ -664,7 +676,7 @@ All three Supabase variables set → Supabase store. `BRIDGE_MEMORY_STORE=true` 
 
 ### What is stored (privacy, AGENTS.md section 8)
 
-- Only a **packet**: the role summary, the code-computed `views`, `ruleVersions`, and the approved, signed evidence items and signed links that the views use. No CV text beyond each item's verified `quote`, no raw files, exports, recordings or transcripts, no profile fields (education, major, graduation year, location, English level), no AI `explanation`.
+- Only a **packet**: the role summary, the code-computed `views`, `ruleVersions`, and the approved, signed evidence items and signed links that the views use, plus the approved CV/manual items that make a used LinkedIn or GitHub item countable. No CV text beyond each item's verified `quote`, no raw files, exports, recordings or transcripts, no profile fields (education, major, graduation year, location, English level), no AI `explanation`.
 - File names are not stored: `sourceRef` is emptied (except `track:<skill>/<subSkillId>` references) and the item is re-signed by the server.
 - The server never accepts `views` from the client. It verifies every signature and recomputes the views with the same code as `/api/score` with an empty `whatIf` (no AI call), so a saved number always equals its code-computed value.
 - Deleting the auth user deletes their analyses, shares and badges (`on delete cascade`).
@@ -752,10 +764,10 @@ Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the m
 
 Input: the current role's signed links (from `/api/analyze`) and signed evidence.
 
-1. Countable evidence is exactly that of `readiness-v1` (approved items; a `linkedin_pdf` item only with a matched approved CV/manual item). Unapproved, uncountable or unlinked items carry nothing.
+1. Countable evidence is exactly that of `readiness-v2` (approved items; a `linkedin_pdf` item only with a signed match to an approved CV/manual item; a `github` item only when it backs an approved CV/manual item under the `missing-from-cv-v1` matcher). Unapproved, uncountable or unlinked items carry nothing.
 2. A **source criterion** is any criterion of the current role's latest requirement set with at least one verified link to a countable item.
 3. A **target criterion** is a non-mandatory, applicable criterion of another listable role. It receives the source criterion's linked items when the two criteria share at least one skill tag (tags compared after trimming and case-folding). Mandatory criteria never receive carried evidence, so carryover never touches Eligibility.
-4. The target role's readiness is then computed with the unchanged `readiness-v1` code (best trust level per criterion: claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0; weighted average × 100, half-up rounding), and its top gap with the same highest-impact rule (largest `weight × (1 − credit)`, ties to the earlier criterion).
+4. The target role's readiness is then computed with the unchanged `readiness-v2` code (best trust level per criterion: claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0; weighted average × 100, half-up rounding), and its top gap with the same highest-impact rule (largest `weight × (1 − credit)`, ties to the earlier criterion).
 5. `carriedCriteria` has one row per target criterion that received evidence: `fromCriterionId` is the source criterion that supplied the best trust level (ties go to the earlier source criterion in requirement-set order).
 
 **Carried is an estimate.** A carried readiness is labelled `basis: "carried"`: an estimate from shared skill tags, not an analysed score. It becomes an analysed number only when `/api/analyze` is run for that role and links the evidence to its criteria. The current role's own number is `basis: "analysed"` and equals `/api/score` with an empty `whatIf` exactly (score invariant).
@@ -780,7 +792,7 @@ Response `200`:
 ```ts
 {
   rule: "progression-v1";
-  readinessRule: "readiness-v1";
+  readinessRule: "readiness-v2";
   sortedBy: "readiness desc, then roleId asc";
   fixtures: boolean;
   current: { roleId: string; title: string; company: string; readiness: { score: number; basis: "analysed" } };
@@ -806,7 +818,7 @@ type ProgressionRole = {
     evidenceIds: string[];
   }>;
   topGap: CriterionResult | null;     // same shape and rule as Views.topGap
-  goalAlignment: "toward_target" | "adjacent" | "off_path" | "no_target";  // role family vs the target role's family (fit-v1 pairs)
+  goalAlignment: "toward_target" | "adjacent" | "off_path" | "no_target";  // role family vs the target role's family (fit-v2 pairs)
 };
 ```
 

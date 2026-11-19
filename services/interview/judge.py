@@ -324,6 +324,7 @@ async def _llm_judge(
                 band=answer.band,
                 evidenceQuote=answer.evidenceQuote.strip(),
                 why=answer.why.strip(),
+                judgedBy="llm",
             )
         )
     return results
@@ -342,7 +343,7 @@ async def judge_answer(
     ``judge`` tells the report which path produced the bands, so a fallback is
     visible to the user rather than hidden. A partially valid provider response
     keeps its valid competencies and fills the rest from the heuristic, reported
-    as ``mixed``.
+    as ``mixed``. Each result's ``judgedBy`` says which judge banded it.
     """
     heuristic = heuristic_judge(scenario, question_id, transcript)
     try:

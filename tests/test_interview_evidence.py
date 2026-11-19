@@ -4,6 +4,8 @@ Synthetic answers only (the labelled demo fixtures). The AI judge and linker are
 mocked; no network and no key leave the process.
 """
 
+import asyncio
+import json
 import os
 import unittest
 from datetime import date
@@ -19,6 +21,8 @@ from routes import day1
 from routes.interview import get_demo_fallback, interview_evidence
 from services import criterion_linking, usage
 from services.evidence_signing import evidence_signature_valid
+from services.interview import judge as judge_module
+from services.interview.judge import heuristic_judge
 from services.interview.scenario import load_scenario
 
 KEY = "test-signing-key-0123456789abcdef-0123"
@@ -36,6 +40,11 @@ def bands(evidence_band=4, reflection_band=3, quote=QUOTE):
         CompetencyResult(id="english_fluency", labelEn="Clarity and structure", labelAr="x",
                          band=2, evidenceQuote="I led a four-person team", why="Meanders."),
     ]
+
+
+def ai_banded(results, *ids):
+    """Mark the given competencies as banded by the AI (judgedBy "llm")."""
+    return [r.model_copy(update={"judgedBy": "llm"}) if r.id in ids else r for r in results]
 
 
 class Base(unittest.TestCase):
@@ -81,10 +90,49 @@ class InterviewEvidenceTests(Base):
         self.assertTrue(body["evidence"][0]["claim"].startswith("Evidence and specificity: band 4 of 4"))
         self.assertTrue(body["evidence"][0]["id"].startswith("interview-"))
 
-    def test_heuristic_and_mixed_judgements_never_create_evidence(self):
-        for judge in ("heuristic", "mixed"):
-            body = self.analyze(bands(), judge=judge)
+    def test_heuristic_judgement_never_creates_evidence(self):
+        # Even if every result claimed to be AI-banded, a heuristic answer gives nothing.
+        for results in (bands(), ai_banded(bands(), "evidence_specificity", "self_awareness")):
+            body = self.analyze(results, judge="heuristic")
             self.assertEqual((body["evidence"], body["evidenceStatus"]), ([], "not_eligible"))
+
+    def test_mixed_answer_gives_items_only_for_ai_banded_competencies(self):
+        # interview-evidence-v2: both band >= 3, but only the AI-banded one becomes evidence.
+        body = self.analyze(ai_banded(bands(), "evidence_specificity"), judge="mixed")
+        self.assertEqual(body["evidenceStatus"], "proposed")
+        self.assertEqual([i["sourceRef"] for i in body["evidence"]],
+                         ["interview:tech_intern_panel/project_you_led/evidence_specificity"])
+        raw = body["evidence"][0]
+        self.assertEqual((raw["sourceType"], raw["trustLevel"], raw["userApproved"]),
+                         ("recorded_answer", "demonstrated", False))
+        self.assertEqual(raw["quote"], QUOTE)
+        self.assertTrue(evidence_signature_valid(EvidenceItem.model_validate(raw)))
+        judged = {c["id"]: c["judgedBy"] for c in body["competencies"]}
+        self.assertEqual(judged, {"evidence_specificity": "llm", "self_awareness": "heuristic",
+                                  "english_fluency": "heuristic"})
+
+    def test_mixed_answer_keeps_every_other_condition(self):
+        # Fallback-banded competencies never count, however high their band.
+        body = self.analyze(bands(), judge="mixed")
+        self.assertEqual((body["evidence"], body["evidenceStatus"]), ([], "not_eligible"))
+        # AI-banded but below band 3.
+        body = self.analyze(ai_banded(bands(evidence_band=2), "evidence_specificity"), judge="mixed")
+        self.assertEqual((body["evidence"], body["evidenceStatus"]), ([], "not_eligible"))
+        # AI-banded but the quote is not verbatim in the transcript.
+        body = self.analyze(ai_banded(bands(quote="I reduced booking steps to three and shipped fast"),
+                                      "evidence_specificity"), judge="mixed")
+        self.assertEqual((body["evidence"], body["evidenceStatus"]), ([], "not_eligible"))
+        # Signing key missing.
+        with patch.dict(os.environ, {}, clear=True):
+            body = self.analyze(ai_banded(bands(), "evidence_specificity"), judge="mixed")
+        self.assertEqual((body["evidence"], body["evidenceStatus"]), ([], "unavailable"))
+
+    def test_llm_answer_is_unchanged(self):
+        # judge "llm": every competency is a candidate, whatever judgedBy says (v1 behaviour).
+        expected = self.analyze(bands())["evidence"]
+        self.assertEqual(len(expected), 2)
+        self.assertEqual(self.analyze(ai_banded(bands(), "evidence_specificity", "self_awareness",
+                                                "english_fluency"))["evidence"], expected)
 
     def test_low_bands_are_not_eligible(self):
         body = self.analyze(bands(evidence_band=2, reflection_band=1))
@@ -170,3 +218,56 @@ class ReadinessThroughScoreTests(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JudgeRecordsWhoBandedTests(unittest.TestCase):
+    """judge_answer records judgedBy per competency without changing bands. No AI call."""
+
+    def setUp(self):
+        patcher = patch.dict(os.environ, {}, clear=True)  # no provider key or settings
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.scenario = load_scenario("tech_intern_panel")
+        self.heuristic = heuristic_judge(self.scenario, "project_you_led", STRONG.transcript)
+
+    def judge(self, llm_results):
+        with patch.object(judge_module, "_llm_judge", new=AsyncMock(return_value=llm_results)):
+            return asyncio.run(judge_module.judge_answer(self.scenario, "project_you_led", STRONG.transcript))
+
+    def test_heuristic_results_say_heuristic(self):
+        self.assertTrue(self.heuristic)
+        self.assertEqual({r.judgedBy for r in self.heuristic}, {"heuristic"})
+
+    def test_mixed_marks_only_the_ai_banded_competencies(self):
+        first = self.heuristic[0]
+        ai = first.model_copy(update={"band": 4, "why": "AI reason.", "judgedBy": "llm"})
+        results, kind = self.judge([ai])
+        self.assertEqual(kind, "mixed")
+        self.assertEqual([r.judgedBy for r in results], ["llm"] + ["heuristic"] * (len(self.heuristic) - 1))
+        # Bands are exactly the AI band for the AI one and the fallback band for the rest.
+        self.assertEqual([r.band for r in results], [4] + [r.band for r in self.heuristic[1:]])
+
+    def test_full_llm_and_fallback(self):
+        ai = [r.model_copy(update={"judgedBy": "llm"}) for r in self.heuristic]
+        results, kind = self.judge(ai)
+        self.assertEqual((kind, {r.judgedBy for r in results}), ("llm", {"llm"}))
+        results, kind = self.judge([])
+        self.assertEqual((kind, {r.judgedBy for r in results}), ("heuristic", {"heuristic"}))
+
+    def test_llm_path_marks_its_results_llm(self):
+        # A fake provider client (no network, no key): one valid answer, one with a
+        # quote that is not in the transcript (dropped, so filled by the fallback).
+        ids = [r.id for r in self.heuristic]
+        answers = [{"id": ids[0], "band": 4, "evidenceQuote": QUOTE, "why": "Concrete."}]
+        answers += [{"id": i, "band": 4, "evidenceQuote": "words never said", "why": "x"} for i in ids[1:]]
+        message = type("M", (), {"content": json.dumps({"answers": answers})})
+        response = type("R", (), {"choices": [type("C", (), {"message": message})]})
+        create = AsyncMock(return_value=response)
+        completions = type("Comp", (), {"create": create})
+        fake = type("Client", (), {"chat": type("Chat", (), {"completions": completions}),
+                                   "with_options": lambda self, **_: self})()
+        results, kind = asyncio.run(judge_module.judge_answer(
+            self.scenario, "project_you_led", STRONG.transcript, client=fake, model="test-model"))
+        self.assertEqual(kind, "mixed" if len(ids) > 1 else "llm")
+        self.assertEqual(results[0].judgedBy, "llm")
+        self.assertTrue(all(r.judgedBy == "heuristic" for r in results[1:]))
