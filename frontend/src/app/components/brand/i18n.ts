@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { TRUST_AR } from "./i18n.trust";
 import { EVIDENCE_AR } from "./i18n-evidence";
 import { FLOW_AR } from "./i18n.flow";
+import { PROOF_AR } from "./i18n.proof";
 
 /**
  * Interface language (English / Arabic).
@@ -25,6 +26,7 @@ const AR: Record<string, string> = {
 
   ...EVIDENCE_AR,
   ...FLOW_AR, // /proof, /path and their links: see i18n.flow.ts
+  ...PROOF_AR, // /proof evidence wallet: see i18n.proof.ts
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",
