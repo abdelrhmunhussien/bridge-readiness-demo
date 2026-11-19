@@ -108,7 +108,8 @@ Checked against the official posting on 18 Nov 2026
 |---|---|---|---|
 | `GET /api/tracks`, `POST /api/plan` | - | code | Learning tracks, Adaptive plan |
 | `POST /api/plan/precheck` `{skill, subSkillId, repoUrl, username, note?}` | - | GH | Evidence sources contract → precheck |
-| `GET /api/mentors` | - | code | Storage and sharing contract |
+| `GET /api/mentors` | - | code | Storage and sharing contract → Mentor list and matching |
+| `POST /api/mentors/match` `{skills?, criterionIds?, roleId?, language?, style?, limit?}` | - | code | Same section |
 | `POST /api/review-requests` `{mentorId, skill, subSkillId, repoUrl, note?, precheck?}` | learner | code | Mentor review queue contract |
 | `GET /api/review-requests` | learner | code | Mentor review queue contract |
 | `DELETE /api/review-requests/{id}` (withdraw) and `?purge=true` (delete closed) | learner | code | Mentor review queue contract |
@@ -119,7 +120,7 @@ Checked against the official posting on 18 Nov 2026
 - Pre-check results are `pass | fail | needs_human`. Label the block "Automated pre-check, not a review". It never changes a trust level.
 - Mentors with `canReceiveShares: false` cannot get requests or shares. Disable the button and explain "This mentor isn't set up yet."
 - **The mentor queue is a mentor-only screen.** Never show it in the student view.
-- `data/tracks.py` and `data/mentors.py` are empty until real, consenting entries exist, so expect 404 or empty lists and show honest empty states.
+- `data/tracks.py` is empty until real entries exist, so expect 404 or empty lists and show honest empty states. `data/mentors.py` lists 36 consenting mentors (self-reported, `verificationStatus: "unverified"`, none linked yet so `canReceiveShares` is false). Show "Unverified profile", never a photo (initials only), and use `featured` only for the landing section, in name order.
 
 ### Save, share, badges
 
@@ -166,7 +167,7 @@ result.data.roles; // typed from docs/openapi.json
 
 - `frontend/src/lib/api/client.ts` has one function per endpoint in this file. Every call resolves to `{ data }` or `{ error }`; it never throws for an HTTP error (only an `AbortError` when you abort). 204 responses give `data: null`.
 - Request and response types come from `frontend/src/lib/api/schema.ts`. Use `Schemas["EvidenceItem"]`, or `RequestBody<"/api/shares", "post">` / `ResponseBody<"/api/shares", "post">` from the client.
-- Functions: `getMe`; `extractCv`, `extractLinkedInPdf`, `githubEvidence`, `githubRepoEvidence`, `missingFromCv`; `listRoles`, `analyze`, `score`, `decodePosting`; `getOpportunities`, `postOpportunities`, `progression`; `listScenarios`, `getScenario`, `getInterviewDemo`, `transcribe`, `analyzeInterview`; `getTracks`, `getPlan`, `precheck`, `listMentors`, `createReviewRequest`, `listReviewRequests`, `withdrawReviewRequest`, `purgeReviewRequest`, `getMentorQueue`, `claimQueueItem`, `declineQueueItem`, `submitMentorReview`; `saveAnalysis`, `listAnalyses`, `getAnalysis`, `deleteAnalysis`, `createShare`, `listShares`, `revokeShare`, `listSharedWithMe`, `getSharedAnalyses`; `issueBadge`, `getBadge`, `setBadgeVisibility`. There is no badge revoke function, by design.
+- Functions: `getMe`; `extractCv`, `extractLinkedInPdf`, `githubEvidence`, `githubRepoEvidence`, `missingFromCv`; `listRoles`, `analyze`, `score`, `decodePosting`; `getOpportunities`, `postOpportunities`, `progression`; `listScenarios`, `getScenario`, `getInterviewDemo`, `transcribe`, `analyzeInterview`; `getTracks`, `getPlan`, `precheck`, `listMentors`, `matchMentors`, `createReviewRequest`, `listReviewRequests`, `withdrawReviewRequest`, `purgeReviewRequest`, `getMentorQueue`, `claimQueueItem`, `declineQueueItem`, `submitMentorReview`; `saveAnalysis`, `listAnalyses`, `getAnalysis`, `deleteAnalysis`, `createShare`, `listShares`, `revokeShare`, `listSharedWithMe`, `getSharedAnalyses`; `issueBadge`, `getBadge`, `setBadgeVisibility`. There is no badge revoke function, by design.
 - The multipart helpers send a `FormData` you build. For CV and LinkedIn upload **progress**, keep using `bridgeClient.extractCvEvidence` / `extractLinkedInEvidence`.
 
 ### How the proxy works
