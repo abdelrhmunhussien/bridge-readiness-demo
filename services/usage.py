@@ -28,6 +28,7 @@ from services.auth import AuthNotConfigured, InvalidToken, verify_token
 AI_PATHS = frozenset({
     "/api/evidence/cv",
     "/api/evidence/linkedin-pdf",
+    "/api/evidence/github",  # code only, but spends the shared GitHub API quota
     "/api/analyze",
     "/api/analyze-readiness",
     "/api/interview/transcribe",
