@@ -42,7 +42,7 @@ function actionsFor(item: EvidenceItem, level: TrustLevel): Action[] {
       level: "supported",
       title: "Add your LinkedIn PDF",
       detail: "If your LinkedIn profile shows the same thing, it can lead to Supported.",
-      href: "/?resume=1",
+      href: "/?resume=1&step=evidence&source=linkedin",
     });
   }
   if (rung < 2) {
@@ -51,7 +51,7 @@ function actionsFor(item: EvidenceItem, level: TrustLevel): Action[] {
         level: "verified",
         title: "Add your GitHub",
         detail: "For technical skills and projects, public GitHub activity that matches can lead to Verified. It shows activity, not mastery.",
-        href: "/?resume=1",
+        href: "/?resume=1&step=evidence&source=github",
       });
     }
     actions.push({

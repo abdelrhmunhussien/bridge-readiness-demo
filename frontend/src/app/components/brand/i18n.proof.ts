@@ -11,9 +11,11 @@ export const PROOF_AR: Record<string, string> = {
 
   // Trust ladder
   "Your trust ladder": "سُلّم الثقة الخاص بك",
-  "How many of your approved items sit at each level. The level comes from the source type, never from the AI.":
-    "عدد العناصر التي وافقت عليها في كل مستوى. يأتي المستوى من نوع المصدر، وليس من الذكاء الاصطناعي أبدًا.",
-  "Approved items: {count}": "العناصر الموافَق عليها: {count}",
+  "How many of your approved items count at each level. The level comes from the source type, never from the AI.":
+    "عدد العناصر التي وافقت عليها والتي تُحتسب في كل مستوى. يأتي المستوى من نوع المصدر، وليس من الذكاء الاصطناعي أبدًا.",
+  "Items that count: {count}": "العناصر المحتسبة: {count}",
+  "{count} {level} item not counted yet: add it to your CV": "{count} عنصر بمستوى «{level}» لم يُحتسب بعد: أضفه إلى سيرتك الذاتية",
+  "{count} {level} items not counted yet: add them to your CV": "{count} عناصر بمستوى «{level}» لم تُحتسب بعد: أضفها إلى سيرتك الذاتية",
   "Step {n} of 4": "الدرجة {n} من 4",
   "Can reach it:": "يمكن أن يصل إليه:",
   "Only you say it.": "أنت وحدك من يقوله.",

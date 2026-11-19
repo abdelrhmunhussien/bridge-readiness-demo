@@ -23,7 +23,7 @@ export default function NotInCvYet({ result, evidence, hasOtherSources }: {
   const disagreements = result?.disagreements ?? [];
 
   return (
-    <section aria-labelledby="not-in-cv-heading" className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+    <section id="not-in-cv" aria-labelledby="not-in-cv-heading" className="scroll-mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-6">
       <h2 id="not-in-cv-heading" className="flex items-center gap-2 text-lg font-semibold text-text">
         <FilePlus2 aria-hidden className="h-5 w-5 text-muted" /> <T>Not in your CV yet</T>
       </h2>

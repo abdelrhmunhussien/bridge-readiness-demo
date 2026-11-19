@@ -1,13 +1,13 @@
 "use client";
 
 // /proof: the evidence wallet. Reads the flow saved by the home page (lib/flowStore.ts).
-// Shows API values as returned; the only number computed here is a count of approved
-// items per trust level. Approvals are written back through writeFlow (flow items) or
+// Shows API values as returned; the only numbers computed here are counts of approved
+// items per trust level (components/proof/TrustLadder.tsx says which ones count). Approvals are written back through writeFlow (flow items) or
 // lib/approvedEvidence.ts (items approved elsewhere), so the report stays in sync.
 
 import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import { withApproval } from "../../../lib/bridgeClient";
 import { readFlow, useFlow, writeFlow } from "../../../lib/flowStore";
@@ -29,7 +29,6 @@ import TrustLadder from "./TrustLadder";
 import { useMissingFromCv } from "./useMissingFromCv";
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-const noop = () => () => {};
 
 function Shell({ children }: { children: ReactNode }) {
   return (
@@ -65,8 +64,7 @@ function Heading() {
 
 export default function ProofView() {
   const t = useT();
-  const mounted = useSyncExternalStore(noop, () => true, () => false);
-  const { flow, approved, elsewhere, hasEvidence } = useFlow();
+  const { flow, approved, elsewhere, hasEvidence, ready } = useFlow();
   const evidence = useMemo(() => flow?.evidence ?? [], [flow]);
   const claims = useMemo(() => evidence.filter((item) => item.sourceType === "cv" || item.sourceType === "manual"), [evidence]);
   const hasOtherSources = evidence.some((item) => item.sourceType !== "cv" && item.sourceType !== "manual");
@@ -86,7 +84,7 @@ export default function ProofView() {
     setBlocked(!writeFlow({ evidence: next, analysis: null, links: [] }));
   }
 
-  if (!mounted) {
+  if (!ready) {
     return (
       <Shell>
         <Heading />
@@ -126,7 +124,7 @@ export default function ProofView() {
 
         {state.status === "error" && <ApiErrorNote error={state.error} onRetry={retry} />}
 
-        <TrustLadder approved={approved} />
+        <TrustLadder approved={approved} flowEvidence={evidence} result={result} />
 
         <ClaimsWallet claims={claims} backings={backings} checking={checking} onApprove={setApproval} blocked={blocked} />
 
