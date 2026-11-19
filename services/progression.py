@@ -5,11 +5,11 @@ Pure and deterministic: no AI, network, clock or hidden state (``today`` is pass
 Carryover rule ``progression-v1``:
 - Only roles whose Opportunity Confidence is ``primary_source_checked`` are listed.
 - A source criterion is any criterion of the current role with a link to countable
-  evidence (the readiness-v1 rule: approved; LinkedIn only when matched).
+  evidence (the readiness-v2 rule: approved; LinkedIn and GitHub only when they back a CV claim).
 - A non-mandatory, applicable criterion of another role receives the items linked to
   every source criterion that shares at least one skill tag with it (trimmed, case-folded).
   Mandatory criteria never receive carried items, so Eligibility is never touched.
-- The role's readiness, fit and top gap come from the unchanged readiness-v1 code
+- The role's readiness, fit and top gap come from the unchanged readiness-v2 code
   (services/readiness_v1.compute_views) applied to those carried links.
 - Carried numbers are estimates (``basis: "carried"``); only the current role's
   numbers, computed from its signed links, are ``analysed``.

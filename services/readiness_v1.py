@@ -1,10 +1,12 @@
-"""Pure, deterministic Day 1 views: readiness-v1, fit-v1, eligibility-v1, top gap.
+"""Pure, deterministic Day 1 views: readiness-v2, fit-v1, eligibility-v1, top gap.
+
+(The module keeps its readiness_v1 name; the rule it implements is readiness-v2.)
 
 No AI, network, clock or hidden state. The same inputs always produce the same
 Views, so /api/score with an empty what-if equals /api/analyze exactly.
 
-- Only userApproved evidence counts; links to unknown or unapproved evidence,
-  or to unknown criteria, are ignored.
+- Only countable evidence counts (see countable_evidence); links to unknown,
+  unapproved or uncountable evidence, or to unknown criteria, are ignored.
 - Credit per criterion = best trust level among linked approved evidence:
   none 0, claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0.
 - Weights are normalised over non-mandatory criteria to sum to 1.
@@ -28,10 +30,13 @@ from models.evidence import (
     TRUST_RANK, CandidateProfile, CriterionLink, CriterionResult, EligibilityRow,
     EvidenceItem, FitView, OpportunityConfidence, ReadinessView, Views, trust_level_for,
 )
+from services.missing_from_cv import CV_SOURCES, backs
 from services.scoring import _ENGLISH_LEVELS, _normalize, _requirement_met
 
 
-READINESS_VERSION = "readiness-v1"
+# readiness-v2 (2026-11-19): a github item counts only when it backs an approved
+# CV/manual claim. readiness-v1 let every approved github item count on its own.
+READINESS_VERSION = "readiness-v2"
 FIT_VERSION = "fit-v1"
 ELIGIBILITY_VERSION = "eligibility-v1"
 
@@ -107,15 +112,24 @@ def countable_evidence(evidence: list[EvidenceItem]) -> list[EvidenceItem]:
     """Approved items that may count toward any view.
 
     A linkedin_pdf item is a *second* source only when it backs up an approved CV or
-    manual item in the same request (signed matchesEvidenceIds). Unmatched LinkedIn
-    items are suggestions ("add this to your CV"), never credit.
+    manual item in the same request (signed matchesEvidenceIds). A github item counts
+    only when it backs an approved CV or manual item under the missing-from-cv-v1
+    matcher (services.missing_from_cv.backs, the rule the "missing from CV" screen
+    uses). Unmatched LinkedIn and GitHub items are suggestions ("Add this to your
+    CV."), never credit. Every other source counts once approved.
     """
     approved = [item for item in evidence if item.userApproved]
-    primary_ids = {item.id for item in approved if item.sourceType in ("cv", "manual")}
-    return [
-        item for item in approved
-        if item.sourceType != "linkedin_pdf" or any(m in primary_ids for m in item.matchesEvidenceIds)
-    ]
+    primary = [item for item in approved if item.sourceType in CV_SOURCES]
+    return [item for item in approved if _counts(item, primary)]
+
+
+def _counts(item: EvidenceItem, primary: list[EvidenceItem]) -> bool:
+    if item.sourceType == "linkedin_pdf":
+        primary_ids = {p.id for p in primary}
+        return any(m in primary_ids for m in item.matchesEvidenceIds)
+    if item.sourceType == "github":
+        return any(backs(p, item) is not None for p in primary)
+    return True
 
 
 def _linked(

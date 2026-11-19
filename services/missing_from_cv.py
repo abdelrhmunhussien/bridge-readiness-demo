@@ -12,7 +12,9 @@ contract", AGENTS.md section 4):
 A linkedin_pdf item matches only the CV ids in its signed matchesEvidenceIds, the
 same rule that decides its credit in /api/score. Other items match on a shared
 known technology tag or on content-word overlap, between compatible categories.
-This changes no score and creates no evidence.
+This endpoint changes no score and creates no evidence, but ``backs`` is also the
+rule readiness-v2 uses to decide whether a github item counts
+(services/readiness_v1.py::countable_evidence), so the screen and the score agree.
 """
 
 from models.evidence import TRUST_RANK, EvidenceItem, trust_level_for
@@ -110,6 +112,15 @@ def _disagree(cv_item: EvidenceItem, other: EvidenceItem) -> bool:
     return bool(a) and bool(b) and a != b
 
 
+def backs(cv_item: EvidenceItem, other: EvidenceItem) -> str | None:
+    """The match reason when `other` raises `cv_item` (it matches and the pair is not
+    a disagreement), else None. Pure. Shared by this screen and readiness-v2."""
+    reason = match_reason(cv_item, other)
+    if reason is None or _disagree(cv_item, other):
+        return None
+    return reason
+
+
 def missing_from_cv(evidence: list[EvidenceItem]) -> MissingFromCvResponse:
     cv_items = [item for item in evidence if item.sourceType in CV_SOURCES and item.userApproved]
     others = [item for item in evidence if item.sourceType not in CV_SOURCES]
@@ -119,11 +130,11 @@ def missing_from_cv(evidence: list[EvidenceItem]) -> MissingFromCvResponse:
     matched_other: set[str] = set()
     for other in others:
         for cv_item in cv_items:
-            reason = match_reason(cv_item, other)
-            if reason is None:
+            if match_reason(cv_item, other) is None:
                 continue
             matched_other.add(other.id)
-            if _disagree(cv_item, other):
+            reason = backs(cv_item, other)
+            if reason is None:
                 disagreements.append(Disagreement(cvEvidenceId=cv_item.id, otherEvidenceId=other.id))
                 continue
             backing[cv_item.id].append(Backing(

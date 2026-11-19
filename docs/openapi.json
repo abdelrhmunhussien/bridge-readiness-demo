@@ -4622,9 +4622,9 @@
      },
      "readinessRule": {
       "type": "string",
-      "const": "readiness-v1",
+      "const": "readiness-v2",
       "title": "Readinessrule",
-      "default": "readiness-v1"
+      "default": "readiness-v2"
      },
      "sortedBy": {
       "type": "string",
@@ -5325,9 +5325,12 @@
     "properties": {
      "readiness": {
       "type": "string",
-      "const": "readiness-v1",
+      "enum": [
+       "readiness-v1",
+       "readiness-v2"
+      ],
       "title": "Readiness",
-      "default": "readiness-v1"
+      "default": "readiness-v2"
      },
      "fit": {
       "type": "string",

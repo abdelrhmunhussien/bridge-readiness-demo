@@ -175,7 +175,9 @@ class Views(BaseModel):
 
 
 class RuleVersions(BaseModel):
-    readiness: Literal["readiness-v1"] = "readiness-v1"
+    # New responses say readiness-v2. A saved analysis keeps the version it was computed
+    # with, so rows saved before readiness-v2 still read back (and say readiness-v1).
+    readiness: Literal["readiness-v1", "readiness-v2"] = "readiness-v2"
     fit: Literal["fit-v1"] = "fit-v1"
     eligibility: Literal["eligibility-v1"] = "eligibility-v1"
     requirementSet: int
