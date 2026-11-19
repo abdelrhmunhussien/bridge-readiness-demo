@@ -58,11 +58,11 @@ export const PATH_AR: Record<string, string> = {
   // Where your bridge extends
   "Other checked roles that share skills with the evidence linked in your report.":
     "أدوار أخرى تم التحقق منها تشترك في مهارات مع الأدلة المربوطة في تقريرك.",
-  "Analyse {title}: choose it from the role list in your report": "حلّل {title}: اختره من قائمة الأدوار في تقريرك",
+  "Analyse {title}": "حلّل {title}",
   "Loading…": "جارٍ التحميل…",
 
   // Lenses
   "Two ways to look at your next role": "طريقتان للنظر إلى دورك التالي",
-  "Picking a role takes you back to your report, where you can choose it from the role list.":
-    "اختيار دور يعيدك إلى تقريرك، حيث يمكنك اختياره من قائمة الأدوار.",
+  "Picking a role opens its report, built from the same approved evidence.":
+    "اختيار دور يفتح تقريره، المبني على الأدلة نفسها التي وافقت عليها.",
 };

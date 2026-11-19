@@ -80,6 +80,17 @@ function EmptyState() {
   );
 }
 
+function PathSkeleton() {
+  return (
+    <div className="mt-8 space-y-6" aria-busy="true">
+      <span className="sr-only" role="status"><T>Loading…</T></span>
+      <div className="skeleton h-44 rounded-2xl" aria-hidden />
+      <div className="skeleton h-56 rounded-2xl" aria-hidden />
+      <div className="skeleton h-40 rounded-2xl" aria-hidden />
+    </div>
+  );
+}
+
 function PathBody({
   report,
   flow,
@@ -108,7 +119,10 @@ function PathBody({
     first?.result.status === "ready"
       ? fill(t("Readiness {score} at {level}"), { score: first.result.data.views.readiness.score, level: t(TRUST_META[first.level].label) })
       : undefined;
-  const nextRole = progressionState.status === "ready" ? progressionState.data.roles[0] : undefined;
+  // "Next role": the first internship or entry-level role in the order returned; an
+  // experienced role only when the list has nothing else (then labelled as such).
+  const progressionRoles = progressionState.status === "ready" ? progressionState.data.roles : [];
+  const nextRole = progressionRoles.find((r) => r.type !== "experienced_job") ?? progressionRoles[0];
 
   return (
     <div className="space-y-12">
@@ -134,7 +148,7 @@ function PathBody({
 }
 
 export default function PathView() {
-  const { flow, approved } = useFlow();
+  const { flow, approved, ready } = useFlow();
   const report = analysedReport(flow);
   const profile = flow?.profile ?? null;
 
@@ -148,7 +162,9 @@ export default function PathView() {
         <T>Where you are, the one gap to close first, what to do about it, and where your evidence already carries you.</T>
       </p>
 
-      {report && flow && profile ? (
+      {!ready ? (
+        <PathSkeleton />
+      ) : report && flow && profile ? (
         <div className="mt-8">
           <PathBody key={report.role.roleId} report={report} flow={flow} profile={profile} approved={approved} />
         </div>

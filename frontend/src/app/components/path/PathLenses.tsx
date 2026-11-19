@@ -12,7 +12,7 @@ import RoleLenses, { type CurrentAnalysis } from "../bridge/RoleLenses";
 import { RoleListSkeleton } from "../bridge/RoleList";
 import { ApiErrorNote, safeCall, type ApiRole } from "../bridge/flow";
 import T from "../brand/T";
-import { ANALYSE_HREF } from "./BridgeExtends";
+import { ANALYSE_HREF, pickForAnalysis } from "./BridgeExtends";
 import { SectionHeading } from "./ui";
 
 type Roles = { status: "loading" } | { status: "ready"; roles: ApiRole[] } | { status: "error"; error: ApiError };
@@ -44,7 +44,7 @@ export default function PathLenses({
   return (
     <section aria-labelledby="path-lenses-heading">
       <SectionHeading id="path-lenses-heading" step={5} title="Two ways to look at your next role">
-        <T>Picking a role takes you back to your report, where you can choose it from the role list.</T>
+        <T>Picking a role opens its report, built from the same approved evidence.</T>
       </SectionHeading>
       <div className="mt-5">
         {roles.status === "loading" && <RoleListSkeleton />}
@@ -55,7 +55,10 @@ export default function PathLenses({
             current={current}
             targetRoleId={targetRoleId}
             onTargetChange={onTargetChange}
-            onPick={() => router.push(ANALYSE_HREF)}
+            onPick={(role) => {
+              pickForAnalysis(role.roleId);
+              router.push(ANALYSE_HREF);
+            }}
           />
         )}
       </div>

@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { ArrowRight, Briefcase } from "lucide-react";
 
+import { writeFlow } from "../../../lib/flowStore";
 import { GOAL_META } from "../bridge/FitMeter";
 import RoleProvenance, { EmployerName } from "../bridge/RoleProvenance";
 import TrustBadge from "../bridge/TrustBadge";
@@ -19,8 +20,13 @@ import type { Loadable, Progression } from "./usePathData";
 
 type Role = Progression["roles"][number];
 
-/** Where "Analyse this role" goes: the flow has no way to pre-pick a role yet, so it reopens the report and its role list. */
+/** Where "Analyse this role" goes: the home flow, which analyses the role saved as `pendingRoleId`. */
 export const ANALYSE_HREF = "/?resume=1";
+
+/** Saves `roleId` as the flow's pending role; call it right before navigating to ANALYSE_HREF. */
+export function pickForAnalysis(roleId: string) {
+  writeFlow({ pendingRoleId: roleId });
+}
 
 function RoleRow({ role }: { role: Role }) {
   const t = useT();
@@ -65,7 +71,8 @@ function RoleRow({ role }: { role: Role }) {
       )}
       <Link
         href={ANALYSE_HREF}
-        aria-label={fill(t("Analyse {title}: choose it from the role list in your report"), { title: role.title })}
+        onClick={() => pickForAnalysis(role.roleId)}
+        aria-label={fill(t("Analyse {title}"), { title: role.title })}
         className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg pt-3 text-sm font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <T>Analyse this role</T> <ArrowRight aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
