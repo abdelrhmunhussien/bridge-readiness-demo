@@ -25,6 +25,7 @@ from routes.progression import router as progression_router
 from routes.evidence_sources import router as evidence_sources_router
 from routes.precheck import router as precheck_router
 from routes.shares import router as shares_router
+from routes.review_requests import router as review_requests_router
 from services.usage import usage_middleware
 from models.schemas import (
     ActionPlanItem, AnalyzeReadinessRequest, AnalyzeReadinessResponse,
@@ -201,6 +202,7 @@ app.include_router(analyses_router)  # Saved analyses (PROJECT_BRIEF.md "Storage
 app.include_router(shares_router)  # Learner-controlled sharing (same contract)
 app.include_router(mentors_router)  # GET /api/mentors (same contract)
 app.include_router(progression_router)  # Progression and two-lens role list (PROJECT_BRIEF.md)
+app.include_router(review_requests_router)  # Mentor review queue (PROJECT_BRIEF.md)
 # Rate limits on AI-cost endpoints and privacy-safe usage logs (PROJECT_BRIEF.md "Usage limits and logs").
 app.middleware("http")(usage_middleware)
 

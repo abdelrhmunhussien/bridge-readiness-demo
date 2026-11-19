@@ -259,7 +259,7 @@ The full contract is in [INTERVIEW_MVP.md](INTERVIEW_MVP.md): `GET /api/intervie
 
 ## Usage limits and logs (locked)
 
-Endpoints that call a paid AI provider are rate limited: `POST /api/evidence/cv`, `POST /api/evidence/linkedin-pdf`, `POST /api/analyze`, `POST /api/analyze-readiness`, `POST /api/interview/transcribe`, `POST /api/interview/analyze`, `POST /api/opportunities/decode`. `POST /api/evidence/github` makes no AI call but is limited the same way because it spends the shared GitHub API quota. Code-only endpoints (`/api/score`, `/api/roles`, `/api/me`, interview scenarios and demo fixtures) are not limited.
+Endpoints that call a paid AI provider are rate limited: `POST /api/evidence/cv`, `POST /api/evidence/linkedin-pdf`, `POST /api/analyze`, `POST /api/analyze-readiness`, `POST /api/interview/transcribe`, `POST /api/interview/analyze`, `POST /api/opportunities/decode`. `POST /api/evidence/github`, `POST /api/evidence/github-repo` and `POST /api/plan/precheck` make no AI call but are limited the same way because they spend the shared GitHub API quota. Code-only endpoints (`/api/score`, `/api/roles`, `/api/me`, interview scenarios and demo fixtures) are not limited.
 
 - **Who is counted.** A signed-in user (valid token) is counted by user id. Otherwise by client IP: the `X-Bridge-Client-IP` header is used only when `X-Bridge-Proxy-Secret` equals `BRIDGE_PROXY_SECRET` (set on both the Next.js server and FastAPI); without a match the header is ignored and the connecting address is used.
 - **Limits** (environment overrides in brackets): per client 20 per minute [`BRIDGE_RATE_PER_MINUTE`] and 200 per hour [`BRIDGE_RATE_PER_HOUR`]; all clients together 2000 per hour [`BRIDGE_RATE_GLOBAL_PER_HOUR`]. Per-IP limits are generous because testers at one venue share one IP.
@@ -847,6 +847,85 @@ type OpportunitiesResponse = {
 - `goal`: the same roles and order as the GET goal lens (`targetRoleId` required), with `fit` and `readiness` filled in as for `now`. Evidence never changes the goal order.
 
 No AI call; not rate limited.
+
+---
+
+## Mentor review queue contract (proposed)
+
+A learner asks one listed mentor to review a track project; the mentor sees it in a queue and completes it through the existing rubric review (`POST /api/mentor-review`). Only a signed-in account whose token says `app_metadata.bridge_role = "mentor"` can open the queue or complete a review; nobody can type a reviewer name. A learner can never review their own request. Payment never buys a result (AGENTS.md section 7): the only way a request produces evidence is the mentor answering every rubric line.
+
+Configuration, 503 messages, sign-in errors and UUID path rules are those of the Storage and sharing contract (same store selection: `BRIDGE_MEMORY_STORE=true` or all three Supabase variables; otherwise 503 `"Saving is not configured."`, checked before sign-in).
+
+### What a request carries (privacy, AGENTS.md sections 7 and 8)
+
+Only the preparation packet the learner typed or chose: the gap (`skill` + `subSkillId` of a checked track step), the project link, a short note and, optionally, an automated pre-check. No profile fields, CV text, saved analyses or other evidence. The mentor never sees the learner's user id. The step title and rubric shown to the mentor come from `data/tracks.py` at read time, not from the request.
+
+`precheck` is an opaque JSON object from `POST /api/plan/precheck` (another agent's contract), at most 16 KB when serialised. It is stored as-is and always returned wrapped as `{ label: "automated pre-check, not a review", data }`. It never changes status, `passed`, trust levels or any score; the mentor's rubric answers alone decide.
+
+Timestamps are set by the database (or the in-memory store) when the status changes, so turnaround can be measured later. Nothing about a request is logged beyond the usual usage line (path, status, time).
+
+### Types
+
+```ts
+type ReviewStatus = "pending" | "reviewed" | "withdrawn" | "declined";
+type Precheck = { label: "automated pre-check, not a review"; data: object };
+
+type ReviewRequest = {            // learner view (own requests only)
+  id: string;                     // UUID
+  mentorId: string | null;        // mentor slug from data/mentors.py; null if no longer listed
+  skill: string; subSkillId: string;
+  repoUrl: string;                // https
+  note: string;                   // <= 1000 chars, may be ""
+  precheck: Precheck | null;
+  status: ReviewStatus;
+  createdAt: string; claimedAt: string | null; reviewedAt: string | null;
+  declinedAt: string | null; withdrawnAt: string | null;
+  declineReason: string | null;   // <= 300 chars
+  passed: boolean | null;         // set when reviewed
+  evidenceId: string | null;      // id of the resulting EvidenceItem when passed
+  item: EvidenceItem | null;      // the signed project_review item (userApproved false); the learner approves it like any other item
+};
+
+type QueueItem = {                // mentor view: requests addressed to the caller
+  id: string; skill: string; subSkillId: string;
+  stepTitleEn: string | null;     // from data/tracks.py
+  rubric: string[];               // the rubric lines to answer, in order
+  repoUrl: string; note: string; precheck: Precheck | null;
+  createdAt: string; claimedAt: string | null;
+};
+```
+
+### Learner endpoints (role: `learner`)
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `POST /api/review-requests` | `{ mentorId, skill, subSkillId, repoUrl, note?, precheck? }` | `201 ReviewRequest`. Unknown track step: 404 `"Unknown track step."`. `repoUrl` not https: 422. `mentorId` resolved like shares: unknown slug or unlinked mentor → 422 `"This mentor cannot take review requests yet."`; resolved account not a `mentor` (checked in the database) or the caller → 422 `"Review requests can go only to a mentor account."`. Precheck over 16 KB → 422. Already a pending request to the same mentor for the same `skill` + `subSkillId` → 409 `"You already asked this mentor to review this step."`. Already 5 pending requests → 422 `"You have too many open review requests."` |
+| `GET /api/review-requests` | – | `200 { requests: ReviewRequest[] }`, newest first, all statuses |
+| `DELETE /api/review-requests/{requestId}` | – | `204`: status becomes `withdrawn` (row kept as history). 404 `"Review request not found."`; 409 `"This request is no longer pending."` |
+| `DELETE /api/review-requests/{requestId}?purge=true` | – | `204`: permanently deletes a closed request (`reviewed`, `declined` or `withdrawn`) owned by the caller (AGENTS.md section 8). A pending request → 409 `"Withdraw this request before deleting it."`; 404 as above. Deleting a request does **not** delete evidence the learner already approved: the signed item lives in the learner's own evidence from then on and is removed the way any other item is |
+
+### Mentor endpoints (role: `mentor`)
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `GET /api/mentor/queue` | – | `200 { requests: QueueItem[] }`: pending requests addressed to the caller, oldest first |
+| `POST /api/mentor/queue/{requestId}/claim` | – | `200 QueueItem`; sets `claimedAt` once (repeat claims keep the first time). Status stays `pending` and the learner may still withdraw. 404 / 409 as above |
+| `POST /api/mentor/queue/{requestId}/decline` | `{ reason }` (1–300 chars) | `204`; status `declined`. 404 / 409 as above |
+
+### Completing a review: `POST /api/mentor-review` gains optional `requestId`
+
+Without `requestId` the endpoint is unchanged (no storage needed). With `requestId` (UUID):
+- Storage must be configured (503 otherwise). The request must be addressed to the caller (404 `"Review request not found."` otherwise, also for other mentors) and `pending` (409). A request whose learner is the caller → 403 (cannot occur through the API; guarded anyway).
+- `skill`, `subSkillId` and `artifactUrl` must equal the request's `skill`, `subSkillId` and `repoUrl` → otherwise 422 `"The review does not match the request."`.
+- The response is the same `{ passed, item }`. The request becomes `reviewed` with `passed`, and, when passed, `evidenceId` and the signed `item`, so the learner can fetch and approve it. A failed review is still a completed review (`passed: false`, no item).
+- This write uses the service-role key, only after the checks above, filtered on the request id, the caller as mentor and `status = pending`. No user token can set `reviewed`, `passed` or the item.
+
+### Database (`supabase/migrations/20261119030000_review_requests.sql`)
+
+- `review_requests`: learner and mentor ids (`on delete cascade` to `auth.users`), request fields with size checks, status and timestamps, result fields. Check constraints tie fields to status (e.g. an item only when `reviewed`).
+- RLS, all with `(select auth.uid())`: the learner reads own rows, inserts own `pending` rows only toward an account whose `bridge_role` is `mentor` (restrictive policy, security-definer `public.is_bridge_mentor(uuid)` that returns only a boolean), moves own `pending` rows to `withdrawn`, and deletes own closed rows (not `pending`). The addressed mentor reads rows addressed to them and moves `pending` rows only to `pending` (claim) or `declined`; `reviewed` is written only by the backend with the service role. Nobody else reads or writes; deleting either account deletes the rows. Column-level grants limit what users can update (`status`, `claimed_at`, `decline_reason`; never `passed` or the item); a trigger rejects changes to request content and to closed requests and sets every timestamp to `now()` itself.
+- A partial unique index on (`learner_id`, `mentor_id`, `skill`, `sub_skill_id`) where `status = 'pending'` backs the duplicate rule; the 5-pending cap is enforced in code.
+- The signed `item` stored on a reviewed row is also verified by its signature wherever it is used.
 
 ---
 
