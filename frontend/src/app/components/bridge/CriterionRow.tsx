@@ -3,7 +3,9 @@
 import { ChevronDown, Quote } from "lucide-react";
 import { useId, useState } from "react";
 
-import type { CriterionResult, EvidenceItem } from "../../../lib/contract";
+import type { CriterionLink, CriterionResult, EvidenceItem } from "../../../lib/contract";
+import IssueBadgeButton from "../trust/IssueBadgeButton";
+import { toApiEvidence, toApiLinks } from "./flow";
 import Importance from "./Importance";
 import TrustBadge from "./TrustBadge";
 import { SOURCE_LABELS, STATUS_META, TONE_TEXT, cx } from "./system";
@@ -14,11 +16,14 @@ export default function CriterionRow({
   maxWeight,
   evidenceById,
   highlighted = false,
+  badge,
 }: {
   criterion: CriterionResult;
   maxWeight: number;
   evidenceById: Map<string, EvidenceItem>;
   highlighted?: boolean;
+  /** The report's signed inputs, for "Issue pilot badge" (the API decides eligibility). */
+  badge?: { roleId: string; evidence: readonly EvidenceItem[]; links: readonly CriterionLink[] };
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -56,6 +61,16 @@ export default function CriterionRow({
           </div>
         </div>
       </button>
+      {badge && linked.length > 0 && (
+        <div className="px-4 pb-3.5 sm:ps-12">
+          <IssueBadgeButton
+            roleId={badge.roleId}
+            criterionId={criterion.criterionId}
+            evidence={toApiEvidence(badge.evidence)}
+            links={toApiLinks(badge.links)}
+          />
+        </div>
+      )}
       <div id={panelId} hidden={!open} className="border-t border-line px-4 pb-4 pt-3 sm:pl-12">
           {hasDetail ? (
             <div className="space-y-3">

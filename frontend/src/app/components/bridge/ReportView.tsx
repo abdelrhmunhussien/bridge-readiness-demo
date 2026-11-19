@@ -153,6 +153,7 @@ export default function ReportView({
                     maxWeight={maxWeight}
                     evidenceById={evidenceById}
                     highlighted={criterion.criterionId === views.topGap?.criterionId}
+                    badge={{ roleId: role.roleId, evidence, links: report.links }}
                   />
                 ))}
               </ul>
