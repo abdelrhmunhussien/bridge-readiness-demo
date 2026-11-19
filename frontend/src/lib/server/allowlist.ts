@@ -57,6 +57,7 @@ export const ENDPOINTS: readonly Endpoint[] = [
   // Plan, pre-check, mentors, review queue
   { method: 'POST', pattern: 'plan/precheck', timeoutMs: GH, body: 'json', fallback: 'The pre-check could not run. Please try again.' },
   { method: 'GET', pattern: 'mentors', timeoutMs: FAST, body: 'none', fallback: 'Mentors could not be loaded. Please try again.' },
+  { method: 'POST', pattern: 'mentors/match', timeoutMs: FAST, body: 'json', fallback: 'Mentor matching could not be completed. Please try again.' },
   { method: 'POST', pattern: 'review-requests', timeoutMs: FAST, body: 'json', fallback: 'The review request could not be sent. Please try again.' },
   { method: 'GET', pattern: 'review-requests', timeoutMs: FAST, body: 'none', fallback: 'Review requests could not be loaded. Please try again.' },
   { method: 'DELETE', pattern: 'review-requests/:id', timeoutMs: FAST, body: 'none', query: ['purge'], fallback: 'The review request could not be changed. Please try again.' },

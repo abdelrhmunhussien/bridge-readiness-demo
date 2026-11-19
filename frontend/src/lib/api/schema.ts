@@ -559,6 +559,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mentors/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match
+         * @description Top three mentors for the candidate's gaps and skills, with reasons. No AI, no free text.
+         */
+        post: operations["match_api_mentors_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/progression": {
         parameters: {
             query?: never;
@@ -1490,16 +1510,35 @@ export interface components {
             label: "founding" | "alumni" | "expert";
             /** Roles */
             roles: string[];
+            /** Experience */
+            experience: string[];
+            /** Topics */
+            topics: components["schemas"]["MentorTopicCard"][];
             /** Languages */
             languages: ("ar" | "en")[];
             /** Styles */
             styles: ("direct" | "encouraging" | "structured" | "open")[];
             /** Bookingurl */
-            bookingUrl: string;
+            bookingUrl: string | null;
+            /** Linkedinurl */
+            linkedinUrl: string | null;
             /** Companydisclosure */
             companyDisclosure: string | null;
             /** Expertise */
             expertise: components["schemas"]["MentorExpertiseCard"][];
+            /** Acceptingrequests */
+            acceptingRequests: boolean;
+            /**
+             * Verificationstatus
+             * @enum {string}
+             */
+            verificationStatus: "unverified" | "link_checked" | "mentor_confirmed";
+            /** Verificationnote */
+            verificationNote: string | null;
+            /** Profilesource */
+            profileSource: ("bitroot_companion" | "linkedin_pdf" | "official_linkedin_api" | "manual") | null;
+            /** Featured */
+            featured: boolean;
             /** Canreceiveshares */
             canReceiveShares: boolean;
         };
@@ -1514,6 +1553,39 @@ export interface components {
              * @enum {string}
              */
             trustLevel: "claimed" | "supported" | "verified" | "demonstrated";
+        };
+        /** MentorMatch */
+        MentorMatch: {
+            mentor: components["schemas"]["MentorCard"];
+            /** Reasons */
+            reasons: string[];
+            /** Matchedkeywords */
+            matchedKeywords: string[];
+            /** Matchedcriterionids */
+            matchedCriterionIds: string[];
+        };
+        /** MentorMatchRequest */
+        MentorMatchRequest: {
+            /** Skills */
+            skills?: string[];
+            /** Criterionids */
+            criterionIds?: string[];
+            /** Roleid */
+            roleId?: string | null;
+            /** Language */
+            language?: ("ar" | "en") | null;
+            /** Style */
+            style?: ("direct" | "encouraging" | "structured" | "open") | null;
+            /**
+             * Limit
+             * @default 3
+             */
+            limit: number;
+        };
+        /** MentorMatchResponse */
+        MentorMatchResponse: {
+            /** Matches */
+            matches: components["schemas"]["MentorMatch"][];
         };
         /** MentorReviewRequest */
         MentorReviewRequest: {
@@ -1536,6 +1608,15 @@ export interface components {
             /** Passed */
             passed: boolean;
             item: components["schemas"]["EvidenceItem"] | null;
+        };
+        /** MentorTopicCard */
+        MentorTopicCard: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string | null;
         };
         /** MentorsResponse */
         MentorsResponse: {
@@ -3560,6 +3641,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MentorsResponse"];
+                };
+            };
+        };
+    };
+    match_api_mentors_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MentorMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MentorMatchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

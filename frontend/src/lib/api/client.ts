@@ -208,6 +208,10 @@ export const precheck = (body: RequestBody<"/api/plan/precheck", "post">, o?: Ca
 /** GET /api/mentors (no sign-in). */
 export const listMentors = (o?: CallOptions) => get<ResponseBody<"/api/mentors", "get">>("/api/mentors", o);
 
+/** POST /api/mentors/match `{ skills?, criterionIds?, roleId?, language?, style?, limit? }` (no sign-in, code only). Top 3 with reasons. */
+export const matchMentors = (body: RequestBody<"/api/mentors/match", "post">, o?: CallOptions) =>
+  post<ResponseBody<"/api/mentors/match", "post">>("/api/mentors/match", body, o);
+
 /** POST /api/review-requests (learner). */
 export const createReviewRequest = (body: RequestBody<"/api/review-requests", "post">, o?: CallOptions) =>
   post<ResponseBody<"/api/review-requests", "post">>("/api/review-requests", body, o);

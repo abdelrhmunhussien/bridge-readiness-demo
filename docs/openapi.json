@@ -1190,6 +1190,45 @@
     }
    }
   },
+  "/api/mentors/match": {
+   "post": {
+    "summary": "Match",
+    "description": "Top three mentors for the candidate's gaps and skills, with reasons. No AI, no free text.",
+    "operationId": "match_api_mentors_match_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MentorMatchRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MentorMatchResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/progression": {
    "post": {
     "summary": "Post Progression",
@@ -3722,6 +3761,20 @@
       "type": "array",
       "title": "Roles"
      },
+     "experience": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Experience"
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/MentorTopicCard"
+      },
+      "type": "array",
+      "title": "Topics"
+     },
      "languages": {
       "items": {
        "type": "string",
@@ -3747,8 +3800,26 @@
       "title": "Styles"
      },
      "bookingUrl": {
-      "type": "string",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Bookingurl"
+     },
+     "linkedinUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Linkedinurl"
      },
      "companyDisclosure": {
       "anyOf": [
@@ -3768,6 +3839,51 @@
       "type": "array",
       "title": "Expertise"
      },
+     "acceptingRequests": {
+      "type": "boolean",
+      "title": "Acceptingrequests"
+     },
+     "verificationStatus": {
+      "type": "string",
+      "enum": [
+       "unverified",
+       "link_checked",
+       "mentor_confirmed"
+      ],
+      "title": "Verificationstatus"
+     },
+     "verificationNote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verificationnote"
+     },
+     "profileSource": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "bitroot_companion",
+         "linkedin_pdf",
+         "official_linkedin_api",
+         "manual"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profilesource"
+     },
+     "featured": {
+      "type": "boolean",
+      "title": "Featured"
+     },
      "canReceiveShares": {
       "type": "boolean",
       "title": "Canreceiveshares"
@@ -3779,11 +3895,19 @@
      "displayName",
      "label",
      "roles",
+     "experience",
+     "topics",
      "languages",
      "styles",
      "bookingUrl",
+     "linkedinUrl",
      "companyDisclosure",
      "expertise",
+     "acceptingRequests",
+     "verificationStatus",
+     "verificationNote",
+     "profileSource",
+     "featured",
      "canReceiveShares"
     ],
     "title": "MentorCard"
@@ -3816,6 +3940,133 @@
      "trustLevel"
     ],
     "title": "MentorExpertiseCard"
+   },
+   "MentorMatch": {
+    "properties": {
+     "mentor": {
+      "$ref": "#/components/schemas/MentorCard"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "matchedKeywords": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Matchedkeywords"
+     },
+     "matchedCriterionIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Matchedcriterionids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mentor",
+     "reasons",
+     "matchedKeywords",
+     "matchedCriterionIds"
+    ],
+    "title": "MentorMatch"
+   },
+   "MentorMatchRequest": {
+    "properties": {
+     "skills": {
+      "items": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Skills"
+     },
+     "criterionIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Criterionids"
+     },
+     "roleId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roleid"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "ar",
+         "en"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "style": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "direct",
+         "encouraging",
+         "structured",
+         "open"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style"
+     },
+     "limit": {
+      "type": "integer",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "default": 3
+     }
+    },
+    "type": "object",
+    "title": "MentorMatchRequest"
+   },
+   "MentorMatchResponse": {
+    "properties": {
+     "matches": {
+      "items": {
+       "$ref": "#/components/schemas/MentorMatch"
+      },
+      "type": "array",
+      "title": "Matches"
+     }
+    },
+    "type": "object",
+    "required": [
+     "matches"
+    ],
+    "title": "MentorMatchResponse"
    },
    "MentorReviewRequest": {
     "properties": {
@@ -3890,6 +4141,36 @@
      "item"
     ],
     "title": "MentorReviewResponse"
+   },
+   "MentorTopicCard": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr"
+    ],
+    "title": "MentorTopicCard"
    },
    "MentorsResponse": {
     "properties": {
