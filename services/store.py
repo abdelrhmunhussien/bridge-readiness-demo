@@ -1,4 +1,4 @@
-"""Storage for saved analyses and learner-controlled shares.
+"""Storage for saved analyses, learner-controlled shares and mentor review requests.
 
 PROJECT_BRIEF.md "Storage and sharing contract". Two implementations of ``Store``:
 
@@ -413,9 +413,253 @@ class SupabaseStore:
         return learner, [_analysis(row) for row in analyses]
 
 
+# --------------------------------------------------------------------------- review requests
+# PROJECT_BRIEF.md "Mentor review queue contract". Same pattern as ``Store``: an
+# in-memory version that mirrors the row-level security of
+# 20261119030000_review_requests.sql, and a PostgREST version that forwards the
+# caller's own token. The precheck is stored as-is and never read for decisions.
+
+@dataclass(frozen=True)
+class NewReviewRequest:
+    mentor_id: str
+    skill: str
+    sub_skill_id: str
+    repo_url: str
+    note: str
+    precheck: dict | None
+
+
+@dataclass(frozen=True)
+class ReviewRequestRecord:
+    id: str
+    learner_id: str
+    mentor_id: str
+    skill: str
+    sub_skill_id: str
+    repo_url: str
+    note: str
+    precheck: dict | None
+    status: str
+    created_at: str
+    claimed_at: str | None = None
+    reviewed_at: str | None = None
+    declined_at: str | None = None
+    withdrawn_at: str | None = None
+    decline_reason: str | None = None
+    passed: bool | None = None
+    evidence_id: str | None = None
+    evidence: dict | None = None
+
+
+class ReviewTargetRejected(StoreError):
+    """The addressed account is not a mentor account (or is the learner)."""
+
+
+class ReviewRequestNotPending(StoreError):
+    """The request exists for the caller but is no longer pending."""
+
+
+class ReviewRequestStore(Protocol):
+    async def create_review_request(self, caller: Caller, new: NewReviewRequest) -> ReviewRequestRecord: ...
+    async def own_review_requests(self, caller: Caller) -> list[ReviewRequestRecord]: ...
+    async def withdraw_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None: ...
+    async def mentor_queue(self, caller: Caller) -> list[ReviewRequestRecord]: ...
+    async def addressed_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None: ...
+    async def claim_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None: ...
+    async def decline_review_request(self, caller: Caller, request_id: str, reason: str) -> ReviewRequestRecord | None: ...
+    async def complete_review_request(self, caller: Caller, request_id: str, passed: bool,
+                                      evidence: dict | None) -> ReviewRequestRecord | None:
+        """Mark reviewed. None when not addressed to the caller; ReviewRequestNotPending when closed."""
+        ...
+
+
+class InMemoryReviewRequestStore:
+    """Process-local review requests with the same access rules as the Supabase policies."""
+
+    def __init__(self) -> None:
+        self._rows: dict[str, tuple[int, ReviewRequestRecord]] = {}
+        self._roles: dict[str, Role] = {}   # stands in for raw_app_meta_data.bridge_role
+        self._seq = itertools.count()
+
+    def register_user(self, user_id: str, role: Role) -> None:
+        self._roles[user_id] = role
+
+    def _see(self, caller: Caller) -> None:
+        self._roles[caller.user_id] = caller.role
+
+    def _ordered(self, oldest_first: bool) -> list[ReviewRequestRecord]:
+        return [r for _, r in sorted(self._rows.values(), key=lambda pair: pair[0], reverse=not oldest_first)]
+
+    def _transition(self, record: ReviewRequestRecord, **changes) -> ReviewRequestRecord:
+        if record.status != "pending":
+            raise ReviewRequestNotPending()
+        seq = self._rows[record.id][0]
+        updated = replace(record, **changes)
+        self._rows[record.id] = (seq, updated)
+        return updated
+
+    async def create_review_request(self, caller: Caller, new: NewReviewRequest) -> ReviewRequestRecord:
+        self._see(caller)
+        if new.mentor_id == caller.user_id or self._roles.get(new.mentor_id) != "mentor":
+            raise ReviewTargetRejected()
+        record = ReviewRequestRecord(
+            id=str(uuid4()), learner_id=caller.user_id, mentor_id=new.mentor_id, skill=new.skill,
+            sub_skill_id=new.sub_skill_id, repo_url=new.repo_url, note=new.note, precheck=new.precheck,
+            status="pending", created_at=_now(),
+        )
+        self._rows[record.id] = (next(self._seq), record)
+        return record
+
+    async def own_review_requests(self, caller: Caller) -> list[ReviewRequestRecord]:
+        self._see(caller)
+        return [r for r in self._ordered(oldest_first=False) if r.learner_id == caller.user_id]
+
+    async def withdraw_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
+        self._see(caller)
+        pair = self._rows.get(request_id)
+        if pair is None or pair[1].learner_id != caller.user_id:
+            return None
+        return self._transition(pair[1], status="withdrawn", withdrawn_at=_now())
+
+    async def mentor_queue(self, caller: Caller) -> list[ReviewRequestRecord]:
+        self._see(caller)
+        return [r for r in self._ordered(oldest_first=True)
+                if r.mentor_id == caller.user_id and r.status == "pending"]
+
+    async def addressed_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
+        self._see(caller)
+        pair = self._rows.get(request_id)
+        return pair[1] if pair and pair[1].mentor_id == caller.user_id else None
+
+    async def claim_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
+        record = await self.addressed_review_request(caller, request_id)
+        if record is None:
+            return None
+        return self._transition(record, claimed_at=record.claimed_at or _now())
+
+    async def decline_review_request(self, caller: Caller, request_id: str, reason: str) -> ReviewRequestRecord | None:
+        record = await self.addressed_review_request(caller, request_id)
+        if record is None:
+            return None
+        return self._transition(record, status="declined", declined_at=_now(), decline_reason=reason)
+
+    async def complete_review_request(self, caller: Caller, request_id: str, passed: bool,
+                                      evidence: dict | None) -> ReviewRequestRecord | None:
+        record = await self.addressed_review_request(caller, request_id)
+        if record is None:
+            return None
+        return self._transition(record, status="reviewed", reviewed_at=_now(), passed=passed,
+                                evidence_id=evidence["id"] if evidence else None, evidence=evidence)
+
+
+_REVIEW_COLUMNS = ("id,learner_id,mentor_id,skill,sub_skill_id,repo_url,note,precheck,status,created_at,"
+                   "claimed_at,reviewed_at,declined_at,withdrawn_at,decline_reason,passed,evidence_id,evidence")
+
+
+def _opt_str(value) -> str | None:
+    return str(value) if value is not None else None
+
+
+def _review_request(row: dict) -> ReviewRequestRecord:
+    try:
+        precheck, evidence, passed = row.get("precheck"), row.get("evidence"), row.get("passed")
+        return ReviewRequestRecord(
+            id=str(row["id"]), learner_id=str(row["learner_id"]), mentor_id=str(row["mentor_id"]),
+            skill=str(row["skill"]), sub_skill_id=str(row["sub_skill_id"]), repo_url=str(row["repo_url"]),
+            note=str(row.get("note") or ""), precheck=precheck if isinstance(precheck, dict) else None,
+            status=str(row["status"]), created_at=str(row["created_at"]),
+            claimed_at=_opt_str(row.get("claimed_at")), reviewed_at=_opt_str(row.get("reviewed_at")),
+            declined_at=_opt_str(row.get("declined_at")), withdrawn_at=_opt_str(row.get("withdrawn_at")),
+            decline_reason=_opt_str(row.get("decline_reason")),
+            passed=passed if isinstance(passed, bool) else None,
+            evidence_id=_opt_str(row.get("evidence_id")), evidence=evidence if isinstance(evidence, dict) else None,
+        )
+    except KeyError:
+        raise StoreUnavailable() from None
+
+
+class SupabaseReviewRequestStore:
+    """``review_requests`` over PostgREST with the caller's own token (never the service role).
+
+    Ids in filters are UUIDs validated by the routes or a verified token's subject.
+    Timestamps sent here are overwritten by the table's trigger with ``now()``.
+    """
+
+    def __init__(self, client: PostgrestClient) -> None:
+        self._client = client
+
+    async def _get(self, caller: Caller, **filters: str) -> list[ReviewRequestRecord]:
+        params = {"select": _REVIEW_COLUMNS}
+        params.update(filters)
+        rows = await self._client.request("GET", "review_requests", token=caller.token, params=params)
+        return [_review_request(row) for row in rows]
+
+    async def _transition(self, caller: Caller, request_id: str, owner_column: str,
+                          body: dict) -> ReviewRequestRecord | None:
+        owner = {owner_column: f"eq.{caller.user_id}"}
+        rows = await self._client.request(
+            "PATCH", "review_requests", token=caller.token, prefer="return=representation",
+            params={"select": _REVIEW_COLUMNS, "id": f"eq.{request_id}", "status": "eq.pending", **owner},
+            body=body,
+        )
+        if rows:
+            return _review_request(rows[0])
+        if await self._get(caller, id=f"eq.{request_id}", **owner):
+            raise ReviewRequestNotPending()
+        return None
+
+    async def create_review_request(self, caller: Caller, new: NewReviewRequest) -> ReviewRequestRecord:
+        if new.mentor_id == caller.user_id:
+            raise ReviewTargetRejected()
+        try:
+            rows = await self._client.request(
+                "POST", "review_requests", token=caller.token, prefer="return=representation",
+                params={"select": _REVIEW_COLUMNS},
+                body={"learner_id": caller.user_id, "mentor_id": new.mentor_id, "skill": new.skill,
+                      "sub_skill_id": new.sub_skill_id, "repo_url": new.repo_url, "note": new.note,
+                      "precheck": new.precheck},
+            )
+        except StoreDenied:
+            # The restrictive insert policy refused: the target is not a mentor account.
+            raise ReviewTargetRejected() from None
+        if len(rows) != 1:
+            raise StoreUnavailable()
+        return _review_request(rows[0])
+
+    async def own_review_requests(self, caller: Caller) -> list[ReviewRequestRecord]:
+        return await self._get(caller, learner_id=f"eq.{caller.user_id}", order="created_at.desc", limit="200")
+
+    async def withdraw_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
+        return await self._transition(caller, request_id, "learner_id",
+                                      {"status": "withdrawn", "withdrawn_at": _now()})
+
+    async def mentor_queue(self, caller: Caller) -> list[ReviewRequestRecord]:
+        return await self._get(caller, mentor_id=f"eq.{caller.user_id}", status="eq.pending",
+                               order="created_at.asc", limit="200")
+
+    async def addressed_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
+        rows = await self._get(caller, id=f"eq.{request_id}", mentor_id=f"eq.{caller.user_id}")
+        return rows[0] if rows else None
+
+    async def claim_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
+        return await self._transition(caller, request_id, "mentor_id", {"claimed_at": _now()})
+
+    async def decline_review_request(self, caller: Caller, request_id: str, reason: str) -> ReviewRequestRecord | None:
+        return await self._transition(caller, request_id, "mentor_id",
+                                      {"status": "declined", "decline_reason": reason})
+
+    async def complete_review_request(self, caller: Caller, request_id: str, passed: bool,
+                                      evidence: dict | None) -> ReviewRequestRecord | None:
+        return await self._transition(caller, request_id, "mentor_id", {
+            "status": "reviewed", "passed": passed,
+            "evidence_id": evidence["id"] if evidence else None, "evidence": evidence,
+        })
+
+
 # --------------------------------------------------------------------------- selection
 
 _memory_store: InMemoryStore | None = None
+_memory_review_store: InMemoryReviewRequestStore | None = None
 
 
 def _supabase_url() -> str | None:
@@ -427,6 +671,11 @@ def _supabase_url() -> str | None:
 @lru_cache(maxsize=4)
 def _supabase_store(url: str, anon_key: str, service_key: str) -> SupabaseStore:
     return SupabaseStore(url, anon_key, service_key)
+
+
+@lru_cache(maxsize=4)
+def _supabase_review_store(url: str, anon_key: str, service_key: str) -> SupabaseReviewRequestStore:
+    return SupabaseReviewRequestStore(PostgrestClient(url, anon_key, service_key))
 
 
 def memory_store_enabled() -> bool:
@@ -451,6 +700,25 @@ def configured_store() -> Store | None:
         return _memory_store
     settings = supabase_settings()
     return _supabase_store(*settings) if settings else None
+
+
+def configured_review_request_store() -> ReviewRequestStore | None:
+    """Chosen like ``configured_store``: memory flag first, then Supabase, else None."""
+    global _memory_review_store
+    if memory_store_enabled():
+        if _memory_review_store is None:
+            _memory_review_store = InMemoryReviewRequestStore()
+        return _memory_review_store
+    settings = supabase_settings()
+    return _supabase_review_store(*settings) if settings else None
+
+
+async def require_review_store() -> ReviewRequestStore:
+    """FastAPI dependency: the configured review-request store, or 503."""
+    store = configured_review_request_store()
+    if store is None:
+        raise HTTPException(status_code=503, detail=NOT_CONFIGURED)
+    return store
 
 
 async def require_store() -> Store:
