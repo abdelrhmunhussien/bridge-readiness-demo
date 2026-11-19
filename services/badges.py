@@ -35,6 +35,8 @@ APPEAL = "To appeal, ask the BRIDGE team to review this decision. A person revie
 
 REFUSALS: dict[RefusalCode, str] = {
     "no_linked_evidence": "No approved evidence is linked to this criterion yet.",
+    "not_backed_by_cv": ("This evidence counts only after you add the matching claim to your CV "
+                         "or profile and approve it."),
     "insufficient_trust": ("Only verified or demonstrated evidence can earn a badge. "
                            "The evidence linked to this criterion is claimed or supported."),
 }
@@ -200,7 +202,9 @@ def qualifying_evidence(
     linked_ids = {link.evidenceId for link in links if link.criterionId == criterion_id}
     linked = [item for item in countable_evidence(evidence) if item.id in linked_ids]
     if not linked:
-        return [], "no_linked_evidence"
+        # Approved and linked, but not countable: a GitHub or LinkedIn item with no CV claim it backs.
+        uncounted = [item for item in evidence if item.id in linked_ids and item.userApproved]
+        return [], ("not_backed_by_cv" if uncounted else "no_linked_evidence")
     strong = [item for item in linked if trust_level_for(item.sourceType) in BADGE_TRUST_LEVELS]
     if not strong:
         return [], "insufficient_trust"

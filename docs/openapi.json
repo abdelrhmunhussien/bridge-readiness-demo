@@ -3445,6 +3445,7 @@
         "type": "string",
         "enum": [
          "no_linked_evidence",
+         "not_backed_by_cv",
          "insufficient_trust"
         ]
        },

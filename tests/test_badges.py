@@ -123,7 +123,7 @@ class IssueTests(Base):
             response = self.issue(evidence, [link("github-1")])
             self.assertEqual(response.status_code, 200, response.text)
             self.assertEqual((response.json()["issued"], response.json()["reasonCode"]),
-                             (False, "no_linked_evidence"))
+                             (False, "not_backed_by_cv"))
         self.assertEqual(len(self.store._records), 0)
 
     def test_badge_issued_under_v1_rules_is_renewal_due(self):

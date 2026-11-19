@@ -14,7 +14,7 @@ from models.evidence import CriterionLink, EvidenceCategory, EvidenceItem, Sourc
 BadgeType = Literal["skill_evidence"]
 BadgeStatus = Literal["active", "renewal_due", "expired", "revoked"]
 Visibility = Literal["private", "link"]
-RefusalCode = Literal["no_linked_evidence", "insufficient_trust"]
+RefusalCode = Literal["no_linked_evidence", "not_backed_by_cv", "insufficient_trust"]
 
 BADGE_DISCLAIMER = "Pilot badge. It covers only the scope shown and is not a hiring prediction."
 
