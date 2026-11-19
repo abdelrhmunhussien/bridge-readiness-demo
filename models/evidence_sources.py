@@ -1,6 +1,7 @@
 """Pydantic models for PROJECT_BRIEF.md "Evidence sources contract (proposed by sources agent)".
 
-POST /api/evidence/github and POST /api/evidence/missing-from-cv. JSON is camelCase.
+POST /api/evidence/github, POST /api/evidence/github-repo and POST /api/evidence/missing-from-cv.
+JSON is camelCase.
 """
 
 from typing import Annotated, Literal
@@ -23,6 +24,28 @@ class GithubEvidenceRequest(BaseModel):
 class GithubEvidenceResponse(BaseModel):
     login: str
     evidence: list[EvidenceItem]
+    fetchedAt: str
+
+
+class GithubRepoEvidenceRequest(BaseModel):
+    # Loose bounds here; the strict link and username rules are checked in code so errors are fixed.
+    repoUrl: Annotated[str, Field(max_length=300)]
+    username: Annotated[str, Field(max_length=100)] | None = None
+
+
+RepoNoteCode = Literal["fork", "no_commits_by_account", "empty_repository"]
+
+
+class RepoNote(BaseModel):
+    code: RepoNoteCode
+    message: str
+
+
+class GithubRepoEvidenceResponse(BaseModel):
+    repo: str
+    account: str
+    evidence: list[EvidenceItem]
+    notes: list[RepoNote]
     fetchedAt: str
 
 
