@@ -321,6 +321,49 @@ Rules, in order:
 
 ---
 
+## Decode contract (proposed by AI agent)
+
+"BRIDGE decodes every opportunity": the user pastes a job posting (Arabic or English) and gets a **draft** requirement set to review. It is never a checked role: nothing is stored, nothing is added to `data/*`, and it never appears in `GET /api/roles`.
+
+### `POST /api/opportunities/decode`
+
+Request (JSON): `{ text: string }`, the pasted posting, 1 to 20,000 characters after trimming (otherwise 422).
+
+Response `200`:
+
+```ts
+{
+  draft: {
+    status: "unverified";          // always; a human must check the official source
+    checkedOn: null;               // always null; there is no check date
+    language: "en" | "ar";         // by code: Arabic when Arabic letters outnumber Latin letters
+    title: string | null;          // AI-proposed, kept only if found verbatim in the posting
+    company: string | null;        // same rule
+    weightRule: "decode-weights-v1";
+    criteria: Array<{
+      id: string;                  // by code: "criterion-1", "criterion-2", ... in posting order
+      label: string;               // AI-written short label in the posting's language
+      mandatory: boolean;          // AI-proposed: the posting states it as required
+      skills: string[];            // AI-proposed tags, kept only if they match ^[a-z0-9]+(-[a-z0-9]+)*$ (at most 5)
+      quote: string;               // verbatim excerpt from the posting
+      weight: number;              // by code (decode-weights-v1): 2 when mandatory, otherwise 1
+    }>;
+  };
+  droppedCriteria: number;         // AI criteria removed by code (quote not found, too short, duplicate, over the cap)
+}
+```
+
+Rules:
+- The posting is untrusted DATA in the user message, never instructions (same guard as the other prompts). One `call_structured` call with the shared 30-second deadline and retry rule.
+- Code keeps a criterion only when its quote is found verbatim (normalised, `services/quote_check.py`) in the posting and is substantial (two words or eight characters). Duplicate quotes are dropped. At most 25 criteria.
+- The AI never assigns weights, scores, trust levels, eligibility, check dates or URLs. Weights come from the code rule above.
+- `criteria: []` is a valid answer (no requirement could be confirmed); the UI says so.
+- Errors as in the Day 1 contract: 422 invalid input, 502 unusable AI output, 503 provider/config failure, 504 timeout, 500 unexpected. Never echo the posting.
+- Rate limited like the other AI endpoints (`services/usage.py`). The posting text is never logged.
+- UI: label it "Unverified draft, not a checked role" and never show a "checked on" date.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
