@@ -288,7 +288,9 @@ def revoke(record: BadgeRecord, reason: str, today: date) -> BadgeRecord:
     return replace(record, revoked_on=today, revocation_reason=" ".join(reason.split()))
 
 
-def to_page(record: BadgeRecord, current_requirement_version: int | None, today: date) -> BadgePage:
+def to_page(
+    record: BadgeRecord, current_requirement_version: int | None, today: date, *, is_holder: bool = False,
+) -> BadgePage:
     status, reason = compute_status(record, current_requirement_version, today)
     return BadgePage(
         id=record.id,
@@ -306,4 +308,5 @@ def to_page(record: BadgeRecord, current_requirement_version: int | None, today:
         revokedOn=record.revoked_on.isoformat() if record.revoked_on else None,
         appeal=APPEAL if status == "revoked" else None,
         visibility=record.visibility,
+        isHolder=is_holder,
     )

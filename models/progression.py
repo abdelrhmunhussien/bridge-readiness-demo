@@ -67,6 +67,8 @@ class ProgressionRole(BaseModel):
     company: str
     type: RoleType
     employer: Employer | None = None
+    postingId: str | None = None
+    sourceUrl: str | None = None
     confidence: OpportunityConfidence
     requirementVersion: int
     readiness: CarriedScore

@@ -205,6 +205,24 @@ class PageTests(Base):
         self.assertEqual(shared.json()["visibility"], "link")
         self.assertEqual(self.get(badge["id"], token=None).status_code, 200)
 
+    def test_is_holder_only_for_the_signed_in_holder(self):
+        badge = self.issued_badge()
+        self.assertTrue(badge["isHolder"])
+        self.assertTrue(self.get(badge["id"]).json()["isHolder"])
+        shared = self.client.post(f"/api/badges/{badge['id']}/visibility", json={"visibility": "link"},
+                                  headers={"Authorization": "Bearer tok-a"})
+        self.assertTrue(shared.json()["isHolder"])
+        self.assertTrue(self.get(badge["id"]).json()["isHolder"])
+        # Link viewers: anonymous, another user, or a stale token all read isHolder false.
+        for token in (None, "tok-b", "bad"):
+            with self.subTest(token=token):
+                page = self.get(badge["id"], token=token)
+                self.assertEqual(page.status_code, 200)
+                self.assertFalse(page.json()["isHolder"])
+        revoked = self.client.post(f"/api/badges/{badge['id']}/revoke", json={"reason": "Test revocation reason."},
+                                   headers={"X-Bridge-Admin-Secret": ADMIN})
+        self.assertFalse(revoked.json()["isHolder"])
+
     def test_expiry(self):
         badge = self.issued_badge()
         self.today = TODAY + timedelta(days=365)

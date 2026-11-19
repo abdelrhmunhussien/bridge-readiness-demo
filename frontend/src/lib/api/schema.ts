@@ -882,6 +882,11 @@ export interface components {
              */
             visibility: "private" | "link";
             /**
+             * Isholder
+             * @default false
+             */
+            isHolder: boolean;
+            /**
              * Disclaimer
              * @default Pilot badge. It covers only the scope shown and is not a hiring prediction.
              * @constant
@@ -1866,6 +1871,10 @@ export interface components {
              */
             type: "internship" | "entry_level_job" | "experienced_job";
             employer?: components["schemas"]["Employer"] | null;
+            /** Postingid */
+            postingId?: string | null;
+            /** Sourceurl */
+            sourceUrl?: string | null;
             confidence: components["schemas"]["OpportunityConfidence"];
             /** Requirementversion */
             requirementVersion: number;

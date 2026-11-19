@@ -56,6 +56,8 @@ class BadgePage(BaseModel):
     revokedOn: str | None
     appeal: str | None
     visibility: Visibility
+    # Computed per response, never stored: true only for the signed-in holder.
+    isHolder: bool = False
     disclaimer: Literal["Pilot badge. It covers only the scope shown and is not a hiring prediction."] = BADGE_DISCLAIMER
 
 

@@ -28,7 +28,7 @@ from models.progression import (
     ProgressionResponse, ProgressionRole, Score,
 )
 from services.readiness_v1 import compute_views, countable_evidence, goal_alignment
-from services.roles import compute_confidence, employer_view, role_summary
+from services.roles import compute_confidence, employer_view, primary_source_url, role_summary
 
 
 LISTABLE_STATUS = "primary_source_checked"
@@ -163,6 +163,7 @@ def progression(
         rows.append(ProgressionRole(
             roleId=resolved.role.id, title=resolved.role.title, company=resolved.role.company,
             type=resolved.role.type, employer=employer_view(resolved.role),
+            postingId=resolved.role.posting_id, sourceUrl=primary_source_url(resolved.role),
             confidence=estimate.views.confidence, requirementVersion=resolved.requirement_set.version,
             readiness=CarriedScore(score=estimate.views.readiness.score),
             carriedCriteria=estimate.carried, topGap=estimate.views.topGap,

@@ -77,8 +77,8 @@ def _current_version(role_id: str) -> int | None:
     return requirement_set.version if requirement_set else None
 
 
-def _page(record: BadgeRecord) -> BadgePage:
-    return to_page(record, _current_version(record.scope.roleId), current_date())
+def _page(record: BadgeRecord, *, is_holder: bool) -> BadgePage:
+    return to_page(record, _current_version(record.scope.roleId), current_date(), is_holder=is_holder)
 
 
 def _viewer_id(request: Request) -> str | None:
@@ -130,7 +130,7 @@ async def issue(
     if record is None:
         return IssueBadgeResponse(issued=False, reasonCode=refusal, reason=REFUSALS[refusal], badge=None)
     await _save(store, record)
-    return IssueBadgeResponse(issued=True, reasonCode=None, reason=None, badge=_page(record))
+    return IssueBadgeResponse(issued=True, reasonCode=None, reason=None, badge=_page(record, is_holder=True))
 
 
 @router.get("/api/badges/{badge_id}", response_model=BadgePage)
@@ -140,9 +140,16 @@ async def get_badge(badge_id: str, request: Request, store: BadgeStore = Depends
         raise HTTPException(404, NOT_FOUND)
     # The only read gate (the Supabase store reads with the service role): a private
     # badge goes to its holder alone; anyone else gets the same 404 as a missing id.
-    if record.visibility != "link" and _viewer_id(request) != record.holder_id:
-        raise HTTPException(404, NOT_FOUND)
-    return _page(record)
+    if record.visibility != "link":
+        if _viewer_id(request) != record.holder_id:
+            raise HTTPException(404, NOT_FOUND)
+        return _page(record, is_holder=True)
+    # A link badge is public: a bad or stale token just means an anonymous viewer.
+    try:
+        viewer = _viewer_id(request)
+    except HTTPException:
+        viewer = None
+    return _page(record, is_holder=viewer is not None and viewer == record.holder_id)
 
 
 @router.post("/api/badges/{badge_id}/visibility", response_model=BadgePage)
@@ -156,7 +163,7 @@ async def set_visibility(
     if record.visibility != body.visibility:
         record = replace(record, visibility=body.visibility)
         await _save(store, record)
-    return _page(record)
+    return _page(record, is_holder=True)
 
 
 def _require_operator(request: Request) -> None:
@@ -184,5 +191,5 @@ async def revoke_badge(
     revoked = revoke(record, body.reason, current_date())
     if revoked is not record:
         await _save(store, revoked)
-    record = revoked
-    return _page(record)
+    # The operator is not the holder.
+    return _page(revoked, is_holder=False)

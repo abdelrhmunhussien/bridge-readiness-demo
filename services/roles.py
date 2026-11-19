@@ -53,6 +53,11 @@ def employer_view(role: RoleSeed) -> Employer | None:
     )
 
 
+def primary_source_url(role: RoleSeed) -> str | None:
+    """The official posting a role card links to (RoleSummary.sourceUrl, ProgressionRole.sourceUrl)."""
+    return str(role.source_urls[0]) if role.source_urls else None
+
+
 def role_summary(role: RoleSeed, requirement_set: RequirementSet, today: date) -> RoleSummary:
     return RoleSummary(
         roleId=role.id, title=role.title, company=role.company, type=role.type,
@@ -60,5 +65,5 @@ def role_summary(role: RoleSeed, requirement_set: RequirementSet, today: date) -
         deadline=role.application_deadline.isoformat() if role.application_deadline else None,
         confidence=compute_confidence(role, today), requirementVersion=requirement_set.version,
         employer=employer_view(role), postingId=role.posting_id,
-        sourceUrl=str(role.source_urls[0]) if role.source_urls else None,
+        sourceUrl=primary_source_url(role),
     )

@@ -2071,6 +2071,11 @@
       ],
       "title": "Visibility"
      },
+     "isHolder": {
+      "type": "boolean",
+      "title": "Isholder",
+      "default": false
+     },
      "disclaimer": {
       "type": "string",
       "const": "Pilot badge. It covers only the scope shown and is not a hiring prediction.",
@@ -4776,6 +4781,28 @@
         "type": "null"
        }
       ]
+     },
+     "postingId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Postingid"
+     },
+     "sourceUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sourceurl"
      },
      "confidence": {
       "$ref": "#/components/schemas/OpportunityConfidence"

@@ -403,6 +403,7 @@ type BadgePage = {
   revokedOn: string | null;
   appeal: string | null;                   // set when revoked
   visibility: "private" | "link";          // private by default
+  isHolder: boolean;                       // true only when the request's verified token is the badge holder's
   disclaimer: "Pilot badge. It covers only the scope shown and is not a hiring prediction.";
 };
 ```
@@ -419,7 +420,7 @@ Response `200`: `{ issued: boolean; reasonCode: "no_linked_evidence" | "not_back
 
 Eligibility (code): verify every evidence signature and every link signature (422 if any fail); the role and criterion must exist in the current requirement set (422 otherwise). Linked evidence = countable items (`countable_evidence()`, the `readiness-v2` rule: approved; LinkedIn and GitHub only when they back an approved CV/manual item in the same request) with a signed link to `criterionId`. A signed link alone is not enough: an unmatched GitHub item never earns a badge, even through a link signed before `readiness-v2`. (`badge-rules-v1` accepted any approved item with a signed link.) None → `no_linked_evidence`, except when an approved linked item exists but backs no approved CV/manual claim → `not_backed_by_cv` ("This evidence counts only after you add the matching claim to your CV or profile and approve it."). Only `verified` or `demonstrated` linked items qualify; if all linked items are `claimed` or `supported` → `insufficient_trust` ("Only verified or demonstrated evidence can earn a badge. The evidence linked to this criterion is claimed or supported."). Payment or any other field never affects the decision; unknown fields are ignored. Errors: 401/503 sign-in, 503 signing key missing.
 
-**`GET /api/badges/{id}`** → `BadgePage`. A private badge is returned only to its holder (bearer token); anyone else gets 404 `"Badge not found."`. A `link` badge is returned to anyone with the id.
+**`GET /api/badges/{id}`** → `BadgePage`. A private badge is returned only to its holder (bearer token); anyone else gets 404 `"Badge not found."`. A `link` badge is returned to anyone with the id. `isHolder` is computed by code for each response: `true` on issue and visibility responses (holder only) and on a read with the holder's token; `false` for anyone else (anonymous or another user viewing a `link` badge) and on the operator's revoke response. On a `link` badge an invalid token is treated as an anonymous viewer (`isHolder: false`) rather than 401; on a `private` badge it stays 401. The UI shows the visibility control only when `isHolder` is `true`. `isHolder` is never stored.
 
 **`POST /api/badges/{id}/visibility`** (holder only, else 404). Request `{ visibility: "private" | "link" }` → `BadgePage`.
 
@@ -844,6 +845,8 @@ type ProgressionRole = {
   company: string;
   type: "internship" | "entry_level_job" | "experienced_job";  // RoleType; label experienced roles as such
   employer: Employer | null;          // as RoleSummary.employer
+  postingId: string | null;           // as RoleSummary.postingId (the employer's own posting id)
+  sourceUrl: string | null;           // as RoleSummary.sourceUrl (the official posting; the UI links "Official posting on …" to it)
   confidence: OpportunityConfidence;  // always status "primary_source_checked", with checkedOn
   requirementVersion: number;
   readiness: { score: number; basis: "carried" };

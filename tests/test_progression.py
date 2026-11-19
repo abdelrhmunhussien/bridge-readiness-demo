@@ -118,6 +118,9 @@ class ProgressionTests(Base):
         self.assertEqual(data_role["readiness"], {"score": 27, "basis": "carried"})
         self.assertEqual(data_role["confidence"]["status"], "primary_source_checked")
         self.assertEqual(data_role["confidence"]["checkedOn"], "2026-11-10")
+        # Same official link as RoleSummary.sourceUrl; fixtures carry no posting id.
+        self.assertEqual(data_role["sourceUrl"], "https://example.org/fixture-posting")
+        self.assertIsNone(data_role["postingId"])
         carried = {c["criterionId"]: c for c in data_role["carriedCriteria"]}
         self.assertEqual(set(carried), {"python", "sql"})
         self.assertEqual(carried["python"]["fromCriterionId"], "python")

@@ -225,6 +225,13 @@ class ExperiencedLensTests(Base):
         self.assertGreater(rows[self.EXPERIENCED_ROLE]["readiness"]["score"], 0)  # it would have fit > 0
         self.assertEqual(progression["current"]["type"], "entry_level_job")
         self.assertEqual(progression["current"]["employer"]["name"], "Amazon")
+        # Each progression row carries the same posting id and official link as RoleSummary.
+        summaries = {r["roleId"]: r for r in self.ok(self.client.get("/api/roles")).json()["roles"]}
+        for row in progression["roles"]:
+            with self.subTest(role=row["roleId"]):
+                self.assertEqual(row["postingId"], summaries[row["roleId"]]["postingId"])
+                self.assertEqual(row["sourceUrl"], summaries[row["roleId"]]["sourceUrl"])
+                self.assertTrue(row["sourceUrl"].startswith("https://"))
 
         now = self.ok(self.client.post("/api/opportunities", json=self.payload(lens="now"))).json()
         listed = {e["role"]["roleId"]: e for e in now["roles"]}
