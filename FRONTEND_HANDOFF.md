@@ -27,13 +27,9 @@ One schema caveat: `username` on `/api/evidence/github-repo` and `/api/plan/prec
 5. **No ranking of people anywhere.** No reviewer sign-off without a signed-in mentor account. No job listings from web search. No share links without sign-in, except a badge the holder set to `link`.
 6. **Errors:** show the API's `detail` string as it is. Handle loading, empty, error, 401 (signed out), 404, 409, 422, 429 (show `Retry-After`) and 503 ("Saving is not configured." means the backend has no Supabase yet, so show saving as unavailable rather than broken).
 
-## Proxy work needed first (WORKBOARD task 6)
+## Proxy (WORKBOARD task 6, done 2026-11-19)
 
-Most new endpoints have no proxy route yet; `frontend/src/app/api/` has only the Day 1, interview, plan and tracks routes. For each endpoint below, add a route that:
-- forwards `Authorization: Bearer <Supabase access token>` when the user is signed in (most new endpoints need it);
-- sends `X-Bridge-Client-IP` and `X-Bridge-Proxy-Secret` (`BRIDGE_PROXY_SECRET`, server-only) so rate limits count each visitor;
-- uses `FAST_TIMEOUT_MS` for code-only endpoints and `AI_TIMEOUT_MS` for AI ones;
-- never forwards `X-Bridge-Admin-Secret`. Badge revoke is an operator action and gets no browser route.
+Every endpoint below is reachable from the browser at the same `/api/...` path. See "Frontend wiring" at the end of this file for how to call it.
 
 ## Endpoints by screen
 
@@ -149,3 +145,61 @@ Checked against the official posting on 18 Nov 2026
 ## Before merging any frontend work
 
 `npm run lint` and `npm run build` pass; the screens work against the real FastAPI backend (`python -m uvicorn routes.analyze_readiness:app --port 8000`), not only the mock; both themes, both languages, 390 px wide and keyboard-only all checked.
+
+## Frontend wiring
+
+Added in WORKBOARD task 6 (2026-11-19). New screens use this; existing screens keep `bridgeClient.ts`, `contract.ts` and `interviewApi.ts` unchanged.
+
+### Calling an endpoint
+
+```ts
+import { listRoles, saveAnalysis, getMe, type Schemas } from "@/lib/api/client"; // or a relative path
+
+const result = await listRoles({ signal });
+if (result.error) {
+  // result.error = { status, detail, retryAfter? }: show `detail` as it is.
+  // status 0 = network; 401 signed out; 429 → show retryAfter seconds; 503 "Saving is not configured." → saving unavailable.
+  return;
+}
+result.data.roles; // typed from docs/openapi.json
+```
+
+- `frontend/src/lib/api/client.ts` has one function per endpoint in this file. Every call resolves to `{ data }` or `{ error }`; it never throws for an HTTP error (only an `AbortError` when you abort). 204 responses give `data: null`.
+- Request and response types come from `frontend/src/lib/api/schema.ts`. Use `Schemas["EvidenceItem"]`, or `RequestBody<"/api/shares", "post">` / `ResponseBody<"/api/shares", "post">` from the client.
+- Functions: `getMe`; `extractCv`, `extractLinkedInPdf`, `githubEvidence`, `githubRepoEvidence`, `missingFromCv`; `listRoles`, `analyze`, `score`, `decodePosting`; `getOpportunities`, `postOpportunities`, `progression`; `listScenarios`, `getScenario`, `getInterviewDemo`, `transcribe`, `analyzeInterview`; `getTracks`, `getPlan`, `precheck`, `listMentors`, `createReviewRequest`, `listReviewRequests`, `withdrawReviewRequest`, `purgeReviewRequest`, `getMentorQueue`, `claimQueueItem`, `declineQueueItem`, `submitMentorReview`; `saveAnalysis`, `listAnalyses`, `getAnalysis`, `deleteAnalysis`, `createShare`, `listShares`, `revokeShare`, `listSharedWithMe`, `getSharedAnalyses`; `issueBadge`, `getBadge`, `setBadgeVisibility`. There is no badge revoke function, by design.
+- The multipart helpers send a `FormData` you build. For CV and LinkedIn upload **progress**, keep using `bridgeClient.extractCvEvidence` / `extractLinkedInEvidence`.
+
+### How the proxy works
+
+- Explicit routes stay for `/api/roles`, `/api/analyze`, `/api/score`, `/api/plan`, `/api/tracks`, `/api/analyze-readiness`, `/api/evidence/cv`, `/api/evidence/linkedin-pdf` and `/api/interview/*`.
+- Every other endpoint goes through one catch-all, `frontend/src/app/api/[...path]/route.ts`, with an exact method and path allowlist in `frontend/src/lib/server/allowlist.ts`. An unknown path gets 404 and a wrong method gets 405 (with `Allow`), both without contacting FastAPI. `POST /api/badges/{id}/revoke` is not on the list, so it returns 404.
+- Every forward (explicit routes too) builds its headers from scratch in `bridgeHeaders()` (`frontend/src/lib/server/backend.ts`): `Content-Type`, `Accept`, `X-Bridge-Client-IP` (from `x-real-ip`, else the first `x-forwarded-for` entry), `X-Bridge-Proxy-Secret` (server-only `BRIDGE_PROXY_SECRET`, same value as the backend), and `Authorization: Bearer <access token>` when signed in. No browser header is copied, so `X-Bridge-Admin-Secret` can never pass through.
+- Timeouts: `AI_TIMEOUT_MS` (65 s) for AI endpoints and for the GitHub endpoints (`/api/evidence/github`, `/api/evidence/github-repo`, `/api/plan/precheck`, which make several GitHub calls); `FAST_TIMEOUT_MS` (10 s) for the rest. JSON bodies are capped at 2 MB and must parse.
+- Responses keep FastAPI's status (200, 201, 204). Errors return `{ detail }`: FastAPI's own string message (300 characters at most), otherwise a fixed fallback (a FastAPI validation array becomes a fixed message). `Retry-After` is passed through.
+- Cross-site writes (non-GET with a foreign `Origin` or `Sec-Fetch-Site`) get 403, because sign-in rides on cookies.
+
+### How sign-in works
+
+- Supabase Auth with email and password (`@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.119.0). The browser uses only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The session is stored in cookies, so the proxy can read it.
+- Pages in `frontend/src/app/(auth)/`: `/sign-in`, `/sign-up`, `/account` (email, role, sign-out button) and `/sign-out` (signs out on visit). `/auth/confirm` is the target of the confirmation email: it accepts `?code=` (PKCE) or `?token_hash=&type=`, sets the session and redirects to `/`, or to `/sign-in?notice=confirm_failed`. When the project requires email confirmation, sign-up shows "Check your email" until the link is opened.
+- Where the token comes from: the typed client attaches `Authorization: Bearer` from the browser session. When a request has no such header (older screens using `bridgeClient.ts`), the server reads the session from the Supabase cookies (`getAccessToken()` in `frontend/src/lib/server/auth.ts`). FastAPI verifies the token; Next never decides who the user is.
+- In components: `useSession()` gives `{ status: "loading" | "signed-in" | "signed-out" | "unavailable", user }`. `useRole()` / `getRole()` give the role **only from `GET /api/me`** (FastAPI reads `app_metadata.bridge_role`). Never read a role from `user_metadata` or the client. Both are in `frontend/src/lib/auth/session.ts`.
+- `AccountButton` (`frontend/src/app/components/auth/AccountButton.tsx`) is in the home and interview headers: "Sign in" when signed out, the role label (Learner, Mentor, Company) when signed in. It hides itself when Supabase is not configured.
+- Signed-out visitors keep the whole anonymous flow (CV, roles, report, interview). A signed-in user's Day 1 calls also carry the token, so rate limits count them by user id.
+- New UI strings go in `frontend/src/app/components/brand/i18n.ts` (English key, Arabic value).
+
+### Adding an endpoint
+
+1. Lock it in `PROJECT_BRIEF.md` and regenerate `docs/openapi.json` (command at the top of this file).
+2. Run `npm run gen:api` in `frontend/` to regenerate `src/lib/api/schema.ts`. Do not edit that file by hand.
+3. Add one line to `ENDPOINTS` in `frontend/src/lib/server/allowlist.ts`: method, path pattern (`:id` for one id segment), timeout, body kind (`none` or `json`), allowed query parameters, fallback message.
+4. Add one function to `frontend/src/lib/api/client.ts`, typed with `RequestBody` / `ResponseBody`.
+5. Multipart or binary endpoints need an explicit route (see `lib/server/evidenceUpload.ts` and the interview proxy); the catch-all accepts JSON only.
+6. `npm run lint` and `npm run build`.
+
+### Regenerating types
+
+```bash
+cd frontend && npm run gen:api   # openapi-typescript 7.13.0: ../docs/openapi.json → src/lib/api/schema.ts
+```
+
