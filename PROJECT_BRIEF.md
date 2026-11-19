@@ -563,7 +563,21 @@ type SavedAnalysis = {
 
 type AnalysisSummary = { id: string; createdAt: string; role: RoleSummary; fit: { score: number; goalAlignment: string }; readiness: { score: number } };
 
-type Share = { id: string; viewerId: string; createdAt: string; revokedAt: string | null; active: boolean };
+type Share = { id: string; viewerId: string; mentorId: string | null; createdAt: string; revokedAt: string | null; active: boolean };
+// mentorId: the data-file slug when viewerId belongs to a mentor in data/mentors.py, else null.
+
+type MentorCard = {           // public fields from data/mentors.py only; never the account id
+  id: string;                 // slug, e.g. "first-last"
+  displayName: string;
+  label: "founding" | "alumni" | "expert";
+  roles: string[];
+  languages: ("ar" | "en")[];
+  styles: ("direct" | "encouraging" | "structured" | "open")[];
+  bookingUrl: string;
+  companyDisclosure: string | null;
+  expertise: { skill: string; evidenceSummary: string; trustLevel: TrustLevel }[];
+  canReceiveShares: boolean;  // true once the mentor's BRIDGE account is linked in the data file
+};
 
 type IncomingShare = { shareId: string; learnerId: string; createdAt: string };   // active shares only
 
@@ -580,9 +594,17 @@ type SharedAnalysis = { id: string; createdAt: string; role: RoleSummary; views:
 | `GET /api/analyses` | – | `200 { analyses: AnalysisSummary[] }`, newest first, owner's only |
 | `GET /api/analyses/{analysisId}` | – | `200 SavedAnalysis`; 404 `"Analysis not found."` when missing or not the caller's |
 | `DELETE /api/analyses/{analysisId}` | – | `204`; 404 as above |
-| `POST /api/shares` | `{ viewerId: string }` (the mentor's or company's user id) | `201 Share`. Sharing again with the same viewer returns the existing share, re-activated if it was revoked. 422 `"Shares can go only to a mentor or company account."` when the viewer is not a `mentor` or `company` account (role from `app_metadata.bridge_role`, checked in the database) or is the caller |
+| `POST /api/shares` | Exactly one of `{ mentorId: string }` (a mentor's slug from `GET /api/mentors`) or `{ viewerId: string }` (a user id; used for companies until a company directory exists, which is roadmap). Both or neither → 422 (generic validation message) | `201 Share`. The server resolves `mentorId` to that mentor's account id from `data/mentors.py`; an unknown slug or a mentor without a linked account → 422 `"This mentor cannot receive shares yet."`. Sharing again with the same viewer returns the existing share, re-activated if it was revoked. 422 `"Shares can go only to a mentor or company account."` when the resolved viewer is not a `mentor` or `company` account (role from `app_metadata.bridge_role`, checked in the database) or is the caller |
 | `GET /api/shares` | – | `200 { shares: Share[] }`, active and revoked, newest first |
 | `DELETE /api/shares/{shareId}` | – | `204`. Revokes at once (sets `revokedAt`; the row is kept so the learner sees the history). 404 `"Share not found."` |
+
+### Mentor list (no sign-in)
+
+| Endpoint | Response |
+| --- | --- |
+| `GET /api/mentors` | `200 { mentors: MentorCard[] }`: code only, not rate limited. Lists only mentors in `data/mentors.py`, who all consented to be listed (AGENTS.md sections 7 and 9). The list is empty until real mentors consent; the frontend shows an empty state, never placeholders |
+
+Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the mentor's Supabase auth user id. A person fills it in by hand once the mentor has signed up and an admin has set their `app_metadata.bridge_role` to `mentor` (no admin API, no email invites). It is never returned by any endpoint; `canReceiveShares` only says whether it is set. The database role check still applies when a share is created.
 
 ### Viewer endpoints (role: `mentor` or `company`)
 
