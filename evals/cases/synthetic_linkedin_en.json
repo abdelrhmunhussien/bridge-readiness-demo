@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting.",
+  "id": "synthetic_linkedin_en",
+  "step": "linkedin",
+  "text": "Sample Candidate (synthetic)\nBackend Intern at Example Startup (synthetic)\nJune 2025 - August 2025\nBuilt a REST API with FastAPI and PostgreSQL for the internal dashboard.\nEducation\nExample University, Bachelor of Science, Computer Science\nTop Skills\nFastAPI\nPostgreSQL\nCertifications\nIntroduction to Docker (synthetic course)",
+  "existingEvidence": [
+    {
+      "id": "cv-1",
+      "claim": "Built a REST API with FastAPI and PostgreSQL",
+      "quote": "Built a REST API with FastAPI and PostgreSQL that served the internal dashboard.",
+      "category": "experience"
+    },
+    {
+      "id": "cv-2",
+      "claim": "BSc in Computer Science",
+      "quote": "BSc Computer Science",
+      "category": "education"
+    }
+  ],
+  "expected": [
+    {
+      "quote": "Built a REST API with FastAPI and PostgreSQL",
+      "category": "experience"
+    },
+    {
+      "quote": "Bachelor of Science, Computer Science",
+      "category": "education"
+    },
+    {
+      "quote": "FastAPI",
+      "category": "skill"
+    },
+    {
+      "quote": "PostgreSQL",
+      "category": "skill"
+    },
+    {
+      "quote": "Introduction to Docker",
+      "category": "certificate"
+    }
+  ]
+}

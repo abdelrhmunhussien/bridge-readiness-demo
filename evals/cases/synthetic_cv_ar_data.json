@@ -1,0 +1,37 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting.",
+  "id": "synthetic_cv_ar_data",
+  "step": "cv",
+  "text": "مرشح تجريبي (اصطناعي)\nالجيزة، مصر\nالتعليم\nبكالوريوس نظم المعلومات، جامعة مثال، 2026\nالخبرات\nمتدرب تحليل بيانات، شركة مثال (اصطناعية)، 2025\nنظفت بيانات المبيعات باستخدام بايثون ومكتبة pandas.\nأعددت لوحات متابعة أسبوعية باستخدام Power BI.\nالمهارات\nبايثون، SQL، Excel\nاللغات\nالعربية: اللغة الأم\nالإنجليزية: متوسط",
+  "expected": [
+    {
+      "quote": "بكالوريوس نظم المعلومات",
+      "category": "education"
+    },
+    {
+      "quote": "نظفت بيانات المبيعات باستخدام بايثون ومكتبة pandas",
+      "category": "experience"
+    },
+    {
+      "quote": "أعددت لوحات متابعة أسبوعية باستخدام Power BI",
+      "category": "experience"
+    },
+    {
+      "quote": "بايثون",
+      "category": "skill"
+    },
+    {
+      "quote": "SQL",
+      "category": "skill"
+    },
+    {
+      "quote": "Excel",
+      "category": "skill"
+    },
+    {
+      "quote": "الإنجليزية: متوسط",
+      "category": "language"
+    }
+  ]
+}
