@@ -7,10 +7,14 @@
 --
 -- Who can do what (row-level security, all with (select auth.uid())):
 --   learner          reads own rows, creates own pending rows (only toward a mentor
---                    account), moves own pending rows to 'withdrawn'.
+--                    account), moves own pending rows to 'withdrawn', deletes own
+--                    closed rows (AGENTS.md section 8).
 --   addressed mentor reads rows addressed to them, moves pending rows to 'pending'
---                    (claim), 'reviewed' or 'declined'.
+--                    (claim) or 'declined'.
+--   backend          sets 'reviewed', passed and the signed item with the service role,
+--                    after POST /api/mentor-review has checked the mentor and rubric.
 --   everyone else    nothing.
+-- Deleting a request never deletes evidence the learner already approved elsewhere.
 -- The role lives in auth.users.raw_app_meta_data.bridge_role, which users cannot edit.
 -- Timestamps are set by the trigger below, never by the client, so turnaround can be
 -- measured. Deleting either auth user deletes the rows (on delete cascade).
@@ -50,6 +54,9 @@ create table public.review_requests (
 create index review_requests_mentor_pending on public.review_requests (mentor_id, created_at)
   where status = 'pending';
 create index review_requests_learner_created on public.review_requests (learner_id, created_at desc);
+-- One open request per learner, mentor and track step (the 5-open cap is enforced in code).
+create unique index review_requests_one_pending_per_step
+  on public.review_requests (learner_id, mentor_id, skill, sub_skill_id) where status = 'pending';
 
 -- ------------------------------------------------------------------ mentor check
 -- Answers one yes/no question about the target account and returns nothing else.
@@ -131,15 +138,20 @@ create policy "review_requests: learner withdraws own pending" on public.review_
 create policy "review_requests: mentor reads addressed" on public.review_requests
   for select to authenticated using ((select auth.uid()) = mentor_id);
 
-create policy "review_requests: mentor updates addressed pending" on public.review_requests
+-- Claim (stays pending) or decline only. 'reviewed' is never reachable with a user token.
+create policy "review_requests: mentor claims or declines addressed pending" on public.review_requests
   for update to authenticated
   using ((select auth.uid()) = mentor_id and status = 'pending')
-  with check ((select auth.uid()) = mentor_id and status in ('pending', 'reviewed', 'declined'));
+  with check ((select auth.uid()) = mentor_id and status in ('pending', 'declined'));
 
--- No delete policy: a request is withdrawn, not deleted (the account deletion cascades).
+create policy "review_requests: learner deletes own closed" on public.review_requests
+  for delete to authenticated
+  using ((select auth.uid()) = learner_id and status <> 'pending');
+
 revoke all on public.review_requests from anon;
 revoke insert, update, delete, truncate on public.review_requests from authenticated;
 grant insert (learner_id, mentor_id, skill, sub_skill_id, repo_url, note, precheck)
   on public.review_requests to authenticated;
-grant update (status, claimed_at, decline_reason, passed, evidence_id, evidence)
-  on public.review_requests to authenticated;
+-- passed, evidence_id and evidence: service role only.
+grant update (status, claimed_at, decline_reason) on public.review_requests to authenticated;
+grant delete on public.review_requests to authenticated;
