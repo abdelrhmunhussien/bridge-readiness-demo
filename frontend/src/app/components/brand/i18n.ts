@@ -267,6 +267,58 @@ const AR: Record<string, string> = {
   // Language switch
   "Switch to Arabic": "التبديل إلى العربية",
   "Switch to English": "التبديل إلى الإنجليزية",
+
+  // Account and sign-in
+  "Sign in": "تسجيل الدخول",
+  "Sign up": "إنشاء حساب",
+  "Sign out": "تسجيل الخروج",
+  "Account": "الحساب",
+  "Your account": "حسابك",
+  "Sign in to BRIDGE": "سجّل الدخول إلى BRIDGE",
+  "Create your BRIDGE account": "أنشئ حسابك في BRIDGE",
+  "Sign in to save your analyses and share them with a mentor. You can still use BRIDGE without an account.":
+    "سجّل الدخول لحفظ تحليلاتك ومشاركتها مع مرشد. ما زال بإمكانك استخدام BRIDGE دون حساب.",
+  "An account lets you save analyses and share them with a mentor. Everything else works without one.":
+    "يتيح لك الحساب حفظ التحليلات ومشاركتها مع مرشد. كل شيء آخر يعمل دون حساب.",
+  "Email": "البريد الإلكتروني",
+  "Password": "كلمة المرور",
+  "At least 8 characters.": "8 أحرف على الأقل.",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
+  "Signing in…": "جارٍ تسجيل الدخول…",
+  "Creating your account…": "جارٍ إنشاء حسابك…",
+  "Signing out…": "جارٍ تسجيل الخروج…",
+  "No account yet?": "ليس لديك حساب؟",
+  "Already have an account?": "لديك حساب بالفعل؟",
+  "Continue without an account": "المتابعة دون حساب",
+  "Back to BRIDGE": "العودة إلى BRIDGE",
+  "Check your email": "تحقّق من بريدك الإلكتروني",
+  "We sent you a confirmation link. Open it on this device to finish creating your account.":
+    "أرسلنا إليك رابط تأكيد. افتحه على هذا الجهاز لإكمال إنشاء حسابك.",
+  "Your email is confirmed. Sign in to continue.": "تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة.",
+  "The confirmation link did not work. It may have expired. Sign in, or sign up again.":
+    "لم يعمل رابط التأكيد، ربما انتهت صلاحيته. سجّل الدخول أو أنشئ حسابًا من جديد.",
+  "Enter your email and password.": "أدخل بريدك الإلكتروني وكلمة المرور.",
+  "Email or password is incorrect.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "Confirm your email first, then sign in.": "أكّد بريدك الإلكتروني أولًا، ثم سجّل الدخول.",
+  "An account with this email already exists. Sign in instead.": "يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بدلًا من ذلك.",
+  "Choose a stronger password (at least 8 characters).": "اختر كلمة مرور أقوى (8 أحرف على الأقل).",
+  "Too many attempts. Please wait a minute and try again.": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+  "New accounts are not open yet.": "لم يُفتح إنشاء الحسابات بعد.",
+  "Check the email address and try again.": "تحقّق من البريد الإلكتروني وحاول مرة أخرى.",
+  "Something went wrong. Please try again.": "حدث خطأ ما. حاول مرة أخرى.",
+  "Could not reach sign-in. Check your connection and try again.": "تعذّر الوصول إلى خدمة تسجيل الدخول. تحقّق من اتصالك وحاول مرة أخرى.",
+  "Sign-in is not available right now.": "تسجيل الدخول غير متاح حاليًا.",
+  "Signed in as": "مسجّل الدخول باسم",
+  "Role": "الدور",
+  "Learner": "متعلّم",
+  "Mentor": "مرشد",
+  "Company": "شركة",
+  "Checking your account…": "جارٍ التحقق من حسابك…",
+  "Your role could not be loaded.": "تعذّر تحميل دورك.",
+  "You are signed out.": "لقد سجّلت الخروج.",
+  "Your role is set by BRIDGE, not by you. Mentor and company accounts are set up by invitation.":
+    "يحدّد BRIDGE دورك، لا أنت. تُنشأ حسابات المرشدين والشركات بدعوة.",
 };
 
 export function translate(text: string, lang: Lang): string {

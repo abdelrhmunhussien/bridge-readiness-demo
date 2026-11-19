@@ -25,6 +25,7 @@ import { READINESS_DISCLAIMER } from "./components/bridge/system";
 import Logo from "./components/brand/Logo";
 import ThemeToggle from "./components/brand/ThemeToggle";
 import LanguageToggle from "./components/brand/LanguageToggle";
+import AccountButton from "./components/auth/AccountButton";
 import T from "./components/brand/T";
 
 // Defer route-step UI so the initial (landing) home bundle stays small.
@@ -269,6 +270,7 @@ export default function Home() {
           <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-6 sm:px-6">
             <Logo size={22} />
             <div className="flex items-center gap-2">
+              <AccountButton />
               <LanguageToggle />
               <ThemeToggle />
             </div>
@@ -287,6 +289,7 @@ export default function Home() {
                   <span className="hidden text-sm text-muted md:inline"><T>Find the right opportunity. Prove you&apos;re ready.</T></span>
                 </div>
                 <div className="flex items-center gap-2 lg:hidden">
+                  <AccountButton />
                   <LanguageToggle />
                   <ThemeToggle />
                 </div>
@@ -294,6 +297,7 @@ export default function Home() {
               <div className="flex items-center gap-3">
                 <Stepper current={step} onGo={goToStep} />
                 <div className="hidden items-center gap-2 lg:flex">
+                  <AccountButton />
                   <LanguageToggle />
                   <ThemeToggle />
                 </div>
