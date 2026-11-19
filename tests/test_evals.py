@@ -125,7 +125,8 @@ class RunnerTests(unittest.TestCase):
 
     def test_linking_step_scores_pairs(self) -> None:
         case = {"step": "linking",
-                "criteria": [{"id": "python", "label": "Python"}, {"id": "sql", "label": "SQL"}],
+                # "Relational databases" is not in the quote, so only the AI could link it.
+                "criteria": [{"id": "python", "label": "Python"}, {"id": "sql", "label": "Relational databases"}],
                 "evidence": [{"id": "e1", "category": "skill", "claim": "Python and SQL", "quote": "Python, SQL, Git"}],
                 "expected": [{"criterionId": "python", "evidenceId": "e1"}, {"criterionId": "sql", "evidenceId": "e1"}]}
         proposal = _Links(links=[
