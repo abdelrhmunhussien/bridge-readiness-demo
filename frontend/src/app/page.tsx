@@ -21,6 +21,7 @@ import {
   readApprovedEvidence,
   subscribeApprovedEvidence,
 } from "../lib/approvedEvidence";
+import { clearFlow, mergeApproved, readFlow, writeFlow, type FlowUpdate } from "../lib/flowStore";
 import type {
   AnalyzeResponse,
   CandidateProfile,
@@ -28,6 +29,7 @@ import type {
   RoleFamily,
 } from "../lib/contract";
 import { ApiErrorNote, fill, type ApiRole } from "./components/bridge/flow";
+import FlowLinks from "./components/bridge/FlowLinks";
 import type { CurrentAnalysis } from "./components/bridge/RoleLenses";
 import { READINESS_DISCLAIMER } from "./components/bridge/system";
 import Logo from "./components/brand/Logo";
@@ -86,17 +88,8 @@ const ANALYZE_MESSAGES = [
   "Computing confidence, eligibility, fit and readiness…",
 ];
 
-/** Flow evidence first, then items approved elsewhere (interview, reviews) whose id is not already in it. */
-function mergeApproved(flowApproved: EvidenceItem[], flowIds: ReadonlySet<string>, stored: EvidenceItem[]): EvidenceItem[] {
-  const seen = new Set(flowApproved.map((item) => item.id));
-  const extra: EvidenceItem[] = [];
-  for (const item of stored) {
-    if (flowIds.has(item.id) || seen.has(item.id)) continue;
-    seen.add(item.id);
-    extra.push(item);
-  }
-  return [...flowApproved, ...extra];
-}
+/** Debounce for saving the flow snapshot (lib/flowStore.ts). */
+const FLOW_SAVE_MS = 400;
 
 function messageOf(error: unknown, fallback: string): string {
   return error instanceof BridgeApiError ? error.message : fallback;
@@ -160,6 +153,68 @@ export default function Home() {
   }, [analyzing]);
 
   useEffect(() => () => controller.current?.abort(), []);
+
+  // Restore the flow saved in this tab (lib/flowStore.ts), e.g. when the user comes back
+  // from /proof or /path: the evidence step, or the report when one was open.
+  const flowRestored = useRef(false);
+  useEffect(() => {
+    flowRestored.current = true;
+    const saved = readFlow();
+    if (!saved?.profile || saved.evidence.length === 0) return;
+    const bySource = (type: string) => saved.evidence.filter((item) => item.sourceType === type);
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from sessionStorage after hydration */
+    setProfileDraft(saved.profile);
+    setTarget(saved.targetFamily);
+    setCvItems(saved.evidence.filter((item) => item.sourceType !== "linkedin_pdf" && item.sourceType !== "github"));
+    setLinkedInItems(bySource("linkedin_pdf"));
+    setGithubItems(bySource("github"));
+    const analysis = saved.analysis;
+    const restoredReport = analysis && "role" in analysis && analysis.role.roleId === saved.roleId ? analysis : null;
+    setStarted(true);
+    if (restoredReport) {
+      setReport(restoredReport);
+      setLastRole(restoredReport.role as unknown as ApiRole);
+      setStep(3);
+      setMaxStep(3);
+    } else {
+      setStep(1);
+      setMaxStep(1);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  // Save the flow snapshot when its pieces change (debounced; flushed on unmount so a
+  // click to /proof right after a change still carries it). Not on step 0 ("New CV").
+  const pendingFlow = useRef<FlowUpdate | null>(null);
+  const flowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!flowRestored.current || !profileDraft || step === 0) return;
+    pendingFlow.current = {
+      profile: { ...profileDraft, targetRoleFamily: target ?? null },
+      targetFamily: target,
+      evidence: [...cvItems, ...linkedInItems, ...githubItems],
+      links: report?.links ?? [],
+      roleId: lastRole?.roleId ?? null,
+      analysis: report,
+    };
+    flowTimer.current = setTimeout(() => {
+      if (pendingFlow.current) writeFlow(pendingFlow.current);
+      pendingFlow.current = null;
+    }, FLOW_SAVE_MS);
+    return () => {
+      if (flowTimer.current) clearTimeout(flowTimer.current);
+    };
+  }, [profileDraft, target, cvItems, linkedInItems, githubItems, report, lastRole, step]);
+  useEffect(() => () => {
+    if (pendingFlow.current) writeFlow(pendingFlow.current);
+  }, []);
+
+  function newCv() {
+    if (flowTimer.current) clearTimeout(flowTimer.current);
+    pendingFlow.current = null;
+    clearFlow();
+    setStep(0);
+  }
 
   // When approvals change elsewhere (an interview answer or review approved or switched off),
   // the open report is re-run with the new evidence so it links and scores it.
@@ -378,8 +433,9 @@ export default function Home() {
                   <ThemeToggle />
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <Stepper current={step} onGo={goToStep} />
+                <FlowLinks />
                 <div className="hidden items-center gap-2 lg:flex">
                   <AccountButton />
                   <LanguageToggle />
@@ -429,7 +485,7 @@ export default function Home() {
                 </div>
                 <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-ink/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
                   <div className="flex items-center justify-between gap-3">
-                    <button type="button" onClick={() => setStep(0)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    <button type="button" onClick={newCv} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                       <ArrowLeft aria-hidden className="h-4 w-4" /> <T>New CV</T>
                     </button>
                     <div className="flex items-center gap-3">
