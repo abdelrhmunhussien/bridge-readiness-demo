@@ -24,8 +24,8 @@ const STATUS: Record<Badge["status"], { label: string; icon: typeof CircleCheck;
 /**
  * Pilot badge page: scope, what it does not cover, evidence with trust levels, reviewer,
  * rubric version, dates, status and the "Pilot" label, all as returned by the API.
- * The visibility toggle is offered to signed-in users; only the holder can change it
- * (anyone else gets the API's 404).
+ * The visibility toggle is shown only when the API says this viewer is the holder
+ * (`isHolder`); link viewers never see it.
  */
 export default function BadgeView({ badgeId }: { badgeId: string }) {
   const t = useT();
@@ -177,7 +177,7 @@ export default function BadgeView({ badgeId }: { badgeId: string }) {
             ? t("Private: only you can open this page.")
             : t("Anyone with the link can open this page.")}
         </p>
-        {session.status === "signed-in" && (
+        {badge.isHolder && (
           <fieldset className="mt-4">
             <legend className="text-xs text-muted">{t("Visibility (badge holder only)")}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
