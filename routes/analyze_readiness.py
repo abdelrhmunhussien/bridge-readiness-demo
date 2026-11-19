@@ -22,6 +22,7 @@ from routes.mentors import router as mentors_router
 from routes.tracks import router as tracks_router
 from routes.plan import router as plan_router
 from routes.evidence_sources import router as evidence_sources_router
+from routes.precheck import router as precheck_router
 from routes.shares import router as shares_router
 from services.usage import usage_middleware
 from models.schemas import (
@@ -192,6 +193,7 @@ app.include_router(tracks_router)  # Learning tracks (PROJECT_BRIEF.md)
 app.include_router(plan_router)  # Adaptive plan and mentor reviews
 app.include_router(badges_router)  # Pilot badges (PROJECT_BRIEF.md "Trust layer contract")
 app.include_router(evidence_sources_router)  # GitHub evidence and missing-from-CV (PROJECT_BRIEF.md)
+app.include_router(precheck_router)  # Plan project pre-check before mentor review (PROJECT_BRIEF.md)
 from routes.decode import router as decode_router  # noqa: E402  (kept next to its mount line)
 app.include_router(decode_router)  # Decode contract (PROJECT_BRIEF.md)
 app.include_router(analyses_router)  # Saved analyses (PROJECT_BRIEF.md "Storage and sharing contract")
