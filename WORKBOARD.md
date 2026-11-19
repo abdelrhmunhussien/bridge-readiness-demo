@@ -21,6 +21,10 @@ Owners: **opencode**, **claude** (Claude Code), **humans** (Abdelrhman and Rana)
 | 11 | GitHub evidence and missing-from-CV suggestions | claude | `services/github_evidence.py`, `services/missing_from_cv.py`, `routes/evidence_sources.py`, `tests/` | GitHub items come out `verified` and signed; unmatched items become suggestions | Done on `backend/sprint` (2026-11-19) |
 | 12 | Decode a pasted job posting into an unverified draft requirement set | claude | `services/decode.py`, `routes/decode.py`, `models/decode.py`, `tests/` | Every kept criterion has a verbatim quote; weights come from code; never shown as a checked role | Done on `backend/sprint` (2026-11-19) |
 | 13 | Pilot badges: issue, page, visibility, revoke | claude | `models/badges.py`, `services/badges.py`, `routes/badges.py`, `tests/` | Only verified or demonstrated evidence earns a badge | Done on `backend/sprint` (2026-11-19), stored in Supabase `public.badges` |
+| 14 | Repository proof and automated pre-check | claude | `services/github_evidence.py`, `services/precheck.py`, `routes/precheck.py`, `routes/evidence_sources.py`, `tests/` | Repo facts come out `verified` for the learner's own account only; the pre-check never raises a trust level | Done on `backend/sprint` (2026-11-19) |
+| 15 | Progression and the two-lens role list | claude | `services/progression.py`, `routes/progression.py`, `tests/` | Evidence carries to checked roles through skill tags, labelled as an estimate | Done on `backend/sprint` (2026-11-19). Lists are empty until task 8 checks real roles |
+| 16 | Mentor review queue | claude | `routes/review_requests.py`, `services/store.py`, `routes/plan.py`, `supabase/migrations/20261119030000_review_requests.sql`, `tests/` | Only the addressed mentor sees a request; completion goes through the backend only | Done on `backend/sprint` (2026-11-19) |
+| 17 | Wire the frontend to the new endpoints (see `FRONTEND_HANDOFF.md`) | frontend model, after task 6 | `frontend/` | Every screen in the handoff uses real API data | To do |
 
 ## Rules
 
