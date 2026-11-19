@@ -28,7 +28,7 @@ from tests.fixtures.dev_roles import DEV_REQUIREMENT_SETS, DEV_ROLES
 
 
 TODAY = date(2026, 11, 17)
-CHECK = {"checked_on": date(2026, 11, 10), "checked_by": "test reviewer",
+CHECK = {"checked_on": date(2026, 11, 10), "reviewed_by": "test reviewer",
          "source_urls": ["https://example.org/fixture-posting"]}
 BACKEND, FRONTEND, DATA = "fixture-backend-intern", "fixture-frontend-junior", "fixture-data-intern"
 

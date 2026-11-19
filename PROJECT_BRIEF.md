@@ -99,13 +99,23 @@ Rules: extract text server-side (pypdf / python-docx). The AI proposes claims, e
 type RoleSummary = {
   roleId: string;
   title: string;
-  company: string;
-  type: "internship" | "entry_level_job";
+  company: string;                    // display name; equals employer.name when employer is set
+  type: "internship" | "entry_level_job" | "experienced_job";
   roleFamily: RoleFamily;
   location: string;
   deadline: string | null;            // ISO date; null = not published
   confidence: OpportunityConfidence;
   requirementVersion: number;
+  employer: Employer | null;          // who posted the role; null only for dev fixtures and old saved analyses
+  postingId: string | null;           // the employer's own posting or requisition id, as on the posting
+  sourceUrl: string | null;           // the official posting (first of confidence.sourceUrls)
+};
+
+type Employer = {
+  name: string;                       // e.g. "Amazon"
+  legalEntity: string | null;         // hiring entity as on the posting, e.g. "Souq.com for E-Commerce LLC"
+  logoPath: string;                   // same-origin path, e.g. "/logos/amazon.ico" (files in frontend/public/logos/)
+  careersHost: string;                // host of the official posting, e.g. "amazon.jobs"
 };
 
 type OpportunityConfidence = {
@@ -117,6 +127,22 @@ type OpportunityConfidence = {
 ```
 
 Confidence rules (code): `primary_source_checked` when a human checked the official source within 30 days; `check_outdated` when the last check is older; `warning` when the deadline has passed or a warning note is recorded; `unverified` otherwise. Roles come from `data/opportunities.py` + `data/requirement_sets.py`. When the catalogue is empty, return `roles: []` and the UI shows an empty state. Fixture roles (dev only) have titles starting `DEMO FIXTURE —` and confidence `unverified`.
+
+**Catalogue.** The default catalogue (no `BRIDGE_DEV_FIXTURES`) holds 12 real postings from Amazon, Jumia, Anyone AI and Decima International, each checked by the project owner against the official posting on 2026-11-18. They read `primary_source_checked` until 30 days after that date and `check_outdated` afterwards, by design, until someone checks them again. `BRIDGE_DEV_FIXTURES=candidates` is kept as an alias for the same curated catalogue (`fixtures: false`).
+
+**Role types.** `internship` and `entry_level_job` are the sprint segment. `experienced_job` marks a real checked posting that asks for substantial prior experience (for example 5+ years, or a lead role). It is always labelled as experienced on screen, never as entry-level. How each lens treats it is in the Progression contract.
+
+**Employer is not the checker.** `employer` says who posted the role and where; it never says who checked it. The company did not check anything for BRIDGE and does not endorse BRIDGE. The person who checked a role is an internal audit field (`RoleSeed.reviewed_by`) and is never returned by any endpoint.
+
+**Opportunity Confidence wording rule.** Show the employer as employer and source, and the check as BRIDGE's own check against that source. Approved wording (English):
+
+```
+[logo] Amazon · Supply Chain Analyst
+Official posting on amazon.jobs ↗ · Posting 10575522
+Checked against the official posting on 18 Nov 2026
+```
+
+(`employer.logoPath` · `employer.name` · `title` / `employer.careersHost` linking to `sourceUrl` · `postingId` / `confidence.checkedOn`.) Never write "checked by <company>", "verified by <company>", "<company> verified" or anything implying the company endorses, partners with or trusts BRIDGE. Logos are served same-origin from `/logos/<file>`; never hotlink a company's servers.
 
 ### `POST /api/analyze`
 
@@ -760,6 +786,16 @@ Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the m
 
 **Listable roles.** Only roles whose Opportunity Confidence (`services/roles.py`, today in Cairo) is `primary_source_checked` are ever returned or ranked. `unverified`, `warning` and `check_outdated` roles, and decoded drafts (`/api/opportunities/decode`, never in the catalogue), are never listed. With `BRIDGE_DEV_FIXTURES=true` every fixture role is `unverified`, so these lists are empty; `fixtures` is passed through as in `GET /api/roles`. `GET /api/roles` is unchanged.
 
+**Experienced roles (`type: "experienced_job"`) in each lens.** Code applies the same rules to every role; only the lists below differ.
+
+| Where | Experienced roles |
+|---|---|
+| `GET /api/roles` | Listed, with `type: "experienced_job"`. |
+| `/api/analyze`, `/api/score` | Work as for any role. Their experience requirements are ordinary criteria: a mandatory one is an Eligibility row (usually `unresolved` without evidence, never failure); a non-mandatory one counts toward Fit and Readiness. |
+| `now` lens ("Fits you now") | **Never listed**, even with `fit.score > 0` and even when it is the current role. The now lens is the sprint segment (internships and entry-level roles) only. |
+| `goal` lens ("Moves you toward your target role") | Listed by the usual overlap rule and labelled by `role.type`: a legitimate longer-term target. May be the `targetRoleId`. |
+| `/api/progression` | Listed with carried estimates like any listable role; `ProgressionRole.type` and `current.type` carry the label. |
+
 ### Carryover rule (`progression-v1`)
 
 Input: the current role's signed links (from `/api/analyze`) and signed evidence.
@@ -795,7 +831,7 @@ Response `200`:
   readinessRule: "readiness-v2";
   sortedBy: "readiness desc, then roleId asc";
   fixtures: boolean;
-  current: { roleId: string; title: string; company: string; readiness: { score: number; basis: "analysed" } };
+  current: { roleId: string; title: string; company: string; type: RoleType; employer: Employer | null; readiness: { score: number; basis: "analysed" } };
   targetRoleId: string | null;
   roles: ProgressionRole[];          // listable roles other than the current role, sorted as above
   note: "Carried readiness is an estimate from shared skill tags. Run the analysis for a role to get its analysed readiness.";
@@ -806,6 +842,8 @@ type ProgressionRole = {
   roleId: string;
   title: string;
   company: string;
+  type: "internship" | "entry_level_job" | "experienced_job";  // RoleType; label experienced roles as such
+  employer: Employer | null;          // as RoleSummary.employer
   confidence: OpportunityConfidence;  // always status "primary_source_checked", with checkedOn
   requirementVersion: number;
   readiness: { score: number; basis: "carried" };
@@ -855,7 +893,7 @@ type OpportunitiesResponse = {
 
 **`POST /api/opportunities`** (both lenses, with evidence). Request: `{ lens: "now" | "goal"; currentRoleId: string; evidence: EvidenceItem[]; links: CriterionLink[]; targetRoleId?: string | null }`, signatures checked exactly as in `/api/progression`.
 
-- `now`: listable roles with `fit.score > 0`. The current role (if listable) uses its analysed numbers (`basis: "analysed"`); every other role uses the carried numbers of `progression-v1` (`basis: "carried"`). Sorted by fit desc, then readiness desc, then `roleId` asc.
+- `now`: listable roles with `fit.score > 0`, excluding every `experienced_job` role. The current role (if listable) uses its analysed numbers (`basis: "analysed"`); every other role uses the carried numbers of `progression-v1` (`basis: "carried"`). Sorted by fit desc, then readiness desc, then `roleId` asc.
 - `goal`: the same roles and order as the GET goal lens (`targetRoleId` required), with `fit` and `readiness` filled in as for `now`. Evidence never changes the goal order.
 
 No AI call; not rate limited.

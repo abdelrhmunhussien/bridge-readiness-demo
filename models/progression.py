@@ -5,7 +5,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from models.evidence import (
-    DISCLAIMER, CriterionLink, CriterionResult, EvidenceItem, OpportunityConfidence, RoleSummary, TrustLevel,
+    DISCLAIMER, CriterionLink, CriterionResult, Employer, EvidenceItem, OpportunityConfidence, RoleSummary, RoleType,
+    TrustLevel,
 )
 
 
@@ -64,6 +65,8 @@ class ProgressionRole(BaseModel):
     roleId: str
     title: str
     company: str
+    type: RoleType
+    employer: Employer | None = None
     confidence: OpportunityConfidence
     requirementVersion: int
     readiness: CarriedScore
@@ -76,6 +79,8 @@ class CurrentRole(BaseModel):
     roleId: str
     title: str
     company: str
+    type: RoleType
+    employer: Employer | None = None
     readiness: AnalysedScore
 
 

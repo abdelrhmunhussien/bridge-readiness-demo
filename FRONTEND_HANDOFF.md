@@ -22,6 +22,8 @@ One schema caveat: `username` on `/api/evidence/github-repo` and `/api/plan/prec
    - A decoded posting is always shown as "Unverified draft".
    - A carried readiness number (`basis: "carried"`) is shown as an estimate, never as an analysed score.
    - The footer always reads "This is a readiness measure, not a hiring prediction."
+   - A role's company is its **employer and source, never its checker** (see "Roles, analysis, what-if").
+   - A role with `type: "experienced_job"` is always labelled as experienced, never as entry-level or an internship.
 5. **No ranking of people anywhere.** No reviewer sign-off without a signed-in mentor account. No job listings from web search. No share links without sign-in, except a badge the holder set to `link`.
 6. **Errors:** show the API's `detail` string as it is. Handle loading, empty, error, 401 (signed out), 404, 409, 422, 429 (show `Retry-After`) and 503 ("Saving is not configured." means the backend has no Supabase yet, so show saving as unavailable rather than broken).
 
@@ -62,6 +64,22 @@ Auth column: `-` none, `learner`, `mentor`, `mentor/company`, `any` = any signed
 | `POST /api/opportunities/decode` `{text}` | - | AI | Decode contract |
 
 - Decode returns `draft.status: "unverified"` and `checkedOn: null`. It is never a checked role and is never added to the role list.
+- `GET /api/roles` now returns 12 real postings (Amazon, Jumia, Anyone AI, Decima International), each checked by the project owner against the official posting on 2026-11-18. Their confidence reads `primary_source_checked` through 18 Dec 2026 and `check_outdated` from 19 Dec 2026, by design, until they are checked again. Show whatever status comes back.
+
+**Employer attribution (approved wording).** Each `RoleSummary` has `employer { name, legalEntity, logoPath, careersHost }`, `postingId` and `sourceUrl`. Render a role card's provenance like this:
+
+```
+[logo] Amazon · Supply Chain Analyst
+Official posting on amazon.jobs ↗ · Posting 10575522
+Checked against the official posting on 18 Nov 2026
+```
+
+- `[logo]` is `<img src={employer.logoPath} alt="">` next to the visible `employer.name`. The files are in `frontend/public/logos/` (`amazon.ico`, `jumia.png`, `anyone-ai.png`, `decima.png`) and are served same-origin from `/logos/<file>`. **Never hotlink a company's own servers** and never fetch a logo at runtime.
+- "Official posting on `employer.careersHost` ↗" links to `sourceUrl` (opens in a new tab, `rel="noopener noreferrer"`). For Jumia, Anyone AI and Decima the host is their hiring board (`job-boards.eu.greenhouse.io`, `jobs.ashbyhq.com`, `job-boards.greenhouse.io`); show it as returned.
+- "Posting `postingId`" is the employer's own id, as on the posting. `employer.legalEntity` (e.g. "Souq.com for E-Commerce LLC") may be shown as secondary text on the role page.
+- "Checked against the official posting on `confidence.checkedOn`" is BRIDGE's own check, formatted as a date. With `check_outdated` say "Last checked against the official posting on …" instead.
+- **Employer ≠ checker.** The company did not check anything for BRIDGE and does not endorse it. Never write "checked by Amazon", "verified by Amazon", "Amazon verified", "partner", "trusted by" or anything implying the company endorses BRIDGE. No endpoint returns who checked a role; do not invent one.
+- `employer` is `null` for dev fixtures and for analyses saved before this change: fall back to `company` with no logo.
 
 ### Progression and top opportunities
 
@@ -72,7 +90,8 @@ Auth column: `-` none, `learner`, `mentor`, `mentor/company`, `any` = any signed
 | `POST /api/progression` `{currentRoleId, evidence, links, targetRoleId?}` | - | code | Progression contract |
 
 - Two groups: "Fits you now" (`lens: "now"`) and "Moves you toward your target" (`lens: "goal"`).
-- Only human-checked roles appear, and each shows its check status and date. The lists are empty until real roles are checked (WORKBOARD task 8): show an honest empty state.
+- Only human-checked roles appear, and each shows its check status and date. The 12 checked roles fill these lists; still keep an honest empty state (for example once the checks go stale on 19 Dec 2026, every role becomes `check_outdated` and the lists are empty).
+- **Experienced roles** (`type: "experienced_job"`: "Pricing Strategy Manager, MEATR DSP" and "Program Planning & Scheduling Lead (Part-time)") never appear in "Fits you now"; the backend already removes them. They can appear in "Moves you toward your target" and in `/api/progression` (`ProgressionRole.type`, `current.type`): label them "Experienced role" there.
 - `carriedCriteria[]` shows which verified skills carry to another role. This is the "your bridge extends" beat.
 
 ### Interview practice

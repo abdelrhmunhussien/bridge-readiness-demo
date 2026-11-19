@@ -12,7 +12,7 @@ from datetime import date, datetime, timezone
 
 from data.opportunities import RoleSeed
 from data.requirement_sets import RequirementSet
-from models.evidence import OpportunityConfidence, RoleSummary
+from models.evidence import Employer, OpportunityConfidence, RoleSummary
 
 
 CHECK_WINDOW_DAYS = 30
@@ -43,10 +43,22 @@ def compute_confidence(role: RoleSeed, today: date) -> OpportunityConfidence:
     )
 
 
+def employer_view(role: RoleSeed) -> Employer | None:
+    """Public employer block. Carries no reviewer: ``reviewed_by`` stays internal."""
+    if role.employer is None:
+        return None
+    return Employer(
+        name=role.employer.name, legalEntity=role.employer.legal_entity,
+        logoPath=role.employer.logo_path, careersHost=role.employer.careers_host,
+    )
+
+
 def role_summary(role: RoleSeed, requirement_set: RequirementSet, today: date) -> RoleSummary:
     return RoleSummary(
         roleId=role.id, title=role.title, company=role.company, type=role.type,
         roleFamily=role.role_family, location=role.location,
         deadline=role.application_deadline.isoformat() if role.application_deadline else None,
         confidence=compute_confidence(role, today), requirementVersion=requirement_set.version,
+        employer=employer_view(role), postingId=role.posting_id,
+        sourceUrl=str(role.source_urls[0]) if role.source_urls else None,
     )
