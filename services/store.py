@@ -228,11 +228,11 @@ def _share(row: dict) -> ShareRecord:
     )
 
 
-class SupabaseStore:
-    """PostgREST client. Callers' tokens are forwarded so row-level security applies.
+class PostgrestClient:
+    """The one HTTP path to Supabase PostgREST, shared by every Supabase-backed store.
 
-    Ids reaching filters are UUIDs (validated by the routes) or a verified token's
-    subject, so no user text is ever placed in a filter expression.
+    ``token=None`` sends the service-role key; otherwise the anon key plus the user's
+    own access token, so row-level security applies. Errors are fixed ``StoreError``s.
     """
 
     def __init__(self, url: str, anon_key: str, service_key: str, *,
@@ -243,13 +243,13 @@ class SupabaseStore:
         self._transport = transport
         self._timeout = timeout
 
-    async def _request(self, method: str, table: str, *, caller: Caller | None = None,
-                       params: dict | None = None, body: object = None,
-                       prefer: str | None = None) -> list[dict]:
-        if caller is None:   # service role: only for inserting a recomputed analysis
+    async def request(self, method: str, table: str, *, token: str | None = None,
+                      params: dict | None = None, body: object = None,
+                      prefer: str | None = None) -> list[dict]:
+        if token is None:   # service role
             key, bearer = self._service_key, self._service_key
         else:
-            key, bearer = self._anon_key, caller.token
+            key, bearer = self._anon_key, token
         headers = {"apikey": key, "Authorization": f"Bearer {bearer}", "Accept": "application/json"}
         if prefer:
             headers["Prefer"] = prefer
@@ -276,6 +276,25 @@ class SupabaseStore:
         if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
             raise StoreUnavailable()
         return data
+
+
+class SupabaseStore:
+    """PostgREST client. Callers' tokens are forwarded so row-level security applies.
+
+    Ids reaching filters are UUIDs (validated by the routes) or a verified token's
+    subject, so no user text is ever placed in a filter expression.
+    """
+
+    def __init__(self, url: str, anon_key: str, service_key: str, *,
+                 transport: httpx.AsyncBaseTransport | None = None, timeout: float = 10.0) -> None:
+        self._client = PostgrestClient(url, anon_key, service_key, transport=transport, timeout=timeout)
+
+    async def _request(self, method: str, table: str, *, caller: Caller | None = None,
+                       params: dict | None = None, body: object = None,
+                       prefer: str | None = None) -> list[dict]:
+        # caller None = service role: only for inserting a recomputed analysis.
+        return await self._client.request(method, table, token=caller.token if caller else None,
+                                          params=params, body=body, prefer=prefer)
 
     async def save_analysis(self, caller: Caller, analysis: NewAnalysis) -> AnalysisRecord:
         rows = await self._request(
@@ -410,19 +429,28 @@ def _supabase_store(url: str, anon_key: str, service_key: str) -> SupabaseStore:
     return SupabaseStore(url, anon_key, service_key)
 
 
-def configured_store() -> Store | None:
-    """The store selected by environment variables, or None when saving is not configured."""
-    global _memory_store
-    if os.environ.get("BRIDGE_MEMORY_STORE") == "true":
-        if _memory_store is None:
-            _memory_store = InMemoryStore()
-        return _memory_store
+def memory_store_enabled() -> bool:
+    """Local development and tests: exactly ``BRIDGE_MEMORY_STORE=true``."""
+    return os.environ.get("BRIDGE_MEMORY_STORE") == "true"
+
+
+def supabase_settings() -> tuple[str, str, str] | None:
+    """(url, anon key, service-role key) when all three are set and the URL is acceptable."""
     url = _supabase_url()
     anon_key = os.environ.get("SUPABASE_ANON_KEY", "").strip()
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-    if url and anon_key and service_key:
-        return _supabase_store(url, anon_key, service_key)
-    return None
+    return (url, anon_key, service_key) if url and anon_key and service_key else None
+
+
+def configured_store() -> Store | None:
+    """The store selected by environment variables, or None when saving is not configured."""
+    global _memory_store
+    if memory_store_enabled():
+        if _memory_store is None:
+            _memory_store = InMemoryStore()
+        return _memory_store
+    settings = supabase_settings()
+    return _supabase_store(*settings) if settings else None
 
 
 async def require_store() -> Store:
