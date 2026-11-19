@@ -4,11 +4,20 @@ Only people who agreed in writing to be listed may appear here (AGENTS.md
 sections 7 and 9). Founding mentors are labelled "founding" and are never
 presented as BRIDGE placements. Contact details stay in ``data/private/``.
 
+Linking a mentor's BRIDGE account (``account_id``): leave it ``None`` until the
+mentor has signed up and an admin has set their ``app_metadata.bridge_role`` to
+``mentor`` in Supabase. Then a person copies the mentor's Supabase auth user id
+here by hand. Learners share by the mentor's ``id`` slug and the server resolves
+it to ``account_id`` (PROJECT_BRIEF.md "Storage and sharing contract"). No
+endpoint returns ``account_id``; ``GET /api/mentors`` only reports whether it is
+set. The database still checks the role when a share is created.
+
 Mentor expertise follows the same trust ladder as candidate evidence: a role
 or skill is "claimed" until backed by a second source or independent check.
 """
 
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field, HttpUrl
 
@@ -36,6 +45,9 @@ class Mentor(BaseModel):
         default=None, description="Required when mentoring candidates for the mentor's own employer"
     )
     consent_to_list: Literal[True]
+    account_id: UUID | None = Field(
+        default=None, description="Supabase auth user id, set by hand once the account has bridge_role 'mentor'. Never exposed."
+    )
 
 
 MENTORS: list[Mentor] = []

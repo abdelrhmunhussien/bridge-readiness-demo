@@ -1,6 +1,8 @@
 """Learner-controlled sharing (PROJECT_BRIEF.md "Storage and sharing contract").
 
-Learners: POST/GET /api/shares, DELETE /api/shares/{shareId} (revoke).
+Learners: POST/GET /api/shares, DELETE /api/shares/{shareId} (revoke). POST takes a
+mentor slug from data/mentors.py (``mentorId``, resolved here to the linked account) or a
+``viewerId`` (companies, until a company directory exists).
 Mentors and companies: GET /api/shared-with-me, GET /api/shared-with-me/{shareId}/analyses.
 
 Roles come only from the token's app_metadata.bridge_role (services/auth.py). A viewer
@@ -18,6 +20,7 @@ from models.store import (
     CreateShareRequest, IncomingShare, IncomingSharesResponse, Share, SharedAnalysesResponse,
     SharedAnalysis, SharedEvidence, SharesResponse,
 )
+from routes.mentors import mentor_account, mentor_slug_for_account
 from services.store import (
     Caller, ShareRecord, ShareTargetRejected, Store, require_caller, require_store, run,
 )
@@ -27,13 +30,15 @@ router = APIRouter()
 
 NOT_FOUND = "Share not found."
 BAD_TARGET = "Shares can go only to a mentor or company account."
+MENTOR_UNAVAILABLE = "This mentor cannot receive shares yet."
 _learner = require_caller("learner")
 _viewer = require_caller("mentor", "company")
 _SHARED_EVIDENCE_FIELDS = ("id", "claim", "category", "sourceType", "trustLevel", "quote")
 
 
 def _share(record: ShareRecord) -> Share:
-    return Share(id=record.id, viewerId=record.viewer_id, createdAt=record.created_at,
+    return Share(id=record.id, viewerId=record.viewer_id, mentorId=mentor_slug_for_account(record.viewer_id),
+                 createdAt=record.created_at,
                  revokedAt=record.revoked_at, active=record.active)
 
 
@@ -41,8 +46,15 @@ def _share(record: ShareRecord) -> Share:
 async def create_share(
     request: CreateShareRequest, store: Store = Depends(require_store), caller: Caller = Depends(_learner),
 ) -> Share:
+    if request.mentorId is not None:
+        # Unknown slug and unlinked mentor get the same message: nothing about accounts leaks.
+        viewer_id = mentor_account(request.mentorId)
+        if viewer_id is None:
+            raise HTTPException(422, MENTOR_UNAVAILABLE)
+    else:
+        viewer_id = str(request.viewerId)
     try:
-        record = await run(store.create_share(caller, str(request.viewerId)))
+        record = await run(store.create_share(caller, viewer_id))
     except ShareTargetRejected:
         raise HTTPException(422, BAD_TARGET) from None
     return _share(record)
