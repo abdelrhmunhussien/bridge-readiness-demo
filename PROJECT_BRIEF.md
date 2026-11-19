@@ -677,9 +677,10 @@ type QueueItem = {                // mentor view: requests addressed to the call
 
 | Endpoint | Request | Response |
 | --- | --- | --- |
-| `POST /api/review-requests` | `{ mentorId, skill, subSkillId, repoUrl, note?, precheck? }` | `201 ReviewRequest`. Unknown track step: 404 `"Unknown track step."`. `repoUrl` not https: 422. `mentorId` resolved like shares: unknown slug or unlinked mentor → 422 `"This mentor cannot take review requests yet."`; resolved account not a `mentor` (checked in the database) or the caller → 422 `"Review requests can go only to a mentor account."`. Precheck over 16 KB → 422 |
+| `POST /api/review-requests` | `{ mentorId, skill, subSkillId, repoUrl, note?, precheck? }` | `201 ReviewRequest`. Unknown track step: 404 `"Unknown track step."`. `repoUrl` not https: 422. `mentorId` resolved like shares: unknown slug or unlinked mentor → 422 `"This mentor cannot take review requests yet."`; resolved account not a `mentor` (checked in the database) or the caller → 422 `"Review requests can go only to a mentor account."`. Precheck over 16 KB → 422. Already a pending request to the same mentor for the same `skill` + `subSkillId` → 409 `"You already asked this mentor to review this step."`. Already 5 pending requests → 422 `"You have too many open review requests."` |
 | `GET /api/review-requests` | – | `200 { requests: ReviewRequest[] }`, newest first, all statuses |
 | `DELETE /api/review-requests/{requestId}` | – | `204`: status becomes `withdrawn` (row kept as history). 404 `"Review request not found."`; 409 `"This request is no longer pending."` |
+| `DELETE /api/review-requests/{requestId}?purge=true` | – | `204`: permanently deletes a closed request (`reviewed`, `declined` or `withdrawn`) owned by the caller (AGENTS.md section 8). A pending request → 409 `"Withdraw this request before deleting it."`; 404 as above. Deleting a request does **not** delete evidence the learner already approved: the signed item lives in the learner's own evidence from then on and is removed the way any other item is |
 
 ### Mentor endpoints (role: `mentor`)
 
@@ -695,12 +696,14 @@ Without `requestId` the endpoint is unchanged (no storage needed). With `request
 - Storage must be configured (503 otherwise). The request must be addressed to the caller (404 `"Review request not found."` otherwise, also for other mentors) and `pending` (409). A request whose learner is the caller → 403 (cannot occur through the API; guarded anyway).
 - `skill`, `subSkillId` and `artifactUrl` must equal the request's `skill`, `subSkillId` and `repoUrl` → otherwise 422 `"The review does not match the request."`.
 - The response is the same `{ passed, item }`. The request becomes `reviewed` with `passed`, and, when passed, `evidenceId` and the signed `item`, so the learner can fetch and approve it. A failed review is still a completed review (`passed: false`, no item).
+- This write uses the service-role key, only after the checks above, filtered on the request id, the caller as mentor and `status = pending`. No user token can set `reviewed`, `passed` or the item.
 
 ### Database (`supabase/migrations/20261119030000_review_requests.sql`)
 
 - `review_requests`: learner and mentor ids (`on delete cascade` to `auth.users`), request fields with size checks, status and timestamps, result fields. Check constraints tie fields to status (e.g. an item only when `reviewed`).
-- RLS, all with `(select auth.uid())`: the learner reads own rows, inserts own `pending` rows only toward an account whose `bridge_role` is `mentor` (restrictive policy, security-definer `public.is_bridge_mentor(uuid)` that returns only a boolean), and moves own `pending` rows to `withdrawn`. The addressed mentor reads rows addressed to them and moves `pending` rows to `pending` (claim), `reviewed` or `declined`. Nobody else reads or writes; no delete policy (deleting the account deletes the rows). Column-level grants limit what users can update; a trigger rejects changes to request content and to closed requests and sets every timestamp to `now()` itself.
-- The signed `item` stored on a reviewed row is verified by its signature wherever it is used, so a row edited through PostgREST cannot create evidence.
+- RLS, all with `(select auth.uid())`: the learner reads own rows, inserts own `pending` rows only toward an account whose `bridge_role` is `mentor` (restrictive policy, security-definer `public.is_bridge_mentor(uuid)` that returns only a boolean), moves own `pending` rows to `withdrawn`, and deletes own closed rows (not `pending`). The addressed mentor reads rows addressed to them and moves `pending` rows only to `pending` (claim) or `declined`; `reviewed` is written only by the backend with the service role. Nobody else reads or writes; deleting either account deletes the rows. Column-level grants limit what users can update (`status`, `claimed_at`, `decline_reason`; never `passed` or the item); a trigger rejects changes to request content and to closed requests and sets every timestamp to `now()` itself.
+- A partial unique index on (`learner_id`, `mentor_id`, `skill`, `sub_skill_id`) where `status = 'pending'` backs the duplicate rule; the 5-pending cap is enforced in code.
+- The signed `item` stored on a reviewed row is also verified by its signature wherever it is used.
 
 ---
 
