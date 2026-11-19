@@ -75,7 +75,7 @@ Checked against the official posting on 18 Nov 2026
 ```
 
 - `[logo]` is `<img src={employer.logoPath} alt="">` next to the visible `employer.name`. The files are in `frontend/public/logos/` (`amazon.ico`, `jumia.png`, `anyone-ai.png`, `decima.png`) and are served same-origin from `/logos/<file>`. **Never hotlink a company's own servers** and never fetch a logo at runtime.
-- "Official posting on `employer.careersHost` ↗" links to `sourceUrl` (opens in a new tab, `rel="noopener noreferrer"`). For Jumia, Anyone AI and Decima the host is their hiring board (`job-boards.eu.greenhouse.io`, `jobs.ashbyhq.com`, `job-boards.greenhouse.io`); show it as returned.
+- "Official posting on `employer.careersHost` ↗" links to `sourceUrl` (opens in a new tab, `rel="noopener noreferrer"`). When `careersHost` is a hiring-board host (`job-boards.eu.greenhouse.io`, `job-boards.greenhouse.io`, `jobs.ashbyhq.com`), show it as "Official posting on {employer.name}'s job board ↗" instead of the raw host. Never add "by {company}" after "Checked".
 - "Posting `postingId`" is the employer's own id, as on the posting. `employer.legalEntity` (e.g. "Souq.com for E-Commerce LLC") may be shown as secondary text on the role page.
 - "Checked against the official posting on `confidence.checkedOn`" is BRIDGE's own check, formatted as a date. With `check_outdated` say "Last checked against the official posting on …" instead.
 - **Employer ≠ checker.** The company did not check anything for BRIDGE and does not endorse it. Never write "checked by Amazon", "verified by Amazon", "Amazon verified", "partner", "trusted by" or anything implying the company endorses BRIDGE. No endpoint returns who checked a role; do not invent one.

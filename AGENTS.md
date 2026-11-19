@@ -170,7 +170,7 @@ Rules:
 ## 10. Architecture (current, keep it)
 
 - Backend: FastAPI in `routes/`, Pydantic models in `models/schemas.py`, logic in `services/` (`scoring.py`, `opportunity_parser.py`, `report_generator.py`, `ai_provider.py`).
-- Data files: `data/opportunities.py` (checked roles, types `internship` and `entry_level_job`), `data/requirement_sets.py`, `data/resources.py`, `data/mentors.py`.
+- Data files: `data/opportunities.py` (checked roles, types `internship`, `entry_level_job` and `experienced_job`; each role names its employer as the source, never as the checker), `data/requirement_sets.py`, `data/resources.py`, `data/mentors.py`.
 - Frontend: Next.js + TypeScript + Tailwind in `frontend/`. The browser calls only same-origin `/api/*` routes, which forward to FastAPI.
 
 ## 11. Planned additions (lock each in `PROJECT_BRIEF.md` first)
