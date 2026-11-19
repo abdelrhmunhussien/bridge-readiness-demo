@@ -5343,15 +5343,21 @@
      },
      "fit": {
       "type": "string",
-      "const": "fit-v1",
+      "enum": [
+       "fit-v1",
+       "fit-v2"
+      ],
       "title": "Fit",
-      "default": "fit-v1"
+      "default": "fit-v2"
      },
      "eligibility": {
       "type": "string",
-      "const": "eligibility-v1",
+      "enum": [
+       "eligibility-v1",
+       "eligibility-v2"
+      ],
       "title": "Eligibility",
-      "default": "eligibility-v1"
+      "default": "eligibility-v2"
      },
      "requirementSet": {
       "type": "integer",

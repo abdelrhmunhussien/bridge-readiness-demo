@@ -1,4 +1,4 @@
-"""Pure, deterministic Day 1 views: readiness-v2, fit-v1, eligibility-v1, top gap.
+"""Pure, deterministic Day 1 views: readiness-v2, fit-v2, eligibility-v2, top gap.
 
 (The module keeps its readiness_v1 name; the rule it implements is readiness-v2.)
 
@@ -36,9 +36,10 @@ from services.scoring import _ENGLISH_LEVELS, _normalize, _requirement_met
 
 # readiness-v2 (2026-11-19): a github item counts only when it backs an approved
 # CV/manual claim. readiness-v1 let every approved github item count on its own.
+# fit-v2 and eligibility-v2: same formulas, over the readiness-v2 countable set.
 READINESS_VERSION = "readiness-v2"
-FIT_VERSION = "fit-v1"
-ELIGIBILITY_VERSION = "eligibility-v1"
+FIT_VERSION = "fit-v2"
+ELIGIBILITY_VERSION = "eligibility-v2"
 
 CREDIT: dict[str | None, float] = {
     None: 0.0, "claimed": 0.25, "supported": 0.5, "verified": 0.75, "demonstrated": 1.0,
