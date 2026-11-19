@@ -2,25 +2,26 @@
 
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import {
   BridgeApiError,
   analyzeRole,
   extractCvEvidence,
   extractLinkedInEvidence,
-  fetchRoles,
   withApproval,
   type UploadInput,
   type UploadProgress,
 } from "../lib/bridgeClient";
+import { listRoles, type ApiError } from "../lib/api/client";
 import type {
   AnalyzeResponse,
   CandidateProfile,
   EvidenceItem,
   RoleFamily,
-  RoleSummary,
 } from "../lib/contract";
+import { ApiErrorNote, type ApiRole } from "./components/bridge/flow";
+import type { CurrentAnalysis } from "./components/bridge/RoleLenses";
 import { READINESS_DISCLAIMER } from "./components/bridge/system";
 import Logo from "./components/brand/Logo";
 import ThemeToggle from "./components/brand/ThemeToggle";
@@ -36,6 +37,10 @@ const SourceConnector = dynamic(() => import("./components/bridge/SourceConnecto
 const Stepper = dynamic(() => import("./components/bridge/Stepper"));
 const RoleList = dynamic(() => import("./components/bridge/RoleList"));
 const ReportView = dynamic(() => import("./components/bridge/ReportView"));
+const GithubSources = dynamic(() => import("./components/bridge/GithubSources"));
+const MissingFromCv = dynamic(() => import("./components/bridge/MissingFromCv"));
+const RoleLenses = dynamic(() => import("./components/bridge/RoleLenses"));
+const DecodePanel = dynamic(() => import("./components/bridge/DecodePanel"));
 
 function RoleListSkeleton() {
   return (
@@ -63,8 +68,8 @@ type Step = 0 | 1 | 2 | 3;
 type RolesState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "ready"; roles: RoleSummary[] }
-  | { status: "error"; message: string };
+  | { status: "ready"; roles: ApiRole[] }
+  | { status: "error"; error: ApiError };
 
 const ANALYZE_MESSAGES = [
   "Linking your approved evidence to this role's criteria…",
@@ -104,17 +109,19 @@ export default function Home() {
   const [linkedInProgress, setLinkedInProgress] = useState<UploadProgress | null>(null);
   const [linkedInError, setLinkedInError] = useState<string | null>(null);
   const [target, setTarget] = useState<RoleFamily | null | undefined>(undefined);
+  const [githubItems, setGithubItems] = useState<EvidenceItem[]>([]);
 
   // Step 3: roles
   const [rolesState, setRolesState] = useState<RolesState>({ status: "idle" });
   const [fixtures, setFixtures] = useState(false);
+  const [targetRoleId, setTargetRoleId] = useState<string | null>(null);
 
   // Step 4: report
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeMessage, setAnalyzeMessage] = useState(0);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [report, setReport] = useState<AnalyzeResponse | null>(null);
-  const [lastRole, setLastRole] = useState<RoleSummary | null>(null);
+  const [lastRole, setLastRole] = useState<ApiRole | null>(null);
 
   const controller = useRef<AbortController | null>(null);
 
@@ -135,8 +142,14 @@ export default function Home() {
   const profile: CandidateProfile | null = profileDraft
     ? { ...profileDraft, targetRoleFamily: target ?? null }
     : null;
-  const allEvidence = [...cvItems, ...linkedInItems];
-  const approved = allEvidence.filter((item) => item.userApproved);
+  // Memoised so the evidence panels only re-check when items or approvals change.
+  const allEvidence = useMemo(() => [...cvItems, ...linkedInItems, ...githubItems], [cvItems, linkedInItems, githubItems]);
+  const approved = useMemo(() => allEvidence.filter((item) => item.userApproved), [allEvidence]);
+  // The report's signed links and the evidence they were made from: the base for both lenses.
+  const currentAnalysis = useMemo<CurrentAnalysis | null>(
+    () => (report ? { roleId: report.role.roleId, evidence: approved, links: report.links } : null),
+    [report, approved],
+  );
 
   function go(next: Step) {
     setStep(next);
@@ -195,6 +208,16 @@ export default function Home() {
     setReport(null);
     setCvItems((items) => items.map((item) => (item.id === id ? withApproval(item, value) : item)));
     setLinkedInItems((items) => items.map((item) => (item.id === id ? withApproval(item, value) : item)));
+    setGithubItems((items) => items.map((item) => (item.id === id ? withApproval(item, value) : item)));
+  }
+
+  /** New GitHub items replace earlier ones from the same profile or repository. */
+  function addGithubItems(items: EvidenceItem[]) {
+    if (items.length === 0) return;
+    setReport(null);
+    const refs = new Set(items.map((item) => item.sourceRef));
+    const ids = new Set(items.map((item) => item.id));
+    setGithubItems((existing) => [...existing.filter((item) => !refs.has(item.sourceRef) && !ids.has(item.id)), ...items]);
   }
 
   function approveAll() {
@@ -209,13 +232,13 @@ export default function Home() {
 
   async function loadRoles() {
     setRolesState({ status: "loading" });
-    try {
-      const result = await fetchRoles();
-      if (result.fixtures) setFixtures(true);
-      setRolesState({ status: "ready", roles: result.roles });
-    } catch (error) {
-      setRolesState({ status: "error", message: messageOf(error, "Roles could not be loaded. Please try again.") });
+    const result = await listRoles();
+    if (result.error) {
+      setRolesState({ status: "error", error: result.error });
+      return;
     }
+    if (result.data.fixtures) setFixtures(true);
+    setRolesState({ status: "ready", roles: result.data.roles });
   }
 
   function goToRoles() {
@@ -223,7 +246,12 @@ export default function Home() {
     if (rolesState.status !== "ready") void loadRoles();
   }
 
-  async function pickRole(role: RoleSummary) {
+  function pickRoleById(roleId: string) {
+    const role = rolesState.status === "ready" ? rolesState.roles.find((r) => r.roleId === roleId) : undefined;
+    if (role) void pickRole(role);
+  }
+
+  async function pickRole(role: ApiRole) {
     if (!profile) return;
     controller.current?.abort();
     const ctrl = new AbortController();
@@ -338,6 +366,10 @@ export default function Home() {
                   onLinkedInFile={submitLinkedIn}
                   onTargetChange={setTarget}
                 />
+                <div className="mt-8 space-y-6">
+                  <GithubSources items={githubItems} onItems={addGithubItems} onToggle={toggle} />
+                  <MissingFromCv evidence={allEvidence} />
+                </div>
                 <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-line bg-ink/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
                   <div className="flex items-center justify-between gap-3">
                     <button type="button" onClick={() => setStep(0)} className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
@@ -371,15 +403,24 @@ export default function Home() {
                   subtitle="Tech internships and entry-level roles. Each shows when a person last checked it against the official source."
                 />
                 {rolesState.status === "loading" && <RoleListSkeleton />}
-                {rolesState.status === "error" && (
-                  <div dir="auto" role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-warn/30 bg-warn/10 p-5 text-sm text-warn">
-                    <span className="break-words">{rolesState.message}</span>
-                    <button type="button" onClick={loadRoles} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warn/40 px-3 py-1.5 text-xs font-semibold hover:bg-warn/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                      <RotateCcw aria-hidden className="h-3.5 w-3.5" /> <T>Try again</T>
-                    </button>
+                {rolesState.status === "error" && <ApiErrorNote error={rolesState.error} onRetry={loadRoles} />}
+                {rolesState.status === "ready" && (
+                  <div className="space-y-10">
+                    <RoleLenses
+                      roles={rolesState.roles}
+                      current={currentAnalysis}
+                      targetRoleId={targetRoleId}
+                      onTargetChange={setTargetRoleId}
+                      onPick={pickRole}
+                    />
+                    <DecodePanel />
+                    <section aria-labelledby="all-roles-heading">
+                      <h2 id="all-roles-heading" className="text-xl font-semibold text-text"><T>All checked roles</T></h2>
+                      <p className="mb-4 mt-1 text-sm text-muted"><T>Every role BRIDGE lists, as returned, with its check status and date.</T></p>
+                      <RoleList roles={rolesState.roles} onPick={pickRole} />
+                    </section>
                   </div>
                 )}
-                {rolesState.status === "ready" && <RoleList roles={rolesState.roles} onPick={pickRole} />}
               </div>
             )}
 
@@ -403,7 +444,7 @@ export default function Home() {
                 {!analyzing && !analyzeError && !report && (
                   <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted"><T>Your evidence changed. Choose a role to see an updated report.</T></p>
                 )}
-                {!analyzing && report && profile && <ReportView report={report} profile={profile} evidence={approved} />}
+                {!analyzing && report && profile && <ReportView report={report} profile={profile} evidence={approved} targetRoleId={targetRoleId} onOpenRole={pickRoleById} />}
               </div>
             )}
           </main>

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import { TRUST_AR } from "./i18n.trust";
+import { EVIDENCE_AR } from "./i18n-evidence";
 
 /**
  * Interface language (English / Arabic).
@@ -21,6 +22,7 @@ const AR: Record<string, string> = {
   // Trust and people screens (saved, shared, badges, mentors, reviews): see i18n.trust.ts
   ...TRUST_AR,
 
+  ...EVIDENCE_AR,
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",

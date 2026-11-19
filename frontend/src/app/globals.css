@@ -123,3 +123,14 @@ html[lang="ar"] .hide-in-ar,
 html:not([lang="ar"]) .hide-in-en {
   display: none;
 }
+
+/*
+ * Employer logos (frontend/public/logos) sit on a fixed light tile in both modes, so a
+ * dark logo never disappears on navy. The logo itself is never filtered or recoloured.
+ */
+.logo-tile {
+  background: var(--palette-surface);
+}
+html:not([data-mode="light"]) .logo-tile {
+  background: var(--palette-text);
+}

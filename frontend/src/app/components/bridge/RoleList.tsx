@@ -1,17 +1,15 @@
 "use client";
 
 import { ArrowRight, Briefcase, CalendarClock, MapPin, SearchX } from "lucide-react";
+import type { ReactNode } from "react";
 
-import type { RoleSummary } from "../../../lib/contract";
 import { ROLE_FAMILY_LABELS } from "../../../lib/contract";
 import ConfidenceLabel from "./ConfidenceLabel";
-import { formatDate } from "./system";
+import RoleProvenance, { EmployerName } from "./RoleProvenance";
+import { RoleTypeLabel, fill, type ApiRole } from "./flow";
+import { cx, formatDate } from "./system";
+import { useT } from "../brand/i18n";
 import T from "../brand/T";
-
-const TYPE_LABELS: Record<RoleSummary["type"], string> = {
-  internship: "Internship",
-  entry_level_job: "Entry-level job",
-};
 
 export function RoleListSkeleton() {
   return (
@@ -21,7 +19,69 @@ export function RoleListSkeleton() {
   );
 }
 
-export default function RoleList({ roles, onPick }: { roles: RoleSummary[]; onPick: (role: RoleSummary) => void }) {
+/**
+ * One role card. The card is not itself a button, so the "Official posting ↗" link
+ * and the open-report button are separate, keyboard-reachable controls.
+ */
+export function RoleCard({
+  role,
+  onPick,
+  extra,
+  badge,
+  highlighted = false,
+}: {
+  role: ApiRole;
+  onPick: (role: ApiRole) => void;
+  extra?: ReactNode;
+  badge?: ReactNode;
+  highlighted?: boolean;
+}) {
+  const t = useT();
+  const deadline = formatDate(role.deadline);
+  return (
+    <article
+      className={cx(
+        "flex h-full flex-col rounded-2xl border bg-surface p-4 sm:p-5",
+        highlighted ? "border-accent/50" : "border-line",
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+        <EmployerName employer={role.employer} company={role.company} size={22} />
+        {badge}
+      </div>
+      <h3 dir="auto" className="mt-2 break-words text-base font-semibold leading-snug text-text">{role.title}</h3>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+        <li className={cx("inline-flex items-center gap-1.5", role.type === "experienced_job" && "font-semibold text-text")}>
+          <Briefcase aria-hidden className="h-3.5 w-3.5" />
+          <RoleTypeLabel type={role.type} /> · <T>{ROLE_FAMILY_LABELS[role.roleFamily]}</T>
+        </li>
+        <li dir="auto" className="inline-flex min-w-0 items-center gap-1.5 break-words"><MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />{role.location}</li>
+        <li className="inline-flex items-center gap-1.5">
+          <CalendarClock aria-hidden className="h-3.5 w-3.5" />
+          {deadline ? fill(t("Deadline {date}"), { date: deadline }) : t("Deadline not published")}
+        </li>
+      </ul>
+      <div className="mt-3">
+        <RoleProvenance role={role} />
+      </div>
+      {extra && <div className="mt-3">{extra}</div>}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+        <ConfidenceLabel confidence={role.confidence} size="xs" />
+        <button
+          type="button"
+          onClick={() => onPick(role)}
+          aria-label={fill(t("See my readiness for {title}"), { title: role.title })}
+          className="group inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-raised px-3 text-xs font-semibold text-text transition-colors hover:border-accent/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <T>See my readiness</T>
+          <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export default function RoleList({ roles, onPick }: { roles: ApiRole[]; onPick: (role: ApiRole) => void }) {
   if (roles.length === 0) {
     return (
       <div className="flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-14 text-center">
@@ -35,34 +95,11 @@ export default function RoleList({ roles, onPick }: { roles: RoleSummary[]; onPi
   }
   return (
     <ul className="grid gap-3 md:grid-cols-2">
-      {roles.map((role) => {
-        const deadline = formatDate(role.deadline);
-        return (
-          <li key={role.roleId}>
-            <button
-              type="button"
-              onClick={() => onPick(role)}
-              className="group flex h-full w-full flex-col rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent/50 hover:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p dir="auto" className="break-words text-base font-semibold leading-snug text-text">{role.title}</p>
-                  <p dir="auto" className="mt-1 break-words text-sm text-muted">{role.company}</p>
-                </div>
-                <ArrowRight aria-hidden className="mt-1 h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
-              </div>
-              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
-                <li className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="h-3.5 w-3.5" /><T>{TYPE_LABELS[role.type]}</T> · <T>{ROLE_FAMILY_LABELS[role.roleFamily]}</T></li>
-                <li dir="auto" className="inline-flex min-w-0 items-center gap-1.5 break-words"><MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />{role.location}</li>
-                <li className="inline-flex items-center gap-1.5"><CalendarClock aria-hidden className="h-3.5 w-3.5" />{deadline ? `Deadline ${deadline}` : "Deadline not published"}</li>
-              </ul>
-              <div className="mt-auto pt-4">
-                <ConfidenceLabel confidence={role.confidence} size="xs" />
-              </div>
-            </button>
-          </li>
-        );
-      })}
+      {roles.map((role) => (
+        <li key={role.roleId}>
+          <RoleCard role={role} onPick={onPick} />
+        </li>
+      ))}
     </ul>
   );
 }
