@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { EVIDENCE_AR } from "./i18n-evidence";
+
 /**
  * Interface language (English / Arabic).
  *
@@ -16,6 +18,7 @@ export type Lang = "en" | "ar";
 export const LANG_STORAGE_KEY = "bridge-lang";
 
 const AR: Record<string, string> = {
+  ...EVIDENCE_AR,
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",
