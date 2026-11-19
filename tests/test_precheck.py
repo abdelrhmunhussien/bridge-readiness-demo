@@ -98,10 +98,9 @@ class PrecheckTests(Base):
                          ("fail", "This account has no commits in this repository."))
         self.assertFalse(body["readyForMentor"])
 
-    def test_no_username_leaves_commits_to_the_mentor(self) -> None:
-        body = self.call(username=None).json()
-        self.assertEqual(self.statuses(body)["repo-account-commits"], "needs_human")
-        self.assertTrue(body["readyForMentor"])
+    def test_account_commits_is_pass_or_fail_only(self) -> None:
+        for username, status in (("Test-Owner", "pass"), ("someone-else", "fail")):
+            self.assertEqual(self.statuses(self.call(username=username).json())["repo-account-commits"], status)
 
     def test_fork_and_empty_fail(self) -> None:
         body = self.call(Recorder(routes(**{BASE: {**REPO, "fork": True}}))).json()
@@ -118,7 +117,7 @@ class PrecheckTests(Base):
 
     def test_service_is_deterministic(self) -> None:
         facts = github_evidence.facts_from_api(REPO, {}, BARE_ROOT, None, [], "test-owner")
-        self.assertEqual(run_precheck(facts, RUBRIC, False), run_precheck(facts, RUBRIC, False))
+        self.assertEqual(run_precheck(facts, RUBRIC), run_precheck(facts, RUBRIC))
 
 
 class PrecheckErrorTests(Base):
@@ -130,6 +129,8 @@ class PrecheckErrorTests(Base):
             ({"repoUrl": "https://gitlab.com/test-owner/demo-api"}, 422,
              "Enter a public GitHub repository link like https://github.com/owner/repo."),
             ({"username": "bad name"}, 422, "Enter a valid GitHub username."),
+            ({"username": None}, 422, "Enter your GitHub username."),
+            ({"username": " "}, 422, "Enter your GitHub username."),
         ):
             handler = Recorder()
             response = self.call(handler, **body)

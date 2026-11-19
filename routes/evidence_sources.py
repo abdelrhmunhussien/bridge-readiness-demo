@@ -35,19 +35,22 @@ INVALID_REPO_URL = "Enter a public GitHub repository link like https://github.co
 REPO_ERRORS = {
     **_GITHUB_ERRORS,
     "invalid_repo_url": (422, INVALID_REPO_URL),
+    "missing_username": (422, "Enter your GitHub username."),
     "not_found": (404, "No public GitHub repository was found at that link."),
 }
 
 
 def check_repo_input(repo_url: str, username: str | None) -> None:
-    """Fixed 422s before any request: the link first, then the optional username."""
+    """Fixed 422s before any request: the link, then the required username."""
     if github_evidence.parse_repo_url(repo_url) is None:
         raise HTTPException(*REPO_ERRORS["invalid_repo_url"])
-    if username is not None and github_evidence.valid_username(username) is None:
+    if username is None or not username.strip():
+        raise HTTPException(*REPO_ERRORS["missing_username"])
+    if github_evidence.valid_username(username) is None:
         raise HTTPException(*REPO_ERRORS["invalid_username"])
 
 
-async def fetch_repo_facts_or_http_error(repo_url: str, username: str | None, what: str):
+async def fetch_repo_facts_or_http_error(repo_url: str, username: str, what: str):
     """Repo facts, with GitHub failures mapped to the fixed repo error messages."""
     try:
         return await github_evidence.fetch_repo_facts(repo_url, username)

@@ -29,6 +29,7 @@ class GithubEvidenceResponse(BaseModel):
 
 class GithubRepoEvidenceRequest(BaseModel):
     # Loose bounds here; the strict link and username rules are checked in code so errors are fixed.
+    # username is required, but a missing one is rejected in code with a fixed message.
     repoUrl: Annotated[str, Field(max_length=300)]
     username: Annotated[str, Field(max_length=100)] | None = None
 

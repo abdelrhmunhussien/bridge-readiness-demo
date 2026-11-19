@@ -21,6 +21,7 @@ class PrecheckRequest(BaseModel):
     subSkillId: Annotated[str, Field(pattern=TAG, max_length=100)]
     # Loose bounds; the strict link and username rules are checked in code so errors are fixed.
     repoUrl: Annotated[str, Field(max_length=300)]
+    # Required; a missing one is rejected in code with a fixed message before any request.
     username: Annotated[str, Field(max_length=100)] | None = None
     # For the mentor; the checks never read it and the response never echoes it.
     note: Annotated[str, Field(max_length=1000)] | None = None

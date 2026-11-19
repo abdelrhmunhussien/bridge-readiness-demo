@@ -41,7 +41,7 @@ def _has(facts: RepoFacts, fact: str) -> bool:
     return {"readme": facts.has_readme, "tests": facts.has_tests, "ci": facts.has_ci}[fact]
 
 
-def repo_checks(facts: RepoFacts, username_given: bool) -> list[PrecheckCheck]:
+def repo_checks(facts: RepoFacts) -> list[PrecheckCheck]:
     checks = [
         PrecheckCheck(id="repo-not-fork", kind="repo", label="The repository is not a fork",
                       status="fail" if facts.fork else "pass",
@@ -52,11 +52,7 @@ def repo_checks(facts: RepoFacts, username_given: bool) -> list[PrecheckCheck]:
                       reason="This repository has no files yet." if facts.empty
                       else "The repository root has files."),
     ]
-    if not username_given:
-        commits = PrecheckCheck(id="repo-account-commits", kind="repo", label="The learner's account has commits",
-                                status="needs_human",
-                                reason="No GitHub account was given; a mentor confirms whose work this is.")
-    elif facts.account_commits > 0:
+    if facts.account_commits > 0:
         commits = PrecheckCheck(id="repo-account-commits", kind="repo", label="The learner's account has commits",
                                 status="pass",
                                 reason=f"GitHub's contributor list attributes {facts.account_commits} "
@@ -83,8 +79,8 @@ def rubric_check(index: int, line: str, facts: RepoFacts) -> PrecheckCheck:
     return PrecheckCheck(id=f"rubric-{index}", kind="rubric", label=line, status=status, reason=reason)
 
 
-def run_precheck(facts: RepoFacts, rubric: list[str], username_given: bool) -> tuple[list[PrecheckCheck], bool]:
+def run_precheck(facts: RepoFacts, rubric: list[str]) -> tuple[list[PrecheckCheck], bool]:
     """(checks, readyForMentor). Ready when no check fails."""
-    checks = repo_checks(facts, username_given)
+    checks = repo_checks(facts)
     checks += [rubric_check(index, line, facts) for index, line in enumerate(rubric, start=1)]
     return checks, all(check.status != "fail" for check in checks)

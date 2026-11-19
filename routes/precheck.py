@@ -27,7 +27,7 @@ async def plan_precheck(request: PrecheckRequest) -> PrecheckResponse:
         raise HTTPException(422, "This project does not take a repository link.")
     check_repo_input(request.repoUrl, request.username)
     facts = await fetch_repo_facts_or_http_error(request.repoUrl, request.username, "The pre-check")
-    checks, ready = run_precheck(facts, sub.project.rubric, request.username is not None)
+    checks, ready = run_precheck(facts, sub.project.rubric)
     return PrecheckResponse(
         repo=facts.full_name, skill=request.skill, subSkillId=request.subSkillId, checks=checks,
         readyForMentor=ready, checkedAt=datetime.now(timezone.utc).date().isoformat(),

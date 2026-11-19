@@ -66,8 +66,10 @@ class Base(unittest.TestCase):
         self.client = TestClient(app_module.app)
 
     def call(self, handler, url=URL, **extra):
+        payload = {"repoUrl": url, "username": "Test-Owner", **extra}
+        payload = {k: v for k, v in payload.items() if v is not None}
         with patch.object(github_evidence, "TRANSPORT", httpx.MockTransport(handler)):
-            return self.client.post("/api/evidence/github-repo", json={"repoUrl": url, **extra})
+            return self.client.post("/api/evidence/github-repo", json=payload)
 
 
 class LinkTests(Base):
@@ -98,6 +100,19 @@ class LinkTests(Base):
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json(), {"detail": "Enter a valid GitHub username."})
         self.assertEqual(handler.requests, [])
+
+    def test_missing_username_rejected_before_any_request(self) -> None:
+        for extra in ({"username": None}, {"username": ""}, {"username": "   "}):
+            handler = Recorder()
+            response = self.call(handler, **extra)
+            self.assertEqual((response.status_code, response.json()),
+                             (422, {"detail": "Enter your GitHub username."}), extra)
+            self.assertEqual(handler.requests, [])
+
+    def test_no_fallback_to_the_owner(self) -> None:
+        # The owner has commits, but the learner's account does not: nothing is issued.
+        body = self.call(Recorder(), username="learner-account").json()
+        self.assertEqual((body["account"], body["evidence"]), ("learner-account", []))
 
     def test_only_fixed_api_paths_on_api_github_com(self) -> None:
         handler = Recorder()

@@ -302,17 +302,18 @@ def facts_from_api(repo: dict, languages, root, workflows, contributors, account
     )
 
 
-async def fetch_repo_facts(raw_url: str, raw_username: str | None = None) -> RepoFacts:
+async def fetch_repo_facts(raw_url: str, raw_username: str) -> RepoFacts:
     """Fetch one public repository's facts. Raises GithubError; bad input never makes a request."""
     parsed = parse_repo_url(raw_url)
     if parsed is None:
         raise GithubError("invalid_repo_url")
     owner, name = parsed
-    account = owner
-    if raw_username is not None:
-        account = valid_username(raw_username)
-        if account is None:
-            raise GithubError("invalid_username")
+    # Required, never defaulted to the owner: items always describe the learner's own account.
+    if not isinstance(raw_username, str) or not raw_username.strip():
+        raise GithubError("missing_username")
+    account = valid_username(raw_username)
+    if account is None:
+        raise GithubError("invalid_username")
     base = f"/repos/{owner}/{name}"
     async with make_client() as client:
         repo = await _get_json(client, base)
