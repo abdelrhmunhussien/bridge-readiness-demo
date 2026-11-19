@@ -628,11 +628,119 @@ Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the m
 
 ---
 
+## Progression contract (proposed)
+
+"Verified career progression": which **checked** roles the candidate's evidence already reaches, and how evidence carries over when the target role changes. Everything is computed by code (`services/progression.py`): no AI call, no search, no network. Replaces the Day 2 bullet `GET /api/opportunities?lens=now|goal` under "Proposed".
+
+**Listable roles.** Only roles whose Opportunity Confidence (`services/roles.py`, today in Cairo) is `primary_source_checked` are ever returned or ranked. `unverified`, `warning` and `check_outdated` roles, and decoded drafts (`/api/opportunities/decode`, never in the catalogue), are never listed. With `BRIDGE_DEV_FIXTURES=true` every fixture role is `unverified`, so these lists are empty; `fixtures` is passed through as in `GET /api/roles`. `GET /api/roles` is unchanged.
+
+### Carryover rule (`progression-v1`)
+
+Input: the current role's signed links (from `/api/analyze`) and signed evidence.
+
+1. Countable evidence is exactly that of `readiness-v1` (approved items; a `linkedin_pdf` item only with a matched approved CV/manual item). Unapproved, uncountable or unlinked items carry nothing.
+2. A **source criterion** is any criterion of the current role's latest requirement set with at least one verified link to a countable item.
+3. A **target criterion** is a non-mandatory, applicable criterion of another listable role. It receives the source criterion's linked items when the two criteria share at least one skill tag (tags compared after trimming and case-folding). Mandatory criteria never receive carried evidence, so carryover never touches Eligibility.
+4. The target role's readiness is then computed with the unchanged `readiness-v1` code (best trust level per criterion: claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0; weighted average × 100, half-up rounding), and its top gap with the same highest-impact rule (largest `weight × (1 − credit)`, ties to the earlier criterion).
+5. `carriedCriteria` has one row per target criterion that received evidence: `fromCriterionId` is the source criterion that supplied the best trust level (ties go to the earlier source criterion in requirement-set order).
+
+**Carried is an estimate.** A carried readiness is labelled `basis: "carried"`: an estimate from shared skill tags, not an analysed score. It becomes an analysed number only when `/api/analyze` is run for that role and links the evidence to its criteria. The current role's own number is `basis: "analysed"` and equals `/api/score` with an empty `whatIf` exactly (score invariant).
+
+### `POST /api/progression`
+
+No AI call; responds well under one second for the current role list. Not rate limited.
+
+Request:
+
+```ts
+{
+  currentRoleId: string;
+  evidence: EvidenceItem[];          // signed (≤ 200)
+  links: CriterionLink[];            // signed for currentRoleId and its current requirement-set version (≤ 2000)
+  targetRoleId?: string | null;      // optional "where I want to go" role; any role in the catalogue
+}
+```
+
+Response `200`:
+
+```ts
+{
+  rule: "progression-v1";
+  readinessRule: "readiness-v1";
+  sortedBy: "readiness desc, then roleId asc";
+  fixtures: boolean;
+  current: { roleId: string; title: string; company: string; readiness: { score: number; basis: "analysed" } };
+  targetRoleId: string | null;
+  roles: ProgressionRole[];          // listable roles other than the current role, sorted as above
+  note: "Carried readiness is an estimate from shared skill tags. Run the analysis for a role to get its analysed readiness.";
+  disclaimer: "This is a readiness measure, not a hiring prediction.";
+}
+
+type ProgressionRole = {
+  roleId: string;
+  title: string;
+  company: string;
+  confidence: OpportunityConfidence;  // always status "primary_source_checked", with checkedOn
+  requirementVersion: number;
+  readiness: { score: number; basis: "carried" };
+  carriedCriteria: Array<{
+    criterionId: string;
+    label: string;
+    fromCriterionId: string;          // criterion of the current role
+    sharedSkills: string[];           // tags shared by the two criteria, sorted
+    bestTrustLevel: TrustLevel;
+    evidenceIds: string[];
+  }>;
+  topGap: CriterionResult | null;     // same shape and rule as Views.topGap
+  goalAlignment: "toward_target" | "adjacent" | "off_path" | "no_target";  // role family vs the target role's family (fit-v1 pairs)
+};
+```
+
+Errors: 422 `"Unknown role. Choose a role from the role list."` for an unknown `currentRoleId` or `targetRoleId`; 422 `"Evidence could not be verified. Re-add the source and try again."` when any evidence or link signature fails (including links signed for another role or an older requirement-set version); 503 when no signing key is configured (as `/api/score`).
+
+### Two-lens role list (`opportunities-v1`)
+
+```ts
+type OpportunityEntry = {
+  role: RoleSummary;                  // as GET /api/roles: confidence shows check status and checkedOn
+  isCurrent: boolean;
+  isTarget: boolean;
+  goalAlignment: "toward_target" | "adjacent" | "off_path" | "no_target";
+  sharedSkills: string[];             // skill tags (all criteria) shared with the target role; [] without a target
+  overlap: number;                    // sharedSkills.length
+  fit: { score: number; basis: "analysed" | "carried" } | null;        // null on GET (no evidence sent)
+  readiness: { score: number; basis: "analysed" | "carried" } | null;
+};
+
+type OpportunitiesResponse = {
+  lens: "now" | "goal";
+  rule: "opportunities-v1";
+  sortedBy: string;                   // the ranking rule below, in words
+  fixtures: boolean;
+  targetRoleId: string | null;
+  roles: OpportunityEntry[];
+  disclaimer: "This is a readiness measure, not a hiring prediction.";
+};
+```
+
+**`GET /api/opportunities?lens=goal&targetRoleId=<id>`** (no evidence needed). Listable roles sharing at least one skill tag with the target role (the target itself included when listable, `isTarget: true`). Sorted by `overlap` desc, then goal alignment (`toward_target`, `adjacent`, `off_path`), then `roleId` asc. `fit` and `readiness` are `null`. Missing or unknown `targetRoleId` → 422.
+
+**`GET /api/opportunities?lens=now`** → 422 `"The now lens needs your evidence. Send it with POST /api/opportunities."` (the profile is needed, so this lens is POST only). Any other `lens` → 422.
+
+**`POST /api/opportunities`** (both lenses, with evidence). Request: `{ lens: "now" | "goal"; currentRoleId: string; evidence: EvidenceItem[]; links: CriterionLink[]; targetRoleId?: string | null }`, signatures checked exactly as in `/api/progression`.
+
+- `now`: listable roles with `fit.score > 0`. The current role (if listable) uses its analysed numbers (`basis: "analysed"`); every other role uses the carried numbers of `progression-v1` (`basis: "carried"`). Sorted by fit desc, then readiness desc, then `roleId` asc.
+- `goal`: the same roles and order as the GET goal lens (`targetRoleId` required), with `fit` and `readiness` filled in as for `now`. Evidence never changes the goal order.
+
+No AI call; not rate limited.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
 
-- **Day 2:** `POST /api/evidence/github`, `/social-export`, `/screenshot`; "missing from CV" suggestions; `GET /api/opportunities?lens=now|goal` (two-lens ranking, replacing `GET /api/roles`).
+- **Day 2:** `POST /api/evidence/github`, `/social-export`, `/screenshot`; "missing from CV" suggestions.
 - **Day 3:** `POST /api/plan`, `POST /api/plan/recompute` (what-changed diff); `POST /api/mentors/match`, `POST /api/mentor-review`; `POST /api/badges/issue`, `GET /api/badges/{id}`; `POST /api/recorded-answer`; `POST /api/evidence/project`.
 
 ---
