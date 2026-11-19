@@ -16,6 +16,9 @@ Steps: ``cv`` (CV claim extraction), ``linkedin`` (LinkedIn extraction), ``linki
 - quote_pass: share of the AI's raw proposals whose quote passes the verbatim check.
 - invalid: share of cases whose AI output was unusable (invalid, incomplete, refused).
 - errors: cases lost to provider errors or timeouts (not counted as invalid).
+- inflated (cv, linkedin): kept claims that use a word from the case's
+  ``forbiddenClaimWords`` (e.g. "proficient") that their own quote does not contain;
+  "raw" counts the AI's proposals before code's never-inflate guard. Must be 0.
 
 Cases:
 - ``evals/cases/*.json``: SYNTHETIC cases only, each with ``"synthetic": true``.
@@ -36,7 +39,7 @@ from pathlib import Path
 from typing import Awaitable, Callable
 from unittest.mock import patch
 
-from evals.metrics import StepScore, match_count, summary_line
+from evals.metrics import StepScore, inflated_count, match_count, summary_line
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -105,8 +108,11 @@ async def _score_extraction(case, recorder, linkedin: bool) -> dict:
     raw = [tidy(claim.quote) for claim in recorder.last.claims]
     expected = [row["quote"] for row in case["expected"]]
     predicted = [item.quote for item in result.evidence]
+    forbidden = case.get("forbiddenClaimWords", [])
     return dict(predicted=len(predicted), expected=len(expected), matched=match_count(predicted, expected),
-                quotes_total=len(raw), quotes_passed=sum(bool(q) and quote_found(q, text) for q in raw))
+                quotes_total=len(raw), quotes_passed=sum(bool(q) and quote_found(q, text) for q in raw),
+                inflated=inflated_count([(item.claim, item.quote) for item in result.evidence], forbidden),
+                raw_inflated=inflated_count([(c.claim, c.quote) for c in recorder.last.claims], forbidden))
 
 
 async def _score_linking(case, recorder) -> dict:

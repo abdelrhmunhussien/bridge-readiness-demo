@@ -15,7 +15,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from evals import run
-from evals.metrics import StepScore, match_count, quotes_match, ratio
+from evals.metrics import StepScore, inflated_count, match_count, quotes_match, ratio, summary_line
 from services.criterion_linking import _Link, _Links
 from services.decode import _Criterion, _Decoded
 from services.evidence_extraction import _Claim, _Extraction, _Profile
@@ -122,6 +122,20 @@ class RunnerTests(unittest.TestCase):
             {"quote": "Built a REST API with FastAPI"}, {"quote": "Python"}, {"quote": "SQL"}]}, proposal)
         self.assertEqual((score.predicted, score.expected, score.matched), (2, 3, 2))
         self.assertEqual((score.quotes_total, score.quotes_passed), (3, 2))
+
+    def test_cv_step_counts_inflated_claims_before_and_after_the_guard(self) -> None:
+        text = "Skills: SQL, Python. Proficient in Excel"
+        proposal = _Extraction(profile=EMPTY_PROFILE, claims=[
+            _Claim(claim="Proficient in SQL", category="skill", quote="SQL"),            # inflated, deflated by code
+            _Claim(claim="Python", category="skill", quote="Python"),
+            _Claim(claim="Proficient in Excel", category="skill", quote="Proficient in Excel"),  # stated
+        ])
+        score = self.score({"step": "cv", "text": text, "forbiddenClaimWords": ["proficient", "skilled"],
+                            "expected": [{"quote": "SQL"}]}, proposal)
+        self.assertEqual((score.raw_inflated, score.inflated), (1, 0))
+        self.assertIn("inflated=0 (raw 1)", summary_line(score))
+        self.assertEqual(inflated_count([("Skilled in SQL", "SQL")], ["skilled"]), 1)
+        self.assertEqual(inflated_count([("Skilled in SQL", "Skilled in SQL")], ["skilled"]), 0)
 
     def test_linking_step_scores_pairs(self) -> None:
         case = {"step": "linking",

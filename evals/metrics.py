@@ -49,11 +49,13 @@ class StepScore:
     quotes_passed: int = 0   # ... whose quote passes the verbatim check
     invalid: int = 0         # cases where the AI output was unusable (invalid, incomplete, refused)
     errors: int = 0          # cases lost to provider, configuration or timeout errors
+    inflated: int = 0        # kept claims using a forbidden proficiency word their quote lacks
+    raw_inflated: int = 0    # ... the same count over the AI's raw proposals, before code's guard
     sources: dict[str, int] = field(default_factory=dict)
 
     def add_case(self, source: str, *, predicted: int = 0, expected: int = 0, matched: int = 0,
                  quotes_total: int = 0, quotes_passed: int = 0, invalid: bool = False,
-                 error: bool = False) -> None:
+                 error: bool = False, inflated: int = 0, raw_inflated: int = 0) -> None:
         self.cases += 1
         self.sources[source] = self.sources.get(source, 0) + 1
         self.predicted += predicted
@@ -63,6 +65,8 @@ class StepScore:
         self.quotes_passed += quotes_passed
         self.invalid += int(invalid)
         self.errors += int(error)
+        self.inflated += inflated
+        self.raw_inflated += raw_inflated
 
     @property
     def precision(self) -> float | None:
@@ -93,7 +97,7 @@ class StepScore:
             "step": self.step, "cases": self.cases, "sources": dict(self.sources),
             "f1": self.f1, "precision": self.precision, "recall": self.recall,
             "quotePassRate": self.quote_pass_rate, "invalidRate": self.invalid_rate,
-            "errors": self.errors,
+            "errors": self.errors, "inflated": self.inflated, "rawInflated": self.raw_inflated,
         }
 
 
@@ -104,4 +108,15 @@ def fmt(value: float | None) -> str:
 def summary_line(score: StepScore) -> str:
     return (f"{score.step:<9} f1={fmt(score.f1)}  precision={fmt(score.precision)}  "
             f"recall={fmt(score.recall)}  quote_pass={fmt(score.quote_pass_rate)}  "
-            f"invalid={fmt(score.invalid_rate)}  cases={score.cases}  errors={score.errors}")
+            f"invalid={fmt(score.invalid_rate)}  cases={score.cases}  errors={score.errors}"
+            + (f"  inflated={score.inflated} (raw {score.raw_inflated})" if score.step in ("cv", "linkedin") else ""))
+
+
+def inflated_count(claims: list[tuple[str, str]], forbidden: list[str]) -> int:
+    """Claims that use a forbidden word (whole token, normalised) absent from their own quote."""
+    count = 0
+    for claim, quote in claims:
+        claim_tokens, quote_tokens = set(_normalize(claim).split()), set(_normalize(quote).split())
+        words = {_normalize(word) for word in forbidden}
+        count += any(word in claim_tokens and word not in quote_tokens for word in words if word)
+    return count
