@@ -8,6 +8,7 @@ import hmac
 import os
 from dataclasses import replace
 from datetime import date
+from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
@@ -15,7 +16,10 @@ from data.opportunities import load_role_catalogue
 from models.badges import BadgePage, IssueBadgeRequest, IssueBadgeResponse, RevokeRequest, VisibilityRequest
 from services import auth
 from services.auth import CurrentUser, current_user
-from services.badges import REFUSALS, BadgeRecord, BadgeStore, InMemoryBadgeStore, issue_badge, revoke, to_page
+from services import store as storage
+from services.badges import (
+    REFUSALS, BadgeRecord, BadgeStore, InMemoryBadgeStore, SupabaseBadgeStore, issue_badge, revoke, to_page,
+)
 from services.evidence_signing import SignatureError, SigningKeyError, ensure_signing_key
 from services.roles import today_in_cairo
 
@@ -25,12 +29,42 @@ NOT_FOUND = "Badge not found."
 UNVERIFIED_EVIDENCE = "Evidence could not be verified. Re-add the source and try again."
 _MIN_ADMIN_SECRET_BYTES = 32
 
-_STORE = InMemoryBadgeStore()
+_MEMORY_STORE = InMemoryBadgeStore()
+
+
+@lru_cache(maxsize=4)
+def _supabase_badge_store(url: str, anon_key: str, service_key: str) -> SupabaseBadgeStore:
+    return SupabaseBadgeStore(storage.PostgrestClient(url, anon_key, service_key))
+
+
+def configured_badge_store() -> BadgeStore | None:
+    """Chosen like services/store.py: memory flag first, then Supabase, else None."""
+    if storage.memory_store_enabled():
+        return _MEMORY_STORE
+    settings = storage.supabase_settings()
+    return _supabase_badge_store(*settings) if settings else None
 
 
 def get_badge_store() -> BadgeStore:
-    """Dependency; tests and a future Supabase store override it."""
-    return _STORE
+    """Dependency (tests override it): the configured store, or 503 before sign-in."""
+    store = configured_badge_store()
+    if store is None:
+        raise HTTPException(503, storage.NOT_CONFIGURED)
+    return store
+
+
+async def _load(store: BadgeStore, badge_id: str) -> BadgeRecord | None:
+    try:
+        return await store.get(badge_id)
+    except storage.StoreError:
+        raise HTTPException(503, storage.UNAVAILABLE) from None
+
+
+async def _save(store: BadgeStore, record: BadgeRecord) -> None:
+    try:
+        await store.save(record)
+    except storage.StoreError:
+        raise HTTPException(503, storage.UNAVAILABLE) from None
 
 
 def current_date() -> date:
@@ -60,8 +94,8 @@ def _viewer_id(request: Request) -> str | None:
         raise HTTPException(401, auth.SIGN_IN_REQUIRED, headers={"WWW-Authenticate": "Bearer"}) from None
 
 
-def _holder_record(store: BadgeStore, badge_id: str, user_id: str | None) -> BadgeRecord:
-    record = store.get(badge_id)
+async def _holder_record(store: BadgeStore, badge_id: str, user_id: str | None) -> BadgeRecord:
+    record = await _load(store, badge_id)
     # Same 404 for "missing" and "not yours", so ids cannot be probed.
     if record is None or user_id is None or record.holder_id != user_id:
         raise HTTPException(404, NOT_FOUND)
@@ -71,8 +105,8 @@ def _holder_record(store: BadgeStore, badge_id: str, user_id: str | None) -> Bad
 @router.post("/api/badges/issue", response_model=IssueBadgeResponse)
 async def issue(
     request: IssueBadgeRequest,
-    user: CurrentUser = Depends(current_user),
     store: BadgeStore = Depends(get_badge_store),
+    user: CurrentUser = Depends(current_user),
 ) -> IssueBadgeResponse:
     try:
         ensure_signing_key()
@@ -95,15 +129,17 @@ async def issue(
         raise HTTPException(422, "Unknown criterion for this role.") from None
     if record is None:
         return IssueBadgeResponse(issued=False, reasonCode=refusal, reason=REFUSALS[refusal], badge=None)
-    store.save(record)
+    await _save(store, record)
     return IssueBadgeResponse(issued=True, reasonCode=None, reason=None, badge=_page(record))
 
 
 @router.get("/api/badges/{badge_id}", response_model=BadgePage)
 async def get_badge(badge_id: str, request: Request, store: BadgeStore = Depends(get_badge_store)) -> BadgePage:
-    record = store.get(badge_id)
+    record = await _load(store, badge_id)
     if record is None:
         raise HTTPException(404, NOT_FOUND)
+    # The only read gate (the Supabase store reads with the service role): a private
+    # badge goes to its holder alone; anyone else gets the same 404 as a missing id.
     if record.visibility != "link" and _viewer_id(request) != record.holder_id:
         raise HTTPException(404, NOT_FOUND)
     return _page(record)
@@ -113,13 +149,13 @@ async def get_badge(badge_id: str, request: Request, store: BadgeStore = Depends
 async def set_visibility(
     badge_id: str,
     body: VisibilityRequest,
-    user: CurrentUser = Depends(current_user),
     store: BadgeStore = Depends(get_badge_store),
+    user: CurrentUser = Depends(current_user),
 ) -> BadgePage:
-    record = _holder_record(store, badge_id, user.user_id)
+    record = await _holder_record(store, badge_id, user.user_id)
     if record.visibility != body.visibility:
         record = replace(record, visibility=body.visibility)
-        store.save(record)
+        await _save(store, record)
     return _page(record)
 
 
@@ -142,9 +178,11 @@ async def revoke_badge(
     _require_operator(request)
     if not body.reason.strip():
         raise HTTPException(422, "Give a reason for revoking.")
-    record = store.get(badge_id)
+    record = await _load(store, badge_id)
     if record is None:
         raise HTTPException(404, NOT_FOUND)
-    record = revoke(record, body.reason, current_date())
-    store.save(record)
+    revoked = revoke(record, body.reason, current_date())
+    if revoked is not record:
+        await _save(store, revoked)
+    record = revoked
     return _page(record)

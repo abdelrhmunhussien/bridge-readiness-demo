@@ -3,9 +3,10 @@
 Every decision here is deterministic code. The AI is never consulted, and no
 payment field exists or is read: payment never buys a badge (AGENTS.md section 7).
 
-Storage goes through the small ``BadgeStore`` protocol. ``InMemoryBadgeStore``
-is the only implementation for now (records reset on restart); a Supabase-backed
-store can implement the same two methods.
+Storage goes through the small async ``BadgeStore`` protocol (get and save):
+``InMemoryBadgeStore`` for tests and ``BRIDGE_MEMORY_STORE=true`` (records reset on
+restart), and ``SupabaseBadgeStore`` for the ``badges`` table. Only revocation is
+stored; every other status is computed on read.
 """
 
 import threading
@@ -14,11 +15,14 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Protocol
 
+from pydantic import ValidationError
+
 from data.opportunities import RoleSeed
 from data.requirement_sets import RequirementSet
 from models.badges import BadgeEvidence, BadgePage, BadgeScope, RefusalCode, Visibility
 from models.evidence import CriterionLink, EvidenceItem, trust_level_for
 from services.evidence_signing import verify_evidence, verify_links
+from services.store import PostgrestClient, StoreUnavailable
 
 
 BADGE_RULES_VERSION = "badge-rules-v1"
@@ -64,9 +68,11 @@ class BadgeRecord:
 
 
 class BadgeStore(Protocol):
-    def get(self, badge_id: str) -> BadgeRecord | None: ...
+    """Holder-agnostic storage. Routes decide who may see or change a badge."""
 
-    def save(self, record: BadgeRecord) -> None: ...
+    async def get(self, badge_id: str) -> BadgeRecord | None: ...
+
+    async def save(self, record: BadgeRecord) -> None: ...
 
 
 class InMemoryBadgeStore:
@@ -76,17 +82,105 @@ class InMemoryBadgeStore:
         self._records: dict[str, BadgeRecord] = {}
         self._lock = threading.Lock()
 
-    def get(self, badge_id: str) -> BadgeRecord | None:
+    async def get(self, badge_id: str) -> BadgeRecord | None:
         with self._lock:
             return self._records.get(badge_id)
 
-    def save(self, record: BadgeRecord) -> None:
+    async def save(self, record: BadgeRecord) -> None:
         with self._lock:
             self._records[record.id] = record
 
     def clear(self) -> None:
         with self._lock:
             self._records.clear()
+
+
+_BADGE_COLUMNS = ("id,holder_id,type,scope,not_covered,evidence,evidence_ids,reviewer,rubric_version,"
+                  "issued_on,expires_on,visibility,revoked_on,revoked_reason,pilot")
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        return str(uuid.UUID(value)) == value.lower()
+    except ValueError:
+        return False
+
+
+def badge_to_row(record: BadgeRecord) -> dict:
+    """The ``public.badges`` row (see supabase/migrations/*_badges_align.sql). No status column."""
+    return {
+        "id": record.id,
+        "holder_id": record.holder_id,
+        "type": record.type,
+        "scope": record.scope.model_dump(),
+        "not_covered": list(record.not_covered),
+        "evidence": [entry.model_dump() for entry in record.evidence],
+        "evidence_ids": [entry.id for entry in record.evidence],
+        "reviewer": record.reviewer,
+        "rubric_version": record.rubric_version,
+        "issued_on": record.issued_on.isoformat(),
+        "expires_on": record.expires_on.isoformat(),
+        "visibility": record.visibility,
+        "revoked_on": record.revoked_on.isoformat() if record.revoked_on else None,
+        "revoked_reason": record.revocation_reason,
+        "pilot": record.pilot,
+    }
+
+
+def badge_from_row(row: dict) -> BadgeRecord:
+    """Raises StoreUnavailable when a row does not match the model (never echoes the row)."""
+    try:
+        visibility = row["visibility"]
+        if visibility not in ("private", "link") or row["pilot"] is not True:
+            raise ValueError("unexpected value")
+        revoked_on = row.get("revoked_on")
+        return BadgeRecord(
+            id=str(row["id"]),
+            holder_id=str(row["holder_id"]),
+            type=str(row["type"]),
+            scope=BadgeScope.model_validate(row["scope"]),
+            not_covered=tuple(str(text) for text in row["not_covered"]),
+            evidence=tuple(BadgeEvidence.model_validate(entry) for entry in row["evidence"]),
+            reviewer=str(row["reviewer"]),
+            rubric_version=str(row["rubric_version"]),
+            issued_on=date.fromisoformat(row["issued_on"]),
+            expires_on=date.fromisoformat(row["expires_on"]),
+            visibility=visibility,
+            revoked_on=date.fromisoformat(revoked_on) if revoked_on else None,
+            revocation_reason=row.get("revoked_reason"),
+        )
+    except (KeyError, TypeError, ValueError, ValidationError):
+        raise StoreUnavailable() from None
+
+
+class SupabaseBadgeStore:
+    """``public.badges`` through the shared PostgREST client, always with the service role.
+
+    Users have no write grant on the table, so issuing, changing visibility and
+    revoking must use the service role. Reads use it too: the routes enforce
+    holder-only or link visibility in code for every read (the same check runs
+    against the in-memory store), and revocation has no user token to forward.
+    """
+
+    def __init__(self, client: PostgrestClient) -> None:
+        self._client = client
+
+    async def get(self, badge_id: str) -> BadgeRecord | None:
+        # Badge ids are server-made UUIDs; anything else cannot exist, so it never
+        # reaches a filter expression.
+        if not _is_uuid(badge_id):
+            return None
+        rows = await self._client.request("GET", "badges", params={
+            "select": _BADGE_COLUMNS, "id": f"eq.{badge_id.lower()}", "limit": "1",
+        })
+        return badge_from_row(rows[0]) if rows else None
+
+    async def save(self, record: BadgeRecord) -> None:
+        # Upsert on the primary key: issue inserts, visibility and revocation replace.
+        await self._client.request(
+            "POST", "badges", params={"on_conflict": "id"},
+            prefer="resolution=merge-duplicates,return=minimal", body=badge_to_row(record),
+        )
 
 
 # --------------------------------------------------------------------------- issue
