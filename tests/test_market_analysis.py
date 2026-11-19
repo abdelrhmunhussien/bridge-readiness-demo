@@ -330,6 +330,14 @@ class EffectTests(Base):
         catalogue = load_role_catalogue()
         self.assertEqual(catalogue.latest_requirement_set(ROLE).version, 1)
         self.assertIsNone(catalogue.latest_requirement_set("no-such-role"))
+        # A data-file version 2 wins over an approved 2, and the approved 3 built on it is not used.
+        set_runtime_requirement_sets([v1.model_copy(update={"version": 2, "change_note": "approved two"}),
+                                      v1.model_copy(update={"version": 3})])
+        hand = v1.model_copy(update={"version": 2, "change_note": "hand-edited two"})
+        from tests.fixtures import dev_roles
+        with patch.object(dev_roles, "DEV_REQUIREMENT_SETS", dev_roles.DEV_REQUIREMENT_SETS + [hand]):
+            latest = load_role_catalogue().latest_requirement_set(ROLE)
+        self.assertEqual((latest.version, latest.change_note), (2, "hand-edited two"))
 
 
 class PrivacyTests(Base):
@@ -529,6 +537,58 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(policies, [("requirement_set_versions: anyone reads approved versions",
                                      "requirement_set_versions", "select")])
         self.assertIn("change_note text not null check (char_length(change_note) between 10 and 500)", sql)
+
+
+class CliTests(unittest.TestCase):
+    """scripts/market_admin.py: sends the operator header, never prints the secret."""
+
+    def run_cli(self, argv, env, handler):
+        import io
+        from scripts import market_admin
+        out, err = io.StringIO(), io.StringIO()
+        with patch.dict(os.environ, env, clear=True), patch("sys.stderr", err):
+            code = market_admin.run(argv, transport=httpx.MockTransport(handler), out=out)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_approve_sends_the_header_and_hides_the_secret(self):
+        seen = []
+
+        def handler(request):
+            seen.append(request)
+            return httpx.Response(200, json={"proposal": {"status": "approved"}, "requirementSet": {"version": 2}})
+
+        env = {"BRIDGE_ADMIN_SECRET": ADMIN, "BRIDGE_API_URL": "http://127.0.0.1:8010"}
+        code, out, err = self.run_cli(["approve", "proposal-x", "--reviewer", "R", "--note", "Two interviews."],
+                                      env, handler)
+        self.assertEqual(code, 0, err)
+        [request] = seen
+        self.assertEqual(request.headers["x-bridge-admin-secret"], ADMIN)
+        self.assertEqual(request.url.path, "/api/requirement-proposals/proposal-x/approve")
+        self.assertEqual(json.loads(request.content), {"reviewer": "R", "note": "Two interviews."})
+        self.assertNotIn(ADMIN, out + err)
+        self.assertIn("no private names", out)
+
+    def test_refuses_without_secret_or_over_plain_remote_http(self):
+        def handler(request):
+            raise AssertionError("no request may be sent")
+
+        for env in ({"BRIDGE_API_URL": "http://127.0.0.1:8010"},
+                    {"BRIDGE_ADMIN_SECRET": "short", "BRIDGE_API_URL": "http://127.0.0.1:8010"},
+                    {"BRIDGE_ADMIN_SECRET": ADMIN, "BRIDGE_API_URL": "http://backend.example.com"}):
+            with self.subTest(env=env):
+                code, out, err = self.run_cli(["list", "signals"], env, handler)
+                self.assertEqual(code, 1)
+                self.assertNotIn(ADMIN, out + err)
+
+    def test_versions_is_public_and_errors_show_detail(self):
+        def handler(request):
+            self.assertNotIn("x-bridge-admin-secret", request.headers)
+            return httpx.Response(422, json={"detail": "Unknown role. Choose a role from the role list."})
+
+        code, _, err = self.run_cli(["versions", "--role", "nope"], {"BRIDGE_API_URL": "http://localhost:8010"},
+                                    handler)
+        self.assertEqual(code, 1)
+        self.assertIn("422: Unknown role", err)
 
 
 if __name__ == "__main__":

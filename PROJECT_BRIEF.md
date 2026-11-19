@@ -1020,7 +1020,7 @@ AGENTS.md section 5 "Change-driven updates" and demo step 8. Recorded market sig
 
 ### Effect of an approved version
 
-- `load_role_catalogue()` overlays the approved versions from the store on top of `data/requirement_sets.py`, so `GET /api/roles` (`requirementVersion`), `/api/analyze`, `/api/score`, `/api/analyses`, `/api/progression`, `/api/opportunities`, mentor matching and badges all read the same current version. An approved version is used only when it continues the data file's versions (`latest + 1`, `+ 2`, …); a gap stops the overlay.
+- `load_role_catalogue()` overlays the approved versions from the store on top of `data/requirement_sets.py`, so `GET /api/roles` (`requirementVersion`), `/api/analyze`, `/api/score`, `/api/analyses`, `/api/progression`, `/api/opportunities`, mentor matching and badges all read the same current version. An approved version is used only when it continues the data file's versions (`latest + 1`, `+ 2`, …); a gap, or a collision with a hand-edited data-file version, stops the overlay for that role (the data file wins).
 - Links are signed for a role and version, so links from an older version are rejected by `/api/score` and `/api/analyses` (422, as today): the student re-runs `/api/analyze`. A badge whose scope names an older version reads `renewal_due` (Trust layer contract).
 - The backend reloads approved versions from the store at most every 30 seconds (in-memory store: on every request) and right after an approval. If the store cannot be read, it keeps the versions it last loaded and retries; on a cold start with no successful load it serves the data-file versions.
 

@@ -302,10 +302,16 @@ def overlay_requirement_sets(base: list[RequirementSet], role_ids: set[str]) -> 
     latest = {}
     for rs in result:
         latest[rs.role_id] = max(latest.get(rs.role_id, 0), rs.version)
+    blocked: set[str] = set()
     for rs in sorted(_RUNTIME_REQUIREMENT_SETS, key=lambda item: (item.role_id, item.version)):
-        if rs.role_id in role_ids and rs.role_id in latest and rs.version == latest[rs.role_id] + 1:
+        if rs.role_id not in role_ids or rs.role_id not in latest or rs.role_id in blocked:
+            continue
+        if rs.version == latest[rs.role_id] + 1:
             result.append(rs.model_copy(deep=True))
             latest[rs.role_id] = rs.version
+        else:
+            # A collision with a hand-edited version, or a gap: stop overlaying this role.
+            blocked.add(rs.role_id)
     return result
 
 
