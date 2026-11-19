@@ -138,9 +138,10 @@ Response `200`:
   links: CriterionLink[];           // reuse unchanged in /api/score calls
   views: Views;
   explanation: string | null;      // optional AI narrative; null if generation failed. Must not state numbers.
-  ruleVersions: { readiness: "readiness-v2"; fit: "fit-v1"; eligibility: "eligibility-v1"; requirementSet: number };
-  // New responses always say "readiness-v2". A saved analysis keeps the version it was computed with,
-  // so one saved before readiness-v2 reads back as "readiness-v1" (its stored views are not recomputed).
+  ruleVersions: { readiness: "readiness-v2"; fit: "fit-v2"; eligibility: "eligibility-v2"; requirementSet: number };
+  // New responses always say "readiness-v2", "fit-v2", "eligibility-v2". A saved analysis keeps the versions it was
+  // computed with, so one saved before the change reads back as "readiness-v1" / "fit-v1" / "eligibility-v1"
+  // (its stored views are not recomputed).
 }
 
 type CriterionLink = {
@@ -188,8 +189,8 @@ Scoring rules (code, versioned):
 - **Countable evidence** (part of `readiness-v2`) = approved items, except that a `linkedin_pdf` item needs a signed match to an approved `cv`/`manual` item and a `github` item must back an approved `cv`/`manual` item under the `missing-from-cv-v1` matcher (see "Trust rules enforced by the server"). Only countable items are sent for linking, and links to uncountable items are ignored. Fit and Eligibility read the same countable set.
 - **Credit per criterion** = best trust level among linked countable evidence: none 0, claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0. A matched GitHub item gives `verified` credit (0.75) to the criterion it is linked to; it is linked on its own, not through the CV item it backs.
 - **Readiness (`readiness-v2`)** = round(100 × Σ weight × credit) over non-mandatory criteria. `readiness-v1` was the same formula with every approved GitHub item countable on its own; it is kept only as the label on analyses saved before the change.
-- **Fit (`fit-v1`)** = round(100 × Σ weight × covered) where covered = 1 if the criterion has any linked approved evidence, else 0. Goal alignment: `toward_target` if role family equals the target family; `adjacent` for these pairs (either order): backend–fullstack, frontend–fullstack, data–ml_ai, devops_cloud–backend, mobile–frontend; `off_path` otherwise; `no_target` if no target is set.
-- **Eligibility (`eligibility-v1`)**, mandatory criteria only, never a number: with a `rule`, evaluate it against the profile (satisfied / unmet); a rule referencing a missing profile field is `unresolved`; without a rule, `appears_satisfied` if linked approved evidence exists, else `unresolved`. `not_applicable` only when the requirement set marks it so.
+- **Fit (`fit-v2`)** = round(100 × Σ weight × covered) where covered = 1 if the criterion has any linked countable evidence, else 0. `fit-v1` was the same formula over the `readiness-v1` countable set. Goal alignment: `toward_target` if role family equals the target family; `adjacent` for these pairs (either order): backend–fullstack, frontend–fullstack, data–ml_ai, devops_cloud–backend, mobile–frontend; `off_path` otherwise; `no_target` if no target is set.
+- **Eligibility (`eligibility-v2`)**, mandatory criteria only, never a number: with a `rule`, evaluate it against the profile (satisfied / unmet); a rule referencing a missing profile field is `unresolved`; without a rule, `appears_satisfied` if linked countable evidence exists, else `unresolved`. `not_applicable` only when the requirement set marks it so. `eligibility-v1` was the same rule over the `readiness-v1` countable set.
 - **Top gap** = the non-mandatory criterion with the largest `impact`; ties go to the earlier criterion. `null` when every impact is 0.
 
 ### `POST /api/score`
@@ -353,7 +354,7 @@ Rules (code):
 - When no signing key is usable, the answer is still analysed and `evidenceStatus` is `"unavailable"` with `evidence: []`.
 - `EvidenceItem` is **unchanged**.
 
-### Pilot badges (`badge-rules-v1`)
+### Pilot badges (`badge-rules-v2`)
 
 ```ts
 type BadgeStatus = "active" | "renewal_due" | "expired" | "revoked";
@@ -369,7 +370,7 @@ type BadgePage = {
                     trustLevel: "verified" | "demonstrated"; reviewer: string }>;
   evidenceIds: string[];
   reviewer: string;                        // derived by code from the evidence source types
-  rubricVersion: "badge-rules-v1";
+  rubricVersion: "badge-rules-v2";
   issuedOn: string; expiresOn: string;     // ISO dates; expiresOn = issuedOn + 365 days
   status: BadgeStatus;                     // computed on every read
   statusReason: string | null;
@@ -390,7 +391,7 @@ type BadgePage = {
 
 Response `200`: `{ issued: boolean; reasonCode: "no_linked_evidence" | "insufficient_trust" | null; reason: string | null; badge: BadgePage | null }`.
 
-Eligibility (code): verify every evidence signature and every link signature (422 if any fail); the role and criterion must exist in the current requirement set (422 otherwise). Linked evidence = approved items with a signed link to `criterionId`. None → `no_linked_evidence`. Only `verified` or `demonstrated` linked items qualify; if all linked items are `claimed` or `supported` → `insufficient_trust` ("Only verified or demonstrated evidence can earn a badge. The evidence linked to this criterion is claimed or supported."). Payment or any other field never affects the decision; unknown fields are ignored. Errors: 401/503 sign-in, 503 signing key missing.
+Eligibility (code): verify every evidence signature and every link signature (422 if any fail); the role and criterion must exist in the current requirement set (422 otherwise). Linked evidence = countable items (`countable_evidence()`, the `readiness-v2` rule: approved; LinkedIn and GitHub only when they back an approved CV/manual item in the same request) with a signed link to `criterionId`. A signed link alone is not enough: an unmatched GitHub item never earns a badge, even through a link signed before `readiness-v2`. (`badge-rules-v1` accepted any approved item with a signed link.) None → `no_linked_evidence`. Only `verified` or `demonstrated` linked items qualify; if all linked items are `claimed` or `supported` → `insufficient_trust` ("Only verified or demonstrated evidence can earn a badge. The evidence linked to this criterion is claimed or supported."). Payment or any other field never affects the decision; unknown fields are ignored. Errors: 401/503 sign-in, 503 signing key missing.
 
 **`GET /api/badges/{id}`** → `BadgePage`. A private badge is returned only to its holder (bearer token); anyone else gets 404 `"Badge not found."`. A `link` badge is returned to anyone with the id.
 
@@ -398,7 +399,7 @@ Eligibility (code): verify every evidence signature and every link signature (42
 
 **`POST /api/badges/{id}/revoke`** (BRIDGE operator: header `X-Bridge-Admin-Secret` must equal `BRIDGE_ADMIN_SECRET`, at least 32 bytes; unset → 503, mismatch → 403). Request `{ reason: string }` (3–500 chars) → `BadgePage` with `status: "revoked"`, the reason in `statusReason` and an `appeal` route.
 
-Status, computed on every read, first match wins: `revoked`; `expired` when today is after `expiresOn`; `renewal_due` when the badge's `rubricVersion` differs from the current `badge-rules-v1` constant, or its `requirementVersion` differs from the role's current requirement-set version (or the role is gone); otherwise `active`.
+Status, computed on every read, first match wins: `revoked`; `expired` when today is after `expiresOn`; `renewal_due` when the badge's `rubricVersion` differs from the current `badge-rules-v2` constant, or its `requirementVersion` differs from the role's current requirement-set version (or the role is gone); otherwise `active`.
 
 Storage: an async `BadgeStore` protocol (`services/badges.py`, `get` and `save`). The store is chosen like the saved-analysis store ("Storage and sharing contract"): `BRIDGE_MEMORY_STORE=true` → in memory (lost on restart; tests use it); all three Supabase variables set → `SupabaseBadgeStore` on `public.badges`; otherwise every badge endpoint returns 503 `"Saving is not configured."` before sign-in. Supabase unreachable or failing → 503 `"Saving is temporarily unavailable."`.
 
@@ -407,7 +408,7 @@ Storage: an async `BadgeStore` protocol (`services/badges.py`, `get` and `save`)
 - **Stored:** `id, holder_id, type ('skill_evidence'), scope (jsonb), not_covered (text[]), evidence (jsonb, no quote or source file), evidence_ids, reviewer, rubric_version, issued_on, expires_on, visibility ('private' | 'link'), revoked_on, revoked_reason, pilot`. `active`, `expired` and `renewal_due` are never stored; they are computed on every read. Revocation is stored as `revoked_on` plus `revoked_reason` (both or neither). Migration `20261119020000_badges_align.sql` aligns the earlier table with this.
 - **Row-level security** (for direct PostgREST reads; the backend does not rely on it): the holder reads their own (`(select auth.uid()) = holder_id`). There is no anon read policy: link badges are served only through `GET /api/badges/{id}`, so they can never be listed with the public anon key.
 
-Rule versions: a badge's status depends only on `rubricVersion` (`badge-rules-v1`) and its scope's `requirementVersion`, not on the readiness or interview-evidence rule version. The `readiness-v2` and `interview-evidence-v2` changes therefore leave existing badges `active` (no `renewal_due`). New badges still need a signed link from `/api/analyze`, which links only countable evidence, so an unmatched GitHub item cannot gain a new link.
+Rule versions: a badge's status depends on `rubricVersion` and its scope's `requirementVersion`, not directly on the readiness or interview-evidence rule version. Any badge issued under `badge-rules-v1` reads as `renewal_due` (no badge had been issued when v2 was adopted on 2026-11-19).
 
 Badge text never says "certified". Payment never buys a badge.
 
@@ -817,7 +818,7 @@ type ProgressionRole = {
     evidenceIds: string[];
   }>;
   topGap: CriterionResult | null;     // same shape and rule as Views.topGap
-  goalAlignment: "toward_target" | "adjacent" | "off_path" | "no_target";  // role family vs the target role's family (fit-v1 pairs)
+  goalAlignment: "toward_target" | "adjacent" | "off_path" | "no_target";  // role family vs the target role's family (fit-v2 pairs)
 };
 ```
 
