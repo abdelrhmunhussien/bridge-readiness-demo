@@ -21,7 +21,7 @@ const CATEGORY_LABELS: Record<EvidenceItem["category"], string> = {
   language: "Language",
 };
 
-function ApproveSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function ApproveSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button
       type="button"
