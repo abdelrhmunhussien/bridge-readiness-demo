@@ -54,7 +54,8 @@ export const TRUST_AR: Record<string, string> = {
     "تتيح المشاركة لمرشد أو شركة واحدة قراءة تحليلاتك المحفوظة. إلغاء المشاركة يوقف الوصول فورًا.",
   "Loading your shares…": "جارٍ تحميل مشاركاتك…",
   "You have not shared anything yet.": "لم تشارك أي شيء بعد.",
-  "Company account": "حساب شركة",
+  "Mentor or company account": "حساب مرشد أو شركة",
+  "Mentor account": "حساب مرشد",
   "Active": "نشطة",
   "Revoked on": "أُلغيت في",
 

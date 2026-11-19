@@ -166,7 +166,7 @@ function SavedContent() {
                 <li key={share.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
                   <div className="min-w-0 text-sm">
                     <p dir="auto" className="break-words font-medium text-text">
-                      {share.mentorId ? mentorNames.get(share.mentorId) ?? share.mentorId : t("Company account")}
+                      {shareLabel(share, mentorNames, t)}
                     </p>
                     <p className="text-xs text-muted">
                       {t("Shared on")} {shortDate(share.createdAt, lang)}
@@ -186,6 +186,13 @@ function SavedContent() {
       </section>
     </div>
   );
+}
+
+/** Who a share is with. A share made by account id carries no type (mentorId is null),
+ * so it is "Mentor or company account", never guessed as one or the other. */
+function shareLabel(share: Schemas["Share"], mentorNames: Map<string, string>, t: (text: string) => string): string {
+  if (!share.mentorId) return t("Mentor or company account");
+  return mentorNames.get(share.mentorId) ?? t("Mentor account");
 }
 
 function OpenAnalysis({ analysis }: { analysis: Schemas["SavedAnalysis"] }) {
