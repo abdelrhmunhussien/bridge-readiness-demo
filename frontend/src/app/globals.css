@@ -134,3 +134,33 @@ html:not([lang="ar"]) .hide-in-en {
 html:not([data-mode="light"]) .logo-tile {
   background: var(--palette-text);
 }
+
+/*
+ * Landing motion tokens (Tailwind 4 theme tokens: they create the animate-* and
+ * ease-* utilities used by components/landing). Components add motion-reduce
+ * fallbacks; the reduced-motion rule above also zeroes transitions.
+ */
+@theme {
+  --ease-bridge: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-marquee-start: bridge-marquee-start 36s linear infinite;
+  --animate-marquee-end: bridge-marquee-end 38s linear infinite;
+  --animate-intro-out: bridge-intro-out 800ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-intro-draw: bridge-intro-draw 520ms cubic-bezier(0.16, 1, 0.3, 1) 80ms forwards;
+
+  @keyframes bridge-marquee-start {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes bridge-marquee-end {
+    from { transform: translate3d(-50%, 0, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+  @keyframes bridge-intro-out {
+    0%, 62% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+  @keyframes bridge-intro-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}

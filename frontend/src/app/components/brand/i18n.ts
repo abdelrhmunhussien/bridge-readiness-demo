@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { TRUST_AR } from "./i18n.trust";
 import { EVIDENCE_AR } from "./i18n-evidence";
+import { LANDING_AR } from "./i18n.landing";
 
 /**
  * Interface language (English / Arabic).
@@ -23,6 +24,7 @@ const AR: Record<string, string> = {
   ...TRUST_AR,
 
   ...EVIDENCE_AR,
+  ...LANDING_AR,
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",
