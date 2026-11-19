@@ -448,10 +448,10 @@ Rate limit: added to the rate-limited list in "Usage limits and logs" (it spends
 
 Repository-level proof for one public repository (a plan project or any repo the learner points to). Code only, no AI, same fetching rules as `/api/evidence/github` (fixed host, no redirects, `GITHUB_TOKEN` when set, 5-second timeout per request, nothing stored, nothing about the repo or username logged).
 
-Request: `{ "repoUrl": string, "username"?: string }`.
+Request: `{ "repoUrl": string, "username": string }` (both required).
 
 - `repoUrl` must be exactly `https://github.com/{owner}/{repo}` (one optional trailing `/`, surrounding whitespace trimmed). `owner` follows the username format above; `repo` is 1 to 100 characters of ASCII letters, digits, `.`, `_`, `-`, and is not `.` or `..`. Any other scheme, host, port, user info, extra path segment, query, fragment or `.git` suffix → 422 `"Enter a public GitHub repository link like https://github.com/owner/repo."` and no request is made.
-- `username` (optional) is the learner's GitHub account, same format as `/api/evidence/github`; invalid → 422 `"Enter a valid GitHub username."` and no request is made. When omitted, the repository owner is the account checked against the contributor list.
+- `username` (required) is the learner's own GitHub account, same format as `/api/evidence/github`. Missing or blank → 422 `"Enter your GitHub username."`; invalid → 422 `"Enter a valid GitHub username."`; no request is made in either case. There is no fallback to the repository owner: every item states this account's commit count in the repository, so a stranger's repository never yields items for the learner (the account has no commits there, so it gets zero items).
 
 Fetching (only `https://api.github.com`, at most 5 requests):
 
@@ -474,7 +474,7 @@ Response `200`:
 ```ts
 {
   repo: string;               // "owner/name" as GitHub returns it
-  account: string;            // the account checked against contributors (username, or the owner)
+  account: string;            // the requested username, as GitHub's contributor list spells it when matched
   evidence: EvidenceItem[];   // sourceType "github" → trustLevel "verified"; signed; userApproved false
   notes: Array<{ code: "fork" | "no_commits_by_account" | "empty_repository"; message: string }>;
   fetchedAt: string;          // ISO date (UTC)
@@ -560,12 +560,12 @@ Request:
   skill: string;        // track tag, ^[a-z0-9]+(-[a-z0-9]+)*$
   subSkillId: string;   // sub-skill id in that track, same pattern
   repoUrl: string;      // same strict rule as /api/evidence/github-repo
-  username?: string;    // the learner's GitHub account; same format rule
+  username: string;     // required: the learner's GitHub account; same rules as /api/evidence/github-repo
   note?: string;        // learner's note to the mentor, at most 1000 characters; not read by the checks, not echoed
 }
 ```
 
-Errors: 404 `"Unknown track step."` (no checked track or sub-skill); 422 `"This project does not take a repository link."` when the sub-skill's `project.artifact` is not `repo`; the repo-link and username 422s; GitHub errors exactly as `/api/evidence/github-repo`. All 422/404 checks happen before any GitHub request.
+Errors: 404 `"Unknown track step."` (no checked track or sub-skill); 422 `"This project does not take a repository link."` when the sub-skill's `project.artifact` is not `repo`; the repo-link 422 and the missing or invalid username 422s; GitHub errors exactly as `/api/evidence/github-repo`. All 422/404 checks happen before any GitHub request.
 
 Response `200` (model in `models/precheck.py`; other services may store it as-is, so it is versioned and only extended by adding optional fields):
 
@@ -592,7 +592,7 @@ Rules (`precheck-v1`), using the repo facts of `/api/evidence/github-repo`:
 1. **Repo checks** (always, in this order):
    - `repo-not-fork`: `pass` when not a fork, else `fail`.
    - `repo-not-empty`: `pass` when the root listing has files, else `fail`.
-   - `repo-account-commits`: with `username`, `pass` when GitHub's contributor list attributes commits to it, else `fail` ("This account has no commits in this repository."). Without `username`, `needs_human` ("No GitHub account was given; a mentor confirms whose work this is.").
+   - `repo-account-commits`: `pass` when GitHub's contributor list attributes commits to `username`, else `fail` ("This account has no commits in this repository.").
 2. **Rubric checks**, one per rubric line of the sub-skill, in order:
    - A line that needs judgement (it mentions architecture, design, quality, clean, readable, maintainable, idiomatic, structure, security, performance or style) is **always** `needs_human`. If it also names a fact that is missing, the reason says so.
    - Otherwise, a line that names a checkable fact (README; tests or testing; CI, continuous integration, GitHub Actions, workflow or pipeline) is `fail` when that fact is absent from the repository, and `needs_human` when it is present: presence does not prove the line is met (a README existing is not a README that explains how to run the project; tests existing is not tests passing).
