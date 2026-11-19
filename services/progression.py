@@ -13,6 +13,8 @@ Carryover rule ``progression-v1``:
   (services/readiness_v1.compute_views) applied to those carried links.
 - Carried numbers are estimates (``basis: "carried"``); only the current role's
   numbers, computed from its signed links, are ``analysed``.
+- ``experienced_job`` roles are never listed in the "now" lens; the goal lens and
+  progression list them, labelled by ``type``.
 """
 
 from dataclasses import dataclass
@@ -26,7 +28,7 @@ from models.progression import (
     ProgressionResponse, ProgressionRole, Score,
 )
 from services.readiness_v1 import compute_views, countable_evidence, goal_alignment
-from services.roles import compute_confidence, role_summary
+from services.roles import compute_confidence, employer_view, role_summary
 
 
 LISTABLE_STATUS = "primary_source_checked"
@@ -34,6 +36,8 @@ PROGRESSION_ORDER = "readiness desc, then roleId asc"
 GOAL_ORDER = "overlap desc, then goal alignment (toward_target, adjacent, off_path), then roleId asc"
 NOW_ORDER = "fit desc, then readiness desc, then roleId asc"
 _ALIGNMENT_RANK = {"toward_target": 0, "adjacent": 1, "off_path": 2, "no_target": 3}
+# "Fits you now" is the sprint segment only: an experienced role is never presented there.
+NOW_EXCLUDED_TYPES = frozenset({"experienced_job"})
 
 
 @dataclass(frozen=True)
@@ -158,6 +162,7 @@ def progression(
         estimate = estimates[resolved.role.id]
         rows.append(ProgressionRole(
             roleId=resolved.role.id, title=resolved.role.title, company=resolved.role.company,
+            type=resolved.role.type, employer=employer_view(resolved.role),
             confidence=estimate.views.confidence, requirementVersion=resolved.requirement_set.version,
             readiness=CarriedScore(score=estimate.views.readiness.score),
             carriedCriteria=estimate.carried, topGap=estimate.views.topGap,
@@ -169,6 +174,7 @@ def progression(
         fixtures=catalogue.fixtures,
         current=CurrentRole(
             roleId=current.role.id, title=current.role.title, company=current.role.company,
+            type=current.role.type, employer=employer_view(current.role),
             readiness=AnalysedScore(score=current_views.readiness.score),
         ),
         targetRoleId=target.role.id if target else None,
@@ -217,7 +223,7 @@ def opportunities_with_evidence(
     if lens == "goal":
         ordered, order = _goal_sorted(entries), GOAL_ORDER
     else:
-        kept = [entry for entry in entries if entry.fit.score > 0]
+        kept = [e for e in entries if e.fit.score > 0 and e.role.type not in NOW_EXCLUDED_TYPES]
         ordered = sorted(kept, key=lambda e: (-e.fit.score, -e.readiness.score, e.role.roleId))
         order = NOW_ORDER
     return OpportunitiesResponse(

@@ -16,7 +16,7 @@ from docx import Document
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from data.opportunities import RoleSeed
+from data.opportunities import CURATED_ROLES, RoleCatalogue, RoleSeed
 from models.evidence import CriterionLink, EvidenceItem
 from routes import analyze_readiness as app_module
 from routes import day1
@@ -25,6 +25,9 @@ from services import criterion_linking, evidence_extraction as ex
 from services.evidence_signing import evidence_signature_valid, link_signature_valid, sign_evidence, sign_link
 from services.roles import compute_confidence
 from services.structured_ai import AIStepError
+
+
+CURATED_IDS = {role.id for role in CURATED_ROLES}
 
 
 CV_TEXT = """Synthetic Test Candidate — fictional CV for automated tests
@@ -323,36 +326,43 @@ class LinkedInEvidenceTests(Base):
 
 class RolesTests(Base):
     def test_empty_catalogue_returns_no_roles(self):
-        with patch.dict(os.environ, {}, clear=True):
+        with patch.dict(os.environ, {}, clear=True), patch.object(day1, "load_role_catalogue",
+                                                                   return_value=RoleCatalogue([], [], False)):
             self.assertEqual(self.client.get("/api/roles").json(), {"roles": [], "fixtures": False})
 
     def test_fixtures_load_only_with_exact_env_value(self):
+        # Any other value serves the real checked catalogue, never the fixtures.
         for value in ["True", "1", "yes", "true ", "TRUE", ""]:
             with self.subTest(value=value), patch.dict(os.environ, {"BRIDGE_DEV_FIXTURES": value}):
-                self.assertEqual(self.client.get("/api/roles").json(), {"roles": [], "fixtures": False})
+                body = self.client.get("/api/roles").json()
+                self.assertFalse(body["fixtures"])
+                self.assertEqual({r["roleId"] for r in body["roles"]}, CURATED_IDS)
+                self.assertFalse(any(r["title"].startswith("DEMO FIXTURE") for r in body["roles"]))
         body = self.client.get("/api/roles").json()
         self.assertTrue(body["fixtures"])
         self.assertEqual(len(body["roles"]), 3)
         for role in body["roles"]:
             self.assertEqual(set(role), {"roleId", "title", "company", "type", "roleFamily", "location",
-                                         "deadline", "confidence", "requirementVersion"})
+                                         "deadline", "confidence", "requirementVersion",
+                                         "employer", "postingId", "sourceUrl"})
             self.assertTrue(role["title"].startswith("DEMO FIXTURE —"))
             self.assertEqual(role["company"], "Demo Company (fixture)")
             self.assertEqual(role["confidence"], {"status": "unverified", "checkedOn": None, "sourceUrls": [], "note": None})
+            self.assertEqual((role["employer"], role["postingId"], role["sourceUrl"]), (None, None, None))
             self.assertIn(role["type"], {"internship", "entry_level_job"})
 
     def test_confidence_status_by_date(self):
         today = date(2026, 11, 17)
         base = dict(id="r", title="t", company="c", type="internship", role_family="backend", location="Cairo",
-                    source_urls=["https://example.com/job"], checked_by="reviewer")
+                    source_urls=["https://example.com/job"], reviewed_by="reviewer")
         cases = [
             (dict(checked_on=date(2026, 10, 18)), "primary_source_checked", None),   # 30 days
             (dict(checked_on=date(2026, 10, 17)), "check_outdated", "Check older than 30 days"),
             (dict(checked_on=date(2026, 11, 17), application_deadline=date(2026, 11, 16)), "warning", "Deadline passed"),
             (dict(checked_on=date(2026, 11, 17), application_deadline=date(2026, 11, 17)), "primary_source_checked", None),
             (dict(checked_on=date(2026, 11, 17), warning_note="Posting removed"), "warning", "Posting removed"),
-            (dict(source_urls=[], checked_by=None), "unverified", None),
-            (dict(source_urls=[], checked_by=None, application_deadline=date(2026, 1, 1)), "warning", "Deadline passed"),
+            (dict(source_urls=[], reviewed_by=None), "unverified", None),
+            (dict(source_urls=[], reviewed_by=None, application_deadline=date(2026, 1, 1)), "warning", "Deadline passed"),
         ]
         for overrides, status, note in cases:
             with self.subTest(overrides=overrides):
