@@ -1,0 +1,453 @@
+"""Storage for saved analyses and learner-controlled shares.
+
+PROJECT_BRIEF.md "Storage and sharing contract". Two implementations of ``Store``:
+
+- ``InMemoryStore``: tests and local runs (``BRIDGE_MEMORY_STORE=true``). Mirrors the
+  row-level security rules of ``supabase/migrations/`` in plain Python.
+- ``SupabaseStore``: PostgREST over httpx. Every read, delete and share call carries
+  the caller's own access token, so row-level security decides what they see. Only
+  inserting a saved analysis uses the service-role key, after the server has verified
+  signatures and recomputed the views (users have no insert grant on ``analyses``).
+
+Privacy: nothing here logs. Errors raised to routes carry no response bodies, tokens,
+keys or user content.
+"""
+
+import itertools
+import os
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
+from functools import lru_cache
+from typing import Protocol
+from uuid import uuid4
+
+import httpx
+from fastapi import Depends, HTTPException, Request
+
+from services.auth import NOT_ALLOWED, CurrentUser, Role, _bearer, require_role
+
+
+NOT_CONFIGURED = "Saving is not configured."
+UNAVAILABLE = "Saving is temporarily unavailable."
+SHARE_VIEWER_ROLES: tuple[Role, ...] = ("mentor", "company")
+
+
+# --------------------------------------------------------------------------- records
+
+@dataclass(frozen=True)
+class Caller:
+    """A verified user plus their raw token (forwarded so row-level security applies)."""
+    user_id: str
+    role: Role
+    token: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class NewAnalysis:
+    role_id: str
+    requirement_version: int
+    role: dict
+    views: dict
+    rule_versions: dict
+    evidence: list[dict]
+    links: list[dict]
+
+
+@dataclass(frozen=True)
+class AnalysisRecord:
+    id: str
+    user_id: str
+    created_at: str
+    role: dict
+    views: dict
+    rule_versions: dict
+    evidence: list[dict] = field(default_factory=list)
+    links: list[dict] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ShareRecord:
+    id: str
+    learner_id: str
+    viewer_id: str
+    created_at: str
+    revoked_at: str | None
+
+    @property
+    def active(self) -> bool:
+        return self.revoked_at is None
+
+
+class StoreError(RuntimeError):
+    """Base class. Messages are fixed; never include response bodies."""
+
+
+class StoreUnavailable(StoreError):
+    pass
+
+
+class StoreDenied(StoreError):
+    pass
+
+
+class ShareTargetRejected(StoreError):
+    """The viewer is not a mentor or company account (or is the learner)."""
+
+
+class Store(Protocol):
+    async def save_analysis(self, caller: Caller, analysis: NewAnalysis) -> AnalysisRecord: ...
+    async def list_analyses(self, caller: Caller) -> list[AnalysisRecord]: ...
+    async def get_analysis(self, caller: Caller, analysis_id: str) -> AnalysisRecord | None: ...
+    async def delete_analysis(self, caller: Caller, analysis_id: str) -> bool: ...
+    async def create_share(self, caller: Caller, viewer_id: str) -> ShareRecord: ...
+    async def list_shares(self, caller: Caller) -> list[ShareRecord]: ...
+    async def revoke_share(self, caller: Caller, share_id: str) -> bool: ...
+    async def incoming_shares(self, caller: Caller) -> list[ShareRecord]: ...
+    async def shared_analyses(self, caller: Caller, share_id: str) -> tuple[str, list[AnalysisRecord]] | None:
+        """(learnerId, analyses) through an active share to the caller; None otherwise."""
+        ...
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+# --------------------------------------------------------------------------- in memory
+
+class InMemoryStore:
+    """Process-local store with the same access rules as the Supabase policies."""
+
+    def __init__(self) -> None:
+        self._analyses: dict[str, tuple[int, AnalysisRecord]] = {}
+        self._shares: dict[str, tuple[int, ShareRecord]] = {}
+        # Stands in for auth.users.raw_app_meta_data.bridge_role: learned from verified
+        # callers (tokens) or registered by tests.
+        self._roles: dict[str, Role] = {}
+        self._seq = itertools.count()
+
+    def register_user(self, user_id: str, role: Role) -> None:
+        self._roles[user_id] = role
+
+    def _see(self, caller: Caller) -> None:
+        self._roles[caller.user_id] = caller.role
+
+    @staticmethod
+    def _newest_first(rows: dict) -> list:
+        return [record for _, record in sorted(rows.values(), key=lambda pair: pair[0], reverse=True)]
+
+    async def save_analysis(self, caller: Caller, analysis: NewAnalysis) -> AnalysisRecord:
+        self._see(caller)
+        record = AnalysisRecord(
+            id=str(uuid4()), user_id=caller.user_id, created_at=_now(), role=analysis.role,
+            views=analysis.views, rule_versions=analysis.rule_versions,
+            evidence=analysis.evidence, links=analysis.links,
+        )
+        self._analyses[record.id] = (next(self._seq), record)
+        return record
+
+    async def list_analyses(self, caller: Caller) -> list[AnalysisRecord]:
+        self._see(caller)
+        return [r for r in self._newest_first(self._analyses) if r.user_id == caller.user_id]
+
+    async def get_analysis(self, caller: Caller, analysis_id: str) -> AnalysisRecord | None:
+        self._see(caller)
+        pair = self._analyses.get(analysis_id)
+        return pair[1] if pair and pair[1].user_id == caller.user_id else None
+
+    async def delete_analysis(self, caller: Caller, analysis_id: str) -> bool:
+        if await self.get_analysis(caller, analysis_id) is None:
+            return False
+        del self._analyses[analysis_id]
+        return True
+
+    async def create_share(self, caller: Caller, viewer_id: str) -> ShareRecord:
+        self._see(caller)
+        if viewer_id == caller.user_id or self._roles.get(viewer_id) not in SHARE_VIEWER_ROLES:
+            raise ShareTargetRejected()
+        for seq, share in self._shares.values():
+            if share.learner_id == caller.user_id and share.viewer_id == viewer_id:
+                if not share.active:
+                    share = replace(share, revoked_at=None)
+                    self._shares[share.id] = (seq, share)
+                return share
+        share = ShareRecord(id=str(uuid4()), learner_id=caller.user_id, viewer_id=viewer_id,
+                            created_at=_now(), revoked_at=None)
+        self._shares[share.id] = (next(self._seq), share)
+        return share
+
+    async def list_shares(self, caller: Caller) -> list[ShareRecord]:
+        self._see(caller)
+        return [s for s in self._newest_first(self._shares) if s.learner_id == caller.user_id]
+
+    async def revoke_share(self, caller: Caller, share_id: str) -> bool:
+        self._see(caller)
+        pair = self._shares.get(share_id)
+        if pair is None or pair[1].learner_id != caller.user_id:
+            return False
+        if pair[1].active:
+            self._shares[share_id] = (pair[0], replace(pair[1], revoked_at=_now()))
+        return True
+
+    async def incoming_shares(self, caller: Caller) -> list[ShareRecord]:
+        self._see(caller)
+        return [s for s in self._newest_first(self._shares) if s.viewer_id == caller.user_id and s.active]
+
+    async def shared_analyses(self, caller: Caller, share_id: str) -> tuple[str, list[AnalysisRecord]] | None:
+        self._see(caller)
+        pair = self._shares.get(share_id)
+        if pair is None or pair[1].viewer_id != caller.user_id or not pair[1].active:
+            return None
+        learner = pair[1].learner_id
+        return learner, [r for r in self._newest_first(self._analyses) if r.user_id == learner]
+
+
+# --------------------------------------------------------------------------- Supabase
+
+_ANALYSIS_COLUMNS = "id,user_id,created_at,role,views,rule_versions,evidence,links"
+_ANALYSIS_SUMMARY_COLUMNS = "id,user_id,created_at,role,views,rule_versions"
+_SHARE_COLUMNS = "id,learner_id,viewer_id,created_at,revoked_at"
+
+
+class _Conflict(StoreError):
+    pass
+
+
+def _analysis(row: dict) -> AnalysisRecord:
+    return AnalysisRecord(
+        id=str(row["id"]), user_id=str(row["user_id"]), created_at=str(row["created_at"]),
+        role=row.get("role") or {}, views=row.get("views") or {}, rule_versions=row.get("rule_versions") or {},
+        evidence=row.get("evidence") or [], links=row.get("links") or [],
+    )
+
+
+def _share(row: dict) -> ShareRecord:
+    revoked = row.get("revoked_at")
+    return ShareRecord(
+        id=str(row["id"]), learner_id=str(row["learner_id"]), viewer_id=str(row["viewer_id"]),
+        created_at=str(row["created_at"]), revoked_at=str(revoked) if revoked is not None else None,
+    )
+
+
+class SupabaseStore:
+    """PostgREST client. Callers' tokens are forwarded so row-level security applies.
+
+    Ids reaching filters are UUIDs (validated by the routes) or a verified token's
+    subject, so no user text is ever placed in a filter expression.
+    """
+
+    def __init__(self, url: str, anon_key: str, service_key: str, *,
+                 transport: httpx.AsyncBaseTransport | None = None, timeout: float = 10.0) -> None:
+        self._rest = f"{url.rstrip('/')}/rest/v1"
+        self._anon_key = anon_key
+        self._service_key = service_key
+        self._transport = transport
+        self._timeout = timeout
+
+    async def _request(self, method: str, table: str, *, caller: Caller | None = None,
+                       params: dict | None = None, body: object = None,
+                       prefer: str | None = None) -> list[dict]:
+        if caller is None:   # service role: only for inserting a recomputed analysis
+            key, bearer = self._service_key, self._service_key
+        else:
+            key, bearer = self._anon_key, caller.token
+        headers = {"apikey": key, "Authorization": f"Bearer {bearer}", "Accept": "application/json"}
+        if prefer:
+            headers["Prefer"] = prefer
+        try:
+            async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client:
+                response = await client.request(method, f"{self._rest}/{table}", params=params,
+                                                json=body, headers=headers)
+        except httpx.HTTPError:
+            raise StoreUnavailable() from None
+        if response.status_code in (401, 403):
+            raise StoreDenied()
+        if response.status_code == 409:
+            raise _Conflict()
+        if response.status_code >= 400:
+            raise StoreUnavailable()
+        if not response.content:
+            return []
+        try:
+            data = response.json()
+        except ValueError:
+            raise StoreUnavailable() from None
+        if isinstance(data, dict):
+            data = [data]
+        if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+            raise StoreUnavailable()
+        return data
+
+    async def save_analysis(self, caller: Caller, analysis: NewAnalysis) -> AnalysisRecord:
+        rows = await self._request(
+            "POST", "analyses", prefer="return=representation", params={"select": _ANALYSIS_COLUMNS},
+            body={
+                "user_id": caller.user_id, "role_id": analysis.role_id,
+                "requirement_version": analysis.requirement_version, "role": analysis.role,
+                "views": analysis.views, "rule_versions": analysis.rule_versions,
+                "evidence": analysis.evidence, "links": analysis.links,
+            },
+        )
+        if len(rows) != 1:
+            raise StoreUnavailable()
+        return _analysis(rows[0])
+
+    async def list_analyses(self, caller: Caller) -> list[AnalysisRecord]:
+        rows = await self._request("GET", "analyses", caller=caller, params={
+            "select": _ANALYSIS_SUMMARY_COLUMNS, "user_id": f"eq.{caller.user_id}",
+            "order": "created_at.desc", "limit": "200",
+        })
+        return [_analysis(row) for row in rows]
+
+    async def get_analysis(self, caller: Caller, analysis_id: str) -> AnalysisRecord | None:
+        # The explicit owner filter matters: row-level security would also let a
+        # viewer with an active share read this row, but this is the owner endpoint.
+        rows = await self._request("GET", "analyses", caller=caller, params={
+            "select": _ANALYSIS_COLUMNS, "id": f"eq.{analysis_id}", "user_id": f"eq.{caller.user_id}",
+        })
+        return _analysis(rows[0]) if rows else None
+
+    async def delete_analysis(self, caller: Caller, analysis_id: str) -> bool:
+        rows = await self._request("DELETE", "analyses", caller=caller, prefer="return=representation", params={
+            "select": "id", "id": f"eq.{analysis_id}", "user_id": f"eq.{caller.user_id}",
+        })
+        return bool(rows)
+
+    async def _own_share(self, caller: Caller, **filters: str) -> ShareRecord | None:
+        params = {"select": _SHARE_COLUMNS, "learner_id": f"eq.{caller.user_id}"}
+        params.update({name: f"eq.{value}" for name, value in filters.items()})
+        rows = await self._request("GET", "shares", caller=caller, params=params)
+        return _share(rows[0]) if rows else None
+
+    async def create_share(self, caller: Caller, viewer_id: str) -> ShareRecord:
+        if viewer_id == caller.user_id:
+            raise ShareTargetRejected()
+        existing = await self._own_share(caller, viewer_id=viewer_id)
+        try:
+            if existing is None:
+                try:
+                    rows = await self._request(
+                        "POST", "shares", caller=caller, prefer="return=representation",
+                        params={"select": _SHARE_COLUMNS},
+                        body={"learner_id": caller.user_id, "viewer_id": viewer_id},
+                    )
+                except _Conflict:   # created concurrently: use that row
+                    existing = await self._own_share(caller, viewer_id=viewer_id)
+                    if existing is None:
+                        raise StoreUnavailable() from None
+                else:
+                    if len(rows) != 1:
+                        raise StoreUnavailable()
+                    return _share(rows[0])
+            if existing.active:
+                return existing
+            # Re-activate. The restrictive update policy re-checks the viewer's role.
+            rows = await self._request(
+                "PATCH", "shares", caller=caller, prefer="return=representation",
+                params={"select": _SHARE_COLUMNS, "id": f"eq.{existing.id}", "learner_id": f"eq.{caller.user_id}"},
+                body={"revoked_at": None},
+            )
+        except StoreDenied:
+            # Row-level security refused: the viewer is not a mentor or company account.
+            raise ShareTargetRejected() from None
+        if len(rows) != 1:
+            raise StoreUnavailable()
+        return _share(rows[0])
+
+    async def list_shares(self, caller: Caller) -> list[ShareRecord]:
+        rows = await self._request("GET", "shares", caller=caller, params={
+            "select": _SHARE_COLUMNS, "learner_id": f"eq.{caller.user_id}", "order": "created_at.desc",
+        })
+        return [_share(row) for row in rows]
+
+    async def revoke_share(self, caller: Caller, share_id: str) -> bool:
+        share = await self._own_share(caller, id=share_id)
+        if share is None:
+            return False
+        if share.active:
+            await self._request(
+                "PATCH", "shares", caller=caller,
+                params={"id": f"eq.{share_id}", "learner_id": f"eq.{caller.user_id}"},
+                body={"revoked_at": _now()},
+            )
+        return True
+
+    async def incoming_shares(self, caller: Caller) -> list[ShareRecord]:
+        rows = await self._request("GET", "shares", caller=caller, params={
+            "select": _SHARE_COLUMNS, "viewer_id": f"eq.{caller.user_id}", "revoked_at": "is.null",
+            "order": "created_at.desc",
+        })
+        return [_share(row) for row in rows]
+
+    async def shared_analyses(self, caller: Caller, share_id: str) -> tuple[str, list[AnalysisRecord]] | None:
+        rows = await self._request("GET", "shares", caller=caller, params={
+            "select": _SHARE_COLUMNS, "id": f"eq.{share_id}", "viewer_id": f"eq.{caller.user_id}",
+            "revoked_at": "is.null",
+        })
+        if not rows:
+            return None
+        learner = _share(rows[0]).learner_id
+        # Row-level security re-checks the share on this query too, so a revoke that
+        # lands between the two calls still returns nothing.
+        analyses = await self._request("GET", "analyses", caller=caller, params={
+            "select": _ANALYSIS_COLUMNS, "user_id": f"eq.{learner}", "order": "created_at.desc", "limit": "200",
+        })
+        return learner, [_analysis(row) for row in analyses]
+
+
+# --------------------------------------------------------------------------- selection
+
+_memory_store: InMemoryStore | None = None
+
+
+def _supabase_url() -> str | None:
+    url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    local = url.startswith(("http://127.0.0.1", "http://localhost"))
+    return url if url.startswith("https://") or local else None
+
+
+@lru_cache(maxsize=4)
+def _supabase_store(url: str, anon_key: str, service_key: str) -> SupabaseStore:
+    return SupabaseStore(url, anon_key, service_key)
+
+
+def configured_store() -> Store | None:
+    """The store selected by environment variables, or None when saving is not configured."""
+    global _memory_store
+    if os.environ.get("BRIDGE_MEMORY_STORE") == "true":
+        if _memory_store is None:
+            _memory_store = InMemoryStore()
+        return _memory_store
+    url = _supabase_url()
+    anon_key = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+    service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if url and anon_key and service_key:
+        return _supabase_store(url, anon_key, service_key)
+    return None
+
+
+async def require_store() -> Store:
+    """FastAPI dependency: the configured store, or 503."""
+    store = configured_store()
+    if store is None:
+        raise HTTPException(status_code=503, detail=NOT_CONFIGURED)
+    return store
+
+
+def require_caller(*roles: Role):
+    """FastAPI dependency factory: a verified caller with one of ``roles`` (401/403/503 otherwise)."""
+    role_dependency = require_role(*roles)
+
+    async def dependency(request: Request, user: CurrentUser = Depends(role_dependency)) -> Caller:
+        return Caller(user_id=user.user_id, role=user.role, token=_bearer(request) or "")
+
+    return dependency
+
+
+async def run(awaitable):
+    """Await a store call and map store failures to fixed HTTP errors."""
+    try:
+        return await awaitable
+    except StoreDenied:
+        raise HTTPException(status_code=403, detail=NOT_ALLOWED) from None
+    except (StoreUnavailable, _Conflict):
+        raise HTTPException(status_code=503, detail=UNAVAILABLE) from None
