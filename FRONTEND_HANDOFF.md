@@ -48,6 +48,7 @@ Auth column: `-` none, `learner`, `mentor`, `mentor/company`, `any` = any signed
 | `POST /api/evidence/missing-from-cv` `{evidence[]}` | - | code | Evidence sources contract |
 
 - GitHub items come back `verified` with `userApproved: false`. Wording says activity or presence, never mastery; keep that wording.
+- Since `readiness-v2`, a GitHub item earns credit only when it backs an approved CV or manual claim. Unmatched ones are the "Add this to your CV." suggestions from `/api/evidence/missing-from-cv` and score nothing; that screen and `/api/score` use the same matcher.
 - `github-repo` may return zero items plus `notes[]`: a fork, an empty repo, or no commits by this account. Show the note.
 - Missing-from-CV gives `suggestions[]` ("Add this to your CV."), `disagreements[]` ("Sources disagree, please check.") and per-claim `effectiveTrustLevel`. Show disagreements neutrally, never as fraud.
 
@@ -83,6 +84,7 @@ Auth column: `-` none, `learner`, `mentor`, `mentor/company`, `any` = any signed
 | `POST /api/interview/analyze` | - | AI | Interview practice + Trust layer contract |
 
 - **New:** `TurnReport.evidence[]` plus `evidenceStatus` (`proposed | not_eligible | unavailable`).
+- **New:** each `TurnReport.competencies[]` entry has `judgedBy` (`llm | heuristic`). Under `interview-evidence-v2` a `mixed` answer proposes evidence only for competencies with `judgedBy: "llm"`.
 - Add an **approve step**: the learner ticks each proposed `demonstrated` item, and it then joins their evidence for `/api/score`. Update `frontend/src/lib/interviewApi.ts` types.
 
 ### Plan, pre-check, mentor review
