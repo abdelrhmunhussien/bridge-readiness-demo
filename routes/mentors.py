@@ -1,17 +1,26 @@
-"""GET /api/mentors: the consented mentor list from data/mentors.py (no sign-in, code only).
+"""GET /api/mentors and POST /api/mentors/match (PROJECT_BRIEF.md "Mentor list and matching").
 
-Shows only public fields plus ``canReceiveShares``. ``account_id`` is never returned
+Both are code only and need no sign-in. Cards show only public fields plus ``featured`` and
+``canReceiveShares``. ``account_id``, location and photo URLs are never returned
 (PROJECT_BRIEF.md "Storage and sharing contract", AGENTS.md sections 7 to 9). Also holds
-the slug -> account lookup used by POST /api/shares.
+the slug -> account lookup used by POST /api/shares and POST /api/review-requests.
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from data import mentors as mentor_data
-from models.mentors import MentorCard, MentorExpertiseCard, MentorsResponse
+from data.opportunities import load_role_catalogue
+from models.mentors import (
+    MentorCard, MentorExpertiseCard, MentorMatch, MentorMatchRequest, MentorMatchResponse, MentorsResponse,
+    MentorTopicCard,
+)
+from services.mentor_matching import match_mentors
 
 
 router = APIRouter()
+
+UNKNOWN_ROLE = "Unknown role. Choose a role from the role list."
+NEED_REQUIRED = "Provide at least one skill or criterion."
 
 
 def _listed() -> list[mentor_data.Mentor]:
@@ -38,10 +47,17 @@ def mentor_slug_for_account(account_id: str) -> str | None:
 def _card(mentor: mentor_data.Mentor) -> MentorCard:
     return MentorCard(
         id=mentor.id, displayName=mentor.display_name, label=mentor.label, roles=list(mentor.roles),
-        languages=list(mentor.languages), styles=list(mentor.styles), bookingUrl=str(mentor.booking_url),
+        experience=list(mentor.experience),
+        topics=[MentorTopicCard(id=t.id, label=t.label, labelAr=t.label_ar) for t in mentor.topics],
+        languages=list(mentor.languages), styles=list(mentor.styles),
+        bookingUrl=str(mentor.booking_url) if mentor.booking_url else None,
+        linkedinUrl=str(mentor.linkedin_url) if mentor.linkedin_url else None,
         companyDisclosure=mentor.company_disclosure,
         expertise=[MentorExpertiseCard(skill=e.skill, evidenceSummary=e.evidence_summary, trustLevel=e.trust_level)
                    for e in mentor.expertise],
+        acceptingRequests=mentor.accepting_requests, verificationStatus=mentor.verification_status,
+        verificationNote=mentor.verification_note, profileSource=mentor.profile_source,
+        featured=mentor.id in mentor_data.FEATURED_MENTOR_IDS,
         canReceiveShares=mentor.account_id is not None,
     )
 
@@ -49,3 +65,29 @@ def _card(mentor: mentor_data.Mentor) -> MentorCard:
 @router.get("/api/mentors", response_model=MentorsResponse)
 async def list_mentors() -> MentorsResponse:
     return MentorsResponse(mentors=[_card(m) for m in _listed()])
+
+
+@router.post("/api/mentors/match", response_model=MentorMatchResponse)
+async def match(request: MentorMatchRequest) -> MentorMatchResponse:
+    """Top three mentors for the candidate's gaps and skills, with reasons. No AI, no free text."""
+    if not (request.skills or request.criterionIds):
+        raise HTTPException(422, NEED_REQUIRED)
+    labels: dict[str, str] = {}
+    if request.roleId is not None:
+        catalogue = load_role_catalogue()
+        requirement_set = catalogue.latest_requirement_set(request.roleId) if catalogue.role(request.roleId) else None
+        if requirement_set is None:
+            raise HTTPException(422, UNKNOWN_ROLE)
+        labels = {c.id: c.label for c in requirement_set.criteria}
+    try:
+        results = match_mentors(
+            _listed(), skills=request.skills, criterion_ids=request.criterionIds, role_id=request.roleId,
+            criterion_labels=labels, language=request.language, style=request.style, limit=request.limit,
+        )
+    except ValueError:
+        raise HTTPException(422, NEED_REQUIRED) from None
+    return MentorMatchResponse(matches=[
+        MentorMatch(mentor=_card(r.mentor), reasons=r.reasons, matchedKeywords=r.matched_keywords,
+                    matchedCriterionIds=r.matched_criterion_ids)
+        for r in results
+    ])

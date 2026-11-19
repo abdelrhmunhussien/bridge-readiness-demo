@@ -200,7 +200,7 @@ from routes.decode import router as decode_router  # noqa: E402  (kept next to i
 app.include_router(decode_router)  # Decode contract (PROJECT_BRIEF.md)
 app.include_router(analyses_router)  # Saved analyses (PROJECT_BRIEF.md "Storage and sharing contract")
 app.include_router(shares_router)  # Learner-controlled sharing (same contract)
-app.include_router(mentors_router)  # GET /api/mentors (same contract)
+app.include_router(mentors_router)  # GET /api/mentors, POST /api/mentors/match (PROJECT_BRIEF.md)
 app.include_router(progression_router)  # Progression and two-lens role list (PROJECT_BRIEF.md)
 app.include_router(review_requests_router)  # Mentor review queue (PROJECT_BRIEF.md)
 # Rate limits on AI-cost endpoints and privacy-safe usage logs (PROJECT_BRIEF.md "Usage limits and logs").
