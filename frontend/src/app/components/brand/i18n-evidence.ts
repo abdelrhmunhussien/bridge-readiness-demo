@@ -89,6 +89,15 @@ export const EVIDENCE_AR: Record<string, string> = {
   "GitHub": "GitHub",
   "LinkedIn PDF": "ملف LinkedIn بصيغة PDF",
   "Manual entry": "إدخال يدوي",
+  "Social media export": "ملف مُصدَّر من وسائل التواصل",
+  "Screenshot": "لقطة شاشة",
+  "Uploaded certificate": "شهادة مرفوعة",
+  "Credential link": "رابط الشهادة",
+  "Referee": "مرجع يؤكد",
+  "Project review": "مراجعة مشروع",
+  "Mentor review": "مراجعة مرشد",
+  "Assessment": "تقييم",
+  "Recorded answer": "إجابة مسجّلة",
 
   // Decode
   "Decode a posting you found": "حلّل إعلانًا وجدته",
@@ -110,6 +119,7 @@ export const EVIDENCE_AR: Record<string, string> = {
 
   // Progression
   "Where your bridge extends": "إلى أين يمتد جسرك",
+  "Note from BRIDGE's rules": "ملاحظة من قواعد BRIDGE",
   "Other checked roles that share skills with the evidence linked in this report.":
     "وظائف أخرى تم التحقق منها تشارك المهارات مع الأدلة المرتبطة في هذا التقرير.",
   "Analysed readiness for this role: {score}": "الجاهزية المحلَّلة لهذه الوظيفة: {score}",

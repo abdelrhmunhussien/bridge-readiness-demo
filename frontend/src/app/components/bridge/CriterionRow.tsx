@@ -85,7 +85,7 @@ export default function CriterionRow({
                   {linked.map((item) => (
                     <li key={item.id} className="flex flex-wrap items-center gap-2 text-xs text-muted">
                       <TrustBadge level={item.trustLevel} size="xs" />
-                      <span>Source: {SOURCE_LABELS[item.sourceType]}</span>
+                      <span><T>Source</T>: <T>{SOURCE_LABELS[item.sourceType]}</T></span>
                       <span dir="auto" className="min-w-0 truncate text-muted">· {item.sourceRef}</span>
                     </li>
                   ))}

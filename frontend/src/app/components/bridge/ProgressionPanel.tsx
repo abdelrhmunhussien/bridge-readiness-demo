@@ -135,8 +135,9 @@ export default function ProgressionPanel({
       )}
       {state.status === "ready" && (
         <>
-          <p dir="auto" className="mt-3 flex gap-2 rounded-xl border border-dashed border-line px-3 py-2 text-xs text-muted">
-            {state.data.note}
+          <p className="mt-3 rounded-xl border border-dashed border-line px-3 py-2 text-xs text-muted">
+            <span className="font-medium text-text"><T>Note from BRIDGE&apos;s rules</T>:</span>{" "}
+            <span dir="auto">{state.data.note}</span>
           </p>
           <p className="mt-3 text-sm text-muted">
             {fill(t("Analysed readiness for this role: {score}"), { score: state.data.current.readiness.score })}

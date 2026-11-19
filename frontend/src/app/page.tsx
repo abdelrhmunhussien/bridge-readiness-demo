@@ -27,7 +27,7 @@ import type {
   EvidenceItem,
   RoleFamily,
 } from "../lib/contract";
-import { ApiErrorNote, type ApiRole } from "./components/bridge/flow";
+import { ApiErrorNote, fill, type ApiRole } from "./components/bridge/flow";
 import type { CurrentAnalysis } from "./components/bridge/RoleLenses";
 import { READINESS_DISCLAIMER } from "./components/bridge/system";
 import Logo from "./components/brand/Logo";
@@ -35,6 +35,7 @@ import ThemeToggle from "./components/brand/ThemeToggle";
 import LanguageToggle from "./components/brand/LanguageToggle";
 import AccountButton from "./components/auth/AccountButton";
 import T from "./components/brand/T";
+import { useT } from "./components/brand/i18n";
 
 // Defer route-step UI so the initial (landing) home bundle stays small.
 const Landing = dynamic(() => import("./components/bridge/Landing"));
@@ -113,6 +114,7 @@ function StepHeading({ title, subtitle }: { title: string; subtitle: string }) {
 }
 
 export default function Home() {
+  const t = useT();
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState<Step>(0);
   const [maxStep, setMaxStep] = useState<Step>(0);
@@ -432,7 +434,7 @@ export default function Home() {
                     </button>
                     <div className="flex items-center gap-3">
                       <span className="hidden text-xs text-muted sm:inline">
-                        {approved.length === 0 ? <T>Approve at least one claim</T> : target === undefined ? <T>Choose a target, or “Not sure yet”</T> : `${approved.length} approved`}
+                        {approved.length === 0 ? <T>Approve at least one claim</T> : target === undefined ? <T>Choose a target, or “Not sure yet”</T> : fill(t("{count} approved"), { count: approved.length })}
                       </span>
                       <button
                         type="button"
@@ -445,7 +447,7 @@ export default function Home() {
                     </div>
                   </div>
                   <p className="mt-2 text-xs text-muted sm:hidden">
-                    {approved.length === 0 ? <T>Approve at least one claim to continue.</T> : target === undefined ? <T>Choose a target role family, or “Not sure yet”.</T> : `${approved.length} approved.`}
+                    {approved.length === 0 ? <T>Approve at least one claim to continue.</T> : target === undefined ? <T>Choose a target role family, or “Not sure yet”.</T> : fill(t("{count} approved."), { count: approved.length })}
                   </p>
                 </div>
               </div>
