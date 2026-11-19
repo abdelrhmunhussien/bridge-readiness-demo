@@ -604,7 +604,7 @@ type SharedAnalysis = { id: string; createdAt: string; role: RoleSummary; views:
 | --- | --- |
 | `GET /api/mentors` | `200 { mentors: MentorCard[] }`: code only, not rate limited. Lists only mentors in `data/mentors.py`, who all consented to be listed (AGENTS.md sections 7 and 9). The list is empty until real mentors consent; the frontend shows an empty state, never placeholders |
 
-Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the mentor's Supabase auth user id. A person fills it in by hand once the mentor has signed up and an admin has set their `app_metadata.bridge_role` to `mentor` (no admin API, no email invites). It is never returned by any endpoint; `canReceiveShares` only says whether it is set. The database role check still applies when a share is created.
+Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the mentor's Supabase auth user id. A person fills it in by hand once the mentor has signed up and an admin has set their `app_metadata.bridge_role` to `mentor` (no admin API, no email invites). `GET /api/mentors` never returns it; `canReceiveShares` only says whether it is set. The one place it appears is the `viewerId` of a `Share`, which only the learner who created that share can read (unchanged Share shape). The database role check still applies when a share is created.
 
 ### Viewer endpoints (role: `mentor` or `company`)
 
