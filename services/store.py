@@ -459,17 +459,44 @@ class ReviewRequestNotPending(StoreError):
     """The request exists for the caller but is no longer pending."""
 
 
+class ReviewRequestStillPending(StoreError):
+    """A purge was asked for a request that is still pending (withdraw first)."""
+
+
+class ReviewRequestDuplicate(StoreError):
+    """The learner already has a pending request to this mentor for this step."""
+
+
+class ReviewRequestLimit(StoreError):
+    """The learner already has MAX_PENDING_REVIEW_REQUESTS pending requests."""
+
+
+MAX_PENDING_REVIEW_REQUESTS = 5
+
+
+def _check_open_requests(pending: list[tuple[str, str, str]], new: "NewReviewRequest") -> None:
+    """``pending``: (mentor_id, skill, sub_skill_id) of the learner's pending requests."""
+    if (new.mentor_id, new.skill, new.sub_skill_id) in pending:
+        raise ReviewRequestDuplicate()
+    if len(pending) >= MAX_PENDING_REVIEW_REQUESTS:
+        raise ReviewRequestLimit()
+
+
 class ReviewRequestStore(Protocol):
     async def create_review_request(self, caller: Caller, new: NewReviewRequest) -> ReviewRequestRecord: ...
     async def own_review_requests(self, caller: Caller) -> list[ReviewRequestRecord]: ...
     async def withdraw_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None: ...
+    async def purge_review_request(self, caller: Caller, request_id: str) -> bool:
+        """Delete an own closed request. False when not the caller's; ReviewRequestStillPending when pending."""
+        ...
     async def mentor_queue(self, caller: Caller) -> list[ReviewRequestRecord]: ...
     async def addressed_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None: ...
     async def claim_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None: ...
     async def decline_review_request(self, caller: Caller, request_id: str, reason: str) -> ReviewRequestRecord | None: ...
     async def complete_review_request(self, caller: Caller, request_id: str, passed: bool,
                                       evidence: dict | None) -> ReviewRequestRecord | None:
-        """Mark reviewed. None when not addressed to the caller; ReviewRequestNotPending when closed."""
+        """Mark reviewed (service role in Supabase). None when not addressed to the caller;
+        ReviewRequestNotPending when closed. Routes call it only after their own checks."""
         ...
 
 
@@ -502,6 +529,8 @@ class InMemoryReviewRequestStore:
         self._see(caller)
         if new.mentor_id == caller.user_id or self._roles.get(new.mentor_id) != "mentor":
             raise ReviewTargetRejected()
+        _check_open_requests([(r.mentor_id, r.skill, r.sub_skill_id) for _, r in self._rows.values()
+                              if r.learner_id == caller.user_id and r.status == "pending"], new)
         record = ReviewRequestRecord(
             id=str(uuid4()), learner_id=caller.user_id, mentor_id=new.mentor_id, skill=new.skill,
             sub_skill_id=new.sub_skill_id, repo_url=new.repo_url, note=new.note, precheck=new.precheck,
@@ -520,6 +549,16 @@ class InMemoryReviewRequestStore:
         if pair is None or pair[1].learner_id != caller.user_id:
             return None
         return self._transition(pair[1], status="withdrawn", withdrawn_at=_now())
+
+    async def purge_review_request(self, caller: Caller, request_id: str) -> bool:
+        self._see(caller)
+        pair = self._rows.get(request_id)
+        if pair is None or pair[1].learner_id != caller.user_id:
+            return False
+        if pair[1].status == "pending":
+            raise ReviewRequestStillPending()
+        del self._rows[request_id]
+        return True
 
     async def mentor_queue(self, caller: Caller) -> list[ReviewRequestRecord]:
         self._see(caller)
@@ -579,7 +618,9 @@ def _review_request(row: dict) -> ReviewRequestRecord:
 
 
 class SupabaseReviewRequestStore:
-    """``review_requests`` over PostgREST with the caller's own token (never the service role).
+    """``review_requests`` over PostgREST with the caller's own token. One exception:
+    ``complete_review_request`` uses the service role (users cannot set ``reviewed``),
+    filtered on the request id, the caller as mentor and ``status = pending``.
 
     Ids in filters are UUIDs validated by the routes or a verified token's subject.
     Status timestamps are set by the table's trigger with ``now()``; only ``claimed_at``
@@ -596,10 +637,12 @@ class SupabaseReviewRequestStore:
         return [_review_request(row) for row in rows]
 
     async def _transition(self, caller: Caller, request_id: str, owner_column: str,
-                          body: dict) -> ReviewRequestRecord | None:
+                          body: dict, *, service_role: bool = False) -> ReviewRequestRecord | None:
+        # service_role bypasses RLS, so the owner and pending filters below are the guard.
         owner = {owner_column: f"eq.{caller.user_id}"}
         rows = await self._client.request(
-            "PATCH", "review_requests", token=caller.token, prefer="return=representation",
+            "PATCH", "review_requests", token=None if service_role else caller.token,
+            prefer="return=representation",
             params={"select": _REVIEW_COLUMNS, "id": f"eq.{request_id}", "status": "eq.pending", **owner},
             body=body,
         )
@@ -612,6 +655,8 @@ class SupabaseReviewRequestStore:
     async def create_review_request(self, caller: Caller, new: NewReviewRequest) -> ReviewRequestRecord:
         if new.mentor_id == caller.user_id:
             raise ReviewTargetRejected()
+        pending = await self._get(caller, learner_id=f"eq.{caller.user_id}", status="eq.pending", limit="200")
+        _check_open_requests([(r.mentor_id, r.skill, r.sub_skill_id) for r in pending], new)
         try:
             rows = await self._client.request(
                 "POST", "review_requests", token=caller.token, prefer="return=representation",
@@ -623,6 +668,9 @@ class SupabaseReviewRequestStore:
         except StoreDenied:
             # The restrictive insert policy refused: the target is not a mentor account.
             raise ReviewTargetRejected() from None
+        except _Conflict:
+            # The partial unique index: a pending request for this step was created concurrently.
+            raise ReviewRequestDuplicate() from None
         if len(rows) != 1:
             raise StoreUnavailable()
         return _review_request(rows[0])
@@ -632,6 +680,18 @@ class SupabaseReviewRequestStore:
 
     async def withdraw_review_request(self, caller: Caller, request_id: str) -> ReviewRequestRecord | None:
         return await self._transition(caller, request_id, "learner_id", {"status": "withdrawn"})
+
+    async def purge_review_request(self, caller: Caller, request_id: str) -> bool:
+        rows = await self._client.request(
+            "DELETE", "review_requests", token=caller.token, prefer="return=representation",
+            params={"select": "id", "id": f"eq.{request_id}", "learner_id": f"eq.{caller.user_id}",
+                    "status": "neq.pending"},
+        )
+        if rows:
+            return True
+        if await self._get(caller, id=f"eq.{request_id}", learner_id=f"eq.{caller.user_id}"):
+            raise ReviewRequestStillPending()
+        return False
 
     async def mentor_queue(self, caller: Caller) -> list[ReviewRequestRecord]:
         return await self._get(caller, mentor_id=f"eq.{caller.user_id}", status="eq.pending",
@@ -653,7 +713,7 @@ class SupabaseReviewRequestStore:
         return await self._transition(caller, request_id, "mentor_id", {
             "status": "reviewed", "passed": passed,
             "evidence_id": evidence["id"] if evidence else None, "evidence": evidence,
-        })
+        }, service_role=True)
 
 
 # --------------------------------------------------------------------------- selection
