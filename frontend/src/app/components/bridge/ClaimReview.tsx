@@ -225,7 +225,7 @@ export default function ClaimReview({
         )}
       </section>
 
-      <section aria-labelledby="linkedin-heading" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <section id="evidence-linkedin" aria-labelledby="linkedin-heading" className="scroll-mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h3 id="linkedin-heading" className="text-base font-semibold text-text">

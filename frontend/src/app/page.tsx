@@ -77,6 +77,30 @@ function ReportSkeleton({ message }: { message: string }) {
 
 type Step = 0 | 1 | 2 | 3;
 
+/** Evidence-step sections /proof can deep-link to (`/?resume=1&step=evidence&source=…`). */
+type EvidenceSection = "linkedin" | "github";
+const SECTION_IDS: Record<EvidenceSection, string> = { linkedin: "evidence-linkedin", github: "evidence-github" };
+
+/** What a `/?resume=1` URL asks for, read once from window.location. */
+function resumeRequest(): { resume: boolean; evidence: boolean; section: EvidenceSection | null } {
+  const params = new URLSearchParams(window.location.search);
+  const source = params.get("source");
+  return {
+    resume: params.get("resume") === "1",
+    evidence: params.get("step") === "evidence",
+    section: source === "linkedin" || source === "github" ? source : null,
+  };
+}
+
+type PickOptions = {
+  evidence?: EvidenceItem[];
+  /** Used when the profile state is not set yet (a resume in the same tick). */
+  profile?: CandidateProfile;
+  /** Keep the current report until the new one arrives (a role pre-picked on /path). */
+  keepReport?: boolean;
+  onDone?: () => void;
+};
+
 type RolesState =
   | { status: "idle" }
   | { status: "loading" }
@@ -158,9 +182,12 @@ export default function Home() {
   // Restore the flow saved in this tab (lib/flowStore.ts) only on /?resume=1 (the landing's
   // "Continue where you left off" and the links back from /proof and /path): the evidence
   // step, or the report when one was open. A plain visit to / shows the landing.
+  // `&step=evidence` (with `&source=linkedin|github`) opens the evidence step at that
+  // section; a `pendingRoleId` written by /path is analysed, then cleared.
   const flowRestored = useRef(false);
   const savedFlow = useFlow();
-  function restoreFlow() {
+  const [focusSection, setFocusSection] = useState<EvidenceSection | null>(null);
+  function restoreFlow(request: { evidence: boolean; section: EvidenceSection | null } = { evidence: false, section: null }) {
     const saved = readFlow();
     if (!saved?.profile || saved.evidence.length === 0) return;
     const bySource = (type: string) => saved.evidence.filter((item) => item.sourceType === type);
@@ -175,19 +202,86 @@ export default function Home() {
     if (restoredReport) {
       setReport(restoredReport);
       setLastRole(restoredReport.role as unknown as ApiRole);
+    }
+    setMaxStep(restoredReport ? 3 : 1);
+    const pending = request.evidence ? undefined : saved.pendingRoleId;
+    if (pending) {
       setStep(3);
-      setMaxStep(3);
+      void analysePending(pending, saved.profile, saved.targetFamily, saved.evidence, restoredReport !== null);
+    } else if (restoredReport && !request.evidence) {
+      setStep(3);
     } else {
       setStep(1);
-      setMaxStep(1);
+      setFocusSection(request.section);
     }
   }
+
+  /** Analyses a role picked on /path, keeping the restored report until the new one arrives. */
+  async function analysePending(
+    roleId: string,
+    savedProfile: CandidateProfile,
+    savedTarget: RoleFamily | null | undefined,
+    evidence: EvidenceItem[],
+    hasReport: boolean,
+  ) {
+    const clearPending = () => writeFlow({ pendingRoleId: undefined });
+    setAnalyzing(true);
+    setAnalyzeMessage(0);
+    const roles = await loadRoles();
+    const role = roles?.find((r) => r.roleId === roleId);
+    if (!role) {
+      // Unknown role (or the list failed): drop the request and show what was restored.
+      clearPending();
+      setAnalyzing(false);
+      if (!hasReport) setStep(roles ? 2 : 1);
+      return;
+    }
+    const flowIdsNow = new Set(evidence.map((item) => item.id));
+    const merged = mergeApproved(
+      evidence.filter((item) => item.userApproved),
+      flowIdsNow,
+      readApprovedEvidence() as unknown as EvidenceItem[],
+    );
+    await pickRole(role, {
+      evidence: merged,
+      profile: { ...savedProfile, targetRoleFamily: savedTarget ?? null },
+      keepReport: true,
+      onDone: clearPending,
+    });
+  }
+
   useEffect(() => {
     flowRestored.current = true;
-    if (new URLSearchParams(window.location.search).get("resume") !== "1") return;
+    const request = resumeRequest();
+    if (!request.resume) return;
+    // One-time restore from sessionStorage after hydration. The URL is then replaced with /
+    // (the native History API, which Next.js integrates into its router), so a reload does
+    // not re-run a pending action.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from sessionStorage after hydration
-    restoreFlow();
+    restoreFlow(request);
+    window.history.replaceState(null, "", "/");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, on the first client render
   }, []);
+
+  // Scroll to and focus the evidence section a /proof deep link asked for. The step's
+  // panels load lazily, so it waits (briefly) for the section to appear.
+  useEffect(() => {
+    if (!focusSection || step !== 1) return;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = () => {
+      const section = document.getElementById(SECTION_IDS[focusSection]);
+      if (section) {
+        section.scrollIntoView({ block: "start" });
+        section.querySelector<HTMLElement>("input:not([disabled]), button:not([disabled])")?.focus({ preventScroll: true });
+        setFocusSection(null);
+        return;
+      }
+      if (++tries < 40) timer = setTimeout(attempt, 100);
+    };
+    timer = setTimeout(attempt, 0);
+    return () => clearTimeout(timer);
+  }, [focusSection, step]);
 
   // Save the flow snapshot when its pieces change (debounced; flushed on unmount so a
   // click to /proof right after a change still carries it). Not on step 0 ("New CV").
@@ -200,7 +294,8 @@ export default function Home() {
       targetFamily: target,
       evidence: [...cvItems, ...linkedInItems, ...githubItems],
       links: report?.links ?? [],
-      roleId: lastRole?.roleId ?? null,
+      // The report's own role while one is shown (a /path pick keeps it until the new one arrives).
+      roleId: report?.role.roleId ?? lastRole?.roleId ?? null,
       analysis: report,
     };
     flowTimer.current = setTimeout(() => {
@@ -230,7 +325,7 @@ export default function Home() {
       if (step === 3 && lastRole && profile) {
         const flowApproved = allEvidence.filter((item) => item.userApproved);
         const stored = readApprovedEvidence() as unknown as EvidenceItem[];
-        void pickRole(lastRole, mergeApproved(flowApproved, flowIds, stored));
+        void pickRole(lastRole, { evidence: mergeApproved(flowApproved, flowIds, stored) });
       } else {
         setReport(null);
       }
@@ -346,15 +441,17 @@ export default function Home() {
     );
   }
 
-  async function loadRoles() {
+  /** Loads the role list; returns it, or null on error. */
+  async function loadRoles(): Promise<ApiRole[] | null> {
     setRolesState({ status: "loading" });
     const result = await listRoles();
     if (result.error) {
       setRolesState({ status: "error", error: result.error });
-      return;
+      return null;
     }
     if (result.data.fixtures) setFixtures(true);
     setRolesState({ status: "ready", roles: result.data.roles });
+    return result.data.roles;
   }
 
   function goToRoles() {
@@ -367,25 +464,28 @@ export default function Home() {
     if (role) void pickRole(role);
   }
 
-  async function pickRole(role: ApiRole, evidence: EvidenceItem[] = approved) {
-    if (!profile) return;
+  async function pickRole(role: ApiRole, options: PickOptions = {}) {
+    const forProfile = options.profile ?? profile;
+    if (!forProfile) return;
+    const evidence = options.evidence ?? approved;
     controller.current?.abort();
     const ctrl = new AbortController();
     controller.current = ctrl;
     setLastRole(role);
-    setReport(null);
+    if (!options.keepReport) setReport(null);
     setAnalyzeError(null);
     setAnalyzeMessage(0);
     setAnalyzing(true);
     go(3);
     try {
-      const result = await analyzeRole({ roleId: role.roleId, profile, evidence }, ctrl.signal);
+      const result = await analyzeRole({ roleId: role.roleId, profile: forProfile, evidence }, ctrl.signal);
       setReport(result);
     } catch (error) {
       if (ctrl.signal.aborted) return;
       setAnalyzeError(messageOf(error, "The report could not be prepared. Please try again."));
     } finally {
       if (controller.current === ctrl) setAnalyzing(false);
+      if (!ctrl.signal.aborted) options.onDone?.();
     }
   }
 
@@ -424,7 +524,11 @@ export default function Home() {
             <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
               <Link
                 href="/?resume=1"
-                onClick={restoreFlow}
+                onClick={(event) => {
+                  // Restores in place (the URL stays /); the href still works for a new tab.
+                  event.preventDefault();
+                  restoreFlow();
+                }}
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-text transition-colors hover:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <T>Continue where you left off</T> <ArrowRight aria-hidden className="h-4 w-4" />
@@ -574,7 +678,7 @@ export default function Home() {
                 {!analyzing && !analyzeError && !report && (
                   <p className="rounded-2xl border border-line bg-surface p-5 text-sm text-muted"><T>Your evidence changed. Choose a role to see an updated report.</T></p>
                 )}
-                {!analyzing && report && profile && <ReportView report={report} profile={profile} evidence={approved} targetRoleId={targetRoleId} onOpenRole={pickRoleById} />}
+                {!analyzing && !analyzeError && report && profile && <ReportView report={report} profile={profile} evidence={approved} targetRoleId={targetRoleId} onOpenRole={pickRoleById} />}
               </div>
             )}
           </main>

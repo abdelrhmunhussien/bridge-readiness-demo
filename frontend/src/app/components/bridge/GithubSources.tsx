@@ -127,7 +127,7 @@ export default function GithubSources({
   }
 
   return (
-    <section aria-labelledby="github-heading" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+    <section id="evidence-github" aria-labelledby="github-heading" className="scroll-mt-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
       <h3 id="github-heading" className="text-base font-semibold text-text"><T>Add GitHub</T></h3>
       <p className="mt-1 text-sm text-muted">
         <T>BRIDGE reads public GitHub data and words each item as activity or presence, never as skill level.</T>
