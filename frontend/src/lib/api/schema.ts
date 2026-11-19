@@ -700,6 +700,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/market-signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Market Signals */
+        get: operations["get_market_signals_api_market_signals_get"];
+        put?: never;
+        /** Create Market Signal */
+        post: operations["create_market_signal_api_market_signals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requirement-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Requirement Proposals */
+        get: operations["get_requirement_proposals_api_requirement_proposals_get"];
+        put?: never;
+        /** Create Requirement Proposal */
+        post: operations["create_requirement_proposal_api_requirement_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requirement-proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Requirement Proposal */
+        get: operations["get_requirement_proposal_api_requirement_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/requirement-proposals/{proposal_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Requirement Proposal */
+        post: operations["approve_requirement_proposal_api_requirement_proposals__proposal_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/roles/{role_id}/requirement-sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Role Requirement Sets */
+        get: operations["get_role_requirement_sets_api_roles__role_id__requirement_sets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -788,6 +875,22 @@ export interface components {
             face?: components["schemas"]["FaceSignals"] | null;
             /** Askedlanguage */
             askedLanguage?: ("ar" | "en") | null;
+        };
+        /** ApprovedRequirementSet */
+        ApprovedRequirementSet: {
+            /** Roleid */
+            roleId: string;
+            /** Version */
+            version: number;
+            /**
+             * Changedon
+             * Format: date
+             */
+            changedOn: string;
+            /** Changenote */
+            changeNote: string;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionOut"][];
         };
         /**
          * AudioSignals
@@ -1082,6 +1185,26 @@ export interface components {
             /** Mentorid */
             mentorId?: string | null;
         };
+        /** CriterionChange */
+        CriterionChange: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "reweight" | "add";
+            /** Criterionid */
+            criterionId: string;
+            /** Label */
+            label: string;
+            /** Oldweight */
+            oldWeight: number | null;
+            /** Newweight */
+            newWeight: number;
+            /** Signalids */
+            signalIds: string[];
+            /** Reason */
+            reason: string;
+        };
         /** CriterionLink */
         CriterionLink: {
             /** Criterionid */
@@ -1095,6 +1218,34 @@ export interface components {
              * @default
              */
             signature: string;
+        };
+        /**
+         * CriterionOut
+         * @description A full criterion, as the operator sees it in a proposal or approved version.
+         */
+        CriterionOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr?: string | null;
+            /** Weight */
+            weight: number;
+            /**
+             * Mandatory
+             * @default false
+             */
+            mandatory: boolean;
+            /** Rule */
+            rule?: string | null;
+            /**
+             * Notapplicable
+             * @default false
+             */
+            notApplicable: boolean;
+            /** Skills */
+            skills?: string[];
         };
         /** CriterionResult */
         CriterionResult: {
@@ -1486,6 +1637,59 @@ export interface components {
             evidence: components["schemas"]["LinkedInEvidenceItem"][];
             /** Droppedclaims */
             droppedClaims: number;
+        };
+        /** MarketSignalIn */
+        MarketSignalIn: {
+            /** Id */
+            id?: string | null;
+            /** Role */
+            role: string;
+            /** Region */
+            region: string;
+            /** Observation */
+            observation: string;
+            /** Contributor */
+            contributor: string;
+            /**
+             * Observedon
+             * Format: date
+             */
+            observedOn: string;
+            /** Source */
+            source: string;
+            /** Skills */
+            skills?: string[];
+            /** Criterionids */
+            criterionIds?: string[];
+        };
+        /** MarketSignalList */
+        MarketSignalList: {
+            /** Signals */
+            signals: components["schemas"]["MarketSignalOut"][];
+        };
+        /** MarketSignalOut */
+        MarketSignalOut: {
+            /** Id */
+            id: string;
+            /** Role */
+            role: string;
+            /** Region */
+            region: string;
+            /** Observation */
+            observation: string;
+            /** Contributor */
+            contributor: string;
+            /**
+             * Observedon
+             * Format: date
+             */
+            observedOn: string;
+            /** Source */
+            source: string;
+            /** Skills */
+            skills: string[];
+            /** Criterionids */
+            criterionIds: string[];
         };
         /** MeResponse */
         MeResponse: {
@@ -1985,6 +2189,48 @@ export interface components {
             /** Estimatedhours */
             estimatedHours: number;
         };
+        /** ProposalApprove */
+        ProposalApprove: {
+            /** Reviewer */
+            reviewer: string;
+            /** Note */
+            note: string;
+        };
+        /** ProposalApproved */
+        ProposalApproved: {
+            proposal: components["schemas"]["RequirementProposal"];
+            requirementSet: components["schemas"]["ApprovedRequirementSet"];
+        };
+        /** ProposalCreate */
+        ProposalCreate: {
+            /** Roleid */
+            roleId: string;
+            /** Region */
+            region?: string | null;
+            /**
+             * Minmentions
+             * @default 2
+             */
+            minMentions: number;
+        };
+        /** ProposalList */
+        ProposalList: {
+            /** Proposals */
+            proposals: components["schemas"]["RequirementProposal"][];
+        };
+        /** PublicCriterion */
+        PublicCriterion: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string | null;
+            /** Weight */
+            weight: number;
+            /** Mandatory */
+            mandatory: boolean;
+        };
         /** QuestionView */
         QuestionView: {
             /** Id */
@@ -2062,6 +2308,83 @@ export interface components {
             code: "fork" | "no_commits_by_account" | "empty_repository";
             /** Message */
             message: string;
+        };
+        /** RequirementProposal */
+        RequirementProposal: {
+            /** Id */
+            id: string;
+            /** Roleid */
+            roleId: string;
+            /** Region */
+            region: string | null;
+            /** Baseversion */
+            baseVersion: number;
+            /**
+             * Createdon
+             * Format: date
+             */
+            createdOn: string;
+            /** Signalids */
+            signalIds: string[];
+            /** Changes */
+            changes: components["schemas"]["CriterionChange"][];
+            /** Proposedcriteria */
+            proposedCriteria: components["schemas"]["CriterionOut"][];
+            /** Rationale */
+            rationale: string;
+            /**
+             * Status
+             * @default proposed
+             * @enum {string}
+             */
+            status: "proposed" | "approved" | "stale";
+            /** Approvedversion */
+            approvedVersion?: number | null;
+            /** Approvedby */
+            approvedBy?: string | null;
+            /** Approvedon */
+            approvedOn?: string | null;
+        };
+        /** RequirementSetsResponse */
+        RequirementSetsResponse: {
+            /** Roleid */
+            roleId: string;
+            /**
+             * Appliesto
+             * @default role
+             * @constant
+             */
+            appliesTo: "role";
+            /** Currentversion */
+            currentVersion: number;
+            /** Versions */
+            versions: components["schemas"]["RequirementVersionView"][];
+        };
+        /**
+         * RequirementVersionView
+         * @description One version as students see it. No contributor, observation, signal id or reviewer.
+         */
+        RequirementVersionView: {
+            /** Version */
+            version: number;
+            /**
+             * Changedon
+             * Format: date
+             */
+            changedOn: string;
+            /** Changenote */
+            changeNote: string;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "posting" | "market_signals";
+            /** Supportingsignals */
+            supportingSignals: number;
+            /** Criteria */
+            criteria: components["schemas"]["PublicCriterion"][];
+            /** Changes */
+            changes: components["schemas"]["VersionChange"][];
         };
         /** ReviewRequest */
         ReviewRequest: {
@@ -2587,6 +2910,24 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VersionChange */
+        VersionChange: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "added" | "reweighted" | "removed";
+            /** Criterionid */
+            criterionId: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string | null;
+            /** Oldweight */
+            oldWeight: number | null;
+            /** Newweight */
+            newWeight: number | null;
         };
         /** Views */
         Views: {
@@ -3932,6 +4273,232 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_market_signals_api_market_signals_get: {
+        parameters: {
+            query?: {
+                roleId?: string | null;
+                region?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketSignalList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_market_signal_api_market_signals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketSignalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketSignalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_requirement_proposals_api_requirement_proposals_get: {
+        parameters: {
+            query?: {
+                roleId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_requirement_proposal_api_requirement_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_requirement_proposal_api_requirement_proposals__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_requirement_proposal_api_requirement_proposals__proposal_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalApproved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_role_requirement_sets_api_roles__role_id__requirement_sets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementSetsResponse"];
+                };
             };
             /** @description Validation Error */
             422: {

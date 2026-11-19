@@ -1559,6 +1559,324 @@
      }
     }
    }
+  },
+  "/api/market-signals": {
+   "post": {
+    "summary": "Create Market Signal",
+    "operationId": "create_market_signal_api_market_signals_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarketSignalIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketSignalOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Get Market Signals",
+    "operationId": "get_market_signals_api_market_signals_get",
+    "parameters": [
+     {
+      "name": "roleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100,
+         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Roleid"
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 200
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Region"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketSignalList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/requirement-proposals": {
+   "post": {
+    "summary": "Create Requirement Proposal",
+    "operationId": "create_requirement_proposal_api_requirement_proposals_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProposalCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementProposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Get Requirement Proposals",
+    "operationId": "get_requirement_proposals_api_requirement_proposals_get",
+    "parameters": [
+     {
+      "name": "roleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100,
+         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Roleid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProposalList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/requirement-proposals/{proposal_id}": {
+   "get": {
+    "summary": "Get Requirement Proposal",
+    "operationId": "get_requirement_proposal_api_requirement_proposals__proposal_id__get",
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "pattern": "^proposal-[a-z0-9]+(?:-[a-z0-9]+)*$",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementProposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/requirement-proposals/{proposal_id}/approve": {
+   "post": {
+    "summary": "Approve Requirement Proposal",
+    "operationId": "approve_requirement_proposal_api_requirement_proposals__proposal_id__approve_post",
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "pattern": "^proposal-[a-z0-9]+(?:-[a-z0-9]+)*$",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProposalApprove"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProposalApproved"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roles/{role_id}/requirement-sets": {
+   "get": {
+    "summary": "Get Role Requirement Sets",
+    "operationId": "get_role_requirement_sets_api_roles__role_id__requirement_sets_get",
+    "parameters": [
+     {
+      "name": "role_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 100,
+       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+       "title": "Role Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementSetsResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1837,6 +2155,43 @@
      "audio"
     ],
     "title": "AnalyzeTurnRequest"
+   },
+   "ApprovedRequirementSet": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "changedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Changedon"
+     },
+     "changeNote": {
+      "type": "string",
+      "title": "Changenote"
+     },
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionOut"
+      },
+      "type": "array",
+      "title": "Criteria"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "version",
+     "changedOn",
+     "changeNote",
+     "criteria"
+    ],
+    "title": "ApprovedRequirementSet"
    },
    "AudioSignals": {
     "properties": {
@@ -2611,6 +2966,63 @@
     "title": "CreateShareRequest",
     "description": "Exactly one of ``mentorId`` (data-file slug) or ``viewerId`` (user id; companies for now)."
    },
+   "CriterionChange": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "reweight",
+       "add"
+      ],
+      "title": "Kind"
+     },
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "oldWeight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldweight"
+     },
+     "newWeight": {
+      "type": "number",
+      "title": "Newweight"
+     },
+     "signalIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Signalids"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "criterionId",
+     "label",
+     "oldWeight",
+     "newWeight",
+     "signalIds",
+     "reason"
+    ],
+    "title": "CriterionChange"
+   },
    "CriterionLink": {
     "properties": {
      "criterionId": {
@@ -2645,6 +3057,69 @@
      "quote"
     ],
     "title": "CriterionLink"
+   },
+   "CriterionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "mandatory": {
+      "type": "boolean",
+      "title": "Mandatory",
+      "default": false
+     },
+     "rule": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rule"
+     },
+     "notApplicable": {
+      "type": "boolean",
+      "title": "Notapplicable",
+      "default": false
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "weight"
+    ],
+    "title": "CriterionOut",
+    "description": "A full criterion, as the operator sees it in a proposal or approved version."
    },
    "CriterionResult": {
     "properties": {
@@ -3711,6 +4186,167 @@
      "droppedClaims"
     ],
     "title": "LinkedInExtractionResponse"
+   },
+   "MarketSignalIn": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "role": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Role"
+     },
+     "region": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Region"
+     },
+     "observation": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Observation"
+     },
+     "contributor": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Contributor"
+     },
+     "observedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Observedon"
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Source"
+     },
+     "skills": {
+      "items": {
+       "type": "string",
+       "maxLength": 100,
+       "minLength": 1
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Skills"
+     },
+     "criterionIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 100,
+       "minLength": 1,
+       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Criterionids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "region",
+     "observation",
+     "contributor",
+     "observedOn",
+     "source"
+    ],
+    "title": "MarketSignalIn"
+   },
+   "MarketSignalList": {
+    "properties": {
+     "signals": {
+      "items": {
+       "$ref": "#/components/schemas/MarketSignalOut"
+      },
+      "type": "array",
+      "title": "Signals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "signals"
+    ],
+    "title": "MarketSignalList"
+   },
+   "MarketSignalOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "observation": {
+      "type": "string",
+      "title": "Observation"
+     },
+     "contributor": {
+      "type": "string",
+      "title": "Contributor"
+     },
+     "observedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Observedon"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     },
+     "criterionIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Criterionids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "role",
+     "region",
+     "observation",
+     "contributor",
+     "observedOn",
+     "source",
+     "skills",
+     "criterionIds"
+    ],
+    "title": "MarketSignalOut"
    },
    "MeResponse": {
     "properties": {
@@ -5184,6 +5820,136 @@
     ],
     "title": "Project"
    },
+   "ProposalApprove": {
+    "properties": {
+     "reviewer": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Reviewer"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 10,
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reviewer",
+     "note"
+    ],
+    "title": "ProposalApprove"
+   },
+   "ProposalApproved": {
+    "properties": {
+     "proposal": {
+      "$ref": "#/components/schemas/RequirementProposal"
+     },
+     "requirementSet": {
+      "$ref": "#/components/schemas/ApprovedRequirementSet"
+     }
+    },
+    "type": "object",
+    "required": [
+     "proposal",
+     "requirementSet"
+    ],
+    "title": "ProposalApproved"
+   },
+   "ProposalCreate": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Roleid"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Region"
+     },
+     "minMentions": {
+      "type": "integer",
+      "maximum": 10.0,
+      "minimum": 1.0,
+      "title": "Minmentions",
+      "default": 2
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId"
+    ],
+    "title": "ProposalCreate"
+   },
+   "ProposalList": {
+    "properties": {
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/RequirementProposal"
+      },
+      "type": "array",
+      "title": "Proposals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "proposals"
+    ],
+    "title": "ProposalList"
+   },
+   "PublicCriterion": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "mandatory": {
+      "type": "boolean",
+      "title": "Mandatory"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "weight",
+     "mandatory"
+    ],
+    "title": "PublicCriterion"
+   },
    "QuestionView": {
     "properties": {
      "id": {
@@ -5419,6 +6185,207 @@
      "message"
     ],
     "title": "RepoNote"
+   },
+   "RequirementProposal": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Region"
+     },
+     "baseVersion": {
+      "type": "integer",
+      "title": "Baseversion"
+     },
+     "createdOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Createdon"
+     },
+     "signalIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Signalids"
+     },
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionChange"
+      },
+      "type": "array",
+      "title": "Changes"
+     },
+     "proposedCriteria": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionOut"
+      },
+      "type": "array",
+      "title": "Proposedcriteria"
+     },
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "proposed",
+       "approved",
+       "stale"
+      ],
+      "title": "Status",
+      "default": "proposed"
+     },
+     "approvedVersion": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedversion"
+     },
+     "approvedBy": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedby"
+     },
+     "approvedOn": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedon"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "roleId",
+     "region",
+     "baseVersion",
+     "createdOn",
+     "signalIds",
+     "changes",
+     "proposedCriteria",
+     "rationale"
+    ],
+    "title": "RequirementProposal"
+   },
+   "RequirementSetsResponse": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "appliesTo": {
+      "type": "string",
+      "const": "role",
+      "title": "Appliesto",
+      "default": "role"
+     },
+     "currentVersion": {
+      "type": "integer",
+      "title": "Currentversion"
+     },
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/RequirementVersionView"
+      },
+      "type": "array",
+      "title": "Versions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "currentVersion",
+     "versions"
+    ],
+    "title": "RequirementSetsResponse"
+   },
+   "RequirementVersionView": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "changedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Changedon"
+     },
+     "changeNote": {
+      "type": "string",
+      "title": "Changenote"
+     },
+     "origin": {
+      "type": "string",
+      "enum": [
+       "posting",
+       "market_signals"
+      ],
+      "title": "Origin"
+     },
+     "supportingSignals": {
+      "type": "integer",
+      "title": "Supportingsignals"
+     },
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/PublicCriterion"
+      },
+      "type": "array",
+      "title": "Criteria"
+     },
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/VersionChange"
+      },
+      "type": "array",
+      "title": "Changes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "changedOn",
+     "changeNote",
+     "origin",
+     "supportingSignals",
+     "criteria",
+     "changes"
+    ],
+    "title": "RequirementVersionView",
+    "description": "One version as students see it. No contributor, observation, signal id or reviewer."
    },
    "ReviewRequest": {
     "properties": {
@@ -6912,6 +7879,70 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VersionChange": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "added",
+       "reweighted",
+       "removed"
+      ],
+      "title": "Kind"
+     },
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "oldWeight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldweight"
+     },
+     "newWeight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Newweight"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "criterionId",
+     "label",
+     "labelAr",
+     "oldWeight",
+     "newWeight"
+    ],
+    "title": "VersionChange"
    },
    "Views": {
     "properties": {

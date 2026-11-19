@@ -143,6 +143,10 @@ export const missingFromCv = (body: RequestBody<"/api/evidence/missing-from-cv",
 /** GET /api/roles. */
 export const listRoles = (o?: CallOptions) => get<ResponseBody<"/api/roles", "get">>("/api/roles", o);
 
+/** GET /api/roles/{roleId}/requirement-sets: public versions and "what changed and why" (code only). */
+export const getRequirementSets = (roleId: string, o?: CallOptions) =>
+  get<ResponseBody<"/api/roles/{role_id}/requirement-sets", "get">>(`/api/roles/${seg(roleId)}/requirement-sets`, o);
+
 /** POST /api/analyze. AI. */
 export const analyze = (body: RequestBody<"/api/analyze", "post">, o?: CallOptions) =>
   post<ResponseBody<"/api/analyze", "post">>("/api/analyze", body, o);
