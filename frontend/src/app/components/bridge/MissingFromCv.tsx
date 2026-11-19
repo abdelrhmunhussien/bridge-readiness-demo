@@ -132,10 +132,10 @@ export default function MissingFromCv({ evidence }: { evidence: EvidenceItem[] }
                       <p className="mt-0.5 text-xs text-muted">
                         {c.backedBy.length === 0
                           ? t("No other source backs this yet.")
-                          : `${t("Backed by")}: ${c.backedBy.map((b) => t(SOURCE_LABELS[b.sourceType])).join(", ")}`}
+                          : `${t("Backed by")}: ${[...new Set(c.backedBy.map((b) => t(SOURCE_LABELS[b.sourceType])))].join(", ")}`}
                       </p>
                     </div>
-                    <TrustBadge level={c.effectiveTrustLevel} size="xs" />
+                    <span className="self-start"><TrustBadge level={c.effectiveTrustLevel} size="xs" /></span>
                   </li>
                 ))}
               </ul>
