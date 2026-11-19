@@ -391,7 +391,14 @@ Eligibility (code): verify every evidence signature and every link signature (42
 
 Status, computed on every read, first match wins: `revoked`; `expired` when today is after `expiresOn`; `renewal_due` when the badge's `rubricVersion` differs from the current `badge-rules-v1` constant, or its `requirementVersion` differs from the role's current requirement-set version (or the role is gone); otherwise `active`.
 
-Storage: a `BadgeStore` protocol (`services/badges.py`) with an in-memory implementation for now; the Supabase tables are built separately. Badge text never says "certified". Payment never buys a badge.
+Storage: an async `BadgeStore` protocol (`services/badges.py`, `get` and `save`). The store is chosen like the saved-analysis store ("Storage and sharing contract"): `BRIDGE_MEMORY_STORE=true` → in memory (lost on restart; tests use it); all three Supabase variables set → `SupabaseBadgeStore` on `public.badges`; otherwise every badge endpoint returns 503 `"Saving is not configured."` before sign-in. Supabase unreachable or failing → 503 `"Saving is temporarily unavailable."`.
+
+- **Writes** (issue, visibility change, revoke) use the service-role key through the shared PostgREST client (`services/store.py`), as an upsert on `id`. Users have no write grant, so a holder cannot issue, extend or un-revoke a badge.
+- **Reads also use the service role, and the visibility check stays in code** (`GET /api/badges/{id}`): a `private` badge goes only to its holder's verified token; anyone else gets the same 404 as a missing id. Why: revocation has no user token to forward; anonymous viewers of a `link` badge have none either; and one code check covers both the in-memory and Supabase stores, so the same tests guard both. Ids that are not UUIDs never reach PostgREST.
+- **Stored:** `id, holder_id, type ('skill_evidence'), scope (jsonb), not_covered (text[]), evidence (jsonb, no quote or source file), evidence_ids, reviewer, rubric_version, issued_on, expires_on, visibility ('private' | 'link'), revoked_on, revoked_reason, pilot`. `active`, `expired` and `renewal_due` are never stored; they are computed on every read. Revocation is stored as `revoked_on` plus `revoked_reason` (both or neither). Migration `20261119020000_badges_align.sql` aligns the earlier table with this.
+- **Row-level security** (for direct PostgREST reads; the backend does not rely on it): the holder reads their own (`(select auth.uid()) = holder_id`); a `link` badge is readable by anyone who sends its id in the `x-bridge-badge-id` header, so link badges cannot be listed with the public anon key.
+
+Badge text never says "certified". Payment never buys a badge.
 
 ---
 
