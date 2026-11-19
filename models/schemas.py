@@ -4,9 +4,10 @@ Public field names deliberately match the frontend's camelCase JSON keys.
 Scores are percentages; scoring weights belong in the scoring service.
 """
 
+from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, HttpUrl, model_validator
 
 
 Score = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
@@ -36,7 +37,8 @@ class StudentProfile(BaseModel):
 class Opportunity(BaseModel):
     title: str
     type: Literal[
-        "internship", "scholarship", "fellowship", "accelerator", "competition"
+        "internship", "scholarship", "fellowship", "accelerator", "competition",
+        "full_time_job", "part_time_job",
     ]
     description: str
     fieldTags: list[str]
@@ -44,7 +46,46 @@ class Opportunity(BaseModel):
     selectionCriteria: list[str]
     minimumRequirements: list[str]
     niceToHave: list[str]
+    # Job-specific evidence. These default empty so existing structured
+    # opportunity requests keep working; the parser always emits them.
+    responsibilities: list[str] = Field(default_factory=list)
+    requiredSkills: list[str] = Field(default_factory=list)
+    preferredSkills: list[str] = Field(default_factory=list)
+    seniority: Literal[
+        "entry", "mid", "senior", "lead", "not_specified"
+    ] = "not_specified"
+    workplace: Literal[
+        "onsite", "hybrid", "remote", "not_specified"
+    ] = "not_specified"
+    location: str = ""
     language: Literal["en", "ar"]
+
+
+class VerifiedOpportunity(BaseModel):
+    """Public provenance for one human-verified opportunity.
+
+    Dataset reviewer identity and verification notes deliberately stay in the
+    internal seed. Public ``verifiedBy`` attributes the official posting to its
+    provider; it does not assert independent provider endorsement of BRIDGE.
+    """
+
+    id: str
+    opportunity: Opportunity
+    provider: str
+    intake: str
+    applicationStatus: Literal["open", "closed", "unknown"] = "unknown"
+    applicationDeadline: datetime | None = None
+    verifiedOn: date
+    sourceCheckedAt: datetime
+    # The provider that published the official posting. This is source
+    # attribution, not a claim that the provider endorsed BRIDGE's record.
+    verifiedBy: str
+    sourceUrls: list[HttpUrl] = Field(min_length=1)
+    arabicSourceUrls: list[HttpUrl] = Field(default_factory=list)
+
+
+class OpportunitiesResponse(BaseModel):
+    opportunities: list[VerifiedOpportunity]
 
 
 class ReadinessReport(BaseModel):
