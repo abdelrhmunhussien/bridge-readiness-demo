@@ -84,6 +84,13 @@ export const LANDING_AR: Record<string, string> = {
     "نشر كل صاحب عمل إعلانه بنفسه. يراجع BRIDGE الإعلان، ولا يتبنّى أصحاب العمل BRIDGE.",
   "The role list could not be loaded.": "تعذّر تحميل قائمة الوظائف.",
 
+  // Mentors section
+  "Mentors who review the work": "مرشدون يراجعون العمل",
+  "When a plan step needs human judgement, a listed mentor can review your project against its rubric.":
+    "عندما تحتاج خطوة في الخطة إلى حكم بشري، يمكن لمرشد مدرج أن يراجع مشروعك وفق معاييره.",
+  "See all {count} mentors": "اعرض كل المرشدين ({count})",
+  "See all mentors": "اعرض كل المرشدين",
+
   // Hero poster
   "Illustration: four evidence columns, from claimed to demonstrated, carry the BRIDGE span toward a role, with a faint second span toward the next role":
     "رسم توضيحي: أربعة أعمدة أدلة، من المُدّعى إلى المُثبَت عمليًا، تحمل جسر BRIDGE نحو وظيفة، مع جسر ثانٍ خافت نحو الوظيفة التالية",

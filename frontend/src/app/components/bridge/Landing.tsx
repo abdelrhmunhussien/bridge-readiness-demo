@@ -24,6 +24,7 @@ import BridgeBadgeSeal from "../landing/BridgeBadgeSeal";
 import NextRoleSpan from "../landing/NextRoleSpan";
 import StickyReadinessRing from "../landing/StickyReadinessRing";
 import { RealEmployers, RoleCountChip, type RolesState } from "../landing/RealRoles";
+import LandingMentors from "../landing/LandingMentors";
 import { TRUST_SWATCH } from "../landing/shared";
 import useReducedMotionSafe from "../landing/useReducedMotionSafe";
 
@@ -433,6 +434,8 @@ export default function Landing({ onStart }: { onStart: () => void }) {
             </Link>
           </div>
         </Beat>
+
+        <LandingMentors linkClassName={SECONDARY_LINK} />
 
         <Beat
           id="progression"
