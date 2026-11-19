@@ -321,6 +321,80 @@ Rules, in order:
 
 ---
 
+## Trust layer contract (proposed by trust agent)
+
+Two additions: a content-scored interview answer becomes signed `demonstrated` evidence, and pilot badges. Every trust and badge decision is made by code; the AI only bands answers against the rubric, as before.
+
+### Interview answer → evidence (`interview-evidence-v1`)
+
+`POST /api/interview/analyze` keeps its request and every existing `TurnReport` field. `TurnReport` gains two fields:
+
+```ts
+evidence: EvidenceItem[];      // signed, userApproved false; [] unless evidenceStatus is "proposed"
+evidenceStatus: "proposed" | "not_eligible" | "unavailable";
+```
+
+Rules (code):
+
+- Only **content** bands count: the rubric competencies judged from the transcript (structure, relevance, clarity, specificity, reasoning, reflection). Delivery signals (`audio`, `face`, speech rate, pauses, fillers, off-camera ratio) never create, change or block evidence. No face, expression, emotion or personality signal exists or is read.
+- Eligible only when `judge` is `"llm"` (every competency banded against the anchors by the model, each quote checked). `"heuristic"` (keyword fallback) and `"mixed"` answers give `evidenceStatus: "not_eligible"`.
+- One item per competency with band ≥ 3, whose `evidenceQuote` passes `services/quote_check.py` against the transcript (`quote_found` and `substantial`). No qualifying competency → `"not_eligible"`.
+- Item fields: `id` `"interview-" + sha256(scenarioId|questionId|competencyId|transcript)[:16]`; `sourceType: "recorded_answer"` (so `trustLevel: "demonstrated"`, assigned by code from the source type); `category: "skill"`; `claim` `"<competency label>: band <n> of 4 in BRIDGE interview practice (<question>)"`; `sourceRef` `"interview:<scenarioId>/<questionId>/<competencyId>"`; `quote` the verbatim transcript excerpt; `matchesEvidenceIds: []`. The full transcript is never put in the item.
+- Signed with the existing evidence signing service, so `/api/analyze` and `/api/score` accept it unchanged. Like every item it counts only after the learner sets `userApproved: true`.
+- When no signing key is usable, the answer is still analysed and `evidenceStatus` is `"unavailable"` with `evidence: []`.
+- `EvidenceItem` is **unchanged**.
+
+### Pilot badges (`badge-rules-v1`)
+
+```ts
+type BadgeStatus = "active" | "renewal_due" | "expired" | "revoked";
+
+type BadgePage = {
+  id: string;                              // server UUID
+  type: "skill_evidence";                  // other badge types are roadmap
+  pilot: true;                             // shown as "Pilot"
+  scope: { roleId: string; roleTitle: string; company: string;
+           criterionId: string; criterionLabel: string; requirementVersion: number };
+  notCovered: string[];                    // the role's other criteria, plus "A hiring decision or prediction"
+  evidence: Array<{ id: string; claim: string; category: EvidenceCategory; sourceType: SourceType;
+                    trustLevel: "verified" | "demonstrated"; reviewer: string }>;
+  evidenceIds: string[];
+  reviewer: string;                        // derived by code from the evidence source types
+  rubricVersion: "badge-rules-v1";
+  issuedOn: string; expiresOn: string;     // ISO dates; expiresOn = issuedOn + 365 days
+  status: BadgeStatus;                     // computed on every read
+  statusReason: string | null;
+  revokedOn: string | null;
+  appeal: string | null;                   // set when revoked
+  visibility: "private" | "link";          // private by default
+  disclaimer: "Pilot badge. It covers only the scope shown and is not a hiring prediction.";
+};
+```
+
+**`POST /api/badges/issue`** (signed in, any role; the holder is the token's user). Request:
+
+```ts
+{ type: "skill_evidence"; roleId: string; criterionId: string;
+  evidence: EvidenceItem[];      // signed
+  links: CriterionLink[] }       // signed, from /api/analyze for the role's current requirement set
+```
+
+Response `200`: `{ issued: boolean; reasonCode: "no_linked_evidence" | "insufficient_trust" | null; reason: string | null; badge: BadgePage | null }`.
+
+Eligibility (code): verify every evidence signature and every link signature (422 if any fail); the role and criterion must exist in the current requirement set (422 otherwise). Linked evidence = approved items with a signed link to `criterionId`. None → `no_linked_evidence`. Only `verified` or `demonstrated` linked items qualify; if all linked items are `claimed` or `supported` → `insufficient_trust` ("Only verified or demonstrated evidence can earn a badge. The evidence linked to this criterion is claimed or supported."). Payment or any other field never affects the decision; unknown fields are ignored. Errors: 401/503 sign-in, 503 signing key missing.
+
+**`GET /api/badges/{id}`** → `BadgePage`. A private badge is returned only to its holder (bearer token); anyone else gets 404 `"Badge not found."`. A `link` badge is returned to anyone with the id.
+
+**`POST /api/badges/{id}/visibility`** (holder only, else 404). Request `{ visibility: "private" | "link" }` → `BadgePage`.
+
+**`POST /api/badges/{id}/revoke`** (BRIDGE operator: header `X-Bridge-Admin-Secret` must equal `BRIDGE_ADMIN_SECRET`, at least 32 bytes; unset → 503, mismatch → 403). Request `{ reason: string }` (3–500 chars) → `BadgePage` with `status: "revoked"`, the reason in `statusReason` and an `appeal` route.
+
+Status, computed on every read, first match wins: `revoked`; `expired` when today is after `expiresOn`; `renewal_due` when the badge's `rubricVersion` differs from the current `badge-rules-v1` constant, or its `requirementVersion` differs from the role's current requirement-set version (or the role is gone); otherwise `active`.
+
+Storage: a `BadgeStore` protocol (`services/badges.py`) with an in-memory implementation for now; the Supabase tables are built separately. Badge text never says "certified". Payment never buys a badge.
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:
