@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { TRUST_AR } from "./i18n.trust";
+
 /**
  * Interface language (English / Arabic).
  *
@@ -16,6 +18,9 @@ export type Lang = "en" | "ar";
 export const LANG_STORAGE_KEY = "bridge-lang";
 
 const AR: Record<string, string> = {
+  // Trust and people screens (saved, shared, badges, mentors, reviews): see i18n.trust.ts
+  ...TRUST_AR,
+
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",

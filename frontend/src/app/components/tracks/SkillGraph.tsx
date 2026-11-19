@@ -6,6 +6,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import type { CriterionResult, EvidenceItem } from "../../../lib/contract";
 import { useLang, useT } from "../brand/i18n";
 import type { GraphBar, SubSkill, Track } from "./types";
+import PlanStepReview from "../trust/PlanStepReview";
 
 const SkillGraphCanvas = dynamic(() => import("./SkillGraphCanvas"), { ssr: false });
 
@@ -197,6 +198,9 @@ export default function SkillGraph({ criteria, evidence }: { criteria: Criterion
             </>
           )}
           <p className="mt-4 text-xs text-muted">{t("Checked by")} {selected.track.checkedBy} · {selected.track.checkedOn}</p>
+          {selected.sub.project.artifact === "repo" && (
+            <PlanStepReview key={`${selected.track.skill}/${selected.sub.id}`} skill={selected.track.skill} subSkillId={selected.sub.id} />
+          )}
         </article>
       )}
     </section>

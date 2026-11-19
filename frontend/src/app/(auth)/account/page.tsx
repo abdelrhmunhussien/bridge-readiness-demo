@@ -7,6 +7,7 @@ import { useState } from "react";
 import { signOut, useRole, useSession } from "../../../lib/auth/session";
 import { ROLE_LABEL } from "../../components/auth/AccountButton";
 import { useT } from "../../components/brand/i18n";
+import AccountNav from "../../components/trust/AccountNav";
 import AuthHeading from "../AuthHeading";
 
 const LINK = "font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -58,6 +59,7 @@ export default function AccountPage() {
       <p className="mt-3 text-xs text-muted">
         {t("Your role is set by BRIDGE, not by you. Mentor and company accounts are set up by invitation.")}
       </p>
+      <AccountNav className="mt-6" />
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button
           type="button"

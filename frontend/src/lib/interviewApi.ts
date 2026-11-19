@@ -6,6 +6,8 @@
  * halfway through the demo.
  */
 
+import type { Schemas } from "./api/client";
+
 export type Reliability = "ok" | "low_quality_capture" | "insufficient_data";
 export type JudgeKind = "llm" | "heuristic" | "mixed";
 export type Language = "ar" | "en" | "mixed";
@@ -63,7 +65,13 @@ export type CompetencyResult = {
   band: Band;
   evidenceQuote: string;
   why: string;
+  /** interview-evidence-v2: "llm" = banded by the AI with its quote checked; "heuristic" = keyword fallback. */
+  judgedBy?: "llm" | "heuristic";
 };
+
+/** Signed EvidenceItem proposed from a content-scored answer (PROJECT_BRIEF.md "Interview answer → evidence"). */
+export type InterviewEvidenceItem = Schemas["EvidenceItem"];
+export type EvidenceStatus = "proposed" | "not_eligible" | "unavailable";
 
 export type DeliveryProfile = {
   speechRateWpm: number | null;
@@ -94,6 +102,9 @@ export type TurnReport = {
   delivery: DeliveryProfile;
   nextDrill: NextDrill;
   readinessEvidence: string;
+  /** Signed, userApproved false; [] unless evidenceStatus is "proposed". */
+  evidence?: InterviewEvidenceItem[];
+  evidenceStatus?: EvidenceStatus;
 };
 
 export type AnalyzeTurnRequest = {
@@ -219,7 +230,12 @@ function isTurnReport(value: unknown): value is TurnReport {
     Array.isArray(value.competencies) && value.competencies.length > 0 &&
     value.competencies.every(isCompetencyResult) &&
     isDelivery(value.delivery) && isNextDrill(value.nextDrill) &&
-    isString(value.readinessEvidence);
+    isString(value.readinessEvidence) &&
+    (value.evidenceStatus === undefined || value.evidenceStatus === "proposed" ||
+      value.evidenceStatus === "not_eligible" || value.evidenceStatus === "unavailable") &&
+    (value.evidence === undefined || (Array.isArray(value.evidence) && value.evidence.every((item) =>
+      isRecord(item) && isString(item.id) && isString(item.claim) && isString(item.quote) &&
+      isString(item.signature))));
 }
 
 function isTranscribeResponse(value: unknown): value is TranscribeResponse {
