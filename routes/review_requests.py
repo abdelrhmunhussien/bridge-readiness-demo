@@ -1,6 +1,7 @@
 """Mentor review queue (PROJECT_BRIEF.md "Mentor review queue contract").
 
-Learners: POST/GET /api/review-requests, DELETE /api/review-requests/{requestId} (withdraw).
+Learners: POST/GET /api/review-requests, DELETE /api/review-requests/{requestId} (withdraw a
+pending request, or ``?purge=true`` to delete a closed one).
 Mentors: GET /api/mentor/queue, POST /api/mentor/queue/{requestId}/claim and /decline.
 A review is completed through POST /api/mentor-review with ``requestId`` (routes/plan.py).
 
@@ -22,8 +23,9 @@ from models.review_requests import (
 )
 from routes.mentors import mentor_account, mentor_slug_for_account
 from services.store import (
-    Caller, NewReviewRequest, ReviewRequestNotPending, ReviewRequestRecord, ReviewRequestStore,
-    ReviewTargetRejected, require_caller, require_review_store, run,
+    Caller, NewReviewRequest, ReviewRequestDuplicate, ReviewRequestLimit, ReviewRequestNotPending,
+    ReviewRequestRecord, ReviewRequestStillPending, ReviewRequestStore, ReviewTargetRejected,
+    require_caller, require_review_store, run,
 )
 
 
@@ -34,6 +36,9 @@ NOT_PENDING = "This request is no longer pending."
 UNKNOWN_STEP = "Unknown track step."
 MENTOR_UNAVAILABLE = "This mentor cannot take review requests yet."
 BAD_TARGET = "Review requests can go only to a mentor account."
+DUPLICATE = "You already asked this mentor to review this step."
+TOO_MANY = "You have too many open review requests."
+STILL_PENDING = "Withdraw this request before deleting it."
 _learner = require_caller("learner")
 _mentor = require_caller("mentor")
 
@@ -99,6 +104,10 @@ async def create_review_request(
         record = await run(store.create_review_request(caller, new))
     except ReviewTargetRejected:
         raise HTTPException(422, BAD_TARGET) from None
+    except ReviewRequestDuplicate:
+        raise HTTPException(409, DUPLICATE) from None
+    except ReviewRequestLimit:
+        raise HTTPException(422, TOO_MANY) from None
     return _learner_view(record)
 
 
@@ -111,9 +120,19 @@ async def list_review_requests(
 
 @router.delete("/api/review-requests/{requestId}", status_code=204)
 async def withdraw_review_request(
-    requestId: UUID, store: ReviewRequestStore = Depends(require_review_store), caller: Caller = Depends(_learner),
+    requestId: UUID, purge: bool = False, store: ReviewRequestStore = Depends(require_review_store),
+    caller: Caller = Depends(_learner),
 ) -> Response:
-    await _transition(store.withdraw_review_request(caller, str(requestId)))
+    if not purge:
+        await _transition(store.withdraw_review_request(caller, str(requestId)))
+        return Response(status_code=204)
+    # Hard delete of a closed request. Evidence the learner already approved is theirs and stays.
+    try:
+        deleted = await run(store.purge_review_request(caller, str(requestId)))
+    except ReviewRequestStillPending:
+        raise HTTPException(409, STILL_PENDING) from None
+    if not deleted:
+        raise HTTPException(404, NOT_FOUND)
     return Response(status_code=204)
 
 
