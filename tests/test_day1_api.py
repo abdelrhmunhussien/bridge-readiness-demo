@@ -154,8 +154,10 @@ class CvEvidenceTests(Base):
         self.mock_ai(ex, extraction([], profile={"educationLevel": "PhD", "major": "Medicine",
                                                  "graduationYear": 2019, "location": "Paris", "englishLevel": None}))
         body = self.client.post("/api/evidence/cv", files=fields(text=CV_TEXT)).json()
-        self.assertEqual(body["profileDraft"], {"targetRoleFamily": None, "educationLevel": None, "major": None,
-                                                "graduationYear": None, "location": None, "englishLevel": None})
+        # The invented "PhD" is dropped; the degree the CV states fills the field instead.
+        self.assertEqual(body["profileDraft"], {"targetRoleFamily": None, "educationLevel": "Bachelor of Engineering",
+                                                "major": None, "graduationYear": None, "location": None,
+                                                "englishLevel": None})
 
     def test_english_level_kept_only_when_stated(self):
         self.mock_ai(ex, extraction([], profile={"educationLevel": None, "major": None, "graduationYear": None,

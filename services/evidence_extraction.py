@@ -6,7 +6,8 @@ and counted. Trust levels come from the source type only. Items are returned
 unapproved and signed. Document text is never logged.
 
 Never inflate: a claim keeps a proficiency or level word ("Proficient", "Skilled",
-"خبير" ...) only when its verified quote contains it (deflate_claim).
+"خبير" ...) only when its verified quote contains it (deflate_claim). A stated degree
+fills educationLevel even when the AI leaves it null (stated_degree).
 """
 
 import json
@@ -54,7 +55,9 @@ descriptions, certificates/training, and all skills/tools/languages lines. At mo
 prefer specific, checkable ones.
 
 profile: fill a field only when the document states it explicitly, otherwise null.
-educationLevel (e.g. "undergraduate", "bachelor", "master"), major, graduationYear
+educationLevel: the degree exactly as written whenever one is stated, also when it is expected or
+in progress (e.g. "BSc", "BEng", "Bachelor of Engineering", "MSc", "PhD", "بكالوريوس"); never infer it
+from a university or school name alone. major, graduationYear
 (four-digit year actually written), location (candidate's contact city or country in the header, as written).
 englishLevel only when the document states a level in words or CEFR equivalent to basic (A1/A2),
 intermediate (B1/B2), advanced (C1 / professional working proficiency) or fluent (C2 / native / bilingual);
@@ -124,17 +127,43 @@ def _profile_draft(proposed: _Profile, text: str) -> CandidateProfile:
             return None
         return value.strip() if quote_found(value, text) else None
 
+    education = present(proposed.educationLevel) or stated_degree(text)
     year = proposed.graduationYear
     if year is not None and not (1950 <= year <= 2100 and re.search(rf"(?<!\d){year}(?!\d)", text)):
         year = None
     return CandidateProfile(
         targetRoleFamily=None,
-        educationLevel=present(proposed.educationLevel),
+        educationLevel=education,
         major=present(proposed.major),
         graduationYear=year,
         location=present(proposed.location),
         englishLevel=_stated_english_level(proposed.englishLevel, text),
     )
+
+
+# A stated degree, as written. Short forms are case-sensitive so "BA" and "BS" are not read
+# from ordinary words; "Master" needs "Master's", "Masters" or "Master of" ("Scrum Master" is no
+# degree; plain "Master" needs "of"). A university name alone never matches.
+_DEGREE_FIELD = r"(?:\s+(?:of|in)(?:\s+[A-Z][A-Za-z&]*){1,3}|\s+(?i:degree))"
+_DEGREE = re.compile(
+    r"(?<![\w.])(?:"
+    r"B\.?\s?Sc\.?|B\.?\s?Eng\.?|B\.?S\.?|B\.?A\.?|M\.?\s?Sc\.?|MBA|Ph\.?\s?D\.?"
+    r"|(?i:bachelor(?:['’]?s)?)" + _DEGREE_FIELD + r"?"
+    r"|(?i:master(?:['’]s|s))" + _DEGREE_FIELD + r"?"
+    r"|(?i:master)\s+of(?:\s+[A-Z][A-Za-z&]*){1,3}"  # "Scrum Master in ..." is no degree
+    r"|(?i:doctorate)"
+    r")(?!\w)"
+    r"|(?:ال)?(?:بكالوريوس|ليسانس|ماجستير|دكتوراه|دكتوراة)"
+)
+
+
+def stated_degree(text: str) -> str | None:
+    """The first degree the document states, as written, or None. Pure."""
+    match = _DEGREE.search(text)
+    if match is None:
+        return None
+    value = match.group(0).strip()
+    return value if quote_found(value, text) else None
 
 
 # Proficiency, level and quality words a claim may use only when its quote does (AGENTS.md
