@@ -182,7 +182,7 @@ Rules:
 7. **Plans:** `POST /api/plan` and `POST /api/plan/recompute` (with the "what changed and why" diff).
 8. **Interview practice:** `POST /api/recorded-answer` produces `demonstrated` items.
 9. **Mentors:** `Mentor { id, displayName, label: "founding" | "alumni" | "expert", roles[], expertise: EvidenceItem[], languages[], styles[], bookingUrl, consentToList }`; `POST /api/mentors/match` returns the top 3 with reasons; `POST /api/mentor-review` records a rubric-based review as `demonstrated` evidence.
-10. **Badges:** `Badge { id, type, scope, notCovered, evidenceIds[], reviewer, rubricVersion, issuedOn, expiresOn, status: "active" | "renewal_due" | "revoked", visibility, pilot: true }`; `POST /api/badges/issue` (code-checked eligibility); `GET /api/badges/{id}` for the badge page.
+10. **Badges:** `Badge { id, type, scope, notCovered, evidenceIds[], reviewer, rubricVersion, issuedOn, expiresOn, status: "active" | "renewal_due" | "expired" | "revoked", visibility, pilot: true }`; `POST /api/badges/issue` (code-checked eligibility); `GET /api/badges/{id}` for the badge page.
 
 ## 12. UI direction
 

@@ -259,7 +259,7 @@ The full contract is in [INTERVIEW_MVP.md](INTERVIEW_MVP.md): `GET /api/intervie
 
 ## Usage limits and logs (locked)
 
-Endpoints that call a paid AI provider are rate limited: `POST /api/evidence/cv`, `POST /api/evidence/linkedin-pdf`, `POST /api/analyze`, `POST /api/analyze-readiness`, `POST /api/interview/transcribe`, `POST /api/interview/analyze`. Code-only endpoints (`/api/score`, `/api/roles`, `/api/me`, interview scenarios and demo fixtures) are not limited.
+Endpoints that call a paid AI provider are rate limited: `POST /api/evidence/cv`, `POST /api/evidence/linkedin-pdf`, `POST /api/analyze`, `POST /api/analyze-readiness`, `POST /api/interview/transcribe`, `POST /api/interview/analyze`, `POST /api/opportunities/decode`. `POST /api/evidence/github` makes no AI call but is limited the same way because it spends the shared GitHub API quota. Code-only endpoints (`/api/score`, `/api/roles`, `/api/me`, interview scenarios and demo fixtures) are not limited.
 
 - **Who is counted.** A signed-in user (valid token) is counted by user id. Otherwise by client IP: the `X-Bridge-Client-IP` header is used only when `X-Bridge-Proxy-Secret` equals `BRIDGE_PROXY_SECRET` (set on both the Next.js server and FastAPI); without a match the header is ignored and the connecting address is used.
 - **Limits** (environment overrides in brackets): per client 20 per minute [`BRIDGE_RATE_PER_MINUTE`] and 200 per hour [`BRIDGE_RATE_PER_HOUR`]; all clients together 2000 per hour [`BRIDGE_RATE_GLOBAL_PER_HOUR`]. Per-IP limits are generous because testers at one venue share one IP.
@@ -392,6 +392,9 @@ Eligibility (code): verify every evidence signature and every link signature (42
 Status, computed on every read, first match wins: `revoked`; `expired` when today is after `expiresOn`; `renewal_due` when the badge's `rubricVersion` differs from the current `badge-rules-v1` constant, or its `requirementVersion` differs from the role's current requirement-set version (or the role is gone); otherwise `active`.
 
 Storage: a `BadgeStore` protocol (`services/badges.py`) with an in-memory implementation for now; the Supabase tables are built separately. Badge text never says "certified". Payment never buys a badge.
+
+---
+
 ## Evidence sources contract (proposed by sources agent)
 
 Day 2 evidence sources (AGENTS.md sections 4 and 6). Same conventions as the Day 1 contract: camelCase JSON, fixed sanitised error strings, nothing from the user echoed back in errors, and the same signing key (503 when no usable `EVIDENCE_SIGNING_KEY`). No AI call in either endpoint.
@@ -406,13 +409,6 @@ Fetching (server-side, code only):
 - `Authorization: Bearer $GITHUB_TOKEN` when the variable is set, unauthenticated otherwise. The token is never logged or returned.
 - 5-second timeout per request. Nothing is stored; logs carry counts and timings only, never the username.
 - Forked repositories are ignored (a fork proves nothing about the account's own activity).
-## Decode contract (proposed by AI agent)
-
-"BRIDGE decodes every opportunity": the user pastes a job posting (Arabic or English) and gets a **draft** requirement set to review. It is never a checked role: nothing is stored, nothing is added to `data/*`, and it never appears in `GET /api/roles`.
-
-### `POST /api/opportunities/decode`
-
-Request (JSON): `{ text: string }`, the pasted posting, 1 to 20,000 characters after trimming (otherwise 422).
 
 Response `200`:
 
@@ -484,6 +480,21 @@ Response `200`:
 ```
 
 Rules: this endpoint changes no score and creates no evidence; `effectiveTrustLevel` is a display aid, and credit still comes only from `/api/analyze` and `/api/score`. A suggestion is not a penalty: an approved GitHub item still counts on its own in scoring. Disagreements are never described as fraud or dishonesty.
+
+---
+
+## Decode contract (proposed by AI agent)
+
+"BRIDGE decodes every opportunity": the user pastes a job posting (Arabic or English) and gets a **draft** requirement set to review. It is never a checked role: nothing is stored, nothing is added to `data/*`, and it never appears in `GET /api/roles`.
+
+### `POST /api/opportunities/decode`
+
+Request (JSON): `{ text: string }`, the pasted posting, 1 to 20,000 characters after trimming (otherwise 422).
+
+Response `200`:
+
+```ts
+{
   draft: {
     status: "unverified";          // always; a human must check the official source
     checkedOn: null;               // always null; there is no check date
@@ -512,6 +523,9 @@ Rules:
 - Errors as in the Day 1 contract: 422 invalid input, 502 unusable AI output, 503 provider/config failure, 504 timeout, 500 unexpected. Never echo the posting.
 - Rate limited like the other AI endpoints (`services/usage.py`). The posting text is never logged.
 - UI: label it "Unverified draft, not a checked role" and never show a "checked on" date.
+
+---
+
 ## Storage and sharing contract (proposed by data agent)
 
 Signed-in learners can save analyses and share them with one mentor or company account at a time; mentors and companies read them only through an active share. The anonymous single-session flow is unchanged: no Day 1 endpoint reads or writes storage.
