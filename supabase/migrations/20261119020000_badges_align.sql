@@ -64,18 +64,12 @@ alter table public.badges
   add constraint badges_revoked_on_check check (revoked_on is null or revoked_on >= issued_on);
 
 -- Reads. The backend reads with the service role and enforces holder-only or link
--- visibility in code (routes/badges.py). These policies cover direct PostgREST reads:
---   - the holder reads their own badges;
---   - a 'link' badge is readable by anyone who already has its id, sent as the
---     x-bridge-badge-id request header. A filter-less select returns nothing, so
---     link badges (and their holders' ids) cannot be listed with the public anon key.
+-- visibility in code (routes/badges.py), which serves link badges to signed-out viewers.
+-- Direct PostgREST reads are limited to the holder's own badges. There is no anon
+-- read policy, so link badges (and their holders' ids) can never be listed with the
+-- public anon key.
 create policy "badges: holder reads own" on public.badges
   for select to authenticated using ((select auth.uid()) = holder_id);
-create policy "badges: anyone with the id reads link badges" on public.badges
-  for select to anon, authenticated using (
-    visibility = 'link'
-    and id = (select current_setting('request.headers', true)::json ->> 'x-bridge-badge-id')
-  );
 
 -- Still no insert, update or delete policy for users: only the service role writes.
 revoke insert, update, delete, truncate on public.badges from anon, authenticated;

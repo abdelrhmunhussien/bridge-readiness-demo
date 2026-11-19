@@ -396,7 +396,7 @@ Storage: an async `BadgeStore` protocol (`services/badges.py`, `get` and `save`)
 - **Writes** (issue, visibility change, revoke) use the service-role key through the shared PostgREST client (`services/store.py`), as an upsert on `id`. Users have no write grant, so a holder cannot issue, extend or un-revoke a badge.
 - **Reads also use the service role, and the visibility check stays in code** (`GET /api/badges/{id}`): a `private` badge goes only to its holder's verified token; anyone else gets the same 404 as a missing id. Why: revocation has no user token to forward; anonymous viewers of a `link` badge have none either; and one code check covers both the in-memory and Supabase stores, so the same tests guard both. Ids that are not UUIDs never reach PostgREST.
 - **Stored:** `id, holder_id, type ('skill_evidence'), scope (jsonb), not_covered (text[]), evidence (jsonb, no quote or source file), evidence_ids, reviewer, rubric_version, issued_on, expires_on, visibility ('private' | 'link'), revoked_on, revoked_reason, pilot`. `active`, `expired` and `renewal_due` are never stored; they are computed on every read. Revocation is stored as `revoked_on` plus `revoked_reason` (both or neither). Migration `20261119020000_badges_align.sql` aligns the earlier table with this.
-- **Row-level security** (for direct PostgREST reads; the backend does not rely on it): the holder reads their own (`(select auth.uid()) = holder_id`); a `link` badge is readable by anyone who sends its id in the `x-bridge-badge-id` header, so link badges cannot be listed with the public anon key.
+- **Row-level security** (for direct PostgREST reads; the backend does not rely on it): the holder reads their own (`(select auth.uid()) = holder_id`). There is no anon read policy: link badges are served only through `GET /api/badges/{id}`, so they can never be listed with the public anon key.
 
 Badge text never says "certified". Payment never buys a badge.
 
@@ -624,7 +624,7 @@ Linking a mentor's account: `Mentor.account_id` in `data/mentors.py` holds the m
 
 - `analyses` gains `role`, `rule_versions`, `evidence`, `links` (jsonb, type and size checked). Policies unchanged: owner reads and deletes; a viewer reads only while an unrevoked share exists; users cannot insert or update.
 - `shares`: a share can be created or re-activated only toward a user whose `app_metadata.bridge_role` is `mentor` or `company` (restrictive policies using `public.can_receive_shares(uuid)`, a security-definer function that returns only a boolean).
-- `badges` (for the trust agent's `BadgeStore`): `id, holder_id, type, scope, not_covered, evidence_ids, reviewer, rubric_version, issued_on, expires_on, status (active | renewal_due | revoked), revoked_reason, visibility (private by default | public), pilot (always true), created_at`. The holder reads their own; anyone (including signed-out) reads a badge only when `visibility = 'public'`; only the service role writes. Python badge logic is not part of this contract.
+- `badges`: created by `20261119000100_badges.sql` and reshaped by `20261119020000_badges_align.sql`. The current shape, RLS and store selection are described under "Trust layer contract" → Storage. Status is computed on read, not stored; visibility is `private` (default) or `link`.
 
 ---
 

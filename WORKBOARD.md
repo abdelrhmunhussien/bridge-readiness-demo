@@ -20,7 +20,7 @@ Owners: **opencode**, **claude** (Claude Code), **humans** (Abdelrhman and Rana)
 | 10 | Workplace simulation scenarios (customer escalation, production incident, priority trade-off) and a scenario picker | opencode | `data/scenarios/*_sim.json`, `frontend/src/app/interview/page.tsx` | Scenarios load and are selectable | Done (`09b9809`) |
 | 11 | GitHub evidence and missing-from-CV suggestions | claude | `services/github_evidence.py`, `services/missing_from_cv.py`, `routes/evidence_sources.py`, `tests/` | GitHub items come out `verified` and signed; unmatched items become suggestions | Done on `backend/sprint` (2026-11-19) |
 | 12 | Decode a pasted job posting into an unverified draft requirement set | claude | `services/decode.py`, `routes/decode.py`, `models/decode.py`, `tests/` | Every kept criterion has a verbatim quote; weights come from code; never shown as a checked role | Done on `backend/sprint` (2026-11-19) |
-| 13 | Pilot badges: issue, page, visibility, revoke | claude | `models/badges.py`, `services/badges.py`, `routes/badges.py`, `tests/` | Only verified or demonstrated evidence earns a badge | Done on `backend/sprint` (2026-11-19). Badges are still held in memory; the Supabase `BadgeStore` is to do |
+| 13 | Pilot badges: issue, page, visibility, revoke | claude | `models/badges.py`, `services/badges.py`, `routes/badges.py`, `tests/` | Only verified or demonstrated evidence earns a badge | Done on `backend/sprint` (2026-11-19), stored in Supabase `public.badges` |
 
 ## Rules
 

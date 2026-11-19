@@ -244,14 +244,13 @@ class AlignMigrationTests(unittest.TestCase):
 
     def test_rls_policies_and_write_lock(self):
         policies = re.findall(r"create policy .*?;", self.sql, flags=re.S)
-        self.assertEqual(len(policies), 2)
+        self.assertEqual(len(policies), 1)
         for policy in policies:
             self.assertIn("for select", policy)
         self.assertIn("using ((select auth.uid()) = holder_id)", self.sql)
         self.assertNotRegex(self.sql, r"(?<!select )auth\.uid\(\)")
-        link_policy = next(p for p in policies if "visibility = 'link'" in p)
-        # Readable only with the id in hand, so link badges cannot be listed with the anon key.
-        self.assertIn("x-bridge-badge-id", link_policy)
+        # No anon read policy: link badges are served only through the backend.
+        self.assertNotRegex(self.sql, r"to anon")
         self.assertNotRegex(self.sql, r"for (insert|update|delete|all)")
         self.assertIn("revoke insert, update, delete, truncate on public.badges from anon, authenticated", self.sql)
         self.assertNotIn("disable row level security", self.sql)
