@@ -188,6 +188,24 @@ result.data.roles; // typed from docs/openapi.json
 - Signed-out visitors keep the whole anonymous flow (CV, roles, report, interview). A signed-in user's Day 1 calls also carry the token, so rate limits count them by user id.
 - New UI strings go in `frontend/src/app/components/brand/i18n.ts` (English key, Arabic value).
 
+### Flow store (current evidence and analysis for other pages)
+
+`frontend/src/lib/flowStore.ts` keeps the student flow's current state in this browser tab, so `/proof`, `/path` and later pages can use it, and the home flow restores it when the user comes back.
+
+- Storage: `sessionStorage`, key `bridge.flow.v1` (`FLOW_KEY`). Same-tab change event `bridge:flow` (`FLOW_EVENT`).
+- Shape (`FlowSnapshot`): `{ version: 1, profile, targetFamily, evidence, links, roleId, analysis, updatedAt }`.
+  - `profile`: `CandidateProfile | null` (with `targetRoleFamily` filled in). `targetFamily`: `RoleFamily`, `null` ("Not sure yet") or absent (not chosen).
+  - `evidence`: the flow's own items (CV, LinkedIn, GitHub), approved or not, exactly as the API signed them. Send them back unchanged.
+  - `links`: the open report's signed `CriterionLink[]` (`[]` when none). `roleId`: the last role analysed, or `null`.
+  - `analysis`: the last `/api/analyze` response (typed `AnalyzeResponse | ScoreResponse`), or `null` when the evidence changed since. What-if `/api/score` results are not written by the home flow.
+- API:
+  - `readFlow(): FlowSnapshot | null`. `writeFlow(update)` merges a partial update and stamps `updatedAt`; it writes only the fields above and returns `false` when storage is blocked or full. `clearFlow()` removes it.
+  - `useFlow(): { flow, approved, elsewhere, hasEvidence }`, built on `useSyncExternalStore`. It re-renders on `bridge:flow`, on approvals (`bridge:approved-evidence`) and on `storage` events. `approved` is the approved flow items plus evidence approved elsewhere (`lib/approvedEvidence.ts`), merged by id the same way the flow does (`mergeApproved`), so it is what the flow sends to `/api/analyze` and `/api/score`. `elsewhere` is the approved-elsewhere items not in the flow. The server render and first paint read as empty.
+  - Every read is in try/catch and validated. A malformed, older-version or unreadable value reads as `null` and never throws.
+- Never stored: CV or LinkedIn text, `File` objects, transcripts, tokens. Approved-elsewhere evidence stays only under its own key (`bridge.approvedEvidence.v1`) and is not copied in. Note: a CV item's signed `sourceRef` is the sanitised upload file name (or `pasted text`); it is kept because the signature covers it.
+- Who writes: `frontend/src/app/page.tsx` saves the snapshot 400 ms after any of profile, target, evidence, report or role changes (pending writes are flushed on unmount, e.g. on a click to `/proof`); it does not save on the CV step. On mount it restores a saved snapshot that has a profile and evidence: to the report when the saved analysis matches `roleId`, otherwise to "Review your evidence". "New CV" calls `clearFlow()`.
+- Links: `FlowLinks` (`components/bridge/FlowLinks.tsx`) shows "Your proof" (`/proof`) and "Your path" (`/path`) in the flow header and at the front of `AccountNav` once `useFlow().hasEvidence` is true. Their Arabic strings are in `components/brand/i18n.flow.ts`.
+
 ### Adding an endpoint
 
 1. Lock it in `PROJECT_BRIEF.md` and regenerate `docs/openapi.json` (command at the top of this file).
