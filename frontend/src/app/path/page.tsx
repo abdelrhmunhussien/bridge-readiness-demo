@@ -18,7 +18,7 @@ export default function PathPage() {
         </Link>
       )}
       {hasEvidence && (
-        <Link href="/" className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <Link href="/?resume=1" className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
           <T>Back to BRIDGE</T>
         </Link>
       )}

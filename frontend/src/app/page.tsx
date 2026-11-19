@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 import {
@@ -21,7 +22,7 @@ import {
   readApprovedEvidence,
   subscribeApprovedEvidence,
 } from "../lib/approvedEvidence";
-import { clearFlow, mergeApproved, readFlow, writeFlow, type FlowUpdate } from "../lib/flowStore";
+import { clearFlow, mergeApproved, readFlow, useFlow, writeFlow, type FlowUpdate } from "../lib/flowStore";
 import type {
   AnalyzeResponse,
   CandidateProfile,
@@ -154,15 +155,15 @@ export default function Home() {
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  // Restore the flow saved in this tab (lib/flowStore.ts), e.g. when the user comes back
-  // from /proof or /path: the evidence step, or the report when one was open.
+  // Restore the flow saved in this tab (lib/flowStore.ts) only on /?resume=1 (the landing's
+  // "Continue where you left off" and the links back from /proof and /path): the evidence
+  // step, or the report when one was open. A plain visit to / shows the landing.
   const flowRestored = useRef(false);
-  useEffect(() => {
-    flowRestored.current = true;
+  const savedFlow = useFlow();
+  function restoreFlow() {
     const saved = readFlow();
     if (!saved?.profile || saved.evidence.length === 0) return;
     const bySource = (type: string) => saved.evidence.filter((item) => item.sourceType === type);
-    /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from sessionStorage after hydration */
     setProfileDraft(saved.profile);
     setTarget(saved.targetFamily);
     setCvItems(saved.evidence.filter((item) => item.sourceType !== "linkedin_pdf" && item.sourceType !== "github"));
@@ -180,7 +181,12 @@ export default function Home() {
       setStep(1);
       setMaxStep(1);
     }
-    /* eslint-enable react-hooks/set-state-in-effect */
+  }
+  useEffect(() => {
+    flowRestored.current = true;
+    if (new URLSearchParams(window.location.search).get("resume") !== "1") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from sessionStorage after hydration
+    restoreFlow();
   }, []);
 
   // Save the flow snapshot when its pieces change (debounced; flushed on unmount so a
@@ -414,6 +420,17 @@ export default function Home() {
               <ThemeToggle />
             </div>
           </header>
+          {savedFlow.flow?.profile && savedFlow.hasEvidence && (
+            <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
+              <Link
+                href="/?resume=1"
+                onClick={restoreFlow}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-text transition-colors hover:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <T>Continue where you left off</T> <ArrowRight aria-hidden className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
           <main id="main-content" tabIndex={-1} className="flex flex-1 items-center">
             <Landing onStart={() => setStarted(true)} />
           </main>
