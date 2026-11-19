@@ -10,7 +10,7 @@ import {
   type ApiError,
   type Schemas,
 } from "../../../../lib/api/client";
-import { useT } from "../../../components/brand/i18n";
+import { useLang, useT } from "../../../components/brand/i18n";
 import PrecheckResult from "../../../components/trust/PrecheckResult";
 import {
   ApiErrorNotice,
@@ -73,6 +73,7 @@ type Mode = "idle" | "decline" | "review";
 
 function QueueCard({ item: initial, onDone }: { item: Item; onDone: () => void }) {
   const t = useT();
+  const lang = useLang();
   const id = useId();
   const [item, setItem] = useState(initial);
   const [mode, setMode] = useState<Mode>("idle");
@@ -125,8 +126,8 @@ function QueueCard({ item: initial, onDone }: { item: Item; onDone: () => void }
             {item.stepTitleEn ?? `${item.skill} · ${item.subSkillId}`}
           </h2>
           <p className="text-xs text-muted">
-            <span dir="auto">{item.skill}</span> · <span dir="auto">{item.subSkillId}</span> · {t("Requested on")} {shortDate(item.createdAt)}
-            {item.claimedAt && ` · ${t("Claimed on")} ${shortDate(item.claimedAt)}`}
+            <span dir="auto">{item.skill}</span> · <span dir="auto">{item.subSkillId}</span> · {t("Requested on")} {shortDate(item.createdAt, lang)}
+            {item.claimedAt && ` · ${t("Claimed on")} ${shortDate(item.claimedAt, lang)}`}
           </p>
           <a href={item.repoUrl} target="_blank" rel="noopener noreferrer" dir="ltr" className={`${LINK} mt-1 inline-block break-all text-sm`}>
             {item.repoUrl}

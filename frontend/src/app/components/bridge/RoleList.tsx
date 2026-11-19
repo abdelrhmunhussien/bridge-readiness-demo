@@ -8,7 +8,7 @@ import ConfidenceLabel from "./ConfidenceLabel";
 import RoleProvenance, { EmployerName } from "./RoleProvenance";
 import { RoleTypeLabel, fill, type ApiRole } from "./flow";
 import { cx, formatDate } from "./system";
-import { useT } from "../brand/i18n";
+import { useLang, useT } from "../brand/i18n";
 import T from "../brand/T";
 
 export function RoleListSkeleton() {
@@ -37,7 +37,8 @@ export function RoleCard({
   highlighted?: boolean;
 }) {
   const t = useT();
-  const deadline = formatDate(role.deadline);
+  const lang = useLang();
+  const deadline = formatDate(role.deadline, lang);
   return (
     <article
       className={cx(

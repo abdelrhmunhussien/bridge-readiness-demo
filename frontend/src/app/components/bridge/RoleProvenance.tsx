@@ -7,7 +7,7 @@
 import Image from "next/image";
 
 import type { Schemas } from "../../../lib/api/client";
-import { useT } from "../brand/i18n";
+import { useLang, useT } from "../brand/i18n";
 import { fill } from "./flow";
 import { formatDate } from "./system";
 
@@ -71,8 +71,9 @@ type ProvenanceRole = {
  */
 export default function RoleProvenance({ role, linkable = true }: { role: ProvenanceRole; linkable?: boolean }) {
   const t = useT();
+  const lang = useLang();
   const { employer, postingId, sourceUrl, confidence } = role;
-  const checked = formatDate(confidence.checkedOn);
+  const checked = formatDate(confidence.checkedOn, lang);
 
   let official: string | null = null;
   if (employer) {

@@ -127,6 +127,12 @@ const AR: Record<string, string> = {
   "The last human check is older than 30 days": "آخر مراجعة بشرية أقدم من 30 يومًا",
   "Not yet checked against an official source": "لم تُراجَع بعد مقابل مصدر رسمي",
   "Something about this role needs attention": "هناك ما يستدعي الانتباه في هذه الوظيفة",
+  "Primary-source checked on {date}": "روجِعت مقابل المصدر الرسمي في {date}",
+  "Primary-source checked": "روجِعت مقابل المصدر الرسمي",
+  "Check outdated · last checked on {date}": "المراجعة قديمة · آخر مراجعة في {date}",
+  "Check outdated": "المراجعة قديمة",
+  "Warning signals": "إشارات تحذير",
+  "Unverified": "غير متحقق منها",
 
   // Flow screens: upload, review, roles, report
   "Upload a file": "رفع ملف",

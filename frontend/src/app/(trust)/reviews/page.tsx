@@ -16,7 +16,7 @@ import {
   readApprovedEvidence,
   unapproveEvidence,
 } from "../../../lib/approvedEvidence";
-import { useT } from "../../components/brand/i18n";
+import { useLang, useT } from "../../components/brand/i18n";
 import TrustBadge from "../../components/bridge/TrustBadge";
 import PrecheckResult from "../../components/trust/PrecheckResult";
 import {
@@ -60,6 +60,7 @@ export default function ReviewsPage() {
 
 function ReviewsContent() {
   const t = useT();
+  const lang = useLang();
   const [state, setState] = useState<Load>({ kind: "loading" });
   const [mentorNames, setMentorNames] = useState<Map<string, string>>(new Map());
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -116,11 +117,11 @@ function ReviewsContent() {
                     {request.repoUrl}
                   </a>
                   <p className="mt-1 text-xs text-muted">
-                    {t(STATUS_LABEL[request.status])} · {t("Requested on")} {shortDate(request.createdAt)}
-                    {request.claimedAt && ` · ${t("Claimed on")} ${shortDate(request.claimedAt)}`}
-                    {request.reviewedAt && ` · ${t("Reviewed on")} ${shortDate(request.reviewedAt)}`}
-                    {request.declinedAt && ` · ${t("Declined on")} ${shortDate(request.declinedAt)}`}
-                    {request.withdrawnAt && ` · ${t("Withdrawn on")} ${shortDate(request.withdrawnAt)}`}
+                    {t(STATUS_LABEL[request.status])} · {t("Requested on")} {shortDate(request.createdAt, lang)}
+                    {request.claimedAt && ` · ${t("Claimed on")} ${shortDate(request.claimedAt, lang)}`}
+                    {request.reviewedAt && ` · ${t("Reviewed on")} ${shortDate(request.reviewedAt, lang)}`}
+                    {request.declinedAt && ` · ${t("Declined on")} ${shortDate(request.declinedAt, lang)}`}
+                    {request.withdrawnAt && ` · ${t("Withdrawn on")} ${shortDate(request.withdrawnAt, lang)}`}
                   </p>
                 </div>
                 {request.status === "pending" ? (

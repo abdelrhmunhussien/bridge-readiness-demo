@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { getSharedAnalyses, listSharedWithMe, type ApiError, type Schemas } from "../../../lib/api/client";
-import { useT } from "../../components/brand/i18n";
+import { useLang, useT } from "../../components/brand/i18n";
 import AnalysisReadOnly from "../../components/trust/AnalysisReadOnly";
 import {
   ApiErrorNotice,
@@ -38,6 +38,7 @@ export default function SharedPage() {
 
 function SharedContent() {
   const t = useT();
+  const lang = useLang();
   const [shares, setShares] = useState<Load<Schemas["IncomingShare"][]>>({ kind: "loading" });
   const [open, setOpen] = useState<{ id: string; state: Load<Schemas["SharedAnalysesResponse"]> } | null>(null);
 
@@ -72,7 +73,7 @@ function SharedContent() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm">
               <p className="font-semibold text-text">{t("Learner share")} {index + 1}</p>
-              <p className="text-xs text-muted">{t("Shared on")} {shortDate(share.createdAt)}</p>
+              <p className="text-xs text-muted">{t("Shared on")} {shortDate(share.createdAt, lang)}</p>
             </div>
             <button type="button" onClick={() => onOpen(share.shareId)} aria-expanded={open?.id === share.shareId} className={BTN_SECONDARY}>
               {open?.id === share.shareId ? t("Close") : t("Open")}

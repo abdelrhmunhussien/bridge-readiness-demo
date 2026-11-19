@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 
 import type { ApiError } from "../../../lib/api/client";
 import { useRole, useSession, type Role } from "../../../lib/auth/session";
-import { useT } from "../brand/i18n";
+import { useT, type Lang } from "../brand/i18n";
+import { formatInstant } from "../bridge/system";
 
 // Shared pieces for the trust and people screens (saved, shared, badges, mentors,
 // reviews, mentor queue). Every value shown comes from the API as returned.
@@ -129,11 +130,8 @@ export function SignedInGate({
   return <>{children(role.role)}</>;
 }
 
-const dateTime = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
-/** A date from an ISO string as returned (shown in UTC); the raw value when it does not parse. */
-export function shortDate(iso: string | null | undefined): string {
+/** A date from an ISO string as returned (shown in UTC, in the interface language); the raw value when it does not parse. */
+export function shortDate(iso: string | null | undefined, lang: Lang = "en"): string {
   if (!iso) return "—";
-  const date = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
-  return Number.isNaN(date.getTime()) ? iso : dateTime.format(date);
+  return formatInstant(iso, lang) ?? iso;
 }

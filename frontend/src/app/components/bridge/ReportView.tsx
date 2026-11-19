@@ -19,7 +19,7 @@ import RoleProvenance, { EmployerName } from "./RoleProvenance";
 import SaveShareBar from "../trust/SaveShareBar";
 import { RoleTypeLabel, fill, type ApiRole } from "./flow";
 import { cx, formatDate, READINESS_DISCLAIMER } from "./system";
-import { useT } from "../brand/i18n";
+import { useLang, useT } from "../brand/i18n";
 import T from "../brand/T";
 
 function ViewCard({ title, question, children }: { title: string; question: string; children: React.ReactNode }) {
@@ -59,13 +59,14 @@ export default function ReportView({
   onOpenRole?: (roleId: string) => void;
 }) {
   const t = useT();
+  const lang = useLang();
   const { views, ruleVersions } = report;
   // The analyze response carries the full RoleSummary (employer, postingId, sourceUrl, type).
   const role = report.role as unknown as ApiRole;
   const [focus, setFocus] = useState<string | null>(null);
   const evidenceById = new Map(evidence.map((item) => [item.id, item]));
   const maxWeight = Math.max(0, ...views.criteria.map((c) => c.weight));
-  const deadline = formatDate(role.deadline);
+  const deadline = formatDate(role.deadline, lang);
 
   function tryTopGap() {
     if (!views.topGap) return;

@@ -4,7 +4,7 @@ import { Quote } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { Schemas } from "../../../lib/api/client";
-import { useT } from "../brand/i18n";
+import { useLang, useT } from "../brand/i18n";
 import ConfidenceLabel from "../bridge/ConfidenceLabel";
 import EligibilityRows from "../bridge/EligibilityRows";
 import { GOAL_META } from "../bridge/FitMeter";
@@ -42,13 +42,14 @@ export default function AnalysisReadOnly({
   criterionAction?: (criterion: Criterion) => ReactNode;
 }) {
   const t = useT();
+  const lang = useLang();
   const goal = GOAL_META[views.fit.goalAlignment];
   const byId = new Map(evidence.map((item) => [item.id, item]));
 
   return (
     <div className="space-y-5">
       <header className={CARD}>
-        <p className="text-xs text-muted">{t("Saved on")} {shortDate(createdAt)}</p>
+        <p className="text-xs text-muted">{t("Saved on")} {shortDate(createdAt, lang)}</p>
         <h2 dir="auto" className="mt-1 break-words text-xl font-semibold text-text">{role.title}</h2>
         <p dir="auto" className="mt-0.5 flex items-center gap-2 break-words text-sm text-muted">
           {/* Same-origin logo from /logos (FRONTEND_HANDOFF.md "Employer attribution"); decorative next to the name. */}

@@ -3,7 +3,7 @@
 import { CircleCheck, CircleHelp, CircleX } from "lucide-react";
 
 import type { Schemas } from "../../../lib/api/client";
-import { useT } from "../brand/i18n";
+import { useLang, useT } from "../brand/i18n";
 import { StateChip } from "../bridge/system";
 import { shortDate } from "./ui";
 
@@ -29,6 +29,7 @@ function isPrecheck(value: unknown): value is Precheck {
  */
 export default function PrecheckResult({ data }: { data: unknown }) {
   const t = useT();
+  const lang = useLang();
   if (!isPrecheck(data)) return null;
   return (
     <section aria-label={t("Automated pre-check, not a review")} className="rounded-xl border border-dashed border-line bg-raised/40 p-4">
@@ -50,7 +51,7 @@ export default function PrecheckResult({ data }: { data: unknown }) {
       </ul>
       <p className="mt-3 text-xs text-muted">
         {data.readyForMentor ? t("Ready for a mentor to review.") : t("Not ready for a mentor yet. Fix the failed checks first.")}
-        {" · "}{t("Checked on")} {shortDate(data.checkedAt)} · <span className="font-mono">{data.ruleVersion}</span>
+        {" · "}{t("Checked on")} {shortDate(data.checkedAt, lang)} · <span className="font-mono">{data.ruleVersion}</span>
       </p>
       <p className="mt-1 text-xs text-muted">{t("A pass here raises nothing. Only a mentor's rubric review creates demonstrated evidence.")}</p>
     </section>

@@ -12,7 +12,7 @@ import {
   type ApiError,
   type Schemas,
 } from "../../../lib/api/client";
-import { useT } from "../../components/brand/i18n";
+import { useLang, useT } from "../../components/brand/i18n";
 import AnalysisReadOnly from "../../components/trust/AnalysisReadOnly";
 import IssueBadgeButton from "../../components/trust/IssueBadgeButton";
 import {
@@ -49,6 +49,7 @@ export default function SavedPage() {
 
 function SavedContent() {
   const t = useT();
+  const lang = useLang();
   const [analyses, setAnalyses] = useState<Load<Schemas["AnalysisSummary"][]>>({ kind: "loading" });
   const [shares, setShares] = useState<Load<Schemas["Share"][]>>({ kind: "loading" });
   const [mentorNames, setMentorNames] = useState<Map<string, string>>(new Map());
@@ -126,7 +127,7 @@ function SavedContent() {
                       <p dir="auto" className="break-words font-semibold text-text">{item.role.title}</p>
                       <p dir="auto" className="break-words text-sm text-muted">{item.role.employer?.name ?? item.role.company}</p>
                       <p className="mt-1 text-xs text-muted">
-                        {t("Saved on")} {shortDate(item.createdAt)} · {t("Readiness")} {item.readiness.score} · {t("Fit")} {item.fit.score}
+                        {t("Saved on")} {shortDate(item.createdAt, lang)} · {t("Readiness")} {item.readiness.score} · {t("Fit")} {item.fit.score}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -168,8 +169,8 @@ function SavedContent() {
                       {share.mentorId ? mentorNames.get(share.mentorId) ?? share.mentorId : t("Company account")}
                     </p>
                     <p className="text-xs text-muted">
-                      {t("Shared on")} {shortDate(share.createdAt)}
-                      {share.active ? ` · ${t("Active")}` : ` · ${t("Revoked on")} ${shortDate(share.revokedAt)}`}
+                      {t("Shared on")} {shortDate(share.createdAt, lang)}
+                      {share.active ? ` · ${t("Active")}` : ` · ${t("Revoked on")} ${shortDate(share.revokedAt, lang)}`}
                     </p>
                   </div>
                   {share.active && (

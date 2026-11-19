@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { getBadge, setBadgeVisibility, type ApiError, type Schemas } from "../../../lib/api/client";
 import { useSession } from "../../../lib/auth/session";
-import { useT } from "../brand/i18n";
+import { useLang, useT } from "../brand/i18n";
 import TrustBadge from "../bridge/TrustBadge";
 import { SOURCE_LABELS, StateChip } from "../bridge/system";
 import { ApiErrorNotice, BTN_SECONDARY, CARD, LINK, Loading, shortDate } from "./ui";
@@ -29,6 +29,7 @@ const STATUS: Record<Badge["status"], { label: string; icon: typeof CircleCheck;
  */
 export default function BadgeView({ badgeId }: { badgeId: string }) {
   const t = useT();
+  const lang = useLang();
   const session = useSession();
   const [state, setState] = useState<Load>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
@@ -155,13 +156,13 @@ export default function BadgeView({ badgeId }: { badgeId: string }) {
           <dt className="text-muted">{t("Rubric version")}</dt>
           <dd className="font-mono text-text">{badge.rubricVersion}</dd>
           <dt className="text-muted">{t("Issued on")}</dt>
-          <dd className="text-text">{shortDate(badge.issuedOn)}</dd>
+          <dd className="text-text">{shortDate(badge.issuedOn, lang)}</dd>
           <dt className="text-muted">{t("Expires on")}</dt>
-          <dd className="text-text">{shortDate(badge.expiresOn)}</dd>
+          <dd className="text-text">{shortDate(badge.expiresOn, lang)}</dd>
           {badge.revokedOn && (
             <>
               <dt className="text-muted">{t("Revoked on")}</dt>
-              <dd className="text-text">{shortDate(badge.revokedOn)}</dd>
+              <dd className="text-text">{shortDate(badge.revokedOn, lang)}</dd>
             </>
           )}
           <dt className="text-muted">{t("Status")}</dt>
