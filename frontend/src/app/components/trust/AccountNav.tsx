@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useRole, useSession, type Role } from "../../../lib/auth/session";
+import { useFlow } from "../../../lib/flowStore";
+import { FLOW_PAGES } from "../bridge/FlowLinks";
 import { useT } from "../brand/i18n";
 
 type Item = { href: string; label: string; roles: readonly Role[] };
@@ -18,14 +20,19 @@ const ITEMS: Item[] = [
   { href: "/mentor/queue", label: "Review queue", roles: ["mentor"] },
 ];
 
-/** Small set of account links for signed-in users; nothing when signed out. */
+/** Small set of account links for signed-in users; nothing when signed out.
+ *  "Your proof" and "Your path" lead the list once this tab's flow has evidence. */
 export default function AccountNav({ className = "" }: { className?: string }) {
   const t = useT();
   const session = useSession();
   const role = useRole();
   const pathname = usePathname();
+  const { hasEvidence } = useFlow();
   if (session.status !== "signed-in" || role.status !== "ready") return null;
-  const items = ITEMS.filter((item) => item.roles.includes(role.role));
+  const items = [
+    ...(hasEvidence ? FLOW_PAGES : []),
+    ...ITEMS.filter((item) => item.roles.includes(role.role)),
+  ];
   if (!items.length) return null;
   return (
     <nav aria-label={t("Your BRIDGE pages")} className={className}>
