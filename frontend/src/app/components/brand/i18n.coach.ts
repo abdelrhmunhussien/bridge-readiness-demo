@@ -1,4 +1,4 @@
-// Arabic strings for /coach (components/coach) and its links. Same rules as i18n.ts:
+// Arabic strings for /coach (components/coach), its links, and the skills graph on /skills. Same rules as i18n.ts:
 // the English text is the key; API content (skill, lane and proof text) is never
 // translated here: the coach API returns its own Arabic (labelAr, descriptionAr, .ar).
 
@@ -47,4 +47,16 @@ export const COACH_AR: Record<string, string> = {
   "Not in your evidence yet": "ليست في أدلتك بعد",
   "Add your CV and approve your claims to see which of these skills your evidence already backs, and your next steps for the lane you choose.":
     "أضف سيرتك الذاتية ووافق على ادعاءاتك لترى أي هذه المهارات تدعمها أدلتك بالفعل، وخطواتك التالية للمسار الذي تختاره.",
+
+  // Skills graph on /skills (components/skills/SkillMapGraph.tsx)
+  "You": "أنت",
+  "Tracks": "المسارات",
+  "Zoom in": "تكبير",
+  "Zoom out": "تصغير",
+  "Fit to view": "ملاءمة العرض",
+  "Click a track or a skill. Drag to pan; Ctrl or ⌘ + scroll to zoom.": "انقر على مسار أو مهارة. اسحب للتحريك، واستخدم Ctrl أو ⌘ مع التمرير للتكبير.",
+  "Graph of your skills in {count} tracks. The same tracks and skills are listed below the graph.":
+    "رسم بياني لمهاراتك في {count} مسارات. المسارات والمهارات نفسها مدرجة أسفل الرسم.",
+  "Choose a track in the graph or above to see its skills and the evidence behind them.":
+    "اختر مسارًا في الرسم أو أعلاه لترى مهاراته والأدلة وراءها.",
 };
