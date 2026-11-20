@@ -325,3 +325,8 @@ request. The founder decides on scheduling separately.
 The `checkedPostingMentions` snapshot in the data file was synced to the live counts
 when porting, without setting `lastChangedOn` (a matcher difference, not a market
 change), so the first refresh run starts clean.
+
+## Keeping the map current (two daily mechanisms)
+
+1. **Daily refresh Action** (`.github/workflows/market-skills-daily.yml`, 06:00 Cairo). Runs `scripts/refresh_market_skills.py --write` and the tests, then opens a pull request only when `data/market_skills.json` changed. It recomputes checked-posting counts from the role catalogue and flags market sources older than 90 days. It never merges and never changes scoring. GitHub runs scheduled workflows only from the repository's default branch, so the schedule starts once this file is on that branch; `workflow_dispatch` can run it by hand.
+2. **Daily research routine** (a scheduled Claude cloud agent, 07:00 Cairo). Reads public Egypt/MENA hiring reports (no scraping, no job boards, no logins) and, when something new has a citable source, opens a pull request adding `data/market_signal_drafts/<date>.json`. Drafts are leads for a human: confirm a lead with a recruiter, engineer, mentor or alumnus before recording a real MarketSignal with `scripts/market_admin.py`. Merging a drafts PR changes nothing in scoring.
