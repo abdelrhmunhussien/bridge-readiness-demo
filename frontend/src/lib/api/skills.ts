@@ -43,6 +43,11 @@ export type SkillsMapSkill = {
   checkedPostings: number;
   totalCheckedPostings: number;
   marketEvidence: MarketEvidence;
+  /** True when the market source behind it is older; shown only for market-source skills. */
+  stale: boolean;
+  sourceIds: string[];
+  addedOn: string | null;
+  lastChangedOn: string | null;
 };
 
 export type SkillsMapCategory = {
@@ -55,7 +60,7 @@ export type SkillsMapCategory = {
 };
 
 export type SkillsMapResponse = {
-  version: string;
+  version: number;
   generatedOn: string;
   reviewStatus: string;
   affectsScoring: false;
@@ -73,6 +78,8 @@ export type ProfileSkill = {
   status: SkillStatus;
   bestTrustLevel: TrustLevel | null;
   evidenceIds: string[];
+  checkedPostings: number;
+  totalCheckedPostings: number;
 };
 
 export type ProfileTrack = {
@@ -94,14 +101,16 @@ export type SkillsProfileResponse = {
 export type SkillStep = {
   id: string;
   label: string;
-  status: SkillStatus | string;
+  status: SkillStatus;
   bestTrustLevel: TrustLevel | null;
   why: string;
   proofArtifact: string;
   checkedPostings: number;
   totalCheckedPostings: number;
-  /** Set on items of `groups.optional`. */
-  optional?: boolean;
+  /** True on items of `groups.optional`. */
+  optional: boolean;
+  /** True when the market source behind it is older (coordinator, 2026-11-20). */
+  sourceStale?: boolean;
 };
 
 /** A skill the market added recently (`groups.emerging`, newest first). */
@@ -112,8 +121,8 @@ export type EmergingSkillStep = SkillStep & {
 
 export type MarketPlanRequest = {
   evidence: EvidenceItem[];
-  targetCategoryId?: string;
-  targetRoleId?: string;
+  targetCategoryId?: string | null;
+  targetRoleId?: string | null;
   /** Emerging or optional skills the student added to the plan; `steps` then include them. */
   chosenSkillIds?: string[];
 };
@@ -121,7 +130,8 @@ export type MarketPlanRequest = {
 export type MarketPlanResponse = {
   dataVersion: string;
   ruleVersion: string;
-  targetCategoryId: string;
+  targetCategoryId: string | null;
+  targetRoleId: string | null;
   groups: {
     everyone: SkillStep[];
     lane: SkillStep[];
@@ -130,9 +140,12 @@ export type MarketPlanResponse = {
     optional: SkillStep[];
     notNeeded: Array<{ id: string; label: string; reason: string }>;
   };
+  /** How many optional skills exist; `groups.optional` is capped (12). */
+  optionalTotal?: number;
   steps: SkillStep[];
   disclaimer: string;
   marketUpdatedOn: string;
+  affectsScoring: false;
 };
 
 // ---- Request (same rules as client.ts) ------------------------------------------------

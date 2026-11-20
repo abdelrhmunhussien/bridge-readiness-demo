@@ -32,6 +32,8 @@ function step(categoryId: string, skillId: string): SkillStep | null {
     proofArtifact: `SYNTHETIC: a small public project that shows ${skill.label}.`,
     checkedPostings: skill.checkedPostings,
     totalCheckedPostings: skill.totalCheckedPostings,
+    optional: false,
+    sourceStale: skill.stale,
   };
 }
 
@@ -50,7 +52,7 @@ function plan(body: MarketPlanRequest): MarketPlanResponse {
     { id: "ai_assisted_coding", label: "AI-assisted coding", addedOn: "2026-11-10" },
     { id: "prompt_writing", label: "Prompt writing", addedOn: "2026-10-28" },
   ].map((e) => ({
-    id: e.id, label: e.label, status: "missing", bestTrustLevel: null,
+    id: e.id, label: e.label, status: "missing" as const, bestTrustLevel: null, optional: false, sourceStale: e.id === "ai_assisted_coding",
     why: "SYNTHETIC: newly seen in the made-up posting set.",
     proofArtifact: `SYNTHETIC: a short write-up showing ${e.label}.`,
     checkedPostings: 2, totalCheckedPostings: 12, addedOn: e.addedOn,
@@ -60,7 +62,7 @@ function plan(body: MarketPlanRequest): MarketPlanResponse {
     { id: "typescript", label: "TypeScript" },
     { id: "figma_basics", label: "Figma basics" },
   ].map((o) => ({
-    id: o.id, label: o.label, status: "missing", bestTrustLevel: null, optional: true,
+    id: o.id, label: o.label, status: "missing" as const, bestTrustLevel: null, optional: true,
     why: "SYNTHETIC: sometimes asked for; useful but not required.",
     proofArtifact: `SYNTHETIC: a small project using ${o.label}.`,
     checkedPostings: 3, totalCheckedPostings: 12,
@@ -70,8 +72,11 @@ function plan(body: MarketPlanRequest): MarketPlanResponse {
   const steps = [...base, ...[...emerging, ...optional].filter((s) => chosen.has(s.id)).map((s) => ({ ...s, why: `SYNTHETIC: you added this. ${s.why}` }))];
   return {
     dataVersion: "SYNTHETIC-MOCK-1",
-    ruleVersion: "SYNTHETIC-market-plan-1",
+    ruleVersion: "market-plan-v1",
     targetCategoryId: target,
+    targetRoleId: body.targetRoleId ?? null,
+    optionalTotal: 14,
+    affectsScoring: false,
     groups: { everyone, lane: laneSteps, role, emerging, optional, notNeeded },
     steps,
     marketUpdatedOn: "2026-11-12",

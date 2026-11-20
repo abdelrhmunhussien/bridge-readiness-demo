@@ -1,7 +1,7 @@
 {
  "_note": "SYNTHETIC dev-only fixture for ?mock=1. Not real data. Never used in production builds.",
  "map": {
-  "version": "SYNTHETIC-MOCK-1",
+  "version": 1,
   "generatedOn": "2026-11-01",
   "reviewStatus": "synthetic_fixture",
   "affectsScoring": false,
@@ -49,7 +49,13 @@
       "core": false,
       "checkedPostings": 9,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "react",
@@ -58,7 +64,13 @@
       "core": false,
       "checkedPostings": 7,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "git",
@@ -67,7 +79,13 @@
       "core": true,
       "checkedPostings": 10,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "rest_apis",
@@ -76,7 +94,13 @@
       "core": false,
       "checkedPostings": 6,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "testing",
@@ -85,7 +109,13 @@
       "core": false,
       "checkedPostings": 4,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "sql",
@@ -94,7 +124,13 @@
       "core": false,
       "checkedPostings": 8,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "ai_assisted_coding",
@@ -103,7 +139,13 @@
       "core": false,
       "checkedPostings": 2,
       "totalCheckedPostings": 12,
-      "marketEvidence": "market_sources"
+      "marketEvidence": "market_sources",
+      "stale": true,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": "2026-11-10",
+      "lastChangedOn": null
      }
     ]
    },
@@ -126,7 +168,13 @@
       "core": false,
       "checkedPostings": 9,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "sql",
@@ -135,7 +183,13 @@
       "core": false,
       "checkedPostings": 8,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "excel",
@@ -144,7 +198,13 @@
       "core": true,
       "checkedPostings": 7,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "ml_basics",
@@ -153,7 +213,13 @@
       "core": false,
       "checkedPostings": 3,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "dataviz",
@@ -162,7 +228,13 @@
       "core": false,
       "checkedPostings": 5,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    },
@@ -185,7 +257,13 @@
       "core": false,
       "checkedPostings": 6,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "docker",
@@ -194,7 +272,13 @@
       "core": false,
       "checkedPostings": 5,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "cloud_basics",
@@ -203,7 +287,13 @@
       "core": false,
       "checkedPostings": 4,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "networking",
@@ -212,7 +302,13 @@
       "core": false,
       "checkedPostings": 3,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    },
@@ -235,7 +331,13 @@
       "core": false,
       "checkedPostings": 6,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "requirements",
@@ -244,7 +346,13 @@
       "core": false,
       "checkedPostings": 4,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "jira",
@@ -253,7 +361,13 @@
       "core": false,
       "checkedPostings": 5,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    },
@@ -276,7 +390,13 @@
       "core": false,
       "checkedPostings": 4,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "excel",
@@ -285,7 +405,13 @@
       "core": true,
       "checkedPostings": 7,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "negotiation",
@@ -294,7 +420,13 @@
       "core": false,
       "checkedPostings": 3,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    },
@@ -317,7 +449,13 @@
       "core": true,
       "checkedPostings": 7,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "erp",
@@ -326,7 +464,13 @@
       "core": false,
       "checkedPostings": 3,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "process_improvement",
@@ -335,7 +479,13 @@
       "core": false,
       "checkedPostings": 4,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    },
@@ -358,7 +508,13 @@
       "core": false,
       "checkedPostings": 5,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "microcontrollers",
@@ -367,7 +523,13 @@
       "core": false,
       "checkedPostings": 4,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "plc",
@@ -376,7 +538,13 @@
       "core": false,
       "checkedPostings": 2,
       "totalCheckedPostings": 12,
-      "marketEvidence": "market_sources"
+      "marketEvidence": "market_sources",
+      "stale": true,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    },
@@ -399,7 +567,13 @@
       "core": false,
       "checkedPostings": 4,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "copywriting",
@@ -408,7 +582,13 @@
       "core": false,
       "checkedPostings": 5,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "analytics",
@@ -417,7 +597,13 @@
       "core": false,
       "checkedPostings": 3,
       "totalCheckedPostings": 12,
-      "marketEvidence": "postings"
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    },
@@ -435,7 +621,13 @@
       "core": true,
       "checkedPostings": 11,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "english",
@@ -444,7 +636,13 @@
       "core": true,
       "checkedPostings": 10,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "teamwork",
@@ -453,7 +651,13 @@
       "core": true,
       "checkedPostings": 9,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      },
      {
       "id": "problem_solving",
@@ -462,7 +666,13 @@
       "core": true,
       "checkedPostings": 8,
       "totalCheckedPostings": 12,
-      "marketEvidence": "both"
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
      }
     ]
    }
@@ -488,7 +698,9 @@
       "evidenceIds": [
        "ev_cv_js",
        "ev_gh_js"
-      ]
+      ],
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12
      },
      {
       "id": "react",
@@ -498,7 +710,9 @@
       "bestTrustLevel": "claimed",
       "evidenceIds": [
        "ev_cv_js"
-      ]
+      ],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
      },
      {
       "id": "git",
@@ -508,7 +722,9 @@
       "bestTrustLevel": "claimed",
       "evidenceIds": [
        "ev_cv_git"
-      ]
+      ],
+      "checkedPostings": 10,
+      "totalCheckedPostings": 12
      },
      {
       "id": "rest_apis",
@@ -516,7 +732,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12
      },
      {
       "id": "testing",
@@ -524,7 +742,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
      },
      {
       "id": "sql",
@@ -534,7 +754,9 @@
       "bestTrustLevel": "supported",
       "evidenceIds": [
        "ev_li_py"
-      ]
+      ],
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12
      },
      {
       "id": "ai_assisted_coding",
@@ -542,7 +764,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 2,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -564,7 +788,9 @@
       "evidenceIds": [
        "ev_cv_py",
        "ev_li_py"
-      ]
+      ],
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12
      },
      {
       "id": "sql",
@@ -574,7 +800,9 @@
       "bestTrustLevel": "supported",
       "evidenceIds": [
        "ev_li_py"
-      ]
+      ],
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12
      },
      {
       "id": "excel",
@@ -582,7 +810,9 @@
       "core": true,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
      },
      {
       "id": "ml_basics",
@@ -590,7 +820,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
      },
      {
       "id": "dataviz",
@@ -598,7 +830,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -617,7 +851,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12
      },
      {
       "id": "docker",
@@ -625,7 +861,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
      },
      {
       "id": "cloud_basics",
@@ -633,7 +871,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
      },
      {
       "id": "networking",
@@ -641,7 +881,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -660,7 +902,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12
      },
      {
       "id": "requirements",
@@ -668,7 +912,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
      },
      {
       "id": "jira",
@@ -676,7 +922,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -695,7 +943,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
      },
      {
       "id": "excel",
@@ -703,7 +953,9 @@
       "core": true,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
      },
      {
       "id": "negotiation",
@@ -711,7 +963,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -730,7 +984,9 @@
       "core": true,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
      },
      {
       "id": "erp",
@@ -738,7 +994,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
      },
      {
       "id": "process_improvement",
@@ -746,7 +1004,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -765,7 +1025,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
      },
      {
       "id": "microcontrollers",
@@ -773,7 +1035,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
      },
      {
       "id": "plc",
@@ -781,7 +1045,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 2,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -800,7 +1066,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
      },
      {
       "id": "copywriting",
@@ -808,7 +1076,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
      },
      {
       "id": "analytics",
@@ -816,7 +1086,9 @@
       "core": false,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
      }
     ]
    },
@@ -837,7 +1109,9 @@
       "bestTrustLevel": "supported",
       "evidenceIds": [
        "ev_li_py"
-      ]
+      ],
+      "checkedPostings": 11,
+      "totalCheckedPostings": 12
      },
      {
       "id": "english",
@@ -847,7 +1121,9 @@
       "bestTrustLevel": "claimed",
       "evidenceIds": [
        "ev_cv_eng"
-      ]
+      ],
+      "checkedPostings": 10,
+      "totalCheckedPostings": 12
      },
      {
       "id": "teamwork",
@@ -857,7 +1133,9 @@
       "bestTrustLevel": "demonstrated",
       "evidenceIds": [
        "ev_int_comm"
-      ]
+      ],
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12
      },
      {
       "id": "problem_solving",
@@ -865,7 +1143,9 @@
       "core": true,
       "status": "missing",
       "bestTrustLevel": null,
-      "evidenceIds": []
+      "evidenceIds": [],
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12
      }
     ]
    }
@@ -873,7 +1153,7 @@
   "unmatchedEvidenceIds": [
    "ev_cv_photo"
   ],
-  "ruleVersion": "SYNTHETIC-skills-profile-1"
+  "ruleVersion": "skills-profile-v1"
  },
  "evidence": [
   {
