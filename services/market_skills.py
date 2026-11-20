@@ -39,6 +39,9 @@ from services.scoring import _normalize
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "market_skills.json"
 MATCH_RULE = "skills-match-v1"
 MAX_STEPS = 5
+MAX_OPTIONAL = 12
+MIN_NEIGHBOUR_SHARED = 2
+_EVIDENCE_RANK = {"both": 0, "postings": 1, "market_sources": 2}
 EMERGING_WINDOW_DAYS = 60
 MARKET_SIGNALS_PUBLISHER = "BRIDGE market signals"
 STALE_AFTER_DAYS = 90
@@ -243,17 +246,23 @@ def market_evidence(data: MarketSkills, skill: Skill, postings: int) -> str:
     return "market_sources"
 
 
+def source_date(source: dict) -> date | None:
+    """A source's age reference: its exact publication date, else the date a person checked it."""
+    value = source.get("publishedOn") or source.get("checkedOn")
+    return date.fromisoformat(value) if value else None
+
+
 def stale_skill_ids(data: MarketSkills, counts: Counts, today: date) -> list[str]:
-    """Skills with no checked posting whose market sources were all last checked more than
-    STALE_AFTER_DAYS days before ``today``. Used by scripts/refresh_market_skills.py."""
-    checked_on = {s["id"]: s.get("checkedOn") for s in data.sources}
+    """Skills no checked posting asks for whose market sources are all more than
+    STALE_AFTER_DAYS days older than ``today`` (publishedOn, else checkedOn)."""
+    by_id = {s["id"]: s for s in data.sources}
     market = data.market_source_ids()
     cutoff = today - timedelta(days=STALE_AFTER_DAYS)
     result = []
     for skill in data.skills.values():
         if counts.by_skill[skill.id] > 0:
             continue
-        dates = [date.fromisoformat(checked_on[s]) for s in skill.source_ids if s in market and checked_on.get(s)]
+        dates = [d for s in skill.source_ids if s in market and (d := source_date(by_id[s])) is not None]
         if dates and max(dates) < cutoff:
             result.append(skill.id)
     return result
@@ -261,9 +270,10 @@ def stale_skill_ids(data: MarketSkills, counts: Counts, today: date) -> list[str
 
 # ---- GET /api/skills/map -------------------------------------------------------------------
 
-def skills_map(data: MarketSkills, catalogue: RoleCatalogue) -> SkillsMapResponse:
+def skills_map(data: MarketSkills, catalogue: RoleCatalogue, today: date | None = None) -> SkillsMapResponse:
     counts = checked_counts(data, catalogue)
     core = set(data.core_ids)
+    stale = set(stale_skill_ids(data, counts, today or date.fromisoformat(data.generated_on)))
 
     def map_skill(skill_id: str) -> MapSkill:
         skill = data.skills[skill_id]
@@ -271,14 +281,15 @@ def skills_map(data: MarketSkills, catalogue: RoleCatalogue) -> SkillsMapRespons
         return MapSkill(
             id=skill.id, label=skill.label, labelAr=skill.label_ar, core=skill.id in core,
             checkedPostings=postings, totalCheckedPostings=counts.total,
-            marketEvidence=market_evidence(data, skill, postings), stale=skill.stale,
+            marketEvidence=market_evidence(data, skill, postings), stale=skill.id in stale,
             sourceIds=list(skill.source_ids), addedOn=skill.added_on, lastChangedOn=skill.last_changed_on,
         )
 
     return SkillsMapResponse(
         version=data.version, generatedOn=data.generated_on, reviewStatus=data.review_status,
         sources=[
-            MapSource(id=s["id"], title=s["title"], url=s.get("url"), publisher=s["publisher"], checkedOn=s["checkedOn"])
+            MapSource(id=s["id"], title=s["title"], url=s.get("url"), publisher=s["publisher"], checkedOn=s["checkedOn"],
+                      publishedOn=s.get("publishedOn"))
             for s in data.sources
         ],
         coreSkillIds=list(data.core_ids),
@@ -360,7 +371,7 @@ def proof_artifact(skill: Skill) -> str:
     return _PROOF_BY_CATEGORY.get(category, _DEFAULT_PROOF).format(label=skill.label)
 
 
-def why(data: MarketSkills, skill: Skill, postings: int, total: int) -> str:
+def why(data: MarketSkills, skill: Skill, postings: int, total: int, stale: bool = False) -> str:
     if postings > 0:
         noun = "posting" if total == 1 else "postings"
         return f"Asked for in {postings} of {total} checked {noun}"
@@ -369,8 +380,8 @@ def why(data: MarketSkills, skill: Skill, postings: int, total: int) -> str:
     publishers = list(dict.fromkeys(by_id[s]["publisher"] for s in skill.source_ids if s in market))
     if not publishers:
         return "Listed in the BRIDGE skills map; no checked posting asks for it yet"
-    if skill.stale:
-        return f"Named in market sources ({', '.join(publishers)}), not re-checked in the last {STALE_AFTER_DAYS} days"
+    if stale:
+        return f"Named in market sources ({', '.join(publishers)}) older than {STALE_AFTER_DAYS} days"
     return f"Named in current market sources ({', '.join(publishers)})"
 
 
@@ -439,16 +450,13 @@ def market_updated_on(data: MarketSkills, catalogue: RoleCatalogue) -> str:
     return max(dates).isoformat()
 
 
-def _neighbour_skill_ids(data: MarketSkills, lane: Category) -> list[str]:
+def _shared_with_lane(data: MarketSkills, lane: Category | None) -> dict[str, int]:
+    """Per category other than the lane: how many non-core skills it shares with the lane."""
+    if lane is None:
+        return {}
     core = set(data.core_ids)
     lane_skills = set(lane.skill_ids) - core
-    result: list[str] = []
-    for category in data.categories:
-        if category.id in (lane.id, "core-human"):
-            continue
-        if lane_skills & (set(category.skill_ids) - core):
-            result.extend(category.skill_ids)
-    return result
+    return {c.id: len(lane_skills & (set(c.skill_ids) - core)) for c in data.categories if c.id != lane.id}
 
 
 def market_plan(
@@ -465,6 +473,7 @@ def market_plan(
         raise UnknownSkill(unknown[0])
     today = today or date.fromisoformat(data.generated_on)
     counts = checked_counts(data, catalogue)
+    stale = set(stale_skill_ids(data, counts, today))
     held, _ = holdings(data, evidence)
 
     role_all = requirement_set_skill_ids(data, target[1]) if target else []
@@ -482,9 +491,9 @@ def market_plan(
         skill, holding, postings = data.skills[skill_id], held[skill_id], counts.by_skill[skill_id]
         return SkillStep(
             id=skill.id, label=skill.label, status="have" if holding.evidence_ids else "missing",
-            bestTrustLevel=holding.best, why=why(data, skill, postings, counts.total),
+            bestTrustLevel=holding.best, why=why(data, skill, postings, counts.total, skill_id in stale),
             proofArtifact=proof_artifact(skill), checkedPostings=postings, totalCheckedPostings=counts.total,
-            optional=optional,
+            optional=optional, sourceStale=skill_id in stale,
         )
 
     def order(skill_id: str) -> tuple:
@@ -503,11 +512,26 @@ def market_plan(
         not_needed = [NotNeededSkill(id=s, label=data.skills[s].label, reason=NOT_NEEDED_REASON)
                       for s in sorted(have, key=order)]
 
+    shared = _shared_with_lane(data, lane_category)
+    candidates: list[str] = []
+    for category in data.categories:
+        if category.id != "core-human" and shared.get(category.id, 0) >= MIN_NEIGHBOUR_SHARED:
+            candidates.extend(category.skill_ids)
     core_human = data.category("core-human")
-    candidates = _neighbour_skill_ids(data, lane_category) if lane_category else []
     if core_human is not None:
         candidates += [s for s in core_human.skill_ids if counts.by_skill[s] == 0]
-    optional = group([s for s in candidates if s not in asked and not held[s].evidence_ids], optional=True)
+
+    def optional_rank(skill_id: str) -> tuple:
+        skill = data.skills[skill_id]
+        overlap = max((shared.get(c, 0) for c in skill.category_ids), default=0)
+        postings = counts.by_skill[skill_id]
+        return (-overlap, -postings, _EVIDENCE_RANK[market_evidence(data, skill, postings)],
+                skill.label.casefold(), skill_id)
+
+    optional_ids = sorted(
+        dict.fromkeys(s for s in candidates if s not in asked and not held[s].evidence_ids), key=optional_rank,
+    )
+    optional = [step(skill_id, optional=True) for skill_id in optional_ids[:MAX_OPTIONAL]]
 
     cutoff = today - timedelta(days=EMERGING_WINDOW_DAYS)
     emerging_changes = [
@@ -534,5 +558,6 @@ def market_plan(
         targetCategoryId=target_category_id, targetRoleId=target[0].id if target else None,
         groups=PlanGroups(everyone=everyone, lane=lane, role=role_group, notNeeded=not_needed,
                           emerging=emerging, optional=optional),
+        optionalTotal=len(optional_ids),
         steps=ordered[:limit], marketUpdatedOn=market_updated_on(data, catalogue),
     )

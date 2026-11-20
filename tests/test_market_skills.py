@@ -38,15 +38,17 @@ PRICING = "amazon-10605091"        # experienced_job, role_family "other"
 AUTOMATION = "amazon-3164498"      # role_family "embedded"
 
 MAP_KEYS = {"version", "generatedOn", "reviewStatus", "affectsScoring", "sources", "coreSkillIds", "categories"}
-SOURCE_KEYS = {"id", "title", "url", "publisher", "checkedOn"}
+SOURCE_KEYS = {"id", "title", "url", "publisher", "checkedOn", "publishedOn"}
 CATEGORY_KEYS = {"id", "label", "labelAr", "summary", "positions", "skills"}
 MAP_SKILL_KEYS = {"id", "label", "labelAr", "core", "checkedPostings", "totalCheckedPostings", "marketEvidence"}
 PROFILE_KEYS = {"tracks", "unmatchedEvidenceIds", "ruleVersion"}
 TRACK_KEYS = {"categoryId", "label", "labelAr", "coverage", "skills"}
 PROFILE_SKILL_KEYS = {"id", "label", "core", "status", "bestTrustLevel", "evidenceIds"}
-PLAN_KEYS = {"dataVersion", "ruleVersion", "targetCategoryId", "groups", "steps", "disclaimer", "marketUpdatedOn"}
+PLAN_KEYS = {"dataVersion", "ruleVersion", "targetCategoryId", "groups", "steps", "disclaimer", "marketUpdatedOn",
+             "optionalTotal"}
 GROUP_KEYS = {"everyone", "lane", "role", "notNeeded", "emerging", "optional"}
-STEP_KEYS = {"id", "label", "status", "bestTrustLevel", "why", "proofArtifact", "checkedPostings", "totalCheckedPostings"}
+STEP_KEYS = {"id", "label", "status", "bestTrustLevel", "why", "proofArtifact", "checkedPostings", "totalCheckedPostings",
+             "sourceStale"}
 
 
 def item(item_id, claim, source="cv", approved=True, category="skill", quote=None):
@@ -294,7 +296,11 @@ class PlanTests(Base):
     def test_market_source_why_and_fixed_proof(self):
         data = self.plan([], targetCategoryId="software-engineering").json()
         docker = next(s for s in data["groups"]["lane"] if s["id"] == "docker")
-        self.assertTrue(docker["why"].startswith("Named in current market sources ("), docker["why"])
+        # WUZZUF's backend article was published 2026-05-20, more than 90 days before TODAY.
+        self.assertEqual(docker["why"], "Named in market sources (WUZZUF Careers) older than 90 days")
+        self.assertTrue(docker["sourceStale"])
+        english = next(s for s in data["groups"]["everyone"] if s["id"] == "english")
+        self.assertFalse(english["sourceStale"])
         self.assertEqual(docker["proofArtifact"], "A small deployed project that uses Docker, with tests and a short README")
         self.assertIsNone(data["targetRoleId"])
         self.assertEqual(data["groups"]["role"], [])
@@ -333,7 +339,32 @@ class PlanTests(Base):
         core = {s["id"] for s in data["groups"]["everyone"]}
         self.assertFalse(optional_ids & (role_ids | lane_ids | core))
         self.assertNotIn("python", optional_ids)
-        self.assertIn("critical-thinking", optional_ids)   # core-human, market sources only
+        self.assertLessEqual(len(optional), 12)
+        self.assertGreater(data["optionalTotal"], len(optional))  # "12 of N"
+        # Without a lane, optional holds only market-source-only core-human skills.
+        bare = self.plan(evidence).json()
+        self.assertIn("critical-thinking", {s["id"] for s in bare["groups"]["optional"]})
+        self.assertTrue(all(s["checkedPostings"] == 0 for s in bare["groups"]["optional"]))
+
+    def test_optional_ranking(self):
+        data = self.plan([], targetCategoryId="software-engineering").json()
+        skills = market_skills.load_market_skills()
+        lane = skills.category("software-engineering")
+        core = set(skills.core_ids)
+        lane_set = set(lane.skill_ids) - core
+        shared = {c.id: len(lane_set & (set(c.skill_ids) - core)) for c in skills.categories if c.id != lane.id}
+        rank = {"both": 0, "postings": 1, "market_sources": 2}
+        evidence_of = {s["id"]: s["marketEvidence"] for c in self.skill_map()["categories"] for s in c["skills"]}
+        keys = [(-max((shared.get(c, 0) for c in skills.skills[s["id"]].category_ids), default=0),
+                 -s["checkedPostings"], rank[evidence_of[s["id"]]], s["label"].casefold())
+                for s in data["groups"]["optional"]]
+        self.assertEqual(keys, sorted(keys))
+        self.assertEqual(len(data["groups"]["optional"]), 12)
+        # Neighbours share >= 2 non-core skills with the lane; core-human adds market-only skills.
+        allowed = {sid for c in skills.categories if c.id != "core-human" and shared.get(c.id, 0) >= 2
+                   for sid in c.skill_ids}
+        allowed |= set(skills.category("core-human").skill_ids)
+        self.assertLessEqual({s["id"] for s in data["groups"]["optional"]}, allowed)
         self.assertTrue(all(s["optional"] is False for s in data["steps"] + data["groups"]["lane"]))
 
     def test_chosen_skills_appear_in_steps_after_core(self):
@@ -355,11 +386,15 @@ class PlanTests(Base):
         self.assertEqual(response.json()["detail"], "Unknown skill. Choose a skill from the skills map.")
 
     def test_emerging_newest_first_and_market_updated_on(self):
-        data = self.plan([]).json()
-        self.assertEqual(data["groups"]["emerging"], [])
-        self.assertEqual(data["marketUpdatedOn"], "2026-11-20")
-
         raw = json.loads(DATA.read_text(encoding="utf-8"))
+        data = self.plan([]).json()
+        self.assertEqual(data["marketUpdatedOn"], raw["generatedOn"])
+
+        raw["generatedOn"] = "2026-11-20"  # independent of later daily refreshes
+        for skill in raw["skills"]:
+            skill["addedOn"] = skill["lastChangedOn"] = None
+        with patch("routes.skills.load_market_skills", return_value=market_skills.parse_market_skills(raw)):
+            self.assertEqual(self.plan([]).json()["groups"]["emerging"], [])
         for skill in raw["skills"]:
             if skill["id"] == "seo":
                 skill["addedOn"] = "2026-11-01"
@@ -414,8 +449,9 @@ class RefreshScriptTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_shipped_snapshot_is_current(self):
+        raw = json.loads(DATA.read_text(encoding="utf-8"))
         refreshed, report = refresh_market_skills.refresh(
-            json.loads(DATA.read_text(encoding="utf-8")), load_role_catalogue(), TODAY)
+            raw, load_role_catalogue(), date.fromisoformat(raw["generatedOn"]))
         self.assertEqual(refresh_market_skills.render(refreshed), DATA.read_text(encoding="utf-8"))
         self.assertFalse([line for line in report if line.startswith("count")])
 

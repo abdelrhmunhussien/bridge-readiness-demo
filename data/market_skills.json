@@ -37,6 +37,7 @@
       "publisher": "BRIDGE project",
       "url": null,
       "date": "2026-11-18",
+      "publishedOn": "2026-11-18",
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "primary",
@@ -49,6 +50,7 @@
       "publisher": "WUZZUF Careers",
       "url": "https://wuzzuf.net/careers/python-developer-jobs-in-egypt",
       "date": "2026-05-20",
+      "publishedOn": "2026-05-20",
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -61,6 +63,7 @@
       "publisher": "WUZZUF Careers",
       "url": "https://wuzzuf.net/careers/backend-developer-vs-frontend-developer-in-egypt",
       "date": "2026-05-20",
+      "publishedOn": "2026-05-20",
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -73,6 +76,7 @@
       "publisher": "WUZZUF Careers",
       "url": "https://wuzzuf.net/careers/data-analyst-jobs-in-egypt",
       "date": "2026-07-16",
+      "publishedOn": "2026-07-16",
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -85,6 +89,7 @@
       "publisher": "WUZZUF Careers",
       "url": "https://wuzzuf.net/careers/ai-skills-employers-are-looking-for",
       "date": "2026-07-08",
+      "publishedOn": "2026-07-08",
       "checkedOn": "2026-11-20",
       "region": "Egypt and Saudi Arabia",
       "reliability": "high",
@@ -97,6 +102,7 @@
       "publisher": "WUZZUF Careers",
       "url": "https://wuzzuf.net/careers/digital-marketing-jobs-in-egypt",
       "date": "2026-07-30",
+      "publishedOn": "2026-07-30",
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -109,6 +115,7 @@
       "publisher": "ITIDA",
       "url": "https://itida.gov.eg/English/PressReleases/Pages/summer-training-2026-graduates-honored.aspx",
       "date": "2026-10-17",
+      "publishedOn": "2026-10-17",
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -121,6 +128,7 @@
       "publisher": "ITIDA",
       "url": "https://itida.gov.eg/English/Programs/SECC-Offerings/Pages/default.aspx",
       "date": "2026",
+      "publishedOn": null,
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -133,6 +141,7 @@
       "publisher": "ITIDA",
       "url": "https://itida.gov.eg/English/Programs/Train-to-Hire-for-Electronics/pages/default.aspx",
       "date": "2026",
+      "publishedOn": null,
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -145,6 +154,7 @@
       "publisher": "RezScore",
       "url": "https://blog.rezscore.com/software-engineering-job-market-2026",
       "date": "2026-07-23",
+      "publishedOn": "2026-07-23",
       "checkedOn": "2026-11-20",
       "region": "United States (directional for global tech)",
       "reliability": "directional",
@@ -157,6 +167,7 @@
       "publisher": "Robert Half",
       "url": "https://www.roberthalf.com/us/en/insights/research/data-reveals-which-technology-roles-are-in-highest-demand",
       "date": "2026",
+      "publishedOn": null,
       "checkedOn": "2026-11-20",
       "region": "United States (directional for global tech)",
       "reliability": "directional",
@@ -169,6 +180,7 @@
       "publisher": "StationX, citing ISC2 2025",
       "url": "https://app.stationx.net/articles/cybersecurity-skills-gap-statistics",
       "date": "2025",
+      "publishedOn": null,
       "checkedOn": "2026-11-20",
       "region": "Global",
       "reliability": "directional",
@@ -181,6 +193,7 @@
       "publisher": "Talentera",
       "url": "https://www.talentera.com/en/blog/recruitment-technology-trends-2026-mena",
       "date": "2026",
+      "publishedOn": null,
       "checkedOn": "2026-11-20",
       "region": "MENA",
       "reliability": "directional",
@@ -193,6 +206,7 @@
       "publisher": "WUZZUF Careers",
       "url": "https://wuzzuf.net/careers/how-language-decides-customer-service-salary",
       "date": "2025",
+      "publishedOn": null,
       "checkedOn": "2026-11-20",
       "region": "Egypt",
       "reliability": "high",
@@ -1154,7 +1168,7 @@
         "core-human",
         "product-project"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1179,7 +1193,7 @@
         "core-human",
         "product-project"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1227,7 +1241,7 @@
         "data-ai",
         "core-human"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1251,7 +1265,7 @@
         "data-ai",
         "core-human"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1277,7 +1291,7 @@
         "data-ai",
         "core-human"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1300,7 +1314,7 @@
       "categoryIds": [
         "core-human"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1323,7 +1337,7 @@
       "categoryIds": [
         "core-human"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1347,7 +1361,7 @@
         "core-human",
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1443,7 +1457,7 @@
         "core-human",
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1489,7 +1503,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1512,7 +1526,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1535,7 +1549,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1557,7 +1571,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1581,7 +1595,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1603,7 +1617,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1624,7 +1638,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1647,7 +1661,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1671,7 +1685,7 @@
         "data-ai",
         "cloud-devops-security"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1743,7 +1757,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1765,7 +1779,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1787,7 +1801,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1809,7 +1823,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1831,7 +1845,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1853,7 +1867,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1875,7 +1889,7 @@
       "categoryIds": [
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1900,7 +1914,7 @@
         "software-engineering",
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -1922,7 +1936,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2040,7 +2054,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2063,7 +2077,7 @@
         "data-ai",
         "product-project"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2087,7 +2101,7 @@
         "data-ai",
         "product-project"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2133,7 +2147,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2179,7 +2193,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2201,7 +2215,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2223,7 +2237,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2268,7 +2282,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2289,7 +2303,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2310,7 +2324,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2377,7 +2391,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2399,7 +2413,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2421,7 +2435,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2443,7 +2457,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2466,7 +2480,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2488,7 +2502,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2510,7 +2524,7 @@
       "categoryIds": [
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2560,7 +2574,7 @@
         "data-ai",
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2630,7 +2644,7 @@
         "cloud-devops-security",
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2653,7 +2667,7 @@
         "cloud-devops-security",
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -2725,7 +2739,7 @@
         "cloud-devops-security",
         "software-engineering"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3767,7 +3781,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3791,7 +3805,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3813,7 +3827,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3835,7 +3849,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3857,7 +3871,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3879,7 +3893,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3901,7 +3915,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3924,7 +3938,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3949,7 +3963,7 @@
         "digital-marketing",
         "data-ai"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3971,7 +3985,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     },
@@ -3993,7 +4007,7 @@
       "categoryIds": [
         "digital-marketing"
       ],
-      "stale": false,
+      "stale": true,
       "addedOn": null,
       "lastChangedOn": null
     }

@@ -35,7 +35,7 @@ def _verified(evidence: list[EvidenceItem], what: str) -> None:
 
 @router.get("/api/skills/map", response_model=SkillsMapResponse)
 async def get_skills_map() -> SkillsMapResponse:
-    return skills_map(load_market_skills(), load_role_catalogue())
+    return skills_map(load_market_skills(), load_role_catalogue(), day1.current_date())
 
 
 @router.post("/api/skills/profile", response_model=SkillsProfileResponse)

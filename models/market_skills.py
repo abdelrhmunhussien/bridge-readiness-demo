@@ -28,6 +28,7 @@ class MapSource(BaseModel):
     url: str | None
     publisher: str
     checkedOn: str
+    publishedOn: str | None
 
 
 class MapPosition(BaseModel):
@@ -123,6 +124,7 @@ class SkillStep(BaseModel):
     checkedPostings: int
     totalCheckedPostings: int
     optional: bool = False
+    sourceStale: bool = False
 
 
 class EmergingSource(BaseModel):
@@ -157,6 +159,7 @@ class MarketPlanResponse(BaseModel):
     targetCategoryId: str | None
     targetRoleId: str | None
     groups: PlanGroups
+    optionalTotal: int
     steps: list[SkillStep]
     marketUpdatedOn: str
     disclaimer: str = PLAN_DISCLAIMER
