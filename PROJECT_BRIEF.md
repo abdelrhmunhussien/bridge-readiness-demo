@@ -1103,6 +1103,133 @@ type RequirementProposal = {
 
 ---
 
+## Market skills contract (proposed)
+
+A skill map grouped into tracks, a mapping of a student's evidence onto it, and a market-based progression plan. Everything is computed by code (`services/market_skills.py`): no AI call, no scraping, no network. Data: `data/market_skills.json` (a draft planning map, `reviewStatus` as in the file); operator notes and source policy: `MARKET_SKILLS.md`.
+
+### Rules
+
+- **Never scores.** `affectsScoring` is always `false`. Nothing here changes Readiness, Fit, Eligibility, a requirement set or a badge.
+- **Counts are live.** `checkedPostings` is computed on every request from the role catalogue (`load_role_catalogue()`, so approved market-signal versions are included): the number of checked roles (`checked_on` set) whose latest requirement set has at least one criterion that maps to the skill. `totalCheckedPostings` is the number of checked roles with a requirement set. The `checkedPostingMentions` snapshot in the data file is never read by the API.
+- **Matching (`skills-match-v1`)** is deterministic whole-word matching after `services/scoring.py::_normalize`, never AI. A skill's phrases are its `label`, its `aliases` (minus a fixed list of generic one-word aliases such as "planning" or "automation") and, when the skill id is a `SKILL_TAGS` tag in `services/missing_from_cv.py` (`html`/`css` → `html-css`), that tag's phrases. A criterion maps to a skill when one of its `skills` tags equals the skill id (case-folded) or its `label` contains a phrase. An evidence item maps to a skill when its `claim + quote` contains a phrase. So "Java" never matches "JavaScript".
+- **Only countable evidence counts** (`services/readiness_v1.py::countable_evidence`, readiness-v2): approved items; LinkedIn and GitHub items only when they back an approved CV or manual claim. Signatures are checked like `POST /api/score`: any forged item → 422 `"Evidence could not be verified. Re-add the source and try again."`. No signing key → 503.
+- `marketEvidence`: `"both"` when `checkedPostings > 0` and the skill cites at least one non-posting source; `"postings"` when only checked postings back it; `"market_sources"` when `checkedPostings` is 0.
+- **Core skills** (`coreSkillIds` in the data file) are the "everyone" layer: English, communication, Excel, SQL, data literacy, AI literacy, ethical AI use.
+- **Stale.** A skill is stale when no checked posting asks for it and every market source it cites is more than 90 days older than today (Cairo date). A source's age is measured from its `publishedOn`, or from its `checkedOn` when it has no exact publication date. Computed live by the API; `scripts/refresh_market_skills.py` writes the same flag into the data file as a snapshot.
+- Arabic labels (`labelAr`) are `null` until a person reviews them. Never machine-translated.
+- New sources are added by a person (title, URL, publisher, checked date) or arrive as `MarketSignal` records from real conversations (Market signals contract). Never automated collection or scraping.
+
+### `GET /api/skills/map` (public, no sign-in, code only)
+
+```ts
+type SkillsMapResponse = {
+  version: number;                 // data file version
+  generatedOn: string;             // ISO date the data file was last refreshed
+  reviewStatus: string;            // "draft" until a person reviews the map
+  affectsScoring: false;
+  sources: Array<{ id: string; title: string; url: string | null; publisher: string; checkedOn: string;
+                   publishedOn: string | null }>;   // publishedOn added: ISO publication date when the source has an exact one
+  coreSkillIds: string[];
+  categories: Array<{
+    id: string; label: string; labelAr: string | null; summary: string;
+    positions: Array<{ id: string; label: string }>;
+    skills: MapSkill[];            // the category's skills, in data-file order
+  }>;
+};
+
+type MapSkill = {
+  id: string; label: string; labelAr: string | null;
+  core: boolean;
+  checkedPostings: number;         // computed live (see Rules)
+  totalCheckedPostings: number;
+  marketEvidence: "postings" | "market_sources" | "both";
+  stale: boolean;                  // added: see "Stale" below
+  addedOn: string | null;          // added: date the skill entered the map (null = first version)
+  lastChangedOn: string | null;    // added: date the refresh script last saw its count rise
+  sourceIds: string[];             // added
+};
+```
+
+### `POST /api/skills/profile` (code only)
+
+Request `{ evidence: EvidenceItem[] }` (signed, at most 200).
+
+```ts
+type SkillsProfileResponse = {
+  tracks: Array<{
+    categoryId: string; label: string; labelAr: string | null;
+    coverage: { have: number; total: number };
+    skills: Array<{
+      id: string; label: string; core: boolean;
+      status: "have" | "missing";
+      bestTrustLevel: TrustLevel | null;   // best level among the countable items that match
+      evidenceIds: string[];               // countable items that match, in request order
+      checkedPostings: number;             // added
+      totalCheckedPostings: number;        // added
+    }>;
+  }>;
+  unmatchedEvidenceIds: string[];          // countable items that match no skill, in request order
+  ruleVersion: "skills-profile-v1";
+};
+```
+
+- One track per category. Tracks are sorted by coverage (`have / total`) desc, then `have` desc, then label. Skills inside a track: core first, then `checkedPostings` desc, then label.
+- Uncountable items (unapproved, or unbacked LinkedIn/GitHub) appear nowhere: not in `evidenceIds`, not in `unmatchedEvidenceIds`.
+
+### `POST /api/progression/market-plan` (code only, under one second)
+
+Request `{ evidence: EvidenceItem[] (signed, ≤ 200), targetCategoryId?: string, targetRoleId?: string, chosenSkillIds?: string[] (≤ 20) }`. `chosenSkillIds` are skills the student picked (normally from `optional` or `emerging`); an id that is not in the map → 422 `"Unknown skill. Choose a skill from the skills map."`.
+
+```ts
+type SkillStep = {
+  id: string; label: string;
+  status: "have" | "missing";
+  bestTrustLevel: TrustLevel | null;
+  why: string;              // "Asked for in 8 of 12 checked postings", or "Named in current market sources (WUZZUF Careers)"
+  proofArtifact: string;    // short fixed template per skill type, never AI-written
+  checkedPostings: number;
+  totalCheckedPostings: number;
+  optional: boolean;        // added: true only in groups.optional
+  sourceStale: boolean;     // added: the skill is stale (see Rules)
+};
+
+type EmergingStep = SkillStep & {
+  addedOn: string;          // ISO date the skill entered the map or its checkedPostings rose (the latest)
+  source: { title: string; url: string | null; publisher: string };  // what backs that change
+};
+
+type MarketPlanResponse = {
+  dataVersion: string;      // "market-skills-<version>@<generatedOn>+catalogue-<8 hex>" (hash of role ids and requirement versions)
+  ruleVersion: "market-plan-v1";
+  targetCategoryId: string | null;
+  targetRoleId: string | null;   // added
+  groups: {
+    everyone: SkillStep[];  // core skills
+    lane: SkillStep[];      // the target category's skills that are not core and not in `role`
+    role: SkillStep[];      // skills mapped from the target role's latest requirement set, not core
+    notNeeded: Array<{ id: string; label: string; reason: string }>;
+    emerging: EmergingStep[]; // "New in the market": changed in the last 60 days, newest first
+    optional: SkillStep[];  // skills the student may choose to add ("tweak it"), each optional: true; at most 12
+  };
+  optionalTotal: number;    // how many optional skills there were before the cap of 12 ("12 of 62")
+  steps: SkillStep[];       // missing core, then chosen, then role, then lane (see below)
+  marketUpdatedOn: string;  // latest of the map's generatedOn and the newest approved market-signal version date
+  disclaimer: string;
+  affectsScoring: false;    // added
+};
+```
+
+- Each skill appears in at most one of `everyone`, `role`, `lane` (in that precedence). Inside each group: `checkedPostings` desc, then label.
+- `role` is filled only when `targetRoleId` is given. Any role in the catalogue with a requirement set works, including `experienced_job` roles. Unknown role → 422 `"Unknown role. Choose a role from the role list."`.
+- When `targetCategoryId` is missing, it is inferred from the target role's family: backend, frontend, fullstack, mobile, qa → `software-engineering`; data, ml_ai → `data-ai`; devops_cloud, cybersecurity → `cloud-devops-security`; embedded → `automation-embedded`; `other` → the non-core category with the most skills in common with `role` (ties: data-file order). With neither, `targetCategoryId` is `null` and only `everyone` is filled. Unknown category → 422 `"Unknown skill track. Choose a track from the skills map."`.
+- `notNeeded` = skills the student has that are not core, not in the lane and not in the role, with the neutral reason `"Not asked for in this lane's checked postings"`. Empty without a target. A skill is never called worthless.
+- `steps`: missing skills of `everyone`, then the missing chosen skills (request order), then missing `role`, then missing `lane` skills, without repeats. The list is cut at `max(5, missing core + missing chosen)`, so chosen skills are never dropped. A chosen skill the student already has is not a step.
+- `emerging` ("New in the market"): a skill whose change date is within 60 days of today (Cairo date, inclusive) and not after it. A skill's change date is the latest of: its `addedOn` in the data file (`null` = in the first version of the map, never "new"), its `lastChangedOn` (set by `scripts/refresh_market_skills.py` when its count rose), and the `changedOn` of any requirement-set version (version ≥ 2, including approved market-signal versions) of a checked role that first maps a criterion to the skill. `source` is that version's posting or "BRIDGE market signals" for a data-file change, the skill's first source. Order: change date desc, then label. A skill may also appear in another group.
+- `optional`: skills not core, not in the lane, not mapped from the target role, and not already held, that either belong to a neighbouring track (a non-core category sharing at least 2 non-core skills with the lane) or are market-source-only skills of the core-human track. A skill's "shared count" is the largest number of non-core skills that any category containing it (other than the lane) shares with the lane (0 without a lane). Order: shared count desc, then `checkedPostings` desc, then `marketEvidence` (`both`, `postings`, `market_sources`), then label. The first 12 are returned; `optionalTotal` is the uncapped count.
+- `disclaimer`: `"A market-based guide from checked postings and market sources. It is not a hiring prediction and never changes your Readiness or Fit."`
+
+---
+
 ## Proposed (not locked; lock each here before building)
 
 From AGENTS.md section 11, in build order:

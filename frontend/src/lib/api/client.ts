@@ -173,6 +173,20 @@ export const postOpportunities = (body: RequestBody<"/api/opportunities", "post"
 export const progression = (body: RequestBody<"/api/progression", "post">, o?: CallOptions) =>
   post<ResponseBody<"/api/progression", "post">>("/api/progression", body, o);
 
+// ---- Market skills (code only; never changes Readiness or Fit) -----------------------
+
+/** GET /api/skills/map: skill tracks with live checked-posting counts. Public. */
+export const getSkillsMap = (o?: CallOptions) =>
+  get<ResponseBody<"/api/skills/map", "get">>("/api/skills/map", o);
+
+/** POST /api/skills/profile `{ evidence }`: the student's evidence mapped onto the skill tracks. */
+export const skillsProfile = (body: RequestBody<"/api/skills/profile", "post">, o?: CallOptions) =>
+  post<ResponseBody<"/api/skills/profile", "post">>("/api/skills/profile", body, o);
+
+/** POST /api/progression/market-plan `{ evidence, targetCategoryId?, targetRoleId?, chosenSkillIds? }` */
+export const marketPlan = (body: RequestBody<"/api/progression/market-plan", "post">, o?: CallOptions) =>
+  post<ResponseBody<"/api/progression/market-plan", "post">>("/api/progression/market-plan", body, o);
+
 // ---- Interview practice --------------------------------------------------------------
 
 /** GET /api/interview/scenarios */

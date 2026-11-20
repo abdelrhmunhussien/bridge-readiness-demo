@@ -1,0 +1,68 @@
+# Daily market skills refresh (approved by the founder on 2026-11-20).
+# Recomputes checked-posting counts from the role catalogue and flags stale market
+# sources. Opens a pull request only when data/market_skills.json changed.
+# It never merges, never changes scoring (affectsScoring stays false) and uses no
+# secrets other than the built-in GITHUB_TOKEN.
+name: Market skills daily refresh
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # 06:00 Africa/Cairo
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: market-skills-daily
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: frontend/integration
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend requirements
+        run: python -m pip install -r requirements.txt
+
+      - name: Refresh the market skills map
+        run: python scripts/refresh_market_skills.py --write | tee refresh-report.txt
+
+      - name: Run the backend tests
+        run: python -m unittest discover -s tests
+
+      - name: Open a pull request if the data changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- data/market_skills.json)" ]; then
+            echo "No change in data/market_skills.json today."
+            exit 0
+          fi
+          today="$(TZ=Africa/Cairo date +%F)"
+          branch="market-skills/refresh-${today}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/market_skills.json
+          git commit -m "data: daily market skills refresh ${today}"
+          git push origin "$branch"
+          {
+            echo "Daily refresh of checked-posting counts and stale-source flags."
+            echo "Nothing here changes Readiness or Fit (affectsScoring stays false). Review and merge by hand."
+            echo
+            echo '```'
+            cat refresh-report.txt
+            echo '```'
+          } > pr-body.md
+          gh pr create --base frontend/integration --head "$branch" \
+            --title "Market skills daily refresh ${today}" --body-file pr-body.md
