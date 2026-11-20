@@ -276,6 +276,8 @@ fixture; the rest are secondary or directional.
 
 Changes made when porting the draft into the app (2026-11-20):
 
+- Added `publishedOn` to each source (its `date` when that is an exact ISO date,
+  else `null`).
 - Added `coreSkillIds`, `labelAr: null` on every category and skill (no reviewed
   Arabic labels yet), and `stale`, `addedOn`, `lastChangedOn` on every skill
   (`addedOn: null` means the skill is in the first version of the map).
@@ -305,8 +307,13 @@ request. The founder decides on scheduling separately.
   It recomputes each skill's count, sets `generatedOn` to today, sets
   `lastChangedOn` on skills whose count rose, sets `addedOn` on skills that were
   added without one, flags `stale: true` on skills that no checked posting asks for
-  and whose market sources were all last checked more than 90 days ago, and prints
-  a short change report. With `--write` it writes only `data/market_skills.json`.
+  and whose market sources are all more than 90 days old, and prints a short change
+  report. With `--write` it writes only `data/market_skills.json`.
+- **Stale.** A source's age is measured from its `publishedOn` (exact publication
+  date) when it has one, otherwise from `checkedOn`. The API computes `stale` live
+  (map skills, and `sourceStale` on plan steps); the file holds a snapshot. Many
+  WUZZUF articles (May to July 2026) are already stale by this rule: that is the
+  honest reading, and fresher sources added by a person clear it.
 - **New sources are added by a person**: title, URL, publisher and the date they
   checked it, in `sources`, and the skill's `sourceIds`. Or they arrive as
   `MarketSignal` records from real recruiter, engineer, mentor or alumni
