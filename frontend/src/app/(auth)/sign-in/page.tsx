@@ -4,6 +4,7 @@ import AuthHeading from "../AuthHeading";
 const NOTICES: Record<string, string> = {
   confirmed: "Your email is confirmed. Sign in to continue.",
   confirm_failed: "The confirmation link did not work. It may have expired. Sign in, or sign up again.",
+  confirm_elsewhere: "Your email link was opened. If you signed up in another browser or on another device, sign in here with your email and password.",
   signed_out: "You are signed out.",
 };
 

@@ -330,6 +330,8 @@ const AR: Record<string, string> = {
   "We sent you a confirmation link. Open it on this device to finish creating your account.":
     "أرسلنا إليك رابط تأكيد. افتحه على هذا الجهاز لإكمال إنشاء حسابك.",
   "Your email is confirmed. Sign in to continue.": "تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة.",
+  "Your email link was opened. If you signed up in another browser or on another device, sign in here with your email and password.":
+    "تم فتح رابط بريدك الإلكتروني. إذا أنشأت حسابك من متصفح أو جهاز آخر، سجّل الدخول هنا ببريدك الإلكتروني وكلمة المرور.",
   "The confirmation link did not work. It may have expired. Sign in, or sign up again.":
     "لم يعمل رابط التأكيد، ربما انتهت صلاحيته. سجّل الدخول أو أنشئ حسابًا من جديد.",
   "Enter your email and password.": "أدخل بريدك الإلكتروني وكلمة المرور.",
