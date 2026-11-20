@@ -1510,6 +1510,11 @@ export interface components {
              * @default false
              */
             optional: boolean;
+            /**
+             * Sourcestale
+             * @default false
+             */
+            sourceStale: boolean;
             /** Addedon */
             addedOn: string;
             source: components["schemas"]["EmergingSource"];
@@ -1797,6 +1802,8 @@ export interface components {
             publisher: string;
             /** Checkedon */
             checkedOn: string;
+            /** Publishedon */
+            publishedOn: string | null;
         };
         /** MarketPlanRequest */
         MarketPlanRequest: {
@@ -1824,6 +1831,8 @@ export interface components {
             /** Targetroleid */
             targetRoleId: string | null;
             groups: components["schemas"]["PlanGroups"];
+            /** Optionaltotal */
+            optionalTotal: number;
             /** Steps */
             steps: components["schemas"]["SkillStep"][];
             /** Marketupdatedon */
@@ -2983,6 +2992,11 @@ export interface components {
              * @default false
              */
             optional: boolean;
+            /**
+             * Sourcestale
+             * @default false
+             */
+            sourceStale: boolean;
         };
         /** SkillsMapResponse */
         SkillsMapResponse: {

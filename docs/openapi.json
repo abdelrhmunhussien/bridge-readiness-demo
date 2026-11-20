@@ -3783,6 +3783,11 @@
       "title": "Optional",
       "default": false
      },
+     "sourceStale": {
+      "type": "boolean",
+      "title": "Sourcestale",
+      "default": false
+     },
      "addedOn": {
       "type": "string",
       "title": "Addedon"
@@ -4597,6 +4602,17 @@
      "checkedOn": {
       "type": "string",
       "title": "Checkedon"
+     },
+     "publishedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Publishedon"
      }
     },
     "type": "object",
@@ -4605,7 +4621,8 @@
      "title",
      "url",
      "publisher",
-     "checkedOn"
+     "checkedOn",
+     "publishedOn"
     ],
     "title": "MapSource"
    },
@@ -4699,6 +4716,10 @@
      "groups": {
       "$ref": "#/components/schemas/PlanGroups"
      },
+     "optionalTotal": {
+      "type": "integer",
+      "title": "Optionaltotal"
+     },
      "steps": {
       "items": {
        "$ref": "#/components/schemas/SkillStep"
@@ -4728,6 +4749,7 @@
      "targetCategoryId",
      "targetRoleId",
      "groups",
+     "optionalTotal",
      "steps",
      "marketUpdatedOn"
     ],
@@ -8116,6 +8138,11 @@
      "optional": {
       "type": "boolean",
       "title": "Optional",
+      "default": false
+     },
+     "sourceStale": {
+      "type": "boolean",
+      "title": "Sourcestale",
       "default": false
      }
     },
