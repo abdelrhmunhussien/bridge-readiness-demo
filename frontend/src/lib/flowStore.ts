@@ -55,6 +55,12 @@ export type FlowSnapshot = {
    * `/?resume=1`. Absent when nothing is pending; older snapshots simply lack it.
    */
   pendingRoleId?: string;
+  /**
+   * Skill ids the student added to their market plan on /skills or /path ("Add to your
+   * plan" on a new-in-the-market or optional skill), sent as `chosenSkillIds` to
+   * POST /api/progression/market-plan. Added without a version bump: absent when none.
+   */
+  chosenSkillIds?: string[];
   /** ISO timestamp of the last write. */
   updatedAt: string;
 };
@@ -116,6 +122,9 @@ export function parseFlow(raw: string | null): FlowSnapshot | null {
   if (!isNullableString(value.roleId) || typeof value.updatedAt !== "string") return null;
   if (value.analysis !== null && !isAnalysis(value.analysis)) return null;
   const pendingRoleId = typeof value.pendingRoleId === "string" && value.pendingRoleId ? value.pendingRoleId : undefined;
+  const chosenSkillIds = Array.isArray(value.chosenSkillIds)
+    ? value.chosenSkillIds.filter((id): id is string => typeof id === "string" && id.length > 0)
+    : [];
   return {
     version: 1,
     profile: value.profile as CandidateProfile | null,
@@ -125,6 +134,7 @@ export function parseFlow(raw: string | null): FlowSnapshot | null {
     roleId: value.roleId as string | null,
     analysis: value.analysis as FlowAnalysis | null,
     ...(pendingRoleId ? { pendingRoleId } : {}),
+    ...(chosenSkillIds.length ? { chosenSkillIds } : {}),
     updatedAt: value.updatedAt,
   };
 }
@@ -175,6 +185,8 @@ export function writeFlow(update: FlowUpdate): boolean {
   };
   const pendingRoleId = pick("pendingRoleId", undefined);
   if (pendingRoleId) next.pendingRoleId = pendingRoleId;
+  const chosenSkillIds = pick("chosenSkillIds", undefined);
+  if (chosenSkillIds && chosenSkillIds.length) next.chosenSkillIds = [...chosenSkillIds];
   try {
     window.sessionStorage.setItem(FLOW_KEY, JSON.stringify(next));
   } catch {
