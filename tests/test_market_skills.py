@@ -484,9 +484,23 @@ class RefreshScriptTests(unittest.TestCase):
         self.assertIn("count   sql: 1 -> 3 of 12", report)
         self.assertEqual(raw["skills"][2]["checkedPostingMentions"], 1)  # input untouched
 
-    def test_no_scheduled_automation(self):
-        self.assertFalse((ROOT / ".github" / "workflows").exists() and any(
-            "refresh_market_skills" in p.read_text(encoding="utf-8") for p in (ROOT / ".github" / "workflows").iterdir()))
+    def test_daily_workflow_is_review_only(self):
+        """The founder approved a daily refresh (2026-11-20). It may only open a PR."""
+        import re
+        text = (ROOT / ".github" / "workflows" / "market-skills-daily.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "0 4 * * *"', text)
+        self.assertIn("refresh_market_skills.py --write", text)
+        self.assertIn("python -m unittest discover -s tests", text)
+        self.assertIn("gh pr create", text)
+        # Least privilege, built-in token only, never merges.
+        self.assertRegex(text, r"permissions:\n  contents: write\n  pull-requests: write\n")
+        self.assertEqual(re.findall(r"secrets\.", text), [])
+        for forbidden in ("gh pr merge", "--auto", "--admin", "git push origin frontend/integration"):
+            self.assertNotIn(forbidden, text)
+        # Only data/market_skills.json is committed.
+        self.assertIn("git add data/market_skills.json", text)
+        self.assertNotIn("git add -A", text)
+        self.assertNotIn("git add .", text)
 
 
 if __name__ == "__main__":
