@@ -1142,6 +1142,8 @@ type MapSkill = {
   totalCheckedPostings: number;
   marketEvidence: "postings" | "market_sources" | "both";
   stale: boolean;                  // added: backed only by market sources last checked more than 90 days before generatedOn
+  addedOn: string | null;          // added: date the skill entered the map (null = first version)
+  lastChangedOn: string | null;    // added: date the refresh script last saw its count rise
   sourceIds: string[];             // added
 };
 ```
@@ -1174,7 +1176,7 @@ type SkillsProfileResponse = {
 
 ### `POST /api/progression/market-plan` (code only, under one second)
 
-Request `{ evidence: EvidenceItem[] (signed, ≤ 200), targetCategoryId?: string, targetRoleId?: string }`.
+Request `{ evidence: EvidenceItem[] (signed, ≤ 200), targetCategoryId?: string, targetRoleId?: string, chosenSkillIds?: string[] (≤ 20) }`. `chosenSkillIds` are skills the student picked (normally from `optional` or `emerging`); an id that is not in the map → 422 `"Unknown skill. Choose a skill from the skills map."`.
 
 ```ts
 type SkillStep = {
@@ -1185,6 +1187,12 @@ type SkillStep = {
   proofArtifact: string;    // short fixed template per skill type, never AI-written
   checkedPostings: number;
   totalCheckedPostings: number;
+  optional: boolean;        // added: true only in groups.optional
+};
+
+type EmergingStep = SkillStep & {
+  addedOn: string;          // ISO date the skill entered the map or its checkedPostings rose (the latest)
+  source: { title: string; url: string | null; publisher: string };  // what backs that change
 };
 
 type MarketPlanResponse = {
@@ -1197,8 +1205,11 @@ type MarketPlanResponse = {
     lane: SkillStep[];      // the target category's skills that are not core and not in `role`
     role: SkillStep[];      // skills mapped from the target role's latest requirement set, not core
     notNeeded: Array<{ id: string; label: string; reason: string }>;
+    emerging: EmergingStep[]; // "New in the market": changed in the last 60 days, newest first
+    optional: SkillStep[];  // skills the student may choose to add ("tweak it"), each optional: true
   };
-  steps: SkillStep[];       // up to 5 missing skills: core, then role, then lane
+  steps: SkillStep[];       // missing core, then chosen, then role, then lane (see below)
+  marketUpdatedOn: string;  // latest of the map's generatedOn and the newest approved market-signal version date
   disclaimer: string;
   affectsScoring: false;    // added
 };
@@ -1208,7 +1219,9 @@ type MarketPlanResponse = {
 - `role` is filled only when `targetRoleId` is given. Any role in the catalogue with a requirement set works, including `experienced_job` roles. Unknown role → 422 `"Unknown role. Choose a role from the role list."`.
 - When `targetCategoryId` is missing, it is inferred from the target role's family: backend, frontend, fullstack, mobile, qa → `software-engineering`; data, ml_ai → `data-ai`; devops_cloud, cybersecurity → `cloud-devops-security`; embedded → `automation-embedded`; `other` → the non-core category with the most skills in common with `role` (ties: data-file order). With neither, `targetCategoryId` is `null` and only `everyone` is filled. Unknown category → 422 `"Unknown skill track. Choose a track from the skills map."`.
 - `notNeeded` = skills the student has that are not core, not in the lane and not in the role, with the neutral reason `"Not asked for in this lane's checked postings"`. Empty without a target. A skill is never called worthless.
-- `steps`: missing skills of `everyone`, then `role`, then `lane`, each already in `checkedPostings` desc order, first 5.
+- `steps`: missing skills of `everyone`, then the missing chosen skills (request order), then missing `role`, then missing `lane` skills, without repeats. The list is cut at `max(5, missing core + missing chosen)`, so chosen skills are never dropped. A chosen skill the student already has is not a step.
+- `emerging` ("New in the market"): a skill whose change date is within 60 days of today (Cairo date, inclusive) and not after it. A skill's change date is the latest of: its `addedOn` in the data file (`null` = in the first version of the map, never "new"), its `lastChangedOn` (set by `scripts/refresh_market_skills.py` when its count rose), and the `changedOn` of any requirement-set version (version ≥ 2, including approved market-signal versions) of a checked role that first maps a criterion to the skill. `source` is that version's posting or "BRIDGE market signals" for a data-file change, the skill's first source. Order: change date desc, then label. A skill may also appear in another group.
+- `optional`: skills not core, not in the lane, not mapped from the target role, and not already held, that either belong to a neighbouring track (a non-core category sharing at least one non-core skill with the lane) or are market-source-only skills of the core-human track. Order: `checkedPostings` desc, then label.
 - `disclaimer`: `"A market-based guide from checked postings and market sources. It is not a hiring prediction and never changes your Readiness or Fit."`
 
 ---
