@@ -1229,6 +1229,24 @@
     }
    }
   },
+  "/api/coach": {
+   "get": {
+    "summary": "Get Coach Plan",
+    "operationId": "get_coach_plan_api_coach_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CoachPlan"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/progression": {
    "post": {
     "summary": "Post Progression",
@@ -2899,6 +2917,210 @@
      "backedBy"
     ],
     "title": "ClaimBacking"
+   },
+   "CoachLayer": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Label"
+     },
+     "labelAr": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Labelar"
+     },
+     "description": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Description"
+     },
+     "descriptionAr": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Descriptionar"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/CoachSkill"
+      },
+      "type": "array",
+      "maxItems": 7,
+      "minItems": 3,
+      "title": "Skills"
+     },
+     "proofArtifact": {
+      "$ref": "#/components/schemas/CoachText"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "description",
+     "descriptionAr",
+     "skills",
+     "proofArtifact"
+    ],
+    "title": "CoachLayer"
+   },
+   "CoachPlan": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Version"
+     },
+     "generatedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Generatedon"
+     },
+     "reviewStatus": {
+      "type": "string",
+      "const": "draft",
+      "title": "Reviewstatus"
+     },
+     "affectsScoring": {
+      "type": "boolean",
+      "title": "Affectsscoring"
+     },
+     "sourceMap": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Sourcemap"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Totalcheckedpostings"
+     },
+     "sourceCount": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Sourcecount"
+     },
+     "core": {
+      "$ref": "#/components/schemas/CoachLayer"
+     },
+     "lanes": {
+      "items": {
+       "$ref": "#/components/schemas/CoachLayer"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Lanes"
+     },
+     "disclaimer": {
+      "$ref": "#/components/schemas/CoachText"
+     },
+     "methodologyNote": {
+      "$ref": "#/components/schemas/CoachText"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "generatedOn",
+     "reviewStatus",
+     "affectsScoring",
+     "sourceMap",
+     "totalCheckedPostings",
+     "sourceCount",
+     "core",
+     "lanes",
+     "disclaimer",
+     "methodologyNote"
+    ],
+    "title": "CoachPlan"
+   },
+   "CoachSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Label"
+     },
+     "labelAr": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Labelar"
+     },
+     "demand": {
+      "type": "string",
+      "enum": [
+       "high",
+       "medium"
+      ],
+      "title": "Demand"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "cross-role",
+       "role-specific"
+      ],
+      "title": "Scope"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Totalcheckedpostings"
+     },
+     "note": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "demand",
+     "scope",
+     "checkedPostings",
+     "totalCheckedPostings",
+     "note"
+    ],
+    "title": "CoachSkill"
+   },
+   "CoachText": {
+    "properties": {
+     "en": {
+      "type": "string",
+      "minLength": 1,
+      "title": "En"
+     },
+     "ar": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Ar"
+     }
+    },
+    "type": "object",
+    "required": [
+     "en",
+     "ar"
+    ],
+    "title": "CoachText"
    },
    "CompetencyResult": {
     "properties": {

@@ -61,6 +61,8 @@ export const ENDPOINTS: readonly Endpoint[] = [
   { method: 'GET', pattern: 'skills/map', timeoutMs: FAST, body: 'none', fallback: 'The skills map could not be loaded. Please try again.' },
   { method: 'POST', pattern: 'skills/profile', timeoutMs: FAST, body: 'json', fallback: 'Your skills could not be mapped. Please try again.' },
   { method: 'POST', pattern: 'progression/market-plan', timeoutMs: FAST, body: 'json', fallback: 'The market plan could not be loaded. Please try again.' },
+  // Progression coach: a fixed learning guide from the market map (code only, never a score).
+  { method: 'GET', pattern: 'coach', timeoutMs: FAST, body: 'none', fallback: 'The coach guide could not be loaded.' },
 
   // Plan, pre-check, mentors, review queue
   { method: 'POST', pattern: 'plan/precheck', timeoutMs: GH, body: 'json', fallback: 'The pre-check could not run. Please try again.' },

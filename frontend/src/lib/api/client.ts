@@ -187,6 +187,9 @@ export const skillsProfile = (body: RequestBody<"/api/skills/profile", "post">, 
 export const marketPlan = (body: RequestBody<"/api/progression/market-plan", "post">, o?: CallOptions) =>
   post<ResponseBody<"/api/progression/market-plan", "post">>("/api/progression/market-plan", body, o);
 
+/** GET /api/coach: the progression coach guide (core skills, lanes, proof artifacts). Code only, never a score. */
+export const getCoach = (o?: CallOptions) => get<ResponseBody<"/api/coach", "get">>("/api/coach", o);
+
 // ---- Interview practice --------------------------------------------------------------
 
 /** GET /api/interview/scenarios */
