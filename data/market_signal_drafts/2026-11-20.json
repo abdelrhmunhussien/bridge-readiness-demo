@@ -1,0 +1,120 @@
+{
+  "generatedOn": "2026-11-20",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-20-1",
+      "kind": "new_skill",
+      "skill": "Cloud and DevOps fundamentals",
+      "suggestedSkillId": "cloud-devops",
+      "trackId": null,
+      "roleIds": [],
+      "observation": "ITIDA's 22nd Online Employment Fair (30 Sep 2026) listed Cloud, DevOps and Infrastructure among the areas with the most vacancies, and recent graduates were 40.5% of participants. No cloud or DevOps skill tag exists in the checked requirement sets today.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Cloud and DevOps basics may be worth showing evidence for, since they were a leading hiring area for early-career candidates at this fair."
+    },
+    {
+      "id": "draft-2026-11-20-2",
+      "kind": "rising",
+      "skill": "AI and machine learning",
+      "suggestedSkillId": "ai-machine-learning",
+      "trackId": null,
+      "roleIds": ["anyone-ai-42b1c3db"],
+      "observation": "ITIDA lists AI and Machine Learning among the specialisations companies sought at its employment fair, and its Cairo ICT 2026 release stresses a national target of 30,000 AI specialists and 17 AI courses at SECC. NTI/ITIDA summer training reported AI as the second-largest track (2,001 trainees).",
+      "sources": [
+        {
+          "title": "ITIDA Highlights AI Ecosystem Growth and Tech Outsourcing Scale-Up at Cairo ICT 2026",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/itida-cairo-ict-2026-ai-innovation-offshoring.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-11-08"
+        },
+        {
+          "title": "ITIDA and NTI Summer Training 2026 Reaches 10,485 Students",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/summer-training-2026-graduates-honored.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-10-17"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "AI skills are the focus of national training, so evidence of AI projects may stand out to employers."
+    },
+    {
+      "id": "draft-2026-11-20-3",
+      "kind": "new_skill",
+      "skill": "Cybersecurity fundamentals",
+      "suggestedSkillId": "cybersecurity-fundamentals",
+      "trackId": null,
+      "roleIds": [],
+      "observation": "Cybersecurity was the largest of eight tracks in the 2026 ITIDA/NTI summer programme (2,192 trainees), and ITI says it will deepen AI and cybersecurity training for industry demand. These are training-supply figures, not employer demand, so a recruiter or engineer should confirm. No cybersecurity tag exists in the checked roles.",
+      "sources": [
+        {
+          "title": "ITIDA and NTI Summer Training 2026 Reaches 10,485 Students",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/summer-training-2026-graduates-honored.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-10-17"
+        },
+        {
+          "title": "ITI Outlines Its Vision at Cairo ICT 2026 for Preparing Egyptian Talent to Turn AI into Economic Value",
+          "url": "https://www.businesstec.news/25052",
+          "publisher": "Business Tech News (reporting ITI)",
+          "publishedOn": "2026-11-11"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Many students are training in cybersecurity, so it may become a common skill to show evidence for."
+    },
+    {
+      "id": "draft-2026-11-20-4",
+      "kind": "new_skill",
+      "skill": "Practical graduation project on GitHub",
+      "suggestedSkillId": "public-project-portfolio",
+      "trackId": null,
+      "roleIds": [],
+      "observation": "From 2026, completing a practical graduation project is required for the NTI/ITIDA summer programme certificate. NTI says participants either published a project on GitHub or earned an international certification.",
+      "sources": [
+        {
+          "title": "ITIDA and NTI Summer Training 2026 Reaches 10,485 Students",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/summer-training-2026-graduates-honored.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-10-17"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Public project work is becoming a normal output of training, so reviewed projects can help candidates show real evidence."
+    },
+    {
+      "id": "draft-2026-11-20-5",
+      "kind": "role_change",
+      "skill": "AI agent engineering and generative AI in delivery workflows",
+      "suggestedSkillId": "ai-agents-genai",
+      "trackId": null,
+      "roleIds": [],
+      "observation": "ITI's Cairo ICT 2026 programme named AI agent engineering and software development among its skills tracks, and ITIDA said it is supporting export hubs to integrate Generative AI into delivery workflows. ITI also plans new programmes in AI Data Center Engineering and Physical AI.",
+      "sources": [
+        {
+          "title": "ITI Outlines Its Vision at Cairo ICT 2026 for Preparing Egyptian Talent to Turn AI into Economic Value",
+          "url": "https://www.businesstec.news/25052",
+          "publisher": "Business Tech News (reporting ITI)",
+          "publishedOn": "2026-11-11"
+        },
+        {
+          "title": "ITIDA Highlights AI Ecosystem Growth and Tech Outsourcing Scale-Up at Cairo ICT 2026",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/itida-cairo-ict-2026-ai-innovation-offshoring.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-11-08"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Entry roles at outsourcing firms may start to expect experience using generative AI tools in everyday delivery work."
+    }
+  ]
+}
