@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "generatedOn": "2026-11-20",
+  "reviewStatus": "draft",
+  "affectsScoring": false,
+  "sourceMap": "data/market_skills.json",
+  "core": {
+    "id": "core",
+    "labelEn": "Core skills first",
+    "labelAr": "المهارات الأساسية أولًا",
+    "descriptionEn": "These skills repeat across roles and markets. Build them before choosing a lane.",
+    "descriptionAr": "تتكرر هذه المهارات في الوظائف والأسواق. ابنِها قبل اختيار مسار.",
+    "skillIds": [
+      "english",
+      "communication",
+      "excel",
+      "sql",
+      "data-literacy",
+      "ai-literacy",
+      "ethical-ai-use"
+    ],
+    "proofArtifact": {
+      "en": "A one-page analysis in English, backed by a spreadsheet or SQL query, with a short note on how you used AI and checked the result.",
+      "ar": "تحليل من صفحة واحدة بالإنجليزية، مدعوم بجدول بيانات أو استعلام SQL، مع ملاحظة قصيرة عن كيفية استخدامك للذكاء الاصطناعي والتحقق من النتيجة."
+    }
+  },
+  "lanes": [
+    {
+      "id": "software-engineering",
+      "labelEn": "Software Engineering",
+      "labelAr": "هندسة البرمجيات",
+      "descriptionEn": "Pick one language and one framework, then prove them with a deployed service and a code-review story.",
+      "descriptionAr": "اختر لغة واحدة وإطار عمل واحدًا، ثم أثبتهما بخدمة منشورة وقصة مراجعة كود.",
+      "skillIds": [
+        "python",
+        "javascript",
+        "react",
+        "rest-apis",
+        "git"
+      ],
+      "proofArtifact": {
+        "en": "A deployed service or app with a README, tests, and one fix from a code review.",
+        "ar": "خدمة أو تطبيق منشور مع README واختبارات وإصلاح واحد من مراجعة الكود."
+      }
+    },
+    {
+      "id": "data-ai",
+      "labelEn": "Data and AI",
+      "labelAr": "البيانات والذكاء الاصطناعي",
+      "descriptionEn": "Start with Excel and SQL, then choose analytics, data engineering, or ML/AI engineering. AI literacy is now cross-role.",
+      "descriptionAr": "ابدأ من Excel وSQL ثم اختر التحليلات أو هندسة البيانات أو هندسة تعلّم الآلة. الإلمام بالذكاء الاصطناعي أصبح مهارة مشتركة.",
+      "skillIds": [
+        "python",
+        "power-bi",
+        "data-visualization",
+        "statistics",
+        "etl"
+      ],
+      "proofArtifact": {
+        "en": "A dashboard or analysis from a public dataset, with a written recommendation and stated limitations.",
+        "ar": "لوحة معلومات أو تحليل من مجموعة بيانات عامة، مع توصية مكتوبة وحدود واضحة."
+      }
+    },
+    {
+      "id": "cloud-devops-security",
+      "labelEn": "Cloud, DevOps and Cybersecurity",
+      "labelAr": "السحابة وDevOps والأمن السيبراني",
+      "descriptionEn": "Cloud basics and Docker are becoming baseline; cybersecurity is a major demand center, with cloud security and AI/ML security as top gaps.",
+      "descriptionAr": "أساسيات السحابة وDocker صارت مطلوبة؛ والأمن السيبراني مركز طلب قوي، وأمن السحابة وأمن الذكاء الاصطناعي من أكبر الفجوات.",
+      "skillIds": [
+        "cloud-computing",
+        "docker",
+        "ci-cd",
+        "cloud-security",
+        "risk-assessment"
+      ],
+      "proofArtifact": {
+        "en": "A cloud-deployed project or a documented security review with findings and fixes.",
+        "ar": "مشروع منشور على السحابة أو مراجعة أمنية موثقة بالنتائج والإصلاحات."
+      }
+    },
+    {
+      "id": "product-project",
+      "labelEn": "Product and Project",
+      "labelAr": "المنتج وإدارة المشاريع",
+      "descriptionEn": "Delivery, requirements, prioritization, and stakeholder communication are the transferable core; add AI product literacy where relevant.",
+      "descriptionAr": "التسليم والمتطلبات وترتيب الأولويات والتواصل مع أصحاب المصلحة هي الأساس المشترك؛ أضف الإلمام بمنتجات الذكاء الاصطناعي عند الحاجة.",
+      "skillIds": [
+        "project-management",
+        "program-requirements",
+        "prioritization",
+        "stakeholder-management",
+        "executive-communication"
+      ],
+      "proofArtifact": {
+        "en": "A project plan, decision log, or stakeholder update for a real or simulated project.",
+        "ar": "خطة مشروع أو سجل قرارات أو تحديث لأصحاب المصلحة لمشروع حقيقي أو محاكى."
+      }
+    },
+    {
+      "id": "commercial-ecommerce",
+      "labelEn": "Commercial and E-commerce",
+      "labelAr": "التجارة والتجارة الإلكترونية",
+      "descriptionEn": "Excel, English, negotiation, and account management are the repeated core; e-commerce or retail context is a differentiator.",
+      "descriptionAr": "Excel والإنجليزية والتفاوض وإدارة الحسابات هي المتكرر؛ وسياق التجارة الإلكترونية أو التجزئة يضيف تميزًا.",
+      "skillIds": [
+        "negotiation",
+        "key-account-management",
+        "crm",
+        "market-dynamics",
+        "business-english"
+      ],
+      "proofArtifact": {
+        "en": "An account plan or negotiation case with a measurable outcome.",
+        "ar": "خطة حساب أو حالة تفاوض بنتيجة قابلة للقياس."
+      }
+    },
+    {
+      "id": "operations-supply-chain",
+      "labelEn": "Operations and Supply Chain",
+      "labelAr": "العمليات وسلاسل الإمداد",
+      "descriptionEn": "Excel and SQL plus process improvement and cross-functional execution; a strong entry path for operations-minded candidates.",
+      "descriptionAr": "Excel وSQL مع تحسين العمليات والتنفيذ المشترك؛ مسار دخول قوي لمن يفكر تشغيليًا.",
+      "skillIds": [
+        "process-improvement",
+        "bi-reporting",
+        "data-visualization",
+        "etl",
+        "prioritization"
+      ],
+      "proofArtifact": {
+        "en": "A process-improvement analysis using Excel or SQL, with before-and-after metrics.",
+        "ar": "تحليل تحسين عملية باستخدام Excel أو SQL، مع مقاييس قبل وبعد."
+      }
+    },
+    {
+      "id": "automation-embedded",
+      "labelEn": "Automation and Embedded",
+      "labelAr": "الأتمتة والأنظمة المدمجة",
+      "descriptionEn": "A smaller but high-value lane: PLC/SCADA, drawings, fault diagnosis, and industrial systems; pair with safety and production context.",
+      "descriptionAr": "مسار أصغر لكنه عالي القيمة: PLC/SCADA والرسومات وتشخيص الأعطال والأنظمة الصناعية، مع السلامة وسياق الإنتاج.",
+      "skillIds": [
+        "plc",
+        "iec-61131-3",
+        "scada",
+        "root-cause-analysis",
+        "industrial-automation"
+      ],
+      "proofArtifact": {
+        "en": "A controls or troubleshooting project, or a root-cause report with evidence and safety notes.",
+        "ar": "مشروع تحكم أو تشخيص أعطال، أو تقرير سبب جذري مع الأدلة وملاحظات السلامة."
+      }
+    },
+    {
+      "id": "digital-marketing",
+      "labelEn": "Digital Marketing and Content",
+      "labelAr": "التسويق الرقمي والمحتوى",
+      "descriptionEn": "Performance marketing, analytics, content, and AI tools; prove impact with campaign metrics rather than tool lists.",
+      "descriptionAr": "التسويق القائم على الأداء والتحليلات والمحتوى وأدوات الذكاء الاصطناعي؛ أثبت الأثر بمقاييس الحملة لا بقائمة الأدوات.",
+      "skillIds": [
+        "seo",
+        "paid-advertising",
+        "google-analytics",
+        "content-strategy",
+        "copywriting"
+      ],
+      "proofArtifact": {
+        "en": "A campaign report with spend, reach, conversion, and what you would change.",
+        "ar": "تقرير حملة يتضمن الإنفاق والوصول والتحويلات وما ستفعله بشكل مختلف."
+      }
+    }
+  ],
+  "skillLabelsAr": {
+    "english": "الإنجليزية",
+    "communication": "التواصل",
+    "excel": "Excel",
+    "sql": "SQL",
+    "data-literacy": "ثقافة البيانات",
+    "ai-literacy": "الإلمام بالذكاء الاصطناعي",
+    "ethical-ai-use": "الاستخدام الأخلاقي للذكاء الاصطناعي",
+    "python": "Python",
+    "javascript": "JavaScript",
+    "react": "React",
+    "rest-apis": "واجهات REST",
+    "git": "Git",
+    "power-bi": "Power BI",
+    "data-visualization": "تصوير البيانات",
+    "statistics": "الإحصاء",
+    "etl": "ETL",
+    "cloud-computing": "الحوسبة السحابية",
+    "docker": "Docker",
+    "ci-cd": "CI/CD",
+    "cloud-security": "أمن السحابة",
+    "risk-assessment": "تقييم المخاطر",
+    "project-management": "إدارة المشاريع",
+    "program-requirements": "متطلبات البرامج",
+    "prioritization": "ترتيب الأولويات",
+    "stakeholder-management": "إدارة أصحاب المصلحة",
+    "executive-communication": "التواصل مع الإدارة التنفيذية",
+    "negotiation": "التفاوض",
+    "key-account-management": "إدارة الحسابات الرئيسية",
+    "crm": "CRM",
+    "market-dynamics": "ديناميكيات السوق",
+    "business-english": "الإنجليزية للأعمال",
+    "process-improvement": "تحسين العمليات",
+    "bi-reporting": "تقارير ذكاء الأعمال",
+    "plc": "PLC",
+    "iec-61131-3": "IEC 61131-3",
+    "scada": "SCADA",
+    "root-cause-analysis": "تحليل السبب الجذري",
+    "industrial-automation": "الأتمتة الصناعية",
+    "seo": "SEO",
+    "paid-advertising": "الإعلانات المدفوعة",
+    "google-analytics": "Google Analytics",
+    "content-strategy": "استراتيجية المحتوى",
+    "copywriting": "كتابة المحتوى الإعلاني"
+  },
+  "disclaimer": {
+    "en": "A learning guide built from a draft market scan. It is not a readiness score, an eligibility decision, or a hiring prediction. The checked postings are Amazon-heavy and are not a full market index.",
+    "ar": "دليل تعلّم مبني على مسح سوق أولي. ليس نتيجة جاهزية ولا قرار أهلية ولا توقع توظيف. الإعلانات المُراجَعة تميل بشدة إلى Amazon وليست مؤشرًا كاملًا للسوق."
+  },
+  "methodologyNote": {
+    "en": "Core and lane skills are a curated subset of the market map; each lane refers to a category in data/market_skills.json. Posting counts come only from checked postings in the role catalogue and are recounted on every request. Arabic labels are editorial UI translations, not source quotes.",
+    "ar": "المهارات الأساسية ومهارات المسارات مجموعة مختارة من خريطة السوق؛ كل مسار يشير إلى فئة في data/market_skills.json. أعداد الإعلانات تأتي فقط من الإعلانات المُراجَعة في قائمة الوظائف وتُحسب عند كل طلب. التسميات العربية ترجمات تحريرية للواجهة، وليست اقتباسات من المصادر."
+  }
+}
