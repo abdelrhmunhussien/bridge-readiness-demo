@@ -8,20 +8,21 @@ import { useT } from "../brand/i18n";
 
 export const FLOW_PAGES = [
   { href: "/proof", label: "Your proof" },
+  { href: "/skills", label: "Your skills" },
   { href: "/path", label: "Your path" },
 ] as const;
 
 const LINK =
   "inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** "Your proof" and "Your path", shown once the saved flow (lib/flowStore.ts) has evidence. */
+/** "Your proof", "Your skills" and "Your path", shown once the saved flow (lib/flowStore.ts) has evidence. */
 export default function FlowLinks({ className = "" }: { className?: string }) {
   const t = useT();
   const pathname = usePathname();
   const { hasEvidence } = useFlow();
   if (!hasEvidence) return null;
   return (
-    <nav aria-label={t("Your proof and path")} className={className}>
+    <nav aria-label={t("Your proof, skills and path")} className={className}>
       <ul className="flex flex-wrap gap-2">
         {FLOW_PAGES.map((page) => {
           const current = pathname === page.href;

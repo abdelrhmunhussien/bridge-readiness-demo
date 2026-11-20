@@ -43,7 +43,7 @@ export default function PathLenses({
 
   return (
     <section aria-labelledby="path-lenses-heading">
-      <SectionHeading id="path-lenses-heading" step={5} title="Two ways to look at your next role">
+      <SectionHeading id="path-lenses-heading" step={6} title="Two ways to look at your next role">
         <T>Picking a role opens its report, built from the same approved evidence.</T>
       </SectionHeading>
       <div className="mt-5">

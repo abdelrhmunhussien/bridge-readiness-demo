@@ -84,7 +84,7 @@ function RoleRow({ role }: { role: Role }) {
 export default function BridgeExtends({ state, onRetry }: { state: Loadable<Progression>; onRetry: () => void }) {
   return (
     <section aria-labelledby="path-extends-heading">
-      <SectionHeading id="path-extends-heading" step={4} title="Where your bridge extends">
+      <SectionHeading id="path-extends-heading" step={5} title="Where your bridge extends">
         <T>Other checked roles that share skills with the evidence linked in your report.</T>
       </SectionHeading>
       <div className="mt-4">

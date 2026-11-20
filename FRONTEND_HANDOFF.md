@@ -199,6 +199,7 @@ result.data.roles; // typed from docs/openapi.json
   - `evidence`: the flow's own items (CV, LinkedIn, GitHub), approved or not, exactly as the API signed them. Send them back unchanged.
   - `links`: the open report's signed `CriterionLink[]` (`[]` when none). `roleId`: the last role analysed, or `null`.
   - `analysis`: the last `/api/analyze` response (typed `AnalyzeResponse | ScoreResponse`), or `null` when the evidence changed since. What-if `/api/score` results are not written by the home flow.
+  - `chosenSkillIds` (optional): skill ids the student added to their market plan ("Add to your plan" on a "New in the market" or optional skill, on `/skills` or `/path`), sent as `chosenSkillIds` to `POST /api/progression/market-plan`. Written with `writeFlow({ chosenSkillIds })`; added without a version bump, absent when empty, non-string entries dropped on read.
   - `pendingRoleId` (optional): a role picked on `/path` ("Analyse this role" and the role pickers in its lenses) for the home flow to analyse. Added without a version bump: older snapshots simply lack it, and it is absent whenever nothing is pending.
 - API:
   - `readFlow(): FlowSnapshot | null`. `writeFlow(update)` merges a partial update and stamps `updatedAt`; it writes only the fields above and returns `false` when storage is blocked or full. `clearFlow()` removes it.
@@ -210,7 +211,13 @@ result.data.roles; // typed from docs/openapi.json
   - `pendingRoleId` set: `page.tsx` restores the evidence (and the saved report, which stays until the new one arrives), loads `GET /api/roles`, and if the id is a known role runs `/api/analyze` for it with the same approved evidence, then clears `pendingRoleId` (`writeFlow({ pendingRoleId: undefined })`). An unknown id is cleared without a call.
   - `&step=evidence&source=linkedin|github` (from `/proof`'s "Add your LinkedIn PDF" / "Add your GitHub"): opens "Review your evidence" and scrolls to and focuses the LinkedIn upload (`#evidence-linkedin`) or the GitHub username field (`#evidence-github`). A saved report is still restored, so the stepper can go back to it.
 - `/proof` trust ladder: counts approved items per level, except that a GitHub or LinkedIn item counts only when it backs an approved CV or manual claim (`claims[].backedBy` from `/api/evidence/missing-from-cv`). Approved ones that back none are listed under their level as "N … items not counted yet", linking to "Not in your CV yet" (`#not-in-cv`). No score is computed.
-- Links: `FlowLinks` (`components/bridge/FlowLinks.tsx`) shows "Your proof" (`/proof`) and "Your path" (`/path`) in the flow header and at the front of `AccountNav` once `useFlow().hasEvidence` is true. Their Arabic strings are in `components/brand/i18n.flow.ts`.
+- Links: `FlowLinks` (`components/bridge/FlowLinks.tsx`) shows "Your proof" (`/proof`), "Your skills" (`/skills`) and "Your path" (`/path`) in the flow header and at the front of `AccountNav` once `useFlow().hasEvidence` is true. Their Arabic strings are in `components/brand/i18n.flow.ts`.
+
+### Skill tracks and the market plan (`/skills`, `/path`)
+
+- Client: `frontend/src/lib/api/skills.ts` (hand-written types until the generated `schema.ts` has them): `getSkillsMap()` → `GET /api/skills/map`, `skillsProfile({ evidence })` → `POST /api/skills/profile`, `marketPlan({ evidence, targetCategoryId?, targetRoleId?, chosenSkillIds? })` → `POST /api/progression/market-plan`. Evidence is `useFlow().approved`, sent as stored.
+- `/skills` (`components/skills/SkillsView.tsx`): track grid with coverage rings (expand a track for its skills, styled by trust level; a skill opens its evidence, posting counts and next actions), an optional desktop graph view (`SkillTrackCanvas.tsx`, three.js via `next/dynamic` `ssr: false`, hidden with reduced motion), "Not matched to a track", and the full market plan. `/path` shows the same plan as step 3 (`MarketPlanSection`).
+- Dev-only mock: open `/skills?mock=1` under `next dev`. Synthetic fixture in `frontend/src/lib/api/__fixtures__/` (`skills.mock.json`, `skillsMock.ts`); the branch is behind `process.env.NODE_ENV !== "production"` and is compiled out of production builds.
 
 ### Adding an endpoint
 
