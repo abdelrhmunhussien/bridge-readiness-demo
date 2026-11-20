@@ -239,7 +239,13 @@ export default function SkillMapGraph({ tracks, centerLabel, selectedTrack, sele
         align = cos > 0 ? "left" : "right";
         lx += (cos > 0 ? 1 : -1) * (nr + 4);
       }
-      const left = align === "center" ? lx - tw / 2 : align === "left" ? lx : lx - tw;
+      let left = align === "center" ? lx - tw / 2 : align === "left" ? lx : lx - tw;
+      // Keep labels whole: slide them back inside the canvas instead of cutting them off.
+      const shift = Math.max(0, 8 - left) - Math.max(0, left + tw - (w - 8));
+      if (shift !== 0) {
+        left += shift;
+        lx += shift;
+      }
       const box: [number, number, number, number] = [left - 5, ly - size / 2 - 3, left + tw + 5, ly + size / 2 + 3];
       if (box[2] < 0 || box[0] > w || box[3] < 0 || box[1] > h) continue;
       if (prio > 1 && placed.some((p) => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
