@@ -1877,6 +1877,100 @@
      }
     }
    }
+  },
+  "/api/skills/map": {
+   "get": {
+    "summary": "Get Skills Map",
+    "operationId": "get_skills_map_api_skills_map_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillsMapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/skills/profile": {
+   "post": {
+    "summary": "Post Skills Profile",
+    "operationId": "post_skills_profile_api_skills_profile_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillsProfileRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillsProfileResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/progression/market-plan": {
+   "post": {
+    "summary": "Post Market Plan",
+    "operationId": "post_market_plan_api_progression_market_plan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarketPlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketPlanResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -2879,6 +2973,24 @@
     "title": "CompetencyView",
     "description": "Competency identity without band anchors or drills.\n\nThe rubric is deliberately not sent to the browser: a candidate who can read\nthe anchors can practise the rubric instead of the interview, which destroys\nthe signal the product exists to measure."
    },
+   "Coverage": {
+    "properties": {
+     "have": {
+      "type": "integer",
+      "title": "Have"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "have",
+     "total"
+    ],
+    "title": "Coverage"
+   },
    "CreateReviewRequest": {
     "properties": {
      "mentorId": {
@@ -3585,6 +3697,115 @@
     ],
     "title": "EligibilityRow"
    },
+   "EmergingSource": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "publisher": {
+      "type": "string",
+      "title": "Publisher"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "url",
+     "publisher"
+    ],
+    "title": "EmergingSource"
+   },
+   "EmergingStep": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "have",
+       "missing"
+      ],
+      "title": "Status"
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     },
+     "why": {
+      "type": "string",
+      "title": "Why"
+     },
+     "proofArtifact": {
+      "type": "string",
+      "title": "Proofartifact"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     },
+     "optional": {
+      "type": "boolean",
+      "title": "Optional",
+      "default": false
+     },
+     "addedOn": {
+      "type": "string",
+      "title": "Addedon"
+     },
+     "source": {
+      "$ref": "#/components/schemas/EmergingSource"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "status",
+     "bestTrustLevel",
+     "why",
+     "proofArtifact",
+     "checkedPostings",
+     "totalCheckedPostings",
+     "addedOn",
+     "source"
+    ],
+    "title": "EmergingStep"
+   },
    "Employer": {
     "properties": {
      "name": {
@@ -4186,6 +4407,331 @@
      "droppedClaims"
     ],
     "title": "LinkedInExtractionResponse"
+   },
+   "MapCategory": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "positions": {
+      "items": {
+       "$ref": "#/components/schemas/MapPosition"
+      },
+      "type": "array",
+      "title": "Positions"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/MapSkill"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "summary",
+     "positions",
+     "skills"
+    ],
+    "title": "MapCategory"
+   },
+   "MapPosition": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label"
+    ],
+    "title": "MapPosition"
+   },
+   "MapSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "core": {
+      "type": "boolean",
+      "title": "Core"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     },
+     "marketEvidence": {
+      "type": "string",
+      "enum": [
+       "postings",
+       "market_sources",
+       "both"
+      ],
+      "title": "Marketevidence"
+     },
+     "stale": {
+      "type": "boolean",
+      "title": "Stale"
+     },
+     "sourceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sourceids"
+     },
+     "addedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Addedon"
+     },
+     "lastChangedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastchangedon"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "core",
+     "checkedPostings",
+     "totalCheckedPostings",
+     "marketEvidence",
+     "stale",
+     "sourceIds",
+     "addedOn",
+     "lastChangedOn"
+    ],
+    "title": "MapSkill"
+   },
+   "MapSource": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "publisher": {
+      "type": "string",
+      "title": "Publisher"
+     },
+     "checkedOn": {
+      "type": "string",
+      "title": "Checkedon"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "url",
+     "publisher",
+     "checkedOn"
+    ],
+    "title": "MapSource"
+   },
+   "MarketPlanRequest": {
+    "properties": {
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     },
+     "targetCategoryId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetcategoryid"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     },
+     "chosenSkillIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 100,
+       "minLength": 1
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Chosenskillids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidence"
+    ],
+    "title": "MarketPlanRequest"
+   },
+   "MarketPlanResponse": {
+    "properties": {
+     "dataVersion": {
+      "type": "string",
+      "title": "Dataversion"
+     },
+     "ruleVersion": {
+      "type": "string",
+      "const": "market-plan-v1",
+      "title": "Ruleversion",
+      "default": "market-plan-v1"
+     },
+     "targetCategoryId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetcategoryid"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     },
+     "groups": {
+      "$ref": "#/components/schemas/PlanGroups"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Steps"
+     },
+     "marketUpdatedOn": {
+      "type": "string",
+      "title": "Marketupdatedon"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer",
+      "default": "A market-based guide from checked postings and market sources. It is not a hiring prediction and never changes your Readiness or Fit."
+     },
+     "affectsScoring": {
+      "type": "boolean",
+      "const": false,
+      "title": "Affectsscoring",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "dataVersion",
+     "targetCategoryId",
+     "targetRoleId",
+     "groups",
+     "steps",
+     "marketUpdatedOn"
+    ],
+    "title": "MarketPlanResponse"
    },
    "MarketSignalIn": {
     "properties": {
@@ -4912,6 +5458,29 @@
     ],
     "title": "NextDrill"
    },
+   "NotNeededSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "reason"
+    ],
+    "title": "NotNeededSkill"
+   },
    "OpportunitiesRequest": {
     "properties": {
      "currentRoleId": {
@@ -5322,6 +5891,62 @@
     ],
     "title": "PlanCriterion"
    },
+   "PlanGroups": {
+    "properties": {
+     "everyone": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Everyone"
+     },
+     "lane": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Lane"
+     },
+     "role": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Role"
+     },
+     "notNeeded": {
+      "items": {
+       "$ref": "#/components/schemas/NotNeededSkill"
+      },
+      "type": "array",
+      "title": "Notneeded"
+     },
+     "emerging": {
+      "items": {
+       "$ref": "#/components/schemas/EmergingStep"
+      },
+      "type": "array",
+      "title": "Emerging"
+     },
+     "optional": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Optional"
+     }
+    },
+    "type": "object",
+    "required": [
+     "everyone",
+     "lane",
+     "role",
+     "notNeeded",
+     "emerging",
+     "optional"
+    ],
+    "title": "PlanGroups"
+   },
    "PlanRequest": {
     "properties": {
      "criteria": {
@@ -5553,6 +6178,116 @@
      "checkedAt"
     ],
     "title": "PrecheckResponse"
+   },
+   "ProfileSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "core": {
+      "type": "boolean",
+      "title": "Core"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "have",
+       "missing"
+      ],
+      "title": "Status"
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     },
+     "evidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidenceids"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "core",
+     "status",
+     "bestTrustLevel",
+     "evidenceIds",
+     "checkedPostings",
+     "totalCheckedPostings"
+    ],
+    "title": "ProfileSkill"
+   },
+   "ProfileTrack": {
+    "properties": {
+     "categoryId": {
+      "type": "string",
+      "title": "Categoryid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "coverage": {
+      "$ref": "#/components/schemas/Coverage"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/ProfileSkill"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "categoryId",
+     "label",
+     "labelAr",
+     "coverage",
+     "skills"
+    ],
+    "title": "ProfileTrack"
    },
    "ProgressionRequest": {
     "properties": {
@@ -7326,6 +8061,176 @@
      "shares"
     ],
     "title": "SharesResponse"
+   },
+   "SkillStep": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "have",
+       "missing"
+      ],
+      "title": "Status"
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     },
+     "why": {
+      "type": "string",
+      "title": "Why"
+     },
+     "proofArtifact": {
+      "type": "string",
+      "title": "Proofartifact"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     },
+     "optional": {
+      "type": "boolean",
+      "title": "Optional",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "status",
+     "bestTrustLevel",
+     "why",
+     "proofArtifact",
+     "checkedPostings",
+     "totalCheckedPostings"
+    ],
+    "title": "SkillStep"
+   },
+   "SkillsMapResponse": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "generatedOn": {
+      "type": "string",
+      "title": "Generatedon"
+     },
+     "reviewStatus": {
+      "type": "string",
+      "title": "Reviewstatus"
+     },
+     "affectsScoring": {
+      "type": "boolean",
+      "const": false,
+      "title": "Affectsscoring",
+      "default": false
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/MapSource"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "coreSkillIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Coreskillids"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/MapCategory"
+      },
+      "type": "array",
+      "title": "Categories"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "generatedOn",
+     "reviewStatus",
+     "sources",
+     "coreSkillIds",
+     "categories"
+    ],
+    "title": "SkillsMapResponse"
+   },
+   "SkillsProfileRequest": {
+    "properties": {
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidence"
+    ],
+    "title": "SkillsProfileRequest"
+   },
+   "SkillsProfileResponse": {
+    "properties": {
+     "tracks": {
+      "items": {
+       "$ref": "#/components/schemas/ProfileTrack"
+      },
+      "type": "array",
+      "title": "Tracks"
+     },
+     "unmatchedEvidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Unmatchedevidenceids"
+     },
+     "ruleVersion": {
+      "type": "string",
+      "const": "skills-profile-v1",
+      "title": "Ruleversion",
+      "default": "skills-profile-v1"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tracks",
+     "unmatchedEvidenceIds"
+    ],
+    "title": "SkillsProfileResponse"
    },
    "StudentProfile": {
     "properties": {

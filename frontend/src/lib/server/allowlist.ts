@@ -57,6 +57,10 @@ export const ENDPOINTS: readonly Endpoint[] = [
   { method: 'POST', pattern: 'progression', timeoutMs: FAST, body: 'json', fallback: 'Progression could not be loaded. Please try again.' },
   // Public "what changed and why" list. The market-signal operator endpoints are never listed.
   { method: 'GET', pattern: 'roles/:id/requirement-sets', timeoutMs: FAST, body: 'none', fallback: 'Requirement updates could not be loaded. Please try again.' },
+  // Market skills (code only; never changes Readiness or Fit).
+  { method: 'GET', pattern: 'skills/map', timeoutMs: FAST, body: 'none', fallback: 'The skills map could not be loaded. Please try again.' },
+  { method: 'POST', pattern: 'skills/profile', timeoutMs: FAST, body: 'json', fallback: 'Your skills could not be mapped. Please try again.' },
+  { method: 'POST', pattern: 'progression/market-plan', timeoutMs: FAST, body: 'json', fallback: 'The market plan could not be loaded. Please try again.' },
 
   // Plan, pre-check, mentors, review queue
   { method: 'POST', pattern: 'plan/precheck', timeoutMs: GH, body: 'json', fallback: 'The pre-check could not run. Please try again.' },

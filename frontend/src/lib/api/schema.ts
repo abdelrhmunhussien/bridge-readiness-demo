@@ -787,6 +787,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/skills/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skills Map */
+        get: operations["get_skills_map_api_skills_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/skills/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Skills Profile */
+        post: operations["post_skills_profile_api_skills_profile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/progression/market-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Market Plan */
+        post: operations["post_market_plan_api_progression_market_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1152,6 +1203,13 @@ export interface components {
             /** Labelar */
             labelAr: string;
         };
+        /** Coverage */
+        Coverage: {
+            /** Have */
+            have: number;
+            /** Total */
+            total: number;
+        };
         /** CreateReviewRequest */
         CreateReviewRequest: {
             /** Mentorid */
@@ -1417,6 +1475,45 @@ export interface components {
             /** Evidenceids */
             evidenceIds: string[];
         };
+        /** EmergingSource */
+        EmergingSource: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+            /** Publisher */
+            publisher: string;
+        };
+        /** EmergingStep */
+        EmergingStep: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "have" | "missing";
+            /** Besttrustlevel */
+            bestTrustLevel: ("claimed" | "supported" | "verified" | "demonstrated") | null;
+            /** Why */
+            why: string;
+            /** Proofartifact */
+            proofArtifact: string;
+            /** Checkedpostings */
+            checkedPostings: number;
+            /** Totalcheckedpostings */
+            totalCheckedPostings: number;
+            /**
+             * Optional
+             * @default false
+             */
+            optional: boolean;
+            /** Addedon */
+            addedOn: string;
+            source: components["schemas"]["EmergingSource"];
+        };
         /**
          * Employer
          * @description Who posted the role and where. Never who checked it (PROJECT_BRIEF.md "Employer is not the checker").
@@ -1637,6 +1734,111 @@ export interface components {
             evidence: components["schemas"]["LinkedInEvidenceItem"][];
             /** Droppedclaims */
             droppedClaims: number;
+        };
+        /** MapCategory */
+        MapCategory: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string | null;
+            /** Summary */
+            summary: string;
+            /** Positions */
+            positions: components["schemas"]["MapPosition"][];
+            /** Skills */
+            skills: components["schemas"]["MapSkill"][];
+        };
+        /** MapPosition */
+        MapPosition: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** MapSkill */
+        MapSkill: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string | null;
+            /** Core */
+            core: boolean;
+            /** Checkedpostings */
+            checkedPostings: number;
+            /** Totalcheckedpostings */
+            totalCheckedPostings: number;
+            /**
+             * Marketevidence
+             * @enum {string}
+             */
+            marketEvidence: "postings" | "market_sources" | "both";
+            /** Stale */
+            stale: boolean;
+            /** Sourceids */
+            sourceIds: string[];
+            /** Addedon */
+            addedOn: string | null;
+            /** Lastchangedon */
+            lastChangedOn: string | null;
+        };
+        /** MapSource */
+        MapSource: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+            /** Publisher */
+            publisher: string;
+            /** Checkedon */
+            checkedOn: string;
+        };
+        /** MarketPlanRequest */
+        MarketPlanRequest: {
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceItem"][];
+            /** Targetcategoryid */
+            targetCategoryId?: string | null;
+            /** Targetroleid */
+            targetRoleId?: string | null;
+            /** Chosenskillids */
+            chosenSkillIds?: string[];
+        };
+        /** MarketPlanResponse */
+        MarketPlanResponse: {
+            /** Dataversion */
+            dataVersion: string;
+            /**
+             * Ruleversion
+             * @default market-plan-v1
+             * @constant
+             */
+            ruleVersion: "market-plan-v1";
+            /** Targetcategoryid */
+            targetCategoryId: string | null;
+            /** Targetroleid */
+            targetRoleId: string | null;
+            groups: components["schemas"]["PlanGroups"];
+            /** Steps */
+            steps: components["schemas"]["SkillStep"][];
+            /** Marketupdatedon */
+            marketUpdatedOn: string;
+            /**
+             * Disclaimer
+             * @default A market-based guide from checked postings and market sources. It is not a hiring prediction and never changes your Readiness or Fit.
+             */
+            disclaimer: string;
+            /**
+             * Affectsscoring
+             * @default false
+             * @constant
+             */
+            affectsScoring: false;
         };
         /** MarketSignalIn */
         MarketSignalIn: {
@@ -1860,6 +2062,15 @@ export interface components {
             /** Instructionar */
             instructionAr: string;
         };
+        /** NotNeededSkill */
+        NotNeededSkill: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Reason */
+            reason: string;
+        };
         /** OpportunitiesRequest */
         OpportunitiesRequest: {
             /** Currentroleid */
@@ -1999,6 +2210,21 @@ export interface components {
             /** Besttrustlevel */
             bestTrustLevel?: ("claimed" | "supported" | "verified" | "demonstrated") | null;
         };
+        /** PlanGroups */
+        PlanGroups: {
+            /** Everyone */
+            everyone: components["schemas"]["SkillStep"][];
+            /** Lane */
+            lane: components["schemas"]["SkillStep"][];
+            /** Role */
+            role: components["schemas"]["SkillStep"][];
+            /** Notneeded */
+            notNeeded: components["schemas"]["NotNeededSkill"][];
+            /** Emerging */
+            emerging: components["schemas"]["EmergingStep"][];
+            /** Optional */
+            optional: components["schemas"]["SkillStep"][];
+        };
         /** PlanRequest */
         PlanRequest: {
             /** Criteria */
@@ -2091,6 +2317,40 @@ export interface components {
              * @constant
              */
             ruleVersion: "precheck-v1";
+        };
+        /** ProfileSkill */
+        ProfileSkill: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Core */
+            core: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "have" | "missing";
+            /** Besttrustlevel */
+            bestTrustLevel: ("claimed" | "supported" | "verified" | "demonstrated") | null;
+            /** Evidenceids */
+            evidenceIds: string[];
+            /** Checkedpostings */
+            checkedPostings: number;
+            /** Totalcheckedpostings */
+            totalCheckedPostings: number;
+        };
+        /** ProfileTrack */
+        ProfileTrack: {
+            /** Categoryid */
+            categoryId: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string | null;
+            coverage: components["schemas"]["Coverage"];
+            /** Skills */
+            skills: components["schemas"]["ProfileSkill"][];
         };
         /** ProgressionRequest */
         ProgressionRequest: {
@@ -2696,6 +2956,72 @@ export interface components {
         SharesResponse: {
             /** Shares */
             shares: components["schemas"]["Share"][];
+        };
+        /** SkillStep */
+        SkillStep: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "have" | "missing";
+            /** Besttrustlevel */
+            bestTrustLevel: ("claimed" | "supported" | "verified" | "demonstrated") | null;
+            /** Why */
+            why: string;
+            /** Proofartifact */
+            proofArtifact: string;
+            /** Checkedpostings */
+            checkedPostings: number;
+            /** Totalcheckedpostings */
+            totalCheckedPostings: number;
+            /**
+             * Optional
+             * @default false
+             */
+            optional: boolean;
+        };
+        /** SkillsMapResponse */
+        SkillsMapResponse: {
+            /** Version */
+            version: number;
+            /** Generatedon */
+            generatedOn: string;
+            /** Reviewstatus */
+            reviewStatus: string;
+            /**
+             * Affectsscoring
+             * @default false
+             * @constant
+             */
+            affectsScoring: false;
+            /** Sources */
+            sources: components["schemas"]["MapSource"][];
+            /** Coreskillids */
+            coreSkillIds: string[];
+            /** Categories */
+            categories: components["schemas"]["MapCategory"][];
+        };
+        /** SkillsProfileRequest */
+        SkillsProfileRequest: {
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceItem"][];
+        };
+        /** SkillsProfileResponse */
+        SkillsProfileResponse: {
+            /** Tracks */
+            tracks: components["schemas"]["ProfileTrack"][];
+            /** Unmatchedevidenceids */
+            unmatchedEvidenceIds: string[];
+            /**
+             * Ruleversion
+             * @default skills-profile-v1
+             * @constant
+             */
+            ruleVersion: "skills-profile-v1";
         };
         /** StudentProfile */
         StudentProfile: {
@@ -4498,6 +4824,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequirementSetsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_skills_map_api_skills_map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillsMapResponse"];
+                };
+            };
+        };
+    };
+    post_skills_profile_api_skills_profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillsProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillsProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_market_plan_api_progression_market_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketPlanResponse"];
                 };
             };
             /** @description Validation Error */
