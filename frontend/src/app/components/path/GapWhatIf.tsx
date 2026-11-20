@@ -40,7 +40,7 @@ export default function GapWhatIf({
   const t = useT();
   return (
     <section aria-labelledby="path-whatif-heading">
-      <SectionHeading id="path-whatif-heading" step={3} title="What closing it would change">
+      <SectionHeading id="path-whatif-heading" step={4} title="What closing it would change">
         <span className="inline-flex items-center gap-1.5">
           <FlaskConical aria-hidden className="h-4 w-4 shrink-0 text-accent" />
           <T>Recalculated by BRIDGE&apos;s rules, no AI. A scenario only.</T>

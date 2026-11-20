@@ -23,13 +23,14 @@ import Logo from "../brand/Logo";
 import ThemeToggle from "../brand/ThemeToggle";
 import { useT } from "../brand/i18n";
 import T from "../brand/T";
+import { MarketPlanSection } from "../skills/MarketPlan";
 import BridgeExtends from "./BridgeExtends";
 import BridgeSpan from "./BridgeSpan";
 import GapPlan from "./GapPlan";
 import GapWhatIf from "./GapWhatIf";
 import PathLenses from "./PathLenses";
 import WhereYouAre from "./WhereYouAre";
-import { LINK_BUTTON } from "./ui";
+import { LINK_BUTTON, LINK_TEXT, SectionHeading } from "./ui";
 import { useGapScenarios, useProgression } from "./usePathData";
 
 const REPORT_HREF = "/?resume=1";
@@ -157,6 +158,17 @@ function PathBody({
       />
       <WhereYouAre analysis={report} targetFamily={flow.targetFamily} />
       <GapPlan gap={gap} maxWeight={maxWeight} evidence={approved} />
+      <MarketPlanSection
+        evidence={approved}
+        roleId={roleId}
+        headingId="path-market-heading"
+        heading={
+          <SectionHeading id="path-market-heading" step={3} title="What the market asks for next">
+            <T>Skills from checked postings and recorded market sources, grouped for everyone, your lane and this role.</T>{" "}
+            <Link href="/skills" className={LINK_TEXT}><T>See all your skills by track</T></Link>
+          </SectionHeading>
+        }
+      />
       <GapWhatIf gap={gap} scenarios={scenarios} onRetry={retryScenarios} />
       <BridgeExtends state={progressionState} onRetry={retryProgression} />
       <PathLenses current={current} targetRoleId={targetRoleId} onTargetChange={setTargetRoleId} />

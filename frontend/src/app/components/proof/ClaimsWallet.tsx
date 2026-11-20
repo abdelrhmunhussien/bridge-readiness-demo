@@ -97,7 +97,7 @@ function ClaimCard({ item, backing, checking, onApprove }: {
   const sources = backing ? [...new Set(backing.backedBy.map((b) => t(SOURCE_LABELS[b.sourceType])))] : [];
 
   return (
-    <li className={cx("flex flex-col rounded-2xl border bg-surface", item.userApproved ? "border-accent/30" : "border-line")}>
+    <li id={`claim-${item.id}`} className={cx("flex scroll-mt-6 flex-col rounded-2xl border bg-surface", item.userApproved ? "border-accent/30" : "border-line")}>
       <div className="flex items-start gap-3 p-4">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-medium uppercase tracking-wide text-muted"><T>{CATEGORY_LABELS[item.category]}</T></p>
