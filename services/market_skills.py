@@ -1,6 +1,7 @@
 """Market skills map, skills profile and market plan (PROJECT_BRIEF.md "Market skills contract").
 
-Pure and deterministic: no AI, network, clock or hidden state. The data file
+Pure and deterministic: no AI, network or clock. Derived lookups are cached per parsed data
+file and per requirement-set content (never per request); the cache never changes an answer. The data file
 (data/market_skills.json) is a draft planning map; it never changes Readiness, Fit,
 Eligibility, requirement sets or badges (``affectsScoring`` is always false).
 
@@ -19,7 +20,7 @@ set has a criterion that maps to the skill.
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -134,12 +135,20 @@ class MarketSkills:
     core_ids: tuple[str, ...]
     categories: tuple[Category, ...]
     skills: dict[str, Skill]  # data-file order
+    # Derived lookups computed once per parsed data file (see _memo_get). Never part of
+    # equality or output; a refreshed data file is parsed into a new object with an empty memo.
+    memo: dict = field(default_factory=dict, compare=False, repr=False)
 
     def category(self, category_id: str) -> Category | None:
         return next((c for c in self.categories if c.id == category_id), None)
 
     def market_source_ids(self) -> frozenset[str]:
-        return frozenset(s["id"] for s in self.sources if s.get("kind") != PRIMARY_KIND)
+        cached = self.memo.get("market_source_ids")
+        if cached is None:
+            cached = self.memo["market_source_ids"] = frozenset(
+                s["id"] for s in self.sources if s.get("kind") != PRIMARY_KIND
+            )
+        return cached
 
 
 def skill_phrases(skill: dict) -> frozenset[str]:
@@ -199,14 +208,91 @@ def criterion_maps_to(criterion: Criterion, skill: Skill) -> bool:
     return _has_phrase(_padded(criterion.label), skill.phrases)
 
 
+# Performance: the functions above are the rule; the ones below give the same answers
+# but normalise each text once and reuse per-data-file and per-requirement-set results.
+# A requirement set is cached by its content (role, version, criterion labels and tags),
+# so an approved market-signal version (new content) is never served a stale answer.
+_MEMO_LIMIT = 1024
+
+
+def _memo_get(data: MarketSkills, bucket: str, key, compute):
+    memo = data.memo.setdefault(bucket, {})
+    if key in memo:
+        return memo[key]
+    if len(memo) >= _MEMO_LIMIT:
+        memo.clear()
+    value = memo[key] = compute()
+    return value
+
+
+@dataclass(frozen=True)
+class _PhraseIndex:
+    order: dict[str, int]                      # skill id -> data-file position
+    by_phrase: dict[str, frozenset[str]]       # whole-word phrase -> skill ids
+    longest: int                               # most words in an indexed phrase
+    other: tuple[tuple[str, str], ...]         # (skill id, padded phrase) not indexable by words
+
+
+def _phrase_index(data: MarketSkills) -> _PhraseIndex:
+    """Phrases are whole-word sequences, so `" p " in " text "` (text already normalised,
+    single-spaced) holds exactly when p equals a run of consecutive words of the text.
+    Phrases that are not single-spaced words keep the substring test."""
+    def build() -> _PhraseIndex:
+        by_phrase: dict[str, set[str]] = {}
+        other: list[tuple[str, str]] = []
+        longest = 1
+        for skill in data.skills.values():
+            for phrase in skill.phrases:
+                words = phrase.split(" ")
+                if all(words):
+                    by_phrase.setdefault(phrase, set()).add(skill.id)
+                    longest = max(longest, len(words))
+                else:
+                    other.append((skill.id, f" {phrase} "))
+        return _PhraseIndex(
+            order={skill_id: i for i, skill_id in enumerate(data.skills)},
+            by_phrase={phrase: frozenset(ids) for phrase, ids in by_phrase.items()},
+            longest=longest, other=tuple(other),
+        )
+    return _memo_get(data, "phrase_index", None, build)
+
+
+def _matching_skill_ids(data: MarketSkills, padded_text: str, tags: frozenset[str] = frozenset()) -> list[str]:
+    """Skill ids (data-file order) with a phrase in ``padded_text`` (`_padded`), or whose id is a tag."""
+    index = _phrase_index(data)
+    found = {tag for tag in tags if tag in index.order}
+    words = padded_text.split()
+    for start in range(len(words)):
+        for end in range(start + 1, min(start + index.longest, len(words)) + 1):
+            ids = index.by_phrase.get(" ".join(words[start:end]))
+            if ids:
+                found |= ids
+    found.update(skill_id for skill_id, phrase in index.other if skill_id not in found and phrase in padded_text)
+    return sorted(found, key=index.order.__getitem__)
+
+
+def _requirement_set_key(requirement_set: RequirementSet) -> tuple:
+    return (requirement_set.role_id, requirement_set.version,
+            tuple((c.label, tuple(c.skills)) for c in requirement_set.criteria))
+
+
+def _compute_requirement_set_skill_ids(data: MarketSkills, requirement_set: RequirementSet) -> tuple[str, ...]:
+    matched: set[str] = set()
+    for criterion in requirement_set.criteria:
+        tags = frozenset(tag.strip().casefold() for tag in criterion.skills)
+        matched.update(_matching_skill_ids(data, _padded(criterion.label), tags))
+    return tuple(skill_id for skill_id in data.skills if skill_id in matched)
+
+
 def requirement_set_skill_ids(data: MarketSkills, requirement_set: RequirementSet) -> list[str]:
     """Skill ids (data-file order) that at least one criterion of the set maps to."""
-    return [s.id for s in data.skills.values() if any(criterion_maps_to(c, s) for c in requirement_set.criteria)]
+    key = _requirement_set_key(requirement_set)
+    return list(_memo_get(data, "requirement_sets", key,
+                          lambda: _compute_requirement_set_skill_ids(data, requirement_set)))
 
 
 def evidence_skill_ids(data: MarketSkills, item: EvidenceItem) -> list[str]:
-    text = _padded(item.claim + " " + item.quote)
-    return [s.id for s in data.skills.values() if _has_phrase(text, s.phrases)]
+    return _matching_skill_ids(data, _padded(item.claim + " " + item.quote))
 
 
 # ---- Live counts ---------------------------------------------------------------------------
@@ -228,8 +314,7 @@ class Counts:
     catalogue_key: str
 
 
-def checked_counts(data: MarketSkills, catalogue: RoleCatalogue) -> Counts:
-    roles = checked_roles(catalogue)
+def _compute_checked_counts(data: MarketSkills, roles: list[tuple[RoleSeed, RequirementSet]]) -> Counts:
     by_skill = {skill_id: 0 for skill_id in data.skills}
     for _, requirement_set in roles:
         for skill_id in requirement_set_skill_ids(data, requirement_set):
@@ -237,6 +322,14 @@ def checked_counts(data: MarketSkills, catalogue: RoleCatalogue) -> Counts:
     fingerprint = json.dumps([[role.id, rs.version] for role, rs in roles], separators=(",", ":"))
     key = hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()[:8]
     return Counts(by_skill=by_skill, total=len(roles), catalogue_key=key)
+
+
+def checked_counts(data: MarketSkills, catalogue: RoleCatalogue) -> Counts:
+    """Live counts, computed once per catalogue content (checked roles and the content of
+    their latest requirement sets). Callers must not mutate ``by_skill``."""
+    roles = checked_roles(catalogue)
+    key = tuple((role.id, _requirement_set_key(rs)) for role, rs in roles)
+    return _memo_get(data, "counts", key, lambda: _compute_checked_counts(data, roles))
 
 
 def market_evidence(data: MarketSkills, skill: Skill, postings: int) -> str:
