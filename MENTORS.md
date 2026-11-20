@@ -148,3 +148,7 @@ curl -s -X POST http://127.0.0.1:8009/api/mentors/match \
 .venv/bin/python -m unittest discover -s tests -p 'test_mentor*.py' -v
 .venv/bin/python -m unittest discover -s tests -p 'test_link_mentor.py' -v   # mocked Supabase Auth only
 ```
+
+## Photos
+
+On 2026-11-20 the founder confirmed that the listed mentors agreed to their photo being shown on BRIDGE. 22 of the 36 had a photo on their BitRoot Companion coach card; those files were downloaded once (with the founder's approval) and are stored in `frontend/public/mentors/<mentor id>.webp|jpg`, served from BRIDGE's own domain. No third-party image URL is loaded or returned: `photo_url` in imported rows is always dropped, and the API returns only `photoPath` when the local file exists. The other 14 mentors show initials until they send a photo; to add one, save it as `frontend/public/mentors/<mentor id>.webp` (or `.jpg`) and redeploy. To remove a photo at a mentor's request, delete the file and redeploy.

@@ -5025,6 +5025,17 @@
       ],
       "title": "Linkedinurl"
      },
+     "photoPath": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photopath"
+     },
      "companyDisclosure": {
       "anyOf": [
        {

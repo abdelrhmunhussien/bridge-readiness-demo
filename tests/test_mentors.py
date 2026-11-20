@@ -1,3 +1,4 @@
+import re
 """GET /api/mentors and POST /api/mentors/match (PROJECT_BRIEF.md "Mentor list and matching").
 
 The real directory (data/mentors_directory.json) holds the 36 consenting mentors; behaviour
@@ -21,7 +22,7 @@ from test_shares import fixture_mentor
 LINKED = "00000000-0000-0000-0000-00000000abcd"
 CARD_FIELDS = {
     "id", "displayName", "label", "roles", "experience", "topics", "languages", "styles", "bookingUrl",
-    "linkedinUrl", "companyDisclosure", "expertise", "acceptingRequests", "verificationStatus",
+    "linkedinUrl", "photoPath", "companyDisclosure", "expertise", "acceptingRequests", "verificationStatus",
     "verificationNote", "profileSource", "featured", "canReceiveShares",
 }
 EXPECTED_FEATURED = (
@@ -83,8 +84,18 @@ class DirectoryTests(Base):
         listed = self.client.get("/api/mentors").text
         matched = self.match(skills=["fundraising", "ai", "gtm"]).text
         for text in (listed, matched):
-            self.assertNotIn("photo", text.lower())
+            self.assertNotIn("photo_url", text)
             self.assertNotIn("supabase.co", text)
+            self.assertNotIn("http", "".join(re.findall(r'"photoPath":"([^"]*)"', text)))
+
+    def test_photos_are_same_origin_files(self) -> None:
+        cards = self.client.get("/api/mentors").json()["mentors"]
+        with_photo = [c for c in cards if c.get("photoPath")]
+        self.assertEqual(len(with_photo), 22)
+        root = mentor_data._PHOTO_DIR
+        for card in with_photo:
+            self.assertRegex(card["photoPath"], r"^/mentors/[a-z0-9-]+\.(webp|jpg)$")
+            self.assertTrue((root / card["photoPath"].removeprefix("/mentors/")).is_file())
 
     def test_photo_url_in_a_row_is_ignored(self) -> None:
         row = json.loads(mentor_data._DIRECTORY_PATH.read_text(encoding="utf-8"))[0]
