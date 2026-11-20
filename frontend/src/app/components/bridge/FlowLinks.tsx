@@ -10,12 +10,16 @@ export const FLOW_PAGES = [
   { href: "/proof", label: "Your proof" },
   { href: "/skills", label: "Your skills" },
   { href: "/path", label: "Your path" },
+  { href: "/coach", label: "Progression coach" },
 ] as const;
+
+/** The coach is public: linked for signed-in learners even before the flow has evidence. */
+export const COACH_PAGE = FLOW_PAGES[3];
 
 const LINK =
   "inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-medium transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** "Your proof", "Your skills" and "Your path", shown once the saved flow (lib/flowStore.ts) has evidence. */
+/** "Your proof", "Your skills", "Your path" and the "Progression coach", shown once the saved flow (lib/flowStore.ts) has evidence. */
 export default function FlowLinks({ className = "" }: { className?: string }) {
   const t = useT();
   const pathname = usePathname();

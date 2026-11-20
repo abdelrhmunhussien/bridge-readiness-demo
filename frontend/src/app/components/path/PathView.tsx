@@ -7,7 +7,7 @@
 // /api/opportunities as returned; this page computes none.
 
 import Link from "next/link";
-import { ArrowLeft, Route } from "lucide-react";
+import { ArrowLeft, Compass, Route } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { analyzeRole } from "../../../lib/bridgeClient";
@@ -165,7 +165,8 @@ function PathBody({
         heading={
           <SectionHeading id="path-market-heading" step={3} title="What the market asks for next">
             <T>Skills from checked postings and recorded market sources, grouped for everyone, your lane and this role.</T>{" "}
-            <Link href="/skills" className={LINK_TEXT}><T>See all your skills by track</T></Link>
+            <Link href="/skills" className={LINK_TEXT}><T>See all your skills by track</T></Link>{" · "}
+            <Link href="/coach" className={LINK_TEXT}><T>Progression coach</T></Link>
           </SectionHeading>
         }
       />
@@ -201,9 +202,12 @@ export default function PathView() {
         <EmptyState />
       )}
 
-      <div className="mt-12">
+      <div className="mt-12 flex flex-wrap gap-3">
         <Link href={REPORT_HREF} className={LINK_BUTTON}>
           <ArrowLeft aria-hidden className="h-4 w-4 rtl:-scale-x-100" /> <T>Back to your report</T>
+        </Link>
+        <Link href="/coach" className={LINK_BUTTON}>
+          <Compass aria-hidden className="h-4 w-4" /> <T>Progression coach</T>
         </Link>
       </div>
     </Shell>

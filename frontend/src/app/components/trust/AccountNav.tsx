@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { useRole, useSession, type Role } from "../../../lib/auth/session";
 import { useFlow } from "../../../lib/flowStore";
-import { FLOW_PAGES } from "../bridge/FlowLinks";
+import { COACH_PAGE, FLOW_PAGES } from "../bridge/FlowLinks";
 import { useT } from "../brand/i18n";
 
 type Item = { href: string; label: string; roles: readonly Role[] };
@@ -21,7 +21,8 @@ const ITEMS: Item[] = [
 ];
 
 /** Small set of account links for signed-in users; nothing when signed out.
- *  "Your proof" and "Your path" lead the list once this tab's flow has evidence. */
+ *  "Your proof", "Your skills", "Your path" and the coach lead the list once this tab's flow has evidence;
+ *  before that, learners still get the (public) progression coach. */
 export default function AccountNav({ className = "" }: { className?: string }) {
   const t = useT();
   const session = useSession();
@@ -30,7 +31,7 @@ export default function AccountNav({ className = "" }: { className?: string }) {
   const { hasEvidence } = useFlow();
   if (session.status !== "signed-in" || role.status !== "ready") return null;
   const items = [
-    ...(hasEvidence ? FLOW_PAGES : []),
+    ...(hasEvidence ? FLOW_PAGES : role.role === "learner" ? [COACH_PAGE] : []),
     ...ITEMS.filter((item) => item.roles.includes(role.role)),
   ];
   if (!items.length) return null;
