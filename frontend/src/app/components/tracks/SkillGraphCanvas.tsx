@@ -1,9 +1,9 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BoxGeometry, GridHelper, MeshBasicMaterial } from "three";
-import type { Group, LineBasicMaterial, Mesh } from "three";
+import type { Group, LineBasicMaterial, Mesh, PerspectiveCamera } from "three";
 import type { GraphBar } from "./types";
 
 /*
@@ -93,6 +93,21 @@ function Bars({ bars, selectedId, onSelect }: { bars: GraphBar[]; selectedId: st
   );
 }
 
+/** Moves the camera back until every bar fits the canvas width (long criterion lists were cut off). */
+function FitCamera({ count }: { count: number }) {
+  const camera = useThree((state) => state.camera) as PerspectiveCamera;
+  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height));
+  useEffect(() => {
+    const half = (count * GAP + 1.2) / 2;
+    const hfov = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * aspect);
+    const distance = Math.max(6, half / Math.tan(hfov / 2) + 1.2);
+    camera.position.set(0, 1.5 * (distance / 6), distance);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, aspect, count]);
+  return null;
+}
+
 function Rig({ children }: { children: React.ReactNode }) {
   const group = useRef<Group>(null);
   useFrame(({ clock }, delta) => {
@@ -112,6 +127,7 @@ export default function SkillGraphCanvas(props: { bars: GraphBar[]; selectedId: 
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
       style={{ width: "100%", height: "100%" }}
     >
+      <FitCamera count={props.bars.length} />
       <Rig>
         <Bars {...props} />
       </Rig>
