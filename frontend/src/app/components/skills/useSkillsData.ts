@@ -19,6 +19,7 @@ import {
 import type { EvidenceItem } from "../../../lib/contract";
 import { useFlow, writeFlow } from "../../../lib/flowStore";
 import { safeCall } from "../bridge/flow";
+import { requestKey } from "../path/usePathData";
 
 export type Loadable<T> = { status: "loading" } | { status: "ready"; data: T } | { status: "error"; error: ApiError };
 
@@ -90,17 +91,19 @@ export function useSkillsMap(): [Loadable<SkillsMapResponse>, () => void] {
 export function useSkillsProfile(evidence: EvidenceItem[], enabled: boolean): [Loadable<SkillsProfileResponse>, () => void] {
   const [state, setState] = useState<Loadable<SkillsProfileResponse>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const bodyKey = requestKey({ evidence });
   useEffect(() => {
     if (!enabled) return;
     const ctrl = new AbortController();
+    const body = JSON.parse(bodyKey) as { evidence: EvidenceItem[] };
     (async () => {
       setState({ status: "loading" });
-      const result = await safeCall(() => skillsProfile({ evidence }, { signal: ctrl.signal }));
+      const result = await safeCall(() => skillsProfile(body, { signal: ctrl.signal }));
       if (!result) return;
       setState(result.error ? { status: "error", error: result.error } : { status: "ready", data: result.data });
     })();
     return () => ctrl.abort();
-  }, [evidence, enabled, attempt]);
+  }, [bodyKey, enabled, attempt]);
   return [state, () => setAttempt((n) => n + 1)];
 }
 
@@ -113,22 +116,23 @@ export function useMarketPlan(
 ): [Loadable<MarketPlanResponse>, () => void] {
   const [state, setState] = useState<Loadable<MarketPlanResponse>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const bodyKey = requestKey({
+    evidence,
+    ...(targetCategoryId ? { targetCategoryId } : {}),
+    ...(targetRoleId ? { targetRoleId } : {}),
+    ...(chosenSkillIds.length ? { chosenSkillIds } : {}),
+  });
   useEffect(() => {
     if (!enabled) return;
     const ctrl = new AbortController();
+    const body = JSON.parse(bodyKey) as Parameters<typeof marketPlan>[0];
     (async () => {
       setState({ status: "loading" });
-      const body = {
-        evidence,
-        ...(targetCategoryId ? { targetCategoryId } : {}),
-        ...(targetRoleId ? { targetRoleId } : {}),
-        ...(chosenSkillIds.length ? { chosenSkillIds } : {}),
-      };
       const result = await safeCall(() => marketPlan(body, { signal: ctrl.signal }));
       if (!result) return;
       setState(result.error ? { status: "error", error: result.error } : { status: "ready", data: result.data });
     })();
     return () => ctrl.abort();
-  }, [evidence, targetCategoryId, targetRoleId, chosenSkillIds, enabled, attempt]);
+  }, [bodyKey, enabled, attempt]);
   return [state, () => setAttempt((n) => n + 1)];
 }
