@@ -8,6 +8,7 @@ import { FLOW_AR } from "./i18n.flow";
 import { PROOF_AR } from "./i18n.proof";
 import { PATH_AR } from "./i18n.path";
 import { LANDING_AR } from "./i18n.landing";
+import { SKILLS_AR } from "./i18n.skills";
 
 /**
  * Interface language (English / Arabic).
@@ -31,6 +32,7 @@ const AR: Record<string, string> = {
   ...PROOF_AR, // /proof evidence wallet: see i18n.proof.ts
   ...PATH_AR, // /path page: see i18n.path.ts
   ...LANDING_AR,
+  ...SKILLS_AR, // /skills and the market plan on /path: see i18n.skills.ts
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",
