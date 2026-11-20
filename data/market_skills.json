@@ -1189,7 +1189,7 @@
       "labelAr": null,
       "demand": "high",
       "scope": "cross-role",
-      "checkedPostingMentions": 0,
+      "checkedPostingMentions": 1,
       "sourceIds": [
         "wuzzuf-ai-egypt-saudi-2026",
         "itida-summer-training-2026"
@@ -1404,7 +1404,7 @@
       "labelAr": null,
       "demand": "medium",
       "scope": "cross-role",
-      "checkedPostingMentions": 0,
+      "checkedPostingMentions": 1,
       "sourceIds": [
         "wuzzuf-python-egypt-2026",
         "wuzzuf-data-analyst-egypt-2026"
@@ -1932,7 +1932,7 @@
       "labelAr": null,
       "demand": "high",
       "scope": "role-specific",
-      "checkedPostingMentions": 0,
+      "checkedPostingMentions": 1,
       "sourceIds": [
         "wuzzuf-data-analyst-egypt-2026",
         "bridge-checked-postings-2026-11-18"
@@ -1958,7 +1958,7 @@
       "labelAr": null,
       "demand": "high",
       "scope": "role-specific",
-      "checkedPostingMentions": 0,
+      "checkedPostingMentions": 1,
       "sourceIds": [
         "wuzzuf-data-analyst-egypt-2026"
       ],
@@ -1981,7 +1981,7 @@
       "labelAr": null,
       "demand": "high",
       "scope": "role-specific",
-      "checkedPostingMentions": 0,
+      "checkedPostingMentions": 1,
       "sourceIds": [
         "wuzzuf-data-analyst-egypt-2026"
       ],
@@ -2097,7 +2097,7 @@
       "labelAr": null,
       "demand": "medium",
       "scope": "role-specific",
-      "checkedPostingMentions": 0,
+      "checkedPostingMentions": 1,
       "sourceIds": [
         "wuzzuf-data-analyst-egypt-2026",
         "bridge-checked-postings-2026-11-18"
@@ -3243,7 +3243,7 @@
       "labelAr": null,
       "demand": "medium",
       "scope": "role-specific",
-      "checkedPostingMentions": 1,
+      "checkedPostingMentions": 2,
       "sourceIds": [
         "bridge-checked-postings-2026-11-18"
       ],

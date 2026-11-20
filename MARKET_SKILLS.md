@@ -314,3 +314,7 @@ request. The founder decides on scheduling separately.
   never a LinkedIn profile.
 - A new skill gets `addedOn` set to the day it is added; it then shows as "New in
   the market" in the plan for 60 days.
+
+The `checkedPostingMentions` snapshot in the data file was synced to the live counts
+when porting, without setting `lastChangedOn` (a matcher difference, not a market
+change), so the first refresh run starts clean.

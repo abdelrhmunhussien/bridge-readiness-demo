@@ -5,8 +5,13 @@ for live-count tests, an in-process approved version. No AI provider, no network
 Run from the repo root: python -m unittest tests.test_market_skills -v
 """
 
+import contextlib
+import io
 import json
 import os
+import shutil
+import sys
+import tempfile
 import time
 import unittest
 from datetime import date
@@ -382,6 +387,70 @@ class PlanTests(Base):
         before = [rs.model_dump() for rs in load_role_catalogue().requirement_sets]
         self.plan([item("cv-1", "Docker")], targetRoleId=AUTOMATION, chosenSkillIds=["docker"])
         self.assertEqual([rs.model_dump() for rs in load_role_catalogue().requirement_sets], before)
+
+
+sys.path.insert(0, str(ROOT / "scripts"))
+import refresh_market_skills  # noqa: E402
+
+
+class RefreshScriptTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.path = self.dir / "market_skills.json"
+        shutil.copy(DATA, self.path)
+
+    def run_script(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), patch.dict(os.environ, {}, clear=True):
+            code = refresh_market_skills.main(["--path", str(self.path), *args])
+        self.assertEqual(code, 0)
+        return out.getvalue()
+
+    def test_report_only_writes_nothing(self):
+        before = self.path.read_bytes()
+        output = self.run_script("--today", "2026-11-20")
+        self.assertIn("Report only", output)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_shipped_snapshot_is_current(self):
+        refreshed, report = refresh_market_skills.refresh(
+            json.loads(DATA.read_text(encoding="utf-8")), load_role_catalogue(), TODAY)
+        self.assertEqual(refresh_market_skills.render(refreshed), DATA.read_text(encoding="utf-8"))
+        self.assertFalse([line for line in report if line.startswith("count")])
+
+    def test_write_is_deterministic(self):
+        self.run_script("--today", "2027-03-01", "--write")
+        first = self.path.read_bytes()
+        shutil.copy(DATA, self.path)
+        self.run_script("--today", "2027-03-01", "--write")
+        self.assertEqual(self.path.read_bytes(), first)
+        data = json.loads(first)
+        self.assertEqual(data["generatedOn"], "2027-03-01")
+        self.assertFalse(data["affectsScoring"])
+        skills = {s["id"]: s for s in data["skills"]}
+        # Market sources were last checked 2026-11-20, more than 90 days before 2027-03-01.
+        self.assertTrue(skills["docker"]["stale"])
+        self.assertFalse(skills["english"]["stale"])  # asked for in checked postings
+        self.assertEqual(sorted(p.name for p in self.dir.iterdir()), ["market_skills.json"])
+
+    def test_raised_count_and_new_skill_get_dates(self):
+        raw = json.loads(DATA.read_text(encoding="utf-8"))
+        for skill in raw["skills"]:
+            if skill["id"] == "sql":
+                skill["checkedPostingMentions"] = 1
+        raw["skills"].append({**raw["skills"][-1], "id": "test-new-skill", "label": "Test new skill"})
+        del raw["skills"][-1]["addedOn"]
+        refreshed, report = refresh_market_skills.refresh(raw, load_role_catalogue(), date(2026, 12, 1))
+        skills = {s["id"]: s for s in refreshed["skills"]}
+        self.assertEqual((skills["sql"]["checkedPostingMentions"], skills["sql"]["lastChangedOn"]), (3, "2026-12-01"))
+        self.assertEqual(skills["test-new-skill"]["addedOn"], "2026-12-01")
+        self.assertIn("count   sql: 1 -> 3 of 12", report)
+        self.assertEqual(raw["skills"][2]["checkedPostingMentions"], 1)  # input untouched
+
+    def test_no_scheduled_automation(self):
+        self.assertFalse((ROOT / ".github" / "workflows").exists() and any(
+            "refresh_market_skills" in p.read_text(encoding="utf-8") for p in (ROOT / ".github" / "workflows").iterdir()))
 
 
 if __name__ == "__main__":
