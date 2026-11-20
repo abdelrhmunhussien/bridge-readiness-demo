@@ -1937,6 +1937,8 @@ export interface components {
             bookingUrl: string | null;
             /** Linkedinurl */
             linkedinUrl: string | null;
+            /** Photopath */
+            photoPath?: string | null;
             /** Companydisclosure */
             companyDisclosure: string | null;
             /** Expertise */

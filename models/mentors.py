@@ -1,7 +1,7 @@
 """Public mentor card and matching shapes (PROJECT_BRIEF.md "Mentor list and matching").
 
-Only fields the mentor approved for listing. The mentor's account id, location and any
-photo URL are never fields here.
+Only fields the mentor approved for listing. The mentor's account id and location are never
+fields here; a photo is only ever a same-origin path (/mentors/<id>.webp|jpg).
 """
 
 from typing import Annotated, Literal
@@ -34,6 +34,7 @@ class MentorCard(BaseModel):
     styles: list[MentorStyle]
     bookingUrl: str | None
     linkedinUrl: str | None
+    photoPath: str | None = None
     companyDisclosure: str | None
     expertise: list[MentorExpertiseCard]
     acceptingRequests: bool

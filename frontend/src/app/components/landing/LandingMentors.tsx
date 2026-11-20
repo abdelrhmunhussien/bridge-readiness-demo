@@ -59,7 +59,7 @@ export default function LandingMentors({ linkClassName }: { linkClassName: strin
             {featured.map((mentor) => (
               <li key={mentor.id} className="flex h-full flex-col rounded-2xl border border-line bg-ink/60 p-4">
                 <div className="flex items-start gap-3">
-                  <MentorAvatar name={mentor.displayName} size="sm" />
+                  <MentorAvatar name={mentor.displayName} photoPath={mentor.photoPath} size="sm" />
                   <div className="min-w-0">
                     <p dir="auto" className="break-words text-sm font-semibold text-text">{mentor.displayName}</p>
                     {mentor.roles[0] && <p dir="auto" className="mt-0.5 line-clamp-2 break-words text-xs text-muted">{mentor.roles[0]}</p>}

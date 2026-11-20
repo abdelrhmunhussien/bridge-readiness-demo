@@ -8,8 +8,9 @@ The directory is loaded from ``data/mentors_directory.json``. That file is
 written by ``scripts/promote_mentor_candidates.py`` only after a person confirms
 listing consent (``--confirm-consent``); it is not a scrape. Fields a mentor did
 not confirm (languages, styles, booking link, based in Egypt) stay empty/None:
-never guess them. Photos are not stored: a mentor photo must be the mentor's own
-file, served same-origin (MENTORS.md). Tests use their own synthetic fixtures.
+never guess them. Photos: each listed mentor agreed to their photo being shown (founder
+confirmation, 2026-11-20). Files live in frontend/public/mentors/<id>.webp|jpg and are
+served same-origin; no third-party image URL is ever loaded or returned (MENTORS.md). Tests use their own synthetic fixtures.
 
 Linking a mentor's BRIDGE account (``account_id``): leave it ``None`` until the
 mentor has signed up. Then the founder runs ``scripts/link_mentor.py link``, which
@@ -81,12 +82,25 @@ class Mentor(BaseModel):
     verification_status: VerificationStatus = "unverified"
     verification_note: str | None = None
     profile_source: ProfileSource | None = None
+    photo_path: str | None = Field(
+        default=None, pattern=r"^/mentors/[a-z0-9-]+\.(webp|jpg)$",
+        description="Same-origin photo path, set by code when frontend/public/mentors/<id>.webp|jpg exists",
+    )
     account_id: UUID | None = Field(
         default=None, description="Supabase auth user id, set by hand once the account has bridge_role 'mentor'. Never exposed."
     )
 
 
 _DIRECTORY_PATH = Path(__file__).with_name("mentors_directory.json")
+_PHOTO_DIR = Path(__file__).resolve().parent.parent / "frontend" / "public" / "mentors"
+
+
+def _photo_path(mentor_id: str) -> str | None:
+    """Same-origin photo for a mentor, only when the file is present in the repo."""
+    for ext in ("webp", "jpg"):
+        if (_PHOTO_DIR / f"{mentor_id}.{ext}").is_file():
+            return f"/mentors/{mentor_id}.{ext}"
+    return None
 
 
 def _load_directory() -> list[Mentor]:
@@ -94,7 +108,12 @@ def _load_directory() -> list[Mentor]:
         return []
     rows = json.loads(_DIRECTORY_PATH.read_text(encoding="utf-8"))
     # Photo URLs pointed at another company's storage; they are never loaded.
-    return [Mentor.model_validate({k: v for k, v in row.items() if k != "photo_url"}) for row in rows]
+    mentors = []
+    for row in rows:
+        clean = {k: v for k, v in row.items() if k not in ("photo_url", "photo_path")}
+        clean["photo_path"] = _photo_path(str(clean.get("id", "")))
+        mentors.append(Mentor.model_validate(clean))
+    return mentors
 
 
 # Real, consenting mentors only (listing consent confirmed by the BRIDGE admin on

@@ -1,7 +1,7 @@
 """GET /api/mentors and POST /api/mentors/match (PROJECT_BRIEF.md "Mentor list and matching").
 
 Both are code only and need no sign-in. Cards show only public fields plus ``featured`` and
-``canReceiveShares``. ``account_id``, location and photo URLs are never returned
+``canReceiveShares``. ``account_id`` and location are never returned; a photo is only a same-origin path
 (PROJECT_BRIEF.md "Storage and sharing contract", AGENTS.md sections 7 to 9). Also holds
 the slug -> account lookup used by POST /api/shares and POST /api/review-requests.
 """
@@ -52,6 +52,7 @@ def _card(mentor: mentor_data.Mentor) -> MentorCard:
         languages=list(mentor.languages), styles=list(mentor.styles),
         bookingUrl=str(mentor.booking_url) if mentor.booking_url else None,
         linkedinUrl=str(mentor.linkedin_url) if mentor.linkedin_url else None,
+        photoPath=mentor.photo_path,
         companyDisclosure=mentor.company_disclosure,
         expertise=[MentorExpertiseCard(skill=e.skill, evidenceSummary=e.evidence_summary, trustLevel=e.trust_level)
                    for e in mentor.expertise],

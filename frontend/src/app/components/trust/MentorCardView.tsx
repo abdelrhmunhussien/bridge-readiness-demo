@@ -92,7 +92,7 @@ export default function MentorCardView({ mentor, children }: { mentor: Card; chi
   return (
     <article className={`${CARD} flex h-full flex-col`}>
       <div className="flex items-start gap-3">
-        <MentorAvatar name={mentor.displayName} />
+        <MentorAvatar name={mentor.displayName} photoPath={mentor.photoPath} />
         <div className="min-w-0 flex-1">
           <h3 dir="auto" className="break-words text-base font-semibold text-text">{mentor.displayName}</h3>
           {mentor.roles[0] && <p dir="auto" className="mt-0.5 line-clamp-2 break-words text-sm text-muted">{mentor.roles[0]}</p>}
