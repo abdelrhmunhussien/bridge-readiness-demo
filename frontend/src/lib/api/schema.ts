@@ -579,6 +579,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/coach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Coach Plan */
+        get: operations["get_coach_plan_api_coach_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/progression": {
         parameters: {
             query?: never;
@@ -1165,6 +1182,82 @@ export interface components {
             effectiveTrustLevel: "claimed" | "supported" | "verified" | "demonstrated";
             /** Backedby */
             backedBy: components["schemas"]["Backing"][];
+        };
+        /** CoachLayer */
+        CoachLayer: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string;
+            /** Description */
+            description: string;
+            /** Descriptionar */
+            descriptionAr: string;
+            /** Skills */
+            skills: components["schemas"]["CoachSkill"][];
+            proofArtifact: components["schemas"]["CoachText"];
+        };
+        /** CoachPlan */
+        CoachPlan: {
+            /** Version */
+            version: number;
+            /**
+             * Generatedon
+             * Format: date
+             */
+            generatedOn: string;
+            /**
+             * Reviewstatus
+             * @constant
+             */
+            reviewStatus: "draft";
+            /** Affectsscoring */
+            affectsScoring: boolean;
+            /** Sourcemap */
+            sourceMap: string;
+            /** Totalcheckedpostings */
+            totalCheckedPostings: number;
+            /** Sourcecount */
+            sourceCount: number;
+            core: components["schemas"]["CoachLayer"];
+            /** Lanes */
+            lanes: components["schemas"]["CoachLayer"][];
+            disclaimer: components["schemas"]["CoachText"];
+            methodologyNote: components["schemas"]["CoachText"];
+        };
+        /** CoachSkill */
+        CoachSkill: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Labelar */
+            labelAr: string;
+            /**
+             * Demand
+             * @enum {string}
+             */
+            demand: "high" | "medium";
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "cross-role" | "role-specific";
+            /** Checkedpostings */
+            checkedPostings: number;
+            /** Totalcheckedpostings */
+            totalCheckedPostings: number;
+            /** Note */
+            note: string;
+        };
+        /** CoachText */
+        CoachText: {
+            /** En */
+            en: string;
+            /** Ar */
+            ar: string;
         };
         /** CompetencyResult */
         CompetencyResult: {
@@ -4357,6 +4450,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_coach_plan_api_coach_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachPlan"];
                 };
             };
         };

@@ -1116,7 +1116,7 @@ A skill map grouped into tracks, a mapping of a student's evidence onto it, and 
 - `marketEvidence`: `"both"` when `checkedPostings > 0` and the skill cites at least one non-posting source; `"postings"` when only checked postings back it; `"market_sources"` when `checkedPostings` is 0.
 - **Core skills** (`coreSkillIds` in the data file) are the "everyone" layer: English, communication, Excel, SQL, data literacy, AI literacy, ethical AI use.
 - **Stale.** A skill is stale when no checked posting asks for it and every market source it cites is more than 90 days older than today (Cairo date). A source's age is measured from its `publishedOn`, or from its `checkedOn` when it has no exact publication date. Computed live by the API; `scripts/refresh_market_skills.py` writes the same flag into the data file as a snapshot.
-- Arabic labels (`labelAr`) are `null` until a person reviews them. Never machine-translated.
+- Arabic labels (`labelAr`) are `null` until a person writes one. Never machine-translated. The editorial labels in `data/coach_plan.json` fill them on load (see "Arabic labels from the coach guide" below).
 - New sources are added by a person (title, URL, publisher, checked date) or arrive as `MarketSignal` records from real conversations (Market signals contract). Never automated collection or scraping.
 
 ### `GET /api/skills/map` (public, no sign-in, code only)
@@ -1227,6 +1227,52 @@ type MarketPlanResponse = {
 - `emerging` ("New in the market"): a skill whose change date is within 60 days of today (Cairo date, inclusive) and not after it. A skill's change date is the latest of: its `addedOn` in the data file (`null` = in the first version of the map, never "new"), its `lastChangedOn` (set by `scripts/refresh_market_skills.py` when its count rose), and the `changedOn` of any requirement-set version (version ≥ 2, including approved market-signal versions) of a checked role that first maps a criterion to the skill. `source` is that version's posting or "BRIDGE market signals" for a data-file change, the skill's first source. Order: change date desc, then label. A skill may also appear in another group.
 - `optional`: skills not core, not in the lane, not mapped from the target role, and not already held, that either belong to a neighbouring track (a non-core category sharing at least 2 non-core skills with the lane) or are market-source-only skills of the core-human track. A skill's "shared count" is the largest number of non-core skills that any category containing it (other than the lane) shares with the lane (0 without a lane). Order: shared count desc, then `checkedPostings` desc, then `marketEvidence` (`both`, `postings`, `market_sources`), then label. The first 12 are returned; `optionalTotal` is the uncapped count.
 - `disclaimer`: `"A market-based guide from checked postings and market sources. It is not a hiring prediction and never changes your Readiness or Fit."`
+
+
+### Arabic labels from the coach guide (added)
+
+`labelAr` on map skills and categories (and on profile tracks) is filled, when the map file has `null`, from `data/coach_plan.json`: `skillLabelsAr[skillId]` for skills and the matching lane's `labelAr` for categories. These are editorial UI labels written by a person, not machine translations and not source quotes. A skill or category without one stays `null`. The merge is a pure read-only function (`services/market_skills.py::with_coach_labels`) applied when the map file is loaded; it never changes the data file, counts or matching.
+
+---
+
+## Coach guide contract (proposed)
+
+The "Progression coach": a fixed, bilingual learning guide drawn from the draft market-skills map. **A learning guide, not a score.** Code only (`services/coach.py`): no AI call, no network, no candidate data. Data: `data/coach_plan.json` (which skills form the core layer and each lane, short lane notes, one proof artifact per layer, Arabic labels), checked on every load against `data/market_skills.json`.
+
+### `GET /api/coach` (public, no sign-in, code only)
+
+```ts
+type CoachSkill = {
+  id: string; label: string; labelAr: string;
+  demand: "high" | "medium";               // from the map file
+  scope: "cross-role" | "role-specific";   // from the map file
+  checkedPostings: number;                 // computed live, as in GET /api/skills/map
+  totalCheckedPostings: number;
+  note: string;                            // the map file's note for the skill
+};
+type CoachLayer = {
+  id: string;                              // "core", or a market category id
+  label: string; labelAr: string;
+  description: string; descriptionAr: string;
+  skills: CoachSkill[];                    // core: 5-7 cross-role skills; lane: 3-5 skills of that category
+  proofArtifact: { en: string; ar: string };
+};
+type CoachResponse = {
+  version: number; generatedOn: string;    // the coach file's own
+  reviewStatus: "draft";
+  affectsScoring: false;
+  sourceMap: "data/market_skills.json";
+  totalCheckedPostings: number;            // live checked postings with a requirement set
+  sourceCount: number;                     // sources in the map
+  core: CoachLayer;
+  lanes: CoachLayer[];                     // one per non-core category of the map, in coach-file order
+  disclaimer: { en: string; ar: string };
+  methodologyNote: { en: string; ar: string };
+};
+```
+
+- Rules checked on load (else 500 `"The coach guide is not available right now."`, never a partial guide): every core skill is in the map and `cross-role`; every lane id is a map category, the lanes cover every non-core category exactly once, and each lane skill belongs to its category; every listed skill has an Arabic label; both files stay `draft` with `affectsScoring: false`.
+- Personalisation happens in the page, not here: `/coach` shows each skill's have/missing status and trust level exactly as `POST /api/skills/profile` returns them, and "New in the market", "Add to your plan" and "Your next steps" exactly as `POST /api/progression/market-plan` returns them (`targetCategoryId` = the chosen lane, `chosenSkillIds` from the flow). The coach never ranks, scores or changes Readiness or Fit.
 
 ---
 

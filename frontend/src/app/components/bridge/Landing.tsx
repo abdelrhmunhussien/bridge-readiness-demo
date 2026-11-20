@@ -454,6 +454,9 @@ export default function Landing({ onStart }: { onStart: () => void }) {
             <Link href="/path" className={SECONDARY_LINK}>
               <T>Your path</T> <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
+            <Link href="/coach" className={SECONDARY_LINK}>
+              <T>Open the progression coach</T> <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
           </div>
         </Beat>
 

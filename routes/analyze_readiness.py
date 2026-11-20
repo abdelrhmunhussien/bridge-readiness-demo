@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from routes.analyses import router as analyses_router
+from routes.coach import router as coach_router
 from routes.auth import router as auth_router
 from routes.badges import router as badges_router
 from routes.day1 import router as day1_router
@@ -204,6 +205,7 @@ app.include_router(decode_router)  # Decode contract (PROJECT_BRIEF.md)
 app.include_router(analyses_router)  # Saved analyses (PROJECT_BRIEF.md "Storage and sharing contract")
 app.include_router(shares_router)  # Learner-controlled sharing (same contract)
 app.include_router(mentors_router)  # GET /api/mentors, POST /api/mentors/match (PROJECT_BRIEF.md)
+app.include_router(coach_router)  # GET /api/coach (PROJECT_BRIEF.md "Coach guide contract")
 app.include_router(progression_router)  # Progression and two-lens role list (PROJECT_BRIEF.md)
 app.include_router(review_requests_router)  # Mentor review queue (PROJECT_BRIEF.md)
 app.include_router(market_router)  # Market signals contract (PROJECT_BRIEF.md)

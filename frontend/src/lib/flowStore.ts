@@ -61,6 +61,11 @@ export type FlowSnapshot = {
    * POST /api/progression/market-plan. Added without a version bump: absent when none.
    */
   chosenSkillIds?: string[];
+  /**
+   * The lane (a market category id) the student picked on /coach; sent as `targetCategoryId`
+   * to POST /api/progression/market-plan there. Added without a version bump: absent when none.
+   */
+  coachLaneId?: string;
   /** ISO timestamp of the last write. */
   updatedAt: string;
 };
@@ -125,6 +130,7 @@ export function parseFlow(raw: string | null): FlowSnapshot | null {
   const chosenSkillIds = Array.isArray(value.chosenSkillIds)
     ? value.chosenSkillIds.filter((id): id is string => typeof id === "string" && id.length > 0)
     : [];
+  const coachLaneId = typeof value.coachLaneId === "string" && value.coachLaneId ? value.coachLaneId : undefined;
   return {
     version: 1,
     profile: value.profile as CandidateProfile | null,
@@ -135,6 +141,7 @@ export function parseFlow(raw: string | null): FlowSnapshot | null {
     analysis: value.analysis as FlowAnalysis | null,
     ...(pendingRoleId ? { pendingRoleId } : {}),
     ...(chosenSkillIds.length ? { chosenSkillIds } : {}),
+    ...(coachLaneId ? { coachLaneId } : {}),
     updatedAt: value.updatedAt,
   };
 }
@@ -187,6 +194,8 @@ export function writeFlow(update: FlowUpdate): boolean {
   if (pendingRoleId) next.pendingRoleId = pendingRoleId;
   const chosenSkillIds = pick("chosenSkillIds", undefined);
   if (chosenSkillIds && chosenSkillIds.length) next.chosenSkillIds = [...chosenSkillIds];
+  const coachLaneId = pick("coachLaneId", undefined);
+  if (coachLaneId) next.coachLaneId = coachLaneId;
   try {
     window.sessionStorage.setItem(FLOW_KEY, JSON.stringify(next));
   } catch {

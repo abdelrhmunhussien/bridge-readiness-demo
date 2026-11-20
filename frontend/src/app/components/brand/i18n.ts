@@ -9,6 +9,7 @@ import { PROOF_AR } from "./i18n.proof";
 import { PATH_AR } from "./i18n.path";
 import { LANDING_AR } from "./i18n.landing";
 import { SKILLS_AR } from "./i18n.skills";
+import { COACH_AR } from "./i18n.coach";
 
 /**
  * Interface language (English / Arabic).
@@ -33,6 +34,7 @@ const AR: Record<string, string> = {
   ...PATH_AR, // /path page: see i18n.path.ts
   ...LANDING_AR,
   ...SKILLS_AR, // /skills and the market plan on /path: see i18n.skills.ts
+  ...COACH_AR, // /coach progression coach: see i18n.coach.ts
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",

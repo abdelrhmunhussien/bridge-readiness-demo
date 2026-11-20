@@ -113,11 +113,13 @@ export default function SkillGraph({ criteria, evidence }: { criteria: Criterion
             <Layers aria-hidden className="h-4 w-4" />
             {view.kind === "skills" ? t("Your skill map") : <span dir="auto" className="break-words">{view.criterion.label}</span>}
           </h3>
-          <p className="mt-0.5 text-xs text-muted">
-            {view.kind === "skills"
-              ? t("Bar height is your evidence today. Click a skill to open its learning track.")
-              : t("Your path through this skill: done steps are full, your recommended next step is highlighted.")}
-          </p>
+          {(view.kind === "skills" || subSkills.length > 0) && (
+            <p className="mt-0.5 text-xs text-muted">
+              {view.kind === "skills"
+                ? t("Bar height is your evidence today. Click a skill to open its learning track.")
+                : t("Your path through this skill: done steps are full, your recommended next step is highlighted.")}
+            </p>
+          )}
         </div>
         {view.kind === "sub" && (
           <button
