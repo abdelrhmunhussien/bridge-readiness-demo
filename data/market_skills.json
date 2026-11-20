@@ -1,0 +1,4001 @@
+{
+  "version": 1,
+  "generatedOn": "2026-11-20",
+  "region": "Egypt",
+  "marketScope": "Entry-level and early-career tech, data/AI, cloud/security, product/project, commercial, operations, automation, and digital-marketing roles.",
+  "reviewStatus": "draft",
+  "affectsScoring": false,
+  "coreSkillIds": [
+    "english",
+    "communication",
+    "excel",
+    "sql",
+    "data-literacy",
+    "ai-literacy",
+    "ethical-ai-use"
+  ],
+  "methodology": {
+    "summary": "Two layers: (1) 12 checked postings from official sources, used for exact counts; (2) a current Egypt/MENA market scan from job-board analyses and official ITIDA signals. The market scan is directional and has not been converted into MarketSignal records or requirement-set changes.",
+    "demandRule": "high = repeated in at least 2 checked postings, or named as a core skill in at least 2 independent market sources, or named as a core skill in one current Egypt-specific source for a role-specific skill, or explicitly required in a checked posting for a role-specific lane; medium = one checked posting or one directional/global source. scope=role-specific means high within that target lane, not across all roles. Counts are roles, not criteria rows.",
+    "limitations": [
+      "The 12 checked postings are Amazon-heavy and mostly operations/commercial; they are not a representative sample of the whole Egyptian market.",
+      "Market-scan sources are editorial or global and are not a substitute for recorded recruiter/engineer/mentor MarketSignals.",
+      "No signal here may change scoring until a human reviews it and a new requirement-set version is approved.",
+      "External sources describe advertised demand, not hires, and do not prove causation."
+    ]
+  },
+  "checkedPostings": {
+    "count": 12,
+    "checkedOn": "2026-11-18",
+    "note": "Official posting URLs and requirement criteria are in data/opportunities.py and data/requirement_sets.py. The API recomputes per-skill counts live from the role catalogue; this snapshot is refreshed by scripts/refresh_market_skills.py."
+  },
+  "sources": [
+    {
+      "id": "bridge-checked-postings-2026-11-18",
+      "kind": "primary",
+      "title": "BRIDGE checked role postings",
+      "publisher": "BRIDGE project",
+      "url": null,
+      "date": "2026-11-18",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "primary",
+      "note": "12 official postings in data/opportunities.py (criteria in data/requirement_sets.py), checked by the project owner. Amazon-heavy and not a representative sample of the whole market."
+    },
+    {
+      "id": "wuzzuf-python-egypt-2026",
+      "kind": "secondary",
+      "title": "Python Developer Jobs in Egypt 2026: Requirements, Salaries, and Top Companies Hiring",
+      "publisher": "WUZZUF Careers",
+      "url": "https://wuzzuf.net/careers/python-developer-jobs-in-egypt",
+      "date": "2026-05-20",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "Current Egypt-specific job-board analysis covering Python backend, data engineering, and ML roles."
+    },
+    {
+      "id": "wuzzuf-backend-frontend-egypt-2026",
+      "kind": "secondary",
+      "title": "Backend Developer vs Frontend Developer in Egypt: Honest Comparison of Salaries and Career Paths",
+      "publisher": "WUZZUF Careers",
+      "url": "https://wuzzuf.net/careers/backend-developer-vs-frontend-developer-in-egypt",
+      "date": "2026-05-20",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "Current Egypt-specific analysis of backend, frontend, and full-stack hiring."
+    },
+    {
+      "id": "wuzzuf-data-analyst-egypt-2026",
+      "kind": "secondary",
+      "title": "Data Analyst Jobs in Egypt 2026: Skills, Salaries, and Career Growth",
+      "publisher": "WUZZUF Careers",
+      "url": "https://wuzzuf.net/careers/data-analyst-jobs-in-egypt",
+      "date": "2026-07-16",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "Current Egypt-specific analysis of data analyst skills and hiring."
+    },
+    {
+      "id": "wuzzuf-ai-egypt-saudi-2026",
+      "kind": "secondary",
+      "title": "AI Skills Employers Are Looking for in Egypt and Saudi Arabia in 2026",
+      "publisher": "WUZZUF Careers",
+      "url": "https://wuzzuf.net/careers/ai-skills-employers-are-looking-for",
+      "date": "2026-07-08",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt and Saudi Arabia",
+      "reliability": "high",
+      "note": "Current Egypt/Saudi analysis of cross-role AI skills."
+    },
+    {
+      "id": "wuzzuf-digital-marketing-egypt-2026",
+      "kind": "secondary",
+      "title": "Digital Marketing Jobs in Egypt 2026: Highest-Demand Roles and How to Stand Out",
+      "publisher": "WUZZUF Careers",
+      "url": "https://wuzzuf.net/careers/digital-marketing-jobs-in-egypt",
+      "date": "2026-07-30",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "Current Egypt-specific analysis of digital marketing roles and skills."
+    },
+    {
+      "id": "itida-summer-training-2026",
+      "kind": "secondary",
+      "title": "Egypt Steps Up Investment in Technology Talent as ITIDA and NTI Train 10,485 Students",
+      "publisher": "ITIDA",
+      "url": "https://itida.gov.eg/English/PressReleases/Pages/summer-training-2026-graduates-honored.aspx",
+      "date": "2026-10-17",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "Official signal: the summer program spans eight tracks led by cybersecurity and AI, alongside software development, data science, and cloud."
+    },
+    {
+      "id": "itida-secc-services-2026",
+      "kind": "secondary",
+      "title": "Software Engineering Competence Center services",
+      "publisher": "ITIDA",
+      "url": "https://itida.gov.eg/English/Programs/SECC-Offerings/Pages/default.aspx",
+      "date": "2026",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "Official skills ecosystem signal: Agile, DevOps, software architecture, software testing, and related practices."
+    },
+    {
+      "id": "itida-electronics-2026",
+      "kind": "secondary",
+      "title": "Train to Hire for Electronics (semiconductors and embedded systems)",
+      "publisher": "ITIDA",
+      "url": "https://itida.gov.eg/English/Programs/Train-to-Hire-for-Electronics/pages/default.aspx",
+      "date": "2026",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "Official signal that electronics, semiconductors, and embedded systems are priority skills."
+    },
+    {
+      "id": "rezscore-us-postings-2026",
+      "kind": "secondary",
+      "title": "Software engineering job market 2026: what the data says",
+      "publisher": "RezScore",
+      "url": "https://blog.rezscore.com/software-engineering-job-market-2026",
+      "date": "2026-07-23",
+      "checkedOn": "2026-11-20",
+      "region": "United States (directional for global tech)",
+      "reliability": "directional",
+      "note": "January 2026 US posting data. Python, machine learning, and React appear strongly; not Egypt-specific."
+    },
+    {
+      "id": "robert-half-2026",
+      "kind": "secondary",
+      "title": "2026 Technology job market: In-demand roles and hiring trends",
+      "publisher": "Robert Half",
+      "url": "https://www.roberthalf.com/us/en/insights/research/data-reveals-which-technology-roles-are-in-highest-demand",
+      "date": "2026",
+      "checkedOn": "2026-11-20",
+      "region": "United States (directional for global tech)",
+      "reliability": "directional",
+      "note": "Cybersecurity hiring is a major demand center; not Egypt-specific."
+    },
+    {
+      "id": "isc2-stationx-2025",
+      "kind": "secondary",
+      "title": "Cybersecurity Skills Gap Statistics 2026",
+      "publisher": "StationX, citing ISC2 2025",
+      "url": "https://app.stationx.net/articles/cybersecurity-skills-gap-statistics",
+      "date": "2025",
+      "checkedOn": "2026-11-20",
+      "region": "Global",
+      "reliability": "directional",
+      "note": "Top reported security skill gaps: AI/ML security 41%, cloud security 36%, risk assessment 29%, application security 28%, security engineering and GRC 27%, zero trust 24%."
+    },
+    {
+      "id": "talentera-mena-2026",
+      "kind": "secondary",
+      "title": "Recruitment Technology Trends 2026: A MENA Guide to Smarter, Fairer Talent Acquisition",
+      "publisher": "Talentera",
+      "url": "https://www.talentera.com/en/blog/recruitment-technology-trends-2026-mena",
+      "date": "2026",
+      "checkedOn": "2026-11-20",
+      "region": "MENA",
+      "reliability": "directional",
+      "note": "Names AI product management, data literacy, and stakeholder management among skills-based hiring priorities."
+    },
+    {
+      "id": "wuzzuf-language-premium-2025",
+      "kind": "secondary",
+      "title": "How Language Decides Your Customer Service Salary in Egypt: Data From 100,000+ Jobs",
+      "publisher": "WUZZUF Careers",
+      "url": "https://wuzzuf.net/careers/how-language-decides-customer-service-salary",
+      "date": "2025",
+      "checkedOn": "2026-11-20",
+      "region": "Egypt",
+      "reliability": "high",
+      "note": "English fluency carries a large salary premium in Egypt; Arabic-only roles pay substantially less. Supports English as a market-wide skill, not only a customer-service skill."
+    }
+  ],
+  "topSkills": [
+    "english",
+    "excel",
+    "sql",
+    "python",
+    "data-analysis",
+    "communication",
+    "ai-literacy",
+    "analytical-skills",
+    "problem-solving",
+    "react",
+    "cloud-computing",
+    "docker",
+    "power-bi",
+    "project-management",
+    "cybersecurity"
+  ],
+  "categories": [
+    {
+      "id": "software-engineering",
+      "label": "Software Engineering",
+      "labelAr": null,
+      "summary": "Build one language, one framework, SQL, and delivery habits; prove them with a deployed project and code review.",
+      "positions": [
+        {
+          "id": "backend-developer",
+          "label": "Backend Developer",
+          "skillIds": [
+            "python",
+            "sql",
+            "rest-apis",
+            "postgresql",
+            "mysql",
+            "git",
+            "docker",
+            "cloud-computing",
+            "testing",
+            "system-design",
+            "async-programming",
+            "java",
+            "nodejs",
+            "code-review",
+            "technical-documentation"
+          ]
+        },
+        {
+          "id": "frontend-developer",
+          "label": "Frontend Developer",
+          "skillIds": [
+            "javascript",
+            "html-css",
+            "react",
+            "state-management",
+            "accessibility",
+            "frontend-performance",
+            "git",
+            "testing",
+            "design-systems",
+            "react-native"
+          ]
+        },
+        {
+          "id": "full-stack-developer",
+          "label": "Full-stack Developer",
+          "skillIds": [
+            "python",
+            "javascript",
+            "react",
+            "nodejs",
+            "sql",
+            "rest-apis",
+            "git",
+            "docker",
+            "cloud-computing",
+            "system-design"
+          ]
+        },
+        {
+          "id": "mobile-developer",
+          "label": "Mobile Developer",
+          "skillIds": [
+            "react-native",
+            "rest-apis",
+            "git",
+            "testing"
+          ]
+        }
+      ],
+      "skillIds": [
+        "sql",
+        "python",
+        "technical-documentation",
+        "code-review",
+        "javascript",
+        "react",
+        "nodejs",
+        "java",
+        "rest-apis",
+        "postgresql",
+        "mysql",
+        "git",
+        "docker",
+        "testing",
+        "system-design",
+        "html-css",
+        "state-management",
+        "accessibility",
+        "frontend-performance",
+        "design-systems",
+        "react-native",
+        "async-programming",
+        "ai-assisted-development",
+        "cloud-computing",
+        "aws",
+        "gcp",
+        "ci-cd",
+        "devops",
+        "scripting",
+        "application-security"
+      ]
+    },
+    {
+      "id": "data-ai",
+      "label": "Data and AI",
+      "labelAr": null,
+      "summary": "Start with Excel, SQL, and data communication; then choose analytics, data engineering, or ML/AI engineering. AI literacy is now cross-role.",
+      "positions": [
+        {
+          "id": "data-analyst",
+          "label": "Data Analyst",
+          "skillIds": [
+            "excel",
+            "sql",
+            "python",
+            "power-bi",
+            "tableau",
+            "data-visualization",
+            "statistics",
+            "database-management",
+            "data-storytelling",
+            "business-analysis",
+            "kpis",
+            "report-writing",
+            "critical-thinking",
+            "communication"
+          ]
+        },
+        {
+          "id": "data-engineer",
+          "label": "Data Engineer",
+          "skillIds": [
+            "python",
+            "sql",
+            "etl",
+            "airflow",
+            "dbt",
+            "spark",
+            "data-warehousing",
+            "snowflake",
+            "bigquery",
+            "redshift",
+            "docker",
+            "cloud-computing"
+          ]
+        },
+        {
+          "id": "ml-ai-engineer",
+          "label": "ML / AI Engineer",
+          "skillIds": [
+            "python",
+            "pandas",
+            "numpy",
+            "scikit-learn",
+            "pytorch",
+            "tensorflow",
+            "feature-engineering",
+            "model-deployment",
+            "model-monitoring",
+            "ml-lifecycle",
+            "sql",
+            "docker",
+            "cloud-computing",
+            "llm-genai",
+            "prompt-engineering"
+          ]
+        },
+        {
+          "id": "bi-analyst",
+          "label": "BI Analyst",
+          "skillIds": [
+            "excel",
+            "sql",
+            "power-bi",
+            "tableau",
+            "data-visualization",
+            "data-storytelling",
+            "kpis",
+            "report-writing"
+          ]
+        }
+      ],
+      "skillIds": [
+        "excel",
+        "sql",
+        "python",
+        "data-analysis",
+        "ai-literacy",
+        "prompt-engineering",
+        "ai-research-verification",
+        "ai-productivity-tools",
+        "docker",
+        "ai-assisted-development",
+        "statistics",
+        "data-visualization",
+        "power-bi",
+        "tableau",
+        "bi-reporting",
+        "data-storytelling",
+        "business-analysis",
+        "kpis",
+        "report-writing",
+        "database-management",
+        "etl",
+        "airflow",
+        "dbt",
+        "spark",
+        "data-warehousing",
+        "snowflake",
+        "bigquery",
+        "redshift",
+        "pandas",
+        "numpy",
+        "scikit-learn",
+        "pytorch",
+        "tensorflow",
+        "feature-engineering",
+        "model-deployment",
+        "model-monitoring",
+        "ml-lifecycle",
+        "llm-genai",
+        "ai-content-creation",
+        "cloud-computing",
+        "ai-ml-security",
+        "ai-content-tools"
+      ]
+    },
+    {
+      "id": "cloud-devops-security",
+      "label": "Cloud, DevOps and Cybersecurity",
+      "labelAr": null,
+      "summary": "Cloud basics and Docker are becoming baseline; cybersecurity is a major demand center with AI/ML security and cloud security as top gaps.",
+      "positions": [
+        {
+          "id": "cloud-engineer",
+          "label": "Cloud Engineer",
+          "skillIds": [
+            "cloud-computing",
+            "aws",
+            "gcp",
+            "docker",
+            "ci-cd",
+            "devops",
+            "cloud-security"
+          ]
+        },
+        {
+          "id": "devops-sre",
+          "label": "DevOps / SRE",
+          "skillIds": [
+            "docker",
+            "ci-cd",
+            "devops",
+            "scripting",
+            "cloud-computing",
+            "python",
+            "testing"
+          ]
+        },
+        {
+          "id": "security-analyst",
+          "label": "Security Analyst / Engineer",
+          "skillIds": [
+            "cybersecurity",
+            "cloud-security",
+            "application-security",
+            "ai-ml-security",
+            "risk-assessment",
+            "security-engineering",
+            "grc",
+            "zero-trust"
+          ]
+        }
+      ],
+      "skillIds": [
+        "docker",
+        "cloud-computing",
+        "aws",
+        "gcp",
+        "ci-cd",
+        "devops",
+        "scripting",
+        "cybersecurity",
+        "cloud-security",
+        "application-security",
+        "ai-ml-security",
+        "risk-assessment",
+        "security-engineering",
+        "grc",
+        "zero-trust"
+      ]
+    },
+    {
+      "id": "product-project",
+      "label": "Product and Project",
+      "labelAr": null,
+      "summary": "Delivery, requirements, prioritization, and stakeholder communication are the transferable core; add AI product literacy where relevant.",
+      "positions": [
+        {
+          "id": "product-manager",
+          "label": "Product Manager",
+          "skillIds": [
+            "project-management",
+            "prioritization",
+            "stakeholder-management",
+            "data-literacy",
+            "critical-thinking",
+            "communication",
+            "ai-product-management"
+          ]
+        },
+        {
+          "id": "project-program-manager",
+          "label": "Project / Program Manager",
+          "skillIds": [
+            "project-management",
+            "program-requirements",
+            "prioritization",
+            "time-management",
+            "cross-functional-collaboration",
+            "stakeholder-management",
+            "executive-communication",
+            "scheduling",
+            "scenario-analysis",
+            "primavera-p6",
+            "powerpoint",
+            "excel"
+          ]
+        },
+        {
+          "id": "business-analyst",
+          "label": "Business Analyst",
+          "skillIds": [
+            "business-analysis",
+            "program-requirements",
+            "data-analysis",
+            "excel",
+            "sql",
+            "communication",
+            "stakeholder-management",
+            "kpis",
+            "report-writing"
+          ]
+        }
+      ],
+      "skillIds": [
+        "critical-thinking",
+        "data-literacy",
+        "technical-documentation",
+        "agile-scrum",
+        "business-analysis",
+        "kpis",
+        "report-writing",
+        "ai-product-management",
+        "project-management",
+        "program-requirements",
+        "prioritization",
+        "stakeholder-management",
+        "cross-functional-collaboration",
+        "executive-communication",
+        "scheduling",
+        "scenario-analysis",
+        "primavera-p6",
+        "powerpoint"
+      ]
+    },
+    {
+      "id": "commercial-ecommerce",
+      "label": "Commercial and E-commerce",
+      "labelAr": null,
+      "summary": "Excel, English, negotiation, and account management are the repeated core; e-commerce or retail context is a differentiator.",
+      "positions": [
+        {
+          "id": "key-account-manager",
+          "label": "Key Account Manager",
+          "skillIds": [
+            "key-account-management",
+            "strategic-planning",
+            "negotiation",
+            "analytical-skills",
+            "excel",
+            "crm",
+            "sales-management-tools",
+            "communication",
+            "interpersonal-skills",
+            "problem-solving",
+            "electronics-category-knowledge",
+            "market-dynamics"
+          ]
+        },
+        {
+          "id": "brand-specialist",
+          "label": "Brand Specialist",
+          "skillIds": [
+            "excel",
+            "business-english",
+            "analytical-skills",
+            "problem-solving",
+            "negotiation",
+            "customer-support",
+            "stakeholder-management",
+            "ecommerce-retail",
+            "communication"
+          ]
+        },
+        {
+          "id": "sales-account-manager",
+          "label": "Sales / Account Manager",
+          "skillIds": [
+            "negotiation",
+            "crm",
+            "sales-management-tools",
+            "communication",
+            "market-dynamics",
+            "analytical-skills"
+          ]
+        }
+      ],
+      "skillIds": [
+        "excel",
+        "communication",
+        "analytical-skills",
+        "problem-solving",
+        "project-management",
+        "stakeholder-management",
+        "powerpoint",
+        "interpersonal-skills",
+        "negotiation",
+        "key-account-management",
+        "strategic-planning",
+        "crm",
+        "sales-management-tools",
+        "electronics-category-knowledge",
+        "market-dynamics",
+        "business-english",
+        "customer-support",
+        "ecommerce-retail"
+      ]
+    },
+    {
+      "id": "operations-supply-chain",
+      "label": "Operations and Supply Chain",
+      "labelAr": null,
+      "summary": "Excel and SQL plus process improvement and cross-functional execution; a strong entry path for operations-minded candidates.",
+      "positions": [
+        {
+          "id": "supply-chain-analyst",
+          "label": "Supply Chain Analyst",
+          "skillIds": [
+            "sql",
+            "etl",
+            "data-warehousing",
+            "excel",
+            "data-analysis",
+            "bi-reporting",
+            "power-bi",
+            "tableau"
+          ]
+        },
+        {
+          "id": "vendor-operations-associate",
+          "label": "Vendor Operations Associate",
+          "skillIds": [
+            "excel",
+            "cross-functional-collaboration",
+            "project-management",
+            "prioritization",
+            "time-management",
+            "communication"
+          ]
+        },
+        {
+          "id": "area-manager-intern",
+          "label": "Area Manager Intern",
+          "skillIds": [
+            "analytical-skills",
+            "business-english",
+            "communication",
+            "problem-solving"
+          ]
+        },
+        {
+          "id": "whs-intern",
+          "label": "WHS Intern",
+          "skillIds": [
+            "business-english",
+            "analytical-skills",
+            "organizational-skills",
+            "interpersonal-skills",
+            "communication",
+            "cross-functional-collaboration"
+          ]
+        }
+      ],
+      "skillIds": [
+        "excel",
+        "sql",
+        "data-analysis",
+        "communication",
+        "analytical-skills",
+        "time-management",
+        "data-visualization",
+        "power-bi",
+        "tableau",
+        "bi-reporting",
+        "etl",
+        "data-warehousing",
+        "project-management",
+        "program-requirements",
+        "prioritization",
+        "cross-functional-collaboration",
+        "organizational-skills",
+        "interpersonal-skills",
+        "business-english",
+        "process-improvement"
+      ]
+    },
+    {
+      "id": "automation-embedded",
+      "label": "Automation and Embedded",
+      "labelAr": null,
+      "summary": "A smaller but high-value lane: PLC/SCADA, drawings, fault diagnosis, and industrial systems; pair with safety and production context.",
+      "positions": [
+        {
+          "id": "automation-engineer",
+          "label": "Automation Engineer",
+          "skillIds": [
+            "plc",
+            "iec-61131-3",
+            "scada",
+            "oee",
+            "controls-fault-diagnosis",
+            "root-cause-analysis",
+            "mechanical-drawings",
+            "electrical-drawings",
+            "conveyor-systems",
+            "sortation-systems",
+            "continuous-process",
+            "industrial-automation",
+            "embedded-systems"
+          ]
+        },
+        {
+          "id": "controls-engineer",
+          "label": "Controls Engineer",
+          "skillIds": [
+            "plc",
+            "iec-61131-3",
+            "scada",
+            "controls-fault-diagnosis",
+            "root-cause-analysis",
+            "electrical-drawings",
+            "industrial-automation"
+          ]
+        },
+        {
+          "id": "maintenance-reliability-engineer",
+          "label": "Maintenance / Reliability Engineer",
+          "skillIds": [
+            "plc",
+            "oee",
+            "root-cause-analysis",
+            "mechanical-drawings",
+            "electrical-drawings",
+            "conveyor-systems",
+            "sortation-systems"
+          ]
+        }
+      ],
+      "skillIds": [
+        "plc",
+        "iec-61131-3",
+        "scada",
+        "oee",
+        "controls-fault-diagnosis",
+        "root-cause-analysis",
+        "mechanical-drawings",
+        "electrical-drawings",
+        "conveyor-systems",
+        "sortation-systems",
+        "continuous-process",
+        "industrial-automation",
+        "embedded-systems"
+      ]
+    },
+    {
+      "id": "digital-marketing",
+      "label": "Digital Marketing and Content",
+      "labelAr": null,
+      "summary": "Performance marketing, analytics, content, and AI tools; prove impact with campaign metrics rather than tool lists.",
+      "positions": [
+        {
+          "id": "performance-marketing-specialist",
+          "label": "Performance Marketing Specialist",
+          "skillIds": [
+            "performance-marketing",
+            "paid-advertising",
+            "google-analytics",
+            "data-interpretation",
+            "copywriting",
+            "ai-content-tools",
+            "communication"
+          ]
+        },
+        {
+          "id": "seo-specialist",
+          "label": "SEO Specialist",
+          "skillIds": [
+            "seo",
+            "content-strategy",
+            "copywriting",
+            "google-analytics",
+            "data-interpretation",
+            "ai-content-tools"
+          ]
+        },
+        {
+          "id": "social-media-specialist",
+          "label": "Social Media Specialist",
+          "skillIds": [
+            "social-media",
+            "content-strategy",
+            "paid-advertising",
+            "video-content",
+            "data-interpretation",
+            "ai-content-tools"
+          ]
+        },
+        {
+          "id": "content-writer",
+          "label": "Content Writer",
+          "skillIds": [
+            "content-strategy",
+            "copywriting",
+            "seo",
+            "ai-content-tools",
+            "video-content"
+          ]
+        },
+        {
+          "id": "digital-designer",
+          "label": "Digital Designer",
+          "skillIds": [
+            "digital-design",
+            "video-content",
+            "social-media",
+            "ai-content-tools"
+          ]
+        }
+      ],
+      "skillIds": [
+        "creativity",
+        "ai-content-creation",
+        "seo",
+        "paid-advertising",
+        "social-media",
+        "content-strategy",
+        "copywriting",
+        "google-analytics",
+        "data-interpretation",
+        "video-content",
+        "ai-content-tools",
+        "digital-design",
+        "performance-marketing"
+      ]
+    },
+    {
+      "id": "core-human",
+      "label": "Core Human Skills",
+      "labelAr": null,
+      "summary": "Teach across every path. English and communication are the highest-frequency signals; AI literacy and ethical use are now baseline.",
+      "positions": [],
+      "appliesToAllPositions": true,
+      "skillIds": [
+        "english",
+        "excel",
+        "data-analysis",
+        "communication",
+        "analytical-skills",
+        "problem-solving",
+        "critical-thinking",
+        "data-literacy",
+        "ai-literacy",
+        "prompt-engineering",
+        "ai-research-verification",
+        "ai-productivity-tools",
+        "ethical-ai-use",
+        "adaptability",
+        "creativity",
+        "attention-to-detail",
+        "time-management",
+        "technical-documentation",
+        "code-review",
+        "cross-functional-collaboration",
+        "executive-communication",
+        "organizational-skills",
+        "interpersonal-skills",
+        "written-communication",
+        "business-english"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "english",
+      "label": "English",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 8,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-language-premium-2025"
+      ],
+      "aliases": [
+        "English proficiency",
+        "fluent English",
+        "advanced English",
+        "business English"
+      ],
+      "note": "Appears in 8 of 12 checked postings, often as a mandatory requirement.",
+      "categoryIds": [
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "excel",
+      "label": "Excel",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 7,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "Microsoft Excel",
+        "spreadsheets",
+        "Pivot Tables",
+        "VLOOKUP",
+        "INDEX/MATCH",
+        "Excel macros",
+        "Excel VBA"
+      ],
+      "note": "The most repeated concrete tool in the checked postings; also a core data-analyst skill.",
+      "categoryIds": [
+        "data-ai",
+        "commercial-ecommerce",
+        "operations-supply-chain",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "sql",
+      "label": "SQL",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 3,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-python-egypt-2026",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "SQL queries",
+        "SQL complex queries",
+        "database queries"
+      ],
+      "note": "Required in pricing, supply-chain, and catalog roles; assumed for data engineering and analytics.",
+      "categoryIds": [
+        "software-engineering",
+        "data-ai",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "python",
+      "label": "Python",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-python-egypt-2026",
+        "wuzzuf-data-analyst-egypt-2026",
+        "rezscore-us-postings-2026"
+      ],
+      "aliases": [
+        "Python programming",
+        "Python developer"
+      ],
+      "note": "Primary language across backend, data engineering, ML, and automation; one checked posting requires it directly.",
+      "categoryIds": [
+        "software-engineering",
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "data-analysis",
+      "label": "Data analysis",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 2,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-data-analyst-egypt-2026",
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "data analytics",
+        "analytics",
+        "analyze data"
+      ],
+      "note": "Required in pricing and supply-chain roles; core to data, commercial, and AI-assisted work.",
+      "categoryIds": [
+        "data-ai",
+        "operations-supply-chain",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "communication",
+      "label": "Communication",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 4,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-ai-egypt-saudi-2026",
+        "wuzzuf-data-analyst-egypt-2026",
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "written and verbal communication",
+        "written and oral communication",
+        "stakeholder communication",
+        "clear communication"
+      ],
+      "note": "A top repeated requirement across checked postings and current market sources.",
+      "categoryIds": [
+        "core-human",
+        "commercial-ecommerce",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "analytical-skills",
+      "label": "Analytical skills",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 4,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "analytical thinking",
+        "analysis skills"
+      ],
+      "note": "Appears in brand, area-manager, WHS, and key-account roles.",
+      "categoryIds": [
+        "core-human",
+        "commercial-ecommerce",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "problem-solving",
+      "label": "Problem solving",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 2,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-ai-egypt-saudi-2026",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "problem-solving",
+        "troubleshooting"
+      ],
+      "note": "Explicit in brand and key-account roles; named as a core human skill in market sources.",
+      "categoryIds": [
+        "core-human",
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "critical-thinking",
+      "label": "Critical thinking",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "critical reasoning",
+        "verify AI output"
+      ],
+      "note": "Current Egypt/Saudi AI guidance names it as a core skill alongside AI tool use.",
+      "categoryIds": [
+        "core-human",
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "data-literacy",
+      "label": "Data literacy",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026",
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "data-driven decisions",
+        "reading data",
+        "KPIs"
+      ],
+      "note": "Cross-role ability to read, question, and use data; not the same as advanced statistics.",
+      "categoryIds": [
+        "core-human",
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-literacy",
+      "label": "AI literacy",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026",
+        "itida-summer-training-2026"
+      ],
+      "aliases": [
+        "AI tools",
+        "general AI tools",
+        "AI fluency"
+      ],
+      "note": "Employers increasingly treat basic AI literacy as a baseline, not a specialist skill.",
+      "categoryIds": [
+        "data-ai",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "prompt-engineering",
+      "label": "Prompt engineering",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "prompt writing",
+        "AI prompting"
+      ],
+      "note": "Named as an in-demand 2026 skill across Egypt and Saudi Arabia.",
+      "categoryIds": [
+        "data-ai",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-research-verification",
+      "label": "AI research and verification",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "fact-checking AI",
+        "AI research",
+        "source checking"
+      ],
+      "note": "Using AI for research while checking facts and sources.",
+      "categoryIds": [
+        "data-ai",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-productivity-tools",
+      "label": "AI productivity tools",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "ChatGPT",
+        "Microsoft Copilot",
+        "Google Gemini",
+        "Claude",
+        "AI assistants"
+      ],
+      "note": "Practical use of AI tools for drafting, summarizing, planning, and analysis.",
+      "categoryIds": [
+        "data-ai",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ethical-ai-use",
+      "label": "Ethical AI use",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "responsible AI",
+        "AI confidentiality",
+        "AI copyright"
+      ],
+      "note": "Protecting confidential data, checking facts, and respecting copyright.",
+      "categoryIds": [
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "adaptability",
+      "label": "Adaptability",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "learning agility",
+        "adaptability",
+        "willingness to learn"
+      ],
+      "note": "Market sources frame adaptability as a signal of readiness for changing tools.",
+      "categoryIds": [
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "creativity",
+      "label": "Creativity",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026",
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "creative thinking",
+        "originality"
+      ],
+      "note": "Valued alongside AI use, especially in content and marketing roles.",
+      "categoryIds": [
+        "core-human",
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "attention-to-detail",
+      "label": "Attention to detail",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "detail-oriented",
+        "accuracy"
+      ],
+      "note": "Explicit in the mathematics role; named as a data-analyst soft skill.",
+      "categoryIds": [
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "time-management",
+      "label": "Time management",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "managing time",
+        "prioritizing time"
+      ],
+      "note": "Explicit in vendor operations; named as a data-analyst soft skill.",
+      "categoryIds": [
+        "core-human",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "technical-documentation",
+      "label": "Technical documentation",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "technical writing",
+        "documentation",
+        "report writing"
+      ],
+      "note": "Called out as a differentiator in Python hiring and data work.",
+      "categoryIds": [
+        "core-human",
+        "software-engineering",
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "code-review",
+      "label": "Code review",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "constructive code review",
+        "pull request review"
+      ],
+      "note": "Named as a soft skill that affects mid-to-senior hiring outcomes.",
+      "categoryIds": [
+        "core-human",
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "agile-scrum",
+      "label": "Agile / Scrum",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "itida-secc-services-2026"
+      ],
+      "aliases": [
+        "Agile",
+        "Scrum",
+        "iterative delivery"
+      ],
+      "note": "Appears in Egypt's software-engineering training ecosystem; pair with real delivery evidence.",
+      "categoryIds": [
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "javascript",
+      "label": "JavaScript",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "JS",
+        "ES6",
+        "modern JavaScript"
+      ],
+      "note": "Core frontend language; also used in full-stack and Node.js work.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "react",
+      "label": "React",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026",
+        "rezscore-us-postings-2026"
+      ],
+      "aliases": [
+        "React.js",
+        "ReactJS"
+      ],
+      "note": "Described as the default frontend framework in Egypt by meaningful volume; appears in global posting data.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "nodejs",
+      "label": "Node.js",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026",
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Node",
+        "Node.js backend"
+      ],
+      "note": "One of the dominant backend stacks in Egyptian listings.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "java",
+      "label": "Java",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "Java backend",
+        "Java enterprise"
+      ],
+      "note": "Named for banking and enterprise backend roles in Egypt.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "rest-apis",
+      "label": "REST APIs",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026",
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "REST API design",
+        "HTTP APIs",
+        "API development"
+      ],
+      "note": "Expected in Python backend and general backend roles, not just framework knowledge.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "postgresql",
+      "label": "PostgreSQL",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Postgres",
+        "PostgreSQL database"
+      ],
+      "note": "Named as a common database requirement for Python backend roles.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "mysql",
+      "label": "MySQL",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "MySQL database"
+      ],
+      "note": "Appears alongside PostgreSQL in backend database requirements.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "git",
+      "label": "Git and GitHub",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Git",
+        "GitHub portfolio",
+        "version control"
+      ],
+      "note": "Baseline for collaborative code; Wuzzuf points to GitHub portfolios as proof of work.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "containers",
+        "containerization"
+      ],
+      "note": "Appears regularly at mid-level and above in Egyptian Python roles.",
+      "categoryIds": [
+        "software-engineering",
+        "data-ai",
+        "cloud-devops-security"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "testing",
+      "label": "Software testing",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026",
+        "itida-secc-services-2026"
+      ],
+      "aliases": [
+        "test automation",
+        "unit testing",
+        "QA"
+      ],
+      "note": "Expected in serious engineering roles; ITIDA also lists software testing as a capability area.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "system-design",
+      "label": "System design",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026",
+        "wuzzuf-python-egypt-2026",
+        "itida-secc-services-2026"
+      ],
+      "aliases": [
+        "software architecture",
+        "systems design",
+        "high-level design"
+      ],
+      "note": "Separates senior candidates; relevant to backend, data, and platform work.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "html-css",
+      "label": "HTML and CSS",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "HTML",
+        "CSS",
+        "markup and styling"
+      ],
+      "note": "The accessible frontend ramp; not enough on its own for hiring.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "state-management",
+      "label": "Frontend state management",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "state management",
+        "client state"
+      ],
+      "note": "Named as part of frontend ownership beyond visual layout.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "a11y",
+        "accessible UI"
+      ],
+      "note": "Named as part of frontend quality and performance ownership.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "frontend-performance",
+      "label": "Frontend performance",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "web performance",
+        "Core Web Vitals"
+      ],
+      "note": "A specialization area that commands better pay when demonstrated at scale.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "design-systems",
+      "label": "Design systems",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "component libraries",
+        "design system engineering"
+      ],
+      "note": "Named as a scarce frontend specialization in Egypt.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "react-native",
+      "label": "React Native",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-backend-frontend-egypt-2026"
+      ],
+      "aliases": [
+        "React Native mobile",
+        "cross-platform mobile"
+      ],
+      "note": "Named as a mobile specialization adjacent to React.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "async-programming",
+      "label": "Async programming",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "async/await",
+        "asynchronous Python"
+      ],
+      "note": "Increasingly expected in Python backend work.",
+      "categoryIds": [
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-assisted-development",
+      "label": "AI-assisted development",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026",
+        "rezscore-us-postings-2026"
+      ],
+      "aliases": [
+        "AI coding assistants",
+        "AI pair programming",
+        "AI code review"
+      ],
+      "note": "Using AI to write, debug, test, and document code while owning correctness.",
+      "categoryIds": [
+        "software-engineering",
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "statistics",
+      "label": "Statistics",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "basic statistics",
+        "statistical analysis"
+      ],
+      "note": "Named as a core data-analyst technical skill.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "data-visualization",
+      "label": "Data visualization",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026",
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "dashboards",
+        "charts",
+        "BI reporting",
+        "data viz"
+      ],
+      "note": "Required in the checked supply-chain role and named as a data-analyst skill.",
+      "categoryIds": [
+        "data-ai",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "power-bi",
+      "label": "Power BI",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "PowerBI",
+        "Microsoft Power BI"
+      ],
+      "note": "Named as a common data-analyst tool in Egypt.",
+      "categoryIds": [
+        "data-ai",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "tableau",
+      "label": "Tableau",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "Tableau dashboards"
+      ],
+      "note": "Named alongside Power BI in data-analyst requirements.",
+      "categoryIds": [
+        "data-ai",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "bi-reporting",
+      "label": "BI reporting",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "business intelligence",
+        "QuickSight",
+        "reporting"
+      ],
+      "note": "The checked supply-chain role names QuickSight, Tableau, Power BI, or similar.",
+      "categoryIds": [
+        "data-ai",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "data-storytelling",
+      "label": "Data storytelling",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "insight communication",
+        "data narrative"
+      ],
+      "note": "Turning numbers into a narrative and recommendation that business leaders can use.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "business-analysis",
+      "label": "Business analysis",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "business analyst",
+        "requirements analysis"
+      ],
+      "note": "Understanding how the business runs, not just how to query it.",
+      "categoryIds": [
+        "data-ai",
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "kpis",
+      "label": "KPIs and metrics",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026",
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "metrics",
+        "performance indicators"
+      ],
+      "note": "Named in data-analyst guidance and checked process-improvement criteria.",
+      "categoryIds": [
+        "data-ai",
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "report-writing",
+      "label": "Report writing",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026",
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "business reports",
+        "written reports"
+      ],
+      "note": "Named in data-analyst guidance and checked vendor-operations criteria.",
+      "categoryIds": [
+        "data-ai",
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "database-management",
+      "label": "Database management",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "database fundamentals",
+        "DBMS"
+      ],
+      "note": "Basic database management is listed as a data-analyst technical skill.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "etl",
+      "label": "ETL",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "extract transform load",
+        "data pipelines"
+      ],
+      "note": "Required in the checked supply-chain analyst role and central to data engineering.",
+      "categoryIds": [
+        "data-ai",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "airflow",
+      "label": "Airflow",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Apache Airflow",
+        "pipeline orchestration"
+      ],
+      "note": "Appears in nearly every serious Egyptian data-engineering listing, per Wuzzuf.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "dbt",
+      "label": "dbt",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "data build tool",
+        "dbt transformations"
+      ],
+      "note": "Described as a standard requirement at data-forward companies.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "spark",
+      "label": "Spark",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Apache Spark",
+        "large-scale processing"
+      ],
+      "note": "Common at companies with meaningful data volume.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "data-warehousing",
+      "label": "Data warehousing",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "warehouse",
+        "dimensional modeling"
+      ],
+      "note": "Required in the checked supply-chain role; cloud warehouses are named in Python data roles.",
+      "categoryIds": [
+        "data-ai",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "snowflake",
+      "label": "Snowflake",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Snowflake warehouse"
+      ],
+      "note": "One of the named cloud data warehouses in Egyptian data-engineering roles.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "bigquery",
+      "label": "BigQuery",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Google BigQuery"
+      ],
+      "note": "One of the named cloud data warehouses in Egyptian data-engineering roles.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "redshift",
+      "label": "Redshift",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Amazon Redshift"
+      ],
+      "note": "One of the named cloud data warehouses in Egyptian data-engineering roles.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "pandas",
+      "label": "pandas",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Pandas",
+        "Python dataframes"
+      ],
+      "note": "Required in the checked mathematics role and expected in Python ML/data work.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "numpy",
+      "label": "NumPy",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "NumPy arrays"
+      ],
+      "note": "Named alongside SciPy and pandas in the checked mathematics role.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "scikit-learn",
+      "label": "scikit-learn",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "sklearn",
+        "scikit learn"
+      ],
+      "note": "Core ML library expected in Egyptian ML engineering roles.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "pytorch",
+      "label": "PyTorch",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Torch",
+        "PyTorch models"
+      ],
+      "note": "One of the two named deep-learning frameworks; choose based on target roles.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "tensorflow",
+      "label": "TensorFlow",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "TensorFlow/Keras",
+        "TF"
+      ],
+      "note": "One of the two named deep-learning frameworks; choose based on target roles.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "feature-engineering",
+      "label": "Feature engineering",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "feature pipelines",
+        "feature selection"
+      ],
+      "note": "Part of the full ML lifecycle that distinguishes production candidates.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "model-deployment",
+      "label": "Model deployment",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "model serving",
+        "inference",
+        "production ML"
+      ],
+      "note": "Hiring managers distinguish candidates who deployed models from notebook-only work.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "model-monitoring",
+      "label": "Model monitoring",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "drift monitoring",
+        "ML observability"
+      ],
+      "note": "Named as part of the production ML lifecycle.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ml-lifecycle",
+      "label": "ML lifecycle",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "MLOps basics",
+        "training to serving"
+      ],
+      "note": "Feature engineering, model selection, serving, monitoring, and retraining as one story.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "llm-genai",
+      "label": "LLMs and generative AI",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026",
+        "itida-summer-training-2026"
+      ],
+      "aliases": [
+        "generative AI",
+        "GenAI",
+        "large language models",
+        "LLM"
+      ],
+      "note": "AI is being woven into everyday roles, not only engineering.",
+      "categoryIds": [
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-content-creation",
+      "label": "AI content creation",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026",
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "AI writing",
+        "AI-generated content",
+        "AI design"
+      ],
+      "note": "Drafting and editing content with AI; human judgment still matters.",
+      "categoryIds": [
+        "data-ai",
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-product-management",
+      "label": "AI product management",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "talentera-mena-2026"
+      ],
+      "aliases": [
+        "AI product manager",
+        "AI product literacy"
+      ],
+      "note": "A MENA skills-based hiring trend; not yet a large checked-posting signal.",
+      "categoryIds": [
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "cloud-computing",
+      "label": "Cloud computing",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026",
+        "itida-summer-training-2026"
+      ],
+      "aliases": [
+        "cloud platforms",
+        "cloud basics",
+        "AWS/GCP/Azure"
+      ],
+      "note": "Cloud exposure is moving from nice-to-have to requirement in Egyptian Python roles; ITIDA names cloud as a priority track.",
+      "categoryIds": [
+        "cloud-devops-security",
+        "software-engineering",
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "aws",
+      "label": "AWS",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Amazon Web Services"
+      ],
+      "note": "Named as a common cloud platform in Egyptian Python roles.",
+      "categoryIds": [
+        "cloud-devops-security",
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "gcp",
+      "label": "Google Cloud",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "GCP",
+        "Google Cloud Platform"
+      ],
+      "note": "Named as a common cloud platform in Egyptian Python roles.",
+      "categoryIds": [
+        "cloud-devops-security",
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ci-cd",
+      "label": "CI/CD",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "itida-secc-services-2026"
+      ],
+      "aliases": [
+        "continuous integration",
+        "continuous delivery",
+        "deployment pipelines"
+      ],
+      "note": "Part of the DevOps capability area ITIDA supports and a baseline for cloud roles.",
+      "categoryIds": [
+        "cloud-devops-security",
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "devops",
+      "label": "DevOps",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "itida-secc-services-2026",
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "DevOps practices",
+        "platform engineering"
+      ],
+      "note": "Named in Egypt's training ecosystem and adjacent to Python automation work.",
+      "categoryIds": [
+        "cloud-devops-security",
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "scripting",
+      "label": "Scripting and automation",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-python-egypt-2026"
+      ],
+      "aliases": [
+        "Bash",
+        "Python scripting",
+        "automation"
+      ],
+      "note": "Python is used for DevOps scripting, test automation, and internal tooling.",
+      "categoryIds": [
+        "cloud-devops-security",
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "cybersecurity",
+      "label": "Cybersecurity",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "itida-summer-training-2026",
+        "robert-half-2026"
+      ],
+      "aliases": [
+        "information security",
+        "security operations"
+      ],
+      "note": "Cybersecurity leads Egypt's training tracks and is a major global hiring center.",
+      "categoryIds": [
+        "cloud-devops-security"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "cloud-security",
+      "label": "Cloud security",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "isc2-stationx-2025"
+      ],
+      "aliases": [
+        "cloud security posture",
+        "secure cloud"
+      ],
+      "note": "Reported as a top security skill gap (36% in ISC2 2025 data).",
+      "categoryIds": [
+        "cloud-devops-security"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "application-security",
+      "label": "Application security",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "isc2-stationx-2025"
+      ],
+      "aliases": [
+        "AppSec",
+        "secure coding"
+      ],
+      "note": "Reported at 28% in ISC2 2025 skill-gap data.",
+      "categoryIds": [
+        "cloud-devops-security",
+        "software-engineering"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-ml-security",
+      "label": "AI/ML security",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "isc2-stationx-2025"
+      ],
+      "aliases": [
+        "AI security",
+        "ML security",
+        "model security"
+      ],
+      "note": "The top reported security skill gap at 41% (ISC2 2025 via StationX).",
+      "categoryIds": [
+        "cloud-devops-security",
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "risk-assessment",
+      "label": "Risk assessment",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "isc2-stationx-2025"
+      ],
+      "aliases": [
+        "security risk",
+        "risk analysis"
+      ],
+      "note": "Reported at 29% in ISC2 2025 skill-gap data.",
+      "categoryIds": [
+        "cloud-devops-security"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "security-engineering",
+      "label": "Security engineering",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "isc2-stationx-2025",
+        "robert-half-2026"
+      ],
+      "aliases": [
+        "security engineer",
+        "secure systems"
+      ],
+      "note": "Reported at 27% in ISC2 2025 data; cybersecurity engineering is a major hiring center.",
+      "categoryIds": [
+        "cloud-devops-security"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "grc",
+      "label": "Governance, risk, and compliance",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "isc2-stationx-2025"
+      ],
+      "aliases": [
+        "GRC",
+        "compliance",
+        "governance"
+      ],
+      "note": "Reported at 27% in ISC2 2025 skill-gap data.",
+      "categoryIds": [
+        "cloud-devops-security"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "zero-trust",
+      "label": "Zero trust",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "isc2-stationx-2025"
+      ],
+      "aliases": [
+        "zero-trust architecture",
+        "identity security"
+      ],
+      "note": "Reported at 24% in ISC2 2025 skill-gap data.",
+      "categoryIds": [
+        "cloud-devops-security"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "project-management",
+      "label": "Project management",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 2,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "program management",
+        "project delivery",
+        "planning"
+      ],
+      "note": "Explicit in vendor operations and program planning; a transferable operations skill.",
+      "categoryIds": [
+        "product-project",
+        "commercial-ecommerce",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "program-requirements",
+      "label": "Program requirements definition",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "requirements definition",
+        "program requirements"
+      ],
+      "note": "Explicit in the checked pricing-strategy role.",
+      "categoryIds": [
+        "product-project",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "prioritization",
+      "label": "Prioritization",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "cross-role",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "managing priorities",
+        "priority setting"
+      ],
+      "note": "Explicit in vendor operations; central to project and product work.",
+      "categoryIds": [
+        "product-project",
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "stakeholder-management",
+      "label": "Stakeholder management",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 2,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-ai-egypt-saudi-2026"
+      ],
+      "aliases": [
+        "stakeholder communication",
+        "account management",
+        "customer support"
+      ],
+      "note": "Explicit in brand and key-account roles; market sources name communication with stakeholders.",
+      "categoryIds": [
+        "product-project",
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "cross-functional-collaboration",
+      "label": "Cross-functional collaboration",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 2,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "working across teams",
+        "cross-functional teams"
+      ],
+      "note": "Explicit in vendor operations and WHS roles.",
+      "categoryIds": [
+        "product-project",
+        "operations-supply-chain",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "executive-communication",
+      "label": "Executive communication",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "communicating with leadership",
+        "executive updates"
+      ],
+      "note": "Explicit in the program planning and scheduling role.",
+      "categoryIds": [
+        "product-project",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "scheduling",
+      "label": "Scheduling",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "project scheduling",
+        "schedule planning"
+      ],
+      "note": "Explicit in the program planning and scheduling role.",
+      "categoryIds": [
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "scenario-analysis",
+      "label": "Scenario analysis",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "what-if analysis",
+        "scenario planning"
+      ],
+      "note": "Explicit in the program planning and scheduling role.",
+      "categoryIds": [
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "primavera-p6",
+      "label": "Primavera P6",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "P6",
+        "Primavera"
+      ],
+      "note": "Explicit in the checked program planning role; niche but concrete.",
+      "categoryIds": [
+        "product-project"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "powerpoint",
+      "label": "PowerPoint",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "Microsoft PowerPoint",
+        "presentations"
+      ],
+      "note": "Explicit in the checked program planning role.",
+      "categoryIds": [
+        "product-project",
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "organizational-skills",
+      "label": "Organizational skills",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "cross-role",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "organization",
+        "planning and organizing"
+      ],
+      "note": "Explicit in the checked WHS internship.",
+      "categoryIds": [
+        "operations-supply-chain",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "interpersonal-skills",
+      "label": "Interpersonal skills",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 2,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "people skills",
+        "relationship building"
+      ],
+      "note": "Explicit in WHS and key-account roles.",
+      "categoryIds": [
+        "commercial-ecommerce",
+        "operations-supply-chain",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "written-communication",
+      "label": "Written communication",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 3,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-ai-egypt-saudi-2026",
+        "wuzzuf-data-analyst-egypt-2026"
+      ],
+      "aliases": [
+        "written English",
+        "business writing",
+        "report writing"
+      ],
+      "note": "Appears in catalog, WHS, and key-account roles; also named in market sources.",
+      "categoryIds": [
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "negotiation",
+      "label": "Negotiation",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 2,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "commercial negotiation",
+        "vendor negotiation"
+      ],
+      "note": "Explicit in brand and key-account roles.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "key-account-management",
+      "label": "Key account management",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "account management",
+        "strategic accounts"
+      ],
+      "note": "Explicit in the checked Jumia key-account role.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "strategic-planning",
+      "label": "Strategic planning",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "account strategy",
+        "business planning"
+      ],
+      "note": "Explicit in the checked key-account role.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "crm",
+      "label": "CRM software",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "customer relationship management",
+        "CRM tools"
+      ],
+      "note": "Explicit in the checked key-account role.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "sales-management-tools",
+      "label": "Sales management tools",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "sales tools",
+        "pipeline tools"
+      ],
+      "note": "Explicit in the checked key-account role.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "electronics-category-knowledge",
+      "label": "Electronics category knowledge",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "electronics retail",
+        "category expertise"
+      ],
+      "note": "Explicit in the checked Jumia electronics role; role-specific, not a general market claim.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "market-dynamics",
+      "label": "Market dynamics",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "market awareness",
+        "competitor context"
+      ],
+      "note": "Explicit in the checked key-account role.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "business-english",
+      "label": "Business English",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "cross-role",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18",
+        "wuzzuf-language-premium-2025"
+      ],
+      "aliases": [
+        "professional English",
+        "English for business"
+      ],
+      "note": "Explicit in the checked brand role; English appears in 8 of 12 checked postings.",
+      "categoryIds": [
+        "commercial-ecommerce",
+        "operations-supply-chain",
+        "core-human"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "customer-support",
+      "label": "Customer support",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "customer service",
+        "client support"
+      ],
+      "note": "Explicit as an alternative to account management in the checked brand role.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ecommerce-retail",
+      "label": "E-commerce and retail",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "e-commerce",
+        "retail",
+        "hi-tech"
+      ],
+      "note": "Explicit industry context in the checked brand role.",
+      "categoryIds": [
+        "commercial-ecommerce"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "process-improvement",
+      "label": "Process improvement",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "continuous improvement",
+        "process optimization"
+      ],
+      "note": "Explicit in the checked pricing-strategy role; pairs with data and metrics.",
+      "categoryIds": [
+        "operations-supply-chain"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "plc",
+      "label": "PLC-controlled automation",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "PLC",
+        "programmable logic controller",
+        "industrial automation"
+      ],
+      "note": "Explicitly required in the checked automation role; high within the automation lane, not across all roles.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "iec-61131-3",
+      "label": "IEC 61131-3",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "IEC 61131",
+        "PLC programming standard"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "scada",
+      "label": "SCADA",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "SCADA systems",
+        "supervisory control"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "oee",
+      "label": "OEE systems",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "overall equipment effectiveness",
+        "OEE"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "controls-fault-diagnosis",
+      "label": "Controls fault diagnosis",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "fault diagnosis",
+        "controls troubleshooting"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "root-cause-analysis",
+      "label": "Root cause analysis",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "RCA",
+        "failure analysis"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "mechanical-drawings",
+      "label": "Mechanical drawing interpretation",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "mechanical drawings",
+        "blueprints"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "electrical-drawings",
+      "label": "Electrical drawing interpretation",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "electrical drawings",
+        "electrical schematics"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "conveyor-systems",
+      "label": "Conveyor systems",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "conveyors",
+        "material handling"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "sortation-systems",
+      "label": "Sortation systems",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "sorters",
+        "sortation"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "continuous-process",
+      "label": "Continuous process or production",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "production environment",
+        "continuous process"
+      ],
+      "note": "Explicit in the checked automation role.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "industrial-automation",
+      "label": "Industrial automation",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 1,
+      "sourceIds": [
+        "bridge-checked-postings-2026-11-18"
+      ],
+      "aliases": [
+        "factory automation",
+        "industrial controls",
+        "PLC-controlled automation"
+      ],
+      "note": "The checked role is an industrial automation role; high within that lane, not across all roles.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "embedded-systems",
+      "label": "Embedded systems",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "itida-electronics-2026"
+      ],
+      "aliases": [
+        "embedded software",
+        "firmware"
+      ],
+      "note": "Named in ITIDA's electronics training priority; not present in the checked postings.",
+      "categoryIds": [
+        "automation-embedded"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "seo",
+      "label": "SEO",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "search engine optimization",
+        "organic search"
+      ],
+      "note": "Named as a core digital-marketing skill in Egypt.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "paid-advertising",
+      "label": "Paid advertising",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "paid media",
+        "PPC",
+        "search ads",
+        "social ads"
+      ],
+      "note": "Performance marketing and paid ads are among the fastest-growing digital roles.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "social-media",
+      "label": "Social media",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "social media management",
+        "social platforms"
+      ],
+      "note": "Named among the most wanted digital-marketing roles and skills.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "content-strategy",
+      "label": "Content strategy",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "content planning",
+        "editorial strategy"
+      ],
+      "note": "Content planning and strategy are required beyond basic posting.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "copywriting",
+      "label": "Copywriting",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "content writing",
+        "ad copy"
+      ],
+      "note": "Named in content-writer and digital-marketing roles.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "google-analytics",
+      "label": "Google Analytics",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "GA4",
+        "web analytics"
+      ],
+      "note": "Analytics is named as a core digital-marketing skill.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "data-interpretation",
+      "label": "Data interpretation",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "campaign analytics",
+        "performance analysis"
+      ],
+      "note": "Turning campaign data into decisions and performance improvements.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "video-content",
+      "label": "Video content",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "short-form video",
+        "video editing",
+        "video creation"
+      ],
+      "note": "Video and short-form content matter more in 2026 campaigns.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "ai-content-tools",
+      "label": "AI content tools",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-ai-egypt-saudi-2026",
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "AI copywriting",
+        "AI design tools",
+        "generative content"
+      ],
+      "note": "AI tools are becoming normal in daily marketing work.",
+      "categoryIds": [
+        "digital-marketing",
+        "data-ai"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "digital-design",
+      "label": "Digital design",
+      "labelAr": null,
+      "demand": "medium",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "visual design",
+        "design tools"
+      ],
+      "note": "Named among in-demand digital-marketing roles.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    },
+    {
+      "id": "performance-marketing",
+      "label": "Performance marketing",
+      "labelAr": null,
+      "demand": "high",
+      "scope": "role-specific",
+      "checkedPostingMentions": 0,
+      "sourceIds": [
+        "wuzzuf-digital-marketing-egypt-2026"
+      ],
+      "aliases": [
+        "growth marketing",
+        "performance campaigns"
+      ],
+      "note": "Described as one of the most sought-after and fastest-growing digital roles.",
+      "categoryIds": [
+        "digital-marketing"
+      ],
+      "stale": false,
+      "addedOn": null,
+      "lastChangedOn": null
+    }
+  ]
+}
