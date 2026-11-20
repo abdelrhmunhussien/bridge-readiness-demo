@@ -27,7 +27,7 @@ function postingsTotal(plan: MarketPlanResponse): number | null {
 
 type MarketKind = SkillsMapSkill["marketEvidence"] | undefined;
 
-function StepRow({ step, label, kind, children }: { step: SkillStep; label: string; kind: MarketKind; children?: ReactNode }) {
+export function StepRow({ step, label, kind, children }: { step: SkillStep; label: string; kind: MarketKind; children?: ReactNode }) {
   return (
     <li className="flex flex-col items-start gap-1 rounded-xl border border-line bg-surface p-3">
       <SkillPill label={label} status={step.status} level={step.bestTrustLevel} />
@@ -59,7 +59,7 @@ export function MarketUpdated({ iso }: { iso: string | null | undefined }) {
   );
 }
 
-function AddToggle({ id, label, chosen, onToggle }: { id: string; label: string; chosen: boolean; onToggle: (id: string) => void }) {
+export function AddToggle({ id, label, chosen, onToggle }: { id: string; label: string; chosen: boolean; onToggle: (id: string) => void }) {
   const t = useT();
   return (
     <button
@@ -79,7 +79,7 @@ function AddToggle({ id, label, chosen, onToggle }: { id: string; label: string;
   );
 }
 
-function EmergingRow({ step, label, kind, chosen, onToggle }: { step: EmergingSkillStep; label: string; kind: MarketKind; chosen: boolean; onToggle: (id: string) => void }) {
+export function EmergingRow({ step, label, kind, chosen, onToggle }: { step: EmergingSkillStep; label: string; kind: MarketKind; chosen: boolean; onToggle: (id: string) => void }) {
   const t = useT();
   const lang = useLang();
   const date = formatDate(step.addedOn, lang);
@@ -104,7 +104,7 @@ function EmergingRow({ step, label, kind, chosen, onToggle }: { step: EmergingSk
   );
 }
 
-function Group({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+export function Group({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-raised/30 p-3 sm:p-4">
       <h4 className="text-sm font-semibold text-text"><T>{title}</T></h4>
