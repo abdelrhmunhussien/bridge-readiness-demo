@@ -9,7 +9,7 @@
 import { CalendarClock, Check, ChevronDown, ExternalLink, Footprints, Plus, Sparkles, Store } from "lucide-react";
 import { useId, useMemo, useState, type ReactNode } from "react";
 
-import type { EmergingSkillStep, MarketPlanResponse, SkillStep, SkillsMapResponse } from "../../../lib/api/skills";
+import type { EmergingSkillStep, MarketPlanResponse, SkillStep, SkillsMapResponse, SkillsMapSkill } from "../../../lib/api/skills";
 import type { EvidenceItem } from "../../../lib/contract";
 import { ApiErrorNote, fill } from "../bridge/flow";
 import { cx, formatDate } from "../bridge/system";
@@ -25,11 +25,13 @@ function postingsTotal(plan: MarketPlanResponse): number | null {
   return first ? first.totalCheckedPostings : null;
 }
 
-function StepRow({ step, label, children }: { step: SkillStep; label: string; children?: ReactNode }) {
+type MarketKind = SkillsMapSkill["marketEvidence"] | undefined;
+
+function StepRow({ step, label, kind, children }: { step: SkillStep; label: string; kind: MarketKind; children?: ReactNode }) {
   return (
     <li className="flex flex-col items-start gap-1 rounded-xl border border-line bg-surface p-3">
       <SkillPill label={label} status={step.status} level={step.bestTrustLevel} />
-      <p className="text-xs text-muted"><PostingsLine checked={step.checkedPostings} total={step.totalCheckedPostings} /></p>
+      <p className="text-xs text-muted"><PostingsLine checked={step.checkedPostings} total={step.totalCheckedPostings} kind={kind} stale={step.sourceStale} /></p>
       {children}
     </li>
   );
@@ -77,12 +79,12 @@ function AddToggle({ id, label, chosen, onToggle }: { id: string; label: string;
   );
 }
 
-function EmergingRow({ step, label, chosen, onToggle }: { step: EmergingSkillStep; label: string; chosen: boolean; onToggle: (id: string) => void }) {
+function EmergingRow({ step, label, kind, chosen, onToggle }: { step: EmergingSkillStep; label: string; kind: MarketKind; chosen: boolean; onToggle: (id: string) => void }) {
   const t = useT();
   const lang = useLang();
   const date = formatDate(step.addedOn, lang);
   return (
-    <StepRow step={step} label={label}>
+    <StepRow step={step} label={label} kind={kind}>
       <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
         <NewTag />
         {date && <span>{fill(t("Added {date}"), { date })}</span>}
@@ -149,6 +151,11 @@ export function MarketPlanView({
     return labels;
   }, [map]);
   const label = (id: string, en: string) => pickLabel(lang, en, arLabels.get(id));
+  const kinds = useMemo(() => {
+    const out = new Map<string, SkillsMapSkill["marketEvidence"]>();
+    for (const c of map?.categories ?? []) for (const s of c.skills) out.set(s.id, s.marketEvidence);
+    return out;
+  }, [map]);
 
   const plan = state.status === "ready" ? state.data : null;
   const lane = category ?? plan?.targetCategoryId ?? "";
@@ -201,18 +208,18 @@ export function MarketPlanView({
           <div className={cx("grid gap-3", roleAnalysed ? "md:grid-cols-3" : "md:grid-cols-2")}>
             <Group title="Needed for everyone">
               {plan.groups.everyone.length ? (
-                <ul className="space-y-2">{plan.groups.everyone.map((s) => <StepRow key={s.id} step={s} label={label(s.id, s.label)} />)}</ul>
+                <ul className="space-y-2">{plan.groups.everyone.map((s) => <StepRow key={s.id} step={s} label={label(s.id, s.label)} kind={kinds.get(s.id)} />)}</ul>
               ) : <p className="text-sm text-muted"><T>Nothing returned for this group.</T></p>}
             </Group>
             <Group title="Needed in your lane">
               {plan.groups.lane.length ? (
-                <ul className="space-y-2">{plan.groups.lane.map((s) => <StepRow key={s.id} step={s} label={label(s.id, s.label)} />)}</ul>
+                <ul className="space-y-2">{plan.groups.lane.map((s) => <StepRow key={s.id} step={s} label={label(s.id, s.label)} kind={kinds.get(s.id)} />)}</ul>
               ) : <p className="text-sm text-muted"><T>Nothing returned for this group.</T></p>}
             </Group>
             {roleAnalysed && (
               <Group title="Asked for in this role">
                 {plan.groups.role.length ? (
-                  <ul className="space-y-2">{plan.groups.role.map((s) => <StepRow key={s.id} step={s} label={label(s.id, s.label)} />)}</ul>
+                  <ul className="space-y-2">{plan.groups.role.map((s) => <StepRow key={s.id} step={s} label={label(s.id, s.label)} kind={kinds.get(s.id)} />)}</ul>
                 ) : <p className="text-sm text-muted"><T>Nothing returned for this group.</T></p>}
               </Group>
             )}
@@ -223,16 +230,26 @@ export function MarketPlanView({
               {(plan.groups.emerging ?? []).length ? (
                 <ul className="space-y-2">
                   {(plan.groups.emerging ?? []).map((s) => (
-                    <EmergingRow key={s.id} step={s} label={label(s.id, s.label)} chosen={chosen.includes(s.id)} onToggle={onToggleChosen} />
+                    <EmergingRow key={s.id} step={s} label={label(s.id, s.label)} kind={kinds.get(s.id)} chosen={chosen.includes(s.id)} onToggle={onToggleChosen} />
                   ))}
                 </ul>
               ) : <p className="text-sm text-muted"><T>Nothing returned for this group.</T></p>}
             </Group>
-            <Group title="Add to your plan" hint={<T>Optional skills. Add one and it joins your next steps.</T>}>
+            <Group
+              title="Add to your plan"
+              hint={
+                <>
+                  <T>Optional skills. Add one and it joins your next steps.</T>
+                  {plan.optionalTotal !== undefined && plan.optionalTotal > (plan.groups.optional ?? []).length && (
+                    <span className="block">{fill(t("Showing {shown} of {total} skills you could add"), { shown: (plan.groups.optional ?? []).length, total: plan.optionalTotal })}</span>
+                  )}
+                </>
+              }
+            >
               {(plan.groups.optional ?? []).length ? (
                 <ul className="space-y-2">
                   {(plan.groups.optional ?? []).map((s) => (
-                    <StepRow key={s.id} step={s} label={label(s.id, s.label)}>
+                    <StepRow key={s.id} step={s} label={label(s.id, s.label)} kind={kinds.get(s.id)}>
                       <AddToggle id={s.id} label={label(s.id, s.label)} chosen={chosen.includes(s.id)} onToggle={onToggleChosen} />
                     </StepRow>
                   ))}
@@ -284,7 +301,7 @@ export function MarketPlanView({
                       <SkillPill label={label(step.id, step.label)} status={step.status} level={step.bestTrustLevel} />
                       <p dir="auto" className="text-sm text-text">{step.why}</p>
                       <p dir="auto" className="text-sm text-muted"><span className="font-medium text-text"><T>What would prove it</T>:</span> {step.proofArtifact}</p>
-                      <p className="text-xs text-muted"><PostingsLine checked={step.checkedPostings} total={step.totalCheckedPostings} /></p>
+                      <p className="text-xs text-muted"><PostingsLine checked={step.checkedPostings} total={step.totalCheckedPostings} kind={kinds.get(step.id)} stale={step.sourceStale} /></p>
                     </div>
                   </li>
                 ))}

@@ -19,11 +19,20 @@ import { FOCUS, LevelMark } from "./ui";
 const LINK = cx("inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-accent underline-offset-4 hover:underline", FOCUS);
 
 /** "Asked for in 7 of 12 checked postings", with the market-source wording from `marketEvidence`. */
-export function PostingsLine({ checked, total, kind }: { checked: number; total: number; kind?: SkillsMapSkill["marketEvidence"] }) {
+export function PostingsLine({ checked, total, kind, stale }: {
+  checked: number;
+  total: number;
+  kind?: SkillsMapSkill["marketEvidence"];
+  /** `stale` (map) or `sourceStale` (plan step); shown only next to the market-source wording. */
+  stale?: boolean;
+}) {
   const t = useT();
   const postings = fill(t("Asked for in {checked} of {total} checked postings"), { checked, total });
-  if (kind === "market_sources") return <>{t("Listed in recorded market sources")}</>;
-  if (kind === "both") return <>{`${postings} · ${t("Also listed in recorded market sources")}`}</>;
+  const older = stale ? (
+    <span className="ms-1.5 inline-flex rounded border border-line px-1 text-[11px] text-muted">{t("Older source")}</span>
+  ) : null;
+  if (kind === "market_sources") return <>{t("Listed in recorded market sources")}{older}</>;
+  if (kind === "both") return <>{`${postings} · ${t("Also listed in recorded market sources")}`}{older}</>;
   return <>{postings}</>;
 }
 
@@ -71,7 +80,7 @@ export default function SkillDetail({
       {market && (
         <p className="mt-2 flex items-start gap-1.5 text-sm text-muted">
           <FileSearch aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-          <span><PostingsLine checked={market.checkedPostings} total={market.totalCheckedPostings} kind={market.marketEvidence} /></span>
+          <span><PostingsLine checked={market.checkedPostings} total={market.totalCheckedPostings} kind={market.marketEvidence} stale={market.stale} /></span>
         </p>
       )}
 
