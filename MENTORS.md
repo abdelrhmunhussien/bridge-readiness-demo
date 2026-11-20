@@ -52,9 +52,41 @@ below). Each row is validated as a `Mentor` when the module loads and needs at
 least one role line and one expertise item. `topics` is the matching surface:
 `keywords` are literal tags, `criterion_ids` link a topic to role criteria, and
 `question_examples` are never parsed for ranking. Unknown values stay empty/None;
-never guess. `account_id` stays `null` until the mentor has a BRIDGE account with
-`bridge_role = mentor` (see `data/mentors.py`); until then `canReceiveShares` is
+never guess. `account_id` stays unset until the mentor's account is linked (see
+"Linking a mentor's account" below); until then `canReceiveShares` is
 false and the share and review buttons say "This mentor isn't set up yet."
+
+## Linking a mentor's account
+
+A listed mentor can receive shared analyses and review requests only once their
+own BRIDGE account is linked to their slug.
+
+1. The mentor signs up at `/sign-up` themselves (they start as a learner).
+2. They send you the email they signed up with.
+3. With `SUPABASE_URL` (https) and `SUPABASE_SERVICE_ROLE_KEY` in your
+   environment (for example `set -a; . ./.env; set +a`), run:
+
+   ```sh
+   .venv/bin/python scripts/link_mentor.py link --mentor <slug> --email <email> --dry-run   # preview
+   .venv/bin/python scripts/link_mentor.py link --mentor <slug> --email <email>
+   ```
+
+   It finds that account (exactly one match, or it refuses), sets
+   `app_metadata.bridge_role = "mentor"` (other app_metadata keys are kept) and
+   writes the account id as `account_id` for that slug. It refuses an unknown slug,
+   an account already linked to another mentor, and a `company` account.
+4. Commit the updated `data/mentors_directory.json` and redeploy.
+5. Ask the mentor to sign out and in again so the new role reaches their token.
+
+`unlink --mentor <slug> --yes` clears `account_id` and sets the role back to
+`learner` (without `--yes` it only prints the plan). `status` shows linked and
+unlinked counts and flags drift: a linked account that no longer exists or no
+longer has the mentor role.
+
+**Privacy:** mentor emails are never stored in the repo. The email is used only
+for the lookup, is shown masked (`a***@domain`), and is never written to a file
+or log. The script never creates accounts, never sends emails and never prints
+keys, tokens or user records.
 
 ## Import from BitRoot Companion (review only)
 
@@ -114,4 +146,5 @@ curl -s -X POST http://127.0.0.1:8009/api/mentors/match \
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -p 'test_mentor*.py' -v
+.venv/bin/python -m unittest discover -s tests -p 'test_link_mentor.py' -v   # mocked Supabase Auth only
 ```

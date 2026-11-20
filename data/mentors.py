@@ -12,9 +12,9 @@ never guess them. Photos are not stored: a mentor photo must be the mentor's own
 file, served same-origin (MENTORS.md). Tests use their own synthetic fixtures.
 
 Linking a mentor's BRIDGE account (``account_id``): leave it ``None`` until the
-mentor has signed up and an admin has set their ``app_metadata.bridge_role`` to
-``mentor`` in Supabase. Then a person copies the mentor's Supabase auth user id
-here by hand. Learners share by the mentor's ``id`` slug and the server resolves
+mentor has signed up. Then the founder runs ``scripts/link_mentor.py link``, which
+sets their ``app_metadata.bridge_role`` to ``mentor`` and writes the Supabase auth
+user id here (MENTORS.md "Linking a mentor's account"). Learners share by the mentor's ``id`` slug and the server resolves
 it to ``account_id`` (PROJECT_BRIEF.md "Storage and sharing contract"). No
 endpoint returns ``account_id``; ``GET /api/mentors`` only reports whether it is
 set. The database still checks the role when a share is created.
