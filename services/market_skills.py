@@ -37,6 +37,7 @@ from services.scoring import _normalize
 
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "market_skills.json"
+COACH_PATH = Path(__file__).resolve().parent.parent / "data" / "coach_plan.json"
 MATCH_RULE = "skills-match-v1"
 MAX_STEPS = 5
 MAX_OPTIONAL = 12
@@ -173,9 +174,41 @@ def parse_market_skills(raw: dict) -> MarketSkills:
     )
 
 
+def with_coach_labels(raw: dict, coach: dict | None) -> dict:
+    """Fill null ``labelAr`` on skills and categories from the coach file's editorial labels
+    (``skillLabelsAr`` and each lane's ``labelAr``). Pure: returns a new dict, never
+    overwrites a label the map already has, never touches anything else."""
+    if not isinstance(coach, dict):
+        return raw
+    skill_labels = coach.get("skillLabelsAr") if isinstance(coach.get("skillLabelsAr"), dict) else {}
+    lane_labels = {
+        lane.get("id"): lane.get("labelAr")
+        for lane in coach.get("lanes") or [] if isinstance(lane, dict)
+    }
+
+    def filled(entry: dict, label: object) -> dict:
+        if entry.get("labelAr") is None and isinstance(label, str) and label.strip():
+            return {**entry, "labelAr": label.strip()}
+        return entry
+
+    return {
+        **raw,
+        "skills": [filled(s, skill_labels.get(s.get("id"))) for s in raw.get("skills", [])],
+        "categories": [filled(c, lane_labels.get(c.get("id"))) for c in raw.get("categories", [])],
+    }
+
+
+def _read_coach(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None  # no coach file: labels stay null
+
+
 @lru_cache(maxsize=4)
 def _load(path: str, mtime_ns: int) -> MarketSkills:
-    return parse_market_skills(json.loads(Path(path).read_text(encoding="utf-8")))
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    return parse_market_skills(with_coach_labels(raw, _read_coach(COACH_PATH)))
 
 
 def load_market_skills(path: Path = DATA_PATH) -> MarketSkills:

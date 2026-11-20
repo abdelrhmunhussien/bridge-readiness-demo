@@ -133,5 +133,35 @@ class CoachPlanTests(unittest.TestCase):
                 self.assertEqual(response.json()["detail"], "The coach guide is not available right now.")
 
 
+class CoachArabicLabelTests(unittest.TestCase):
+    """The map's null labelAr values are filled from the coach file's editorial labels."""
+
+    def test_map_returns_coach_labels_where_the_file_has_none(self) -> None:
+        coach = json.loads(COACH.read_text(encoding="utf-8"))
+        body = TestClient(app_module.app).get("/api/skills/map").json()
+        skills = {s["id"]: s for c in body["categories"] for s in c["skills"]}
+        for skill_id, label in coach["skillLabelsAr"].items():
+            self.assertEqual(skills[skill_id]["labelAr"], label, skill_id)
+        categories = {c["id"]: c for c in body["categories"]}
+        for lane in coach["lanes"]:
+            self.assertEqual(categories[lane["id"]]["labelAr"], lane["labelAr"])
+        unlabelled = [s for s in skills if s not in coach["skillLabelsAr"]]
+        self.assertTrue(unlabelled)
+        self.assertTrue(all(skills[s]["labelAr"] is None for s in unlabelled))
+
+    def test_merge_never_overwrites_and_is_pure(self) -> None:
+        from services.market_skills import with_coach_labels
+
+        raw = {"skills": [{"id": "sql", "labelAr": "موجود"}, {"id": "excel", "labelAr": None}],
+               "categories": [{"id": "data-ai", "labelAr": None}], "version": 1}
+        coach = {"skillLabelsAr": {"sql": "SQL", "excel": "Excel"}, "lanes": [{"id": "data-ai", "labelAr": "بيانات"}]}
+        merged = with_coach_labels(raw, coach)
+        self.assertEqual(merged["skills"][0]["labelAr"], "موجود")
+        self.assertEqual(merged["skills"][1]["labelAr"], "Excel")
+        self.assertEqual(merged["categories"][0]["labelAr"], "بيانات")
+        self.assertIsNone(raw["skills"][1]["labelAr"])
+        self.assertIs(with_coach_labels(raw, None), raw)
+
+
 if __name__ == "__main__":
     unittest.main()
