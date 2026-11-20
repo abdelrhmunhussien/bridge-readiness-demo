@@ -20,6 +20,15 @@ import {
 } from "../../../lib/contract";
 import { safeCall, toApiEvidence, toApiLinks } from "../bridge/flow";
 
+/**
+ * A request body as a JSON string. Effects depend on it instead of array identity: every
+ * flow-store write (it stamps updatedAt) rebuilds evidence, links and profile with the same
+ * content, which used to send the same POST again. Retry still re-sends it.
+ */
+export function requestKey(body: object): string {
+  return JSON.stringify(body);
+}
+
 export type Loadable<T> = { status: "loading" } | { status: "ready"; data: T } | { status: "error"; error: ApiError };
 
 // --- progression ----------------------------------------------------------------
@@ -34,22 +43,22 @@ export function useProgression(
 ): [Loadable<Progression>, () => void] {
   const [state, setState] = useState<Loadable<Progression>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  // Keyed by content (see requestKey): a flow-store write rebuilds the arrays unchanged.
+  const bodyKey = requestKey({
+    currentRoleId: roleId, evidence: toApiEvidence(evidence), links: toApiLinks(links), targetRoleId,
+  });
 
   useEffect(() => {
     const ctrl = new AbortController();
+    const body = JSON.parse(bodyKey) as Parameters<typeof progression>[0];
     (async () => {
       setState({ status: "loading" });
-      const result = await safeCall(() =>
-        progression(
-          { currentRoleId: roleId, evidence: toApiEvidence(evidence), links: toApiLinks(links), targetRoleId },
-          { signal: ctrl.signal },
-        ),
-      );
+      const result = await safeCall(() => progression(body, { signal: ctrl.signal }));
       if (!result) return;
       setState(result.error ? { status: "error", error: result.error } : { status: "ready", data: result.data });
     })();
     return () => ctrl.abort();
-  }, [roleId, evidence, links, targetRoleId, attempt]);
+  }, [bodyKey, attempt]);
 
   return [state, () => setAttempt((n) => n + 1)];
 }
@@ -79,27 +88,23 @@ export function useGapScenarios(
   const gapId = gap?.criterionId ?? null;
   const [results, setResults] = useState<Record<string, Loadable<Schemas["ScoreResponse"]>>>({});
   const [attempt, setAttempt] = useState(0);
+  const baseKey = requestKey({
+    roleId, profile: profile as Schemas["ScoreRequest"]["profile"], evidence: toApiEvidence(evidence),
+    links: toApiLinks(links),
+  });
 
   useEffect(() => {
     if (!gapId || !levelKey) return;
     const ctrl = new AbortController();
     const wanted = levelKey.split(",") as TrustLevel[];
+    const base = JSON.parse(baseKey) as Omit<Schemas["ScoreRequest"], "whatIf">;
     (async () => {
       setResults({});
     })();
     for (const level of wanted) {
       (async () => {
         const result = await safeCall(() =>
-          score(
-            {
-              roleId,
-              profile: profile as Schemas["ScoreRequest"]["profile"],
-              evidence: toApiEvidence(evidence),
-              links: toApiLinks(links),
-              whatIf: [{ criterionId: gapId, assumeTrustLevel: level }],
-            },
-            { signal: ctrl.signal },
-          ),
+          score({ ...base, whatIf: [{ criterionId: gapId, assumeTrustLevel: level }] }, { signal: ctrl.signal }),
         );
         if (!result) return;
         setResults((prev) => ({
@@ -109,7 +114,7 @@ export function useGapScenarios(
       })();
     }
     return () => ctrl.abort();
-  }, [roleId, profile, evidence, links, gapId, levelKey, attempt]);
+  }, [baseKey, gapId, levelKey, attempt]);
 
   return [
     levels.map((level) => ({ level, result: results[level] ?? { status: "loading" } })),
@@ -129,17 +134,19 @@ export function useGapPlan(gap: CriterionResult | null, evidence: EvidenceItem[]
   const [state, setState] = useState<Loadable<GapPlan>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const enabled = gapId !== null && skillKey !== "";
+  const evidenceKey = requestKey(toApiEvidence(evidence));
 
   useEffect(() => {
     if (!gapId || !skillKey) return;
     const ctrl = new AbortController();
     const tags = skillKey.split(",");
+    const apiEvidence = JSON.parse(evidenceKey) as ReturnType<typeof toApiEvidence>;
     (async () => {
       setState({ status: "loading" });
       const result = await safeCall(() =>
         Promise.all([
           getPlan(
-            { criteria: [{ criterionId: gapId, skills: tags, bestTrustLevel: best }], evidence: toApiEvidence(evidence) },
+            { criteria: [{ criterionId: gapId, skills: tags, bestTrustLevel: best }], evidence: apiEvidence },
             { signal: ctrl.signal },
           ),
           getTracks(tags, { signal: ctrl.signal }),
@@ -152,7 +159,7 @@ export function useGapPlan(gap: CriterionResult | null, evidence: EvidenceItem[]
       setState({ status: "ready", data: { plans: plan.data.plans, tracks: tracks.data.tracks } });
     })();
     return () => ctrl.abort();
-  }, [gapId, skillKey, best, evidence, attempt]);
+  }, [gapId, skillKey, best, evidenceKey, attempt]);
 
   // No skill tags on the gap: there is nothing to ask /api/plan for.
   return [enabled ? state : null, () => setAttempt((n) => n + 1)];

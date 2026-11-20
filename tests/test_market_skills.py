@@ -424,6 +424,75 @@ class PlanTests(Base):
         self.assertEqual([rs.model_dump() for rs in load_role_catalogue().requirement_sets], before)
 
 
+class CacheTests(Base):
+    """Per-data-file and per-requirement-set caches never change an answer."""
+
+    TEXTS = [
+        "Python and SQL for data analysis with Pandas", "Frontend work in JavaScript", "Backend services in Java",
+        "C++ and C# on .NET, ASP.NET Core", "React Native and Next.js apps", "PLC-controlled automation",
+        "Strategic planning and reporting", "Advanced Excel: Pivot Tables, VLOOKUP", "Fluent English, IELTS 7.5",
+        "Machine learning with scikit-learn", "Docker, Kubernetes (k8s) and AWS", "  spaced   out  words ", "",
+        "مهارات التواصل باللغة الإنجليزية", "Root cause analysis using Six Sigma", "Negotiation with vendors",
+    ]
+
+    @staticmethod
+    def fresh():
+        return market_skills.parse_market_skills(json.loads(DATA.read_text(encoding="utf-8")))
+
+    def test_matcher_equals_the_rule(self):
+        data = self.fresh()
+        catalogue = load_role_catalogue()
+        labels = [c.label for rs in catalogue.requirement_sets for c in rs.criteria]
+        for text in self.TEXTS + labels:
+            padded = market_skills._padded(text)
+            expected = [s.id for s in data.skills.values() if market_skills._has_phrase(padded, s.phrases)]
+            self.assertEqual(market_skills._matching_skill_ids(data, padded), expected, text)
+        for rs in catalogue.requirement_sets:
+            expected = [s.id for s in data.skills.values()
+                        if any(market_skills.criterion_maps_to(c, s) for c in rs.criteria)]
+            self.assertEqual(market_skills.requirement_set_skill_ids(data, rs), expected, rs.role_id)
+            self.assertEqual(market_skills.requirement_set_skill_ids(data, rs), expected, rs.role_id)  # cached
+
+    def test_cached_responses_equal_uncached(self):
+        evidence = [item(f"cv-{i}", text) for i, text in enumerate(self.TEXTS) if text.strip()]
+        evidence.append(item("gh-1", "Repository written in Python", source="github"))
+        requests = [
+            ("/api/skills/profile", {"evidence": evidence}),
+            ("/api/skills/profile", {"evidence": evidence[:3]}),
+            ("/api/progression/market-plan", {"evidence": evidence}),
+            ("/api/progression/market-plan", {"evidence": evidence[:4], "targetRoleId": SUPPLY_CHAIN}),
+            ("/api/progression/market-plan", {"evidence": evidence[2:], "targetCategoryId": "data-ai",
+                                              "chosenSkillIds": ["docker", "sql"]}),
+            ("/api/progression/market-plan", {"evidence": [], "targetRoleId": AUTOMATION}),
+        ]
+        warm = [self.client.post(path, json=body).content for path, body in requests]
+        warm_again = [self.client.post(path, json=body).content for path, body in requests]
+        cold = []
+        for path, body in requests:
+            with patch.object(market_skills, "load_market_skills", side_effect=self.fresh):
+                cold.append(self.client.post(path, json=body).content)
+        self.assertEqual(warm, warm_again)
+        self.assertEqual(warm, cold)
+        self.assertTrue(market_skills.load_market_skills().memo)
+
+    def test_an_approved_version_invalidates_the_cached_counts(self):
+        evidence = [item("cv-1", "Docker")]
+        plan_before = self.plan(evidence, targetRoleId=SUPPLY_CHAIN).json()
+        before = self.map_skill(self.skill_map(), "docker")["checkedPostings"]
+        self.approve_version(SUPPLY_CHAIN, [Criterion(id="docker", label="Docker", weight=1, skills=["Docker"])])
+        self.assertEqual(self.map_skill(self.skill_map(), "docker")["checkedPostings"], before + 1)
+        profile = self.profile(evidence).json()
+        docker = next(s for t in profile["tracks"] for s in t["skills"] if s["id"] == "docker")
+        self.assertEqual(docker["checkedPostings"], before + 1)
+        plan_after = self.plan(evidence, targetRoleId=SUPPLY_CHAIN)
+        self.assertNotEqual(plan_after.json()["dataVersion"], plan_before["dataVersion"])
+        with patch.object(market_skills, "load_market_skills", side_effect=self.fresh):
+            self.assertEqual(self.plan(evidence, targetRoleId=SUPPLY_CHAIN).content, plan_after.content)
+        clear_runtime_requirement_sets()
+        self.assertEqual(self.map_skill(self.skill_map(), "docker")["checkedPostings"], before)
+        self.assertEqual(self.plan(evidence, targetRoleId=SUPPLY_CHAIN).json(), plan_before)
+
+
 sys.path.insert(0, str(ROOT / "scripts"))
 import refresh_market_skills  # noqa: E402
 
