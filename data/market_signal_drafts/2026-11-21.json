@@ -1,0 +1,183 @@
+{
+  "generatedOn": "2026-11-21",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-21-1",
+      "kind": "new_skill",
+      "skill": "AI agents",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "Public aggregate pages show 'AI agents' named in about 17% of postings located in Egypt (Jobspective, small sample of 104, mostly remote) and in 22% of Data & AI jobs (JobRise). The skills map has llm-genai and prompt-engineering but no agents skill.",
+      "sources": [
+        {
+          "title": "Tech jobs in Egypt: demand, salaries and remote work",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2026-11-21"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-11"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Building a small tool-using AI agent is a concrete project that data/AI candidates can show."
+    },
+    {
+      "id": "draft-2026-11-21-2",
+      "kind": "new_skill",
+      "skill": "Microsoft Azure",
+      "suggestedSkillId": "azure",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Azure is named in about 29% of Egypt-located postings (Jobspective) and 30% of Data & AI jobs in Egypt (JobRise). The map covers aws and gcp but not Azure.",
+      "sources": [
+        {
+          "title": "Tech jobs in Egypt: demand, salaries and remote work",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2026-11-21"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-11"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Candidates who only learn AWS may miss Azure-heavy Egyptian employers."
+    },
+    {
+      "id": "draft-2026-11-21-3",
+      "kind": "new_skill",
+      "skill": "Kubernetes and infrastructure as code",
+      "suggestedSkillId": "kubernetes-iac",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Kubernetes appears in about 14% of Egypt-located postings (Jobspective) and Kubernetes plus Infrastructure as Code among top engineering-job skills (JobRise). Neither is in the map (docker is).",
+      "sources": [
+        {
+          "title": "Tech jobs in Egypt: demand, salaries and remote work",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2026-11-21"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-11"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "A natural next step after Docker for DevOps and cloud candidates."
+    },
+    {
+      "id": "draft-2026-11-21-4",
+      "kind": "new_skill",
+      "skill": "TypeScript",
+      "suggestedSkillId": "typescript",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "TypeScript is named in about 26% of Egypt-located postings (Jobspective), alongside JavaScript at 43% and React at 25%. The map has javascript and react but not TypeScript.",
+      "sources": [
+        {
+          "title": "Tech jobs in Egypt: demand, salaries and remote work",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2026-11-21"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Frontend and full-stack candidates may be expected to use TypeScript, not only JavaScript."
+    },
+    {
+      "id": "draft-2026-11-21-5",
+      "kind": "rising",
+      "skill": "CI/CD and DevOps",
+      "suggestedSkillId": "ci-cd",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "JobRise reports CI/CD up 30% and DevOps up 22% in share of Egyptian software jobs over 30 days; ITIDA's IEF22 fair listed Cloud, DevOps and Infrastructure among its strongest hiring areas. Both skills are already in the map.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-11"
+        },
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA IEF22 results)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Automated build and deploy pipelines are worth showing in a portfolio project."
+    },
+    {
+      "id": "draft-2026-11-21-6",
+      "kind": "new_skill",
+      "skill": "Flutter",
+      "suggestedSkillId": "flutter",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "ITIDA's IEF22 results named Flutter Developer among positions with notable demand, next to Full Stack, Data Engineer and Frontend roles. The map has react-native but not Flutter.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA IEF22 results)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Mobile candidates may need a Flutter project, not only React Native."
+    },
+    {
+      "id": "draft-2026-11-21-7",
+      "kind": "rising",
+      "skill": "Applied cloud, cybersecurity, data analytics and AI development skills",
+      "suggestedSkillId": "cloud-computing",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "A World Bank study (via The Edge) describes an 'application gap': students are confident with social media and generative AI but less so in AI development, cloud, cybersecurity and data analytics, where employer demand is growing. 71% of Egyptian employers surveyed report difficulty finding digitally skilled workers. Survey results are indicative, not representative.",
+      "sources": [
+        {
+          "title": "World Bank Says MENAAP Needs Up to 100 Million Jobs, Saudi Arabia Tops Talent Inflow Ratio",
+          "url": "https://edgeconsultancykw.com/world-bank-digital-ai-skills-menaap-100-million-jobs-saudi-egypt-lebanon/",
+          "publisher": "The Edge Research Team (reporting a World Bank report)",
+          "publishedOn": "2026-11-17"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Showing applied project work in these areas is the gap employers say they see."
+    },
+    {
+      "id": "draft-2026-11-21-8",
+      "kind": "new_skill",
+      "skill": "Data privacy and AI governance",
+      "suggestedSkillId": "ai-governance",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "EnterpriseAM reports that professionals who can translate data-residency, privacy and AI-governance rules into technical decisions are as scarce as pure technical hires. The source is about GCC hiring and Egypt as a talent source, not Egyptian postings, so it is directional. The map has grc and ethical-ai-use but no governance skill.",
+      "sources": [
+        {
+          "title": "Infrastructure-adjacent AI roles stay in the Gulf; the portable work is routing to Egypt and Jordan",
+          "url": "https://enterpriseam.com/menaplus/2026/11/09/infrastructure-adjacent-ai-roles-stay-in-the-gulf-the-portable-work-is-routing-to-egypt-and-jordan/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-09"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "A candidate who can explain privacy and compliance for a data project stands out."
+    }
+  ]
+}
