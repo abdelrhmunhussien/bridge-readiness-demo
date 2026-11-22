@@ -1,0 +1,120 @@
+{
+  "generatedOn": "2026-11-22",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-22-1",
+      "kind": "new_skill",
+      "skill": "Flutter",
+      "suggestedSkillId": "flutter",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "ITIDA's 22nd Online Employment Fair (30 Sep 2026) listed Flutter Developer among the advertised roles, next to Full Stack, Data Engineer and Frontend. The map has react-native but no Flutter.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at mobile roles in Egypt may need a Flutter project, not only React Native."
+    },
+    {
+      "id": "draft-2026-11-22-2",
+      "kind": "rising",
+      "skill": "Cybersecurity",
+      "suggestedSkillId": "cybersecurity",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Cybersecurity was the largest of 8 tracks in the 2026 ITIDA/NTI summer programme (2,192 of 10,485 trainees), ahead of AI and software development. RSA opened a $5M Cairo centre on 5 Nov 2026 with plans for 100 more jobs by 2028, and the minister cited rising security demand.",
+      "sources": [
+        {
+          "title": "ITIDA and NTI Summer Training 2026 Reaches 10,485 Students",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/summer-training-2026-graduates-honored.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-10-17"
+        },
+        {
+          "title": "RSA Expands Its Egypt Center of Excellence to Advance Global Cybersecurity Operations",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/rsa-expands-egypt-cybersecurity-center-of-excellence.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-11-05"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Interest and employer investment in security in Egypt is growing, so security fundamentals may be worth showing evidence for."
+    },
+    {
+      "id": "draft-2026-11-22-3",
+      "kind": "new_skill",
+      "skill": "Networking fundamentals (Cisco CCNA, security and automation tracks)",
+      "suggestedSkillId": "networking-ccna",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "NTI and Cisco opened the NextGen Trainer Academy (registration to 30 Nov 2026) to certify 3,000 trainers in CCNA, CCNA Cybersecurity and CCNA Automation, following a 1 Sep 2026 MoU. This signals national emphasis on networking certification, though it targets trainers rather than employers' job requirements.",
+      "sources": [
+        {
+          "title": "NTI and Cisco Open Applications for NextGen Trainer Academy to Prepare 3,000 Certified Trainers",
+          "url": "https://www.technotime.net/18631",
+          "publisher": "Techno Time",
+          "publishedOn": "2026-11-17"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Networking certificates are being pushed nationally; students may ask whether CCNA counts for infrastructure roles."
+    },
+    {
+      "id": "draft-2026-11-22-4",
+      "kind": "rising",
+      "skill": "Practical project evidence (public GitHub project)",
+      "suggestedSkillId": "git",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "From 2026, completing a practical graduation project (published on GitHub) or earning an international certification is required for the ITIDA/NTI summer programme certificate. A World Bank MENA survey (Nov 2026) reports Egyptian employers' main graduate gap is applied skills, and youth cite GitHub portfolios as proof of skill.",
+      "sources": [
+        {
+          "title": "ITIDA and NTI Summer Training 2026 Reaches 10,485 Students",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/summer-training-2026-graduates-honored.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-10-17"
+        },
+        {
+          "title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan",
+          "url": "https://documents.worldbank.org/curated/en/099111626093556403",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-16"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "A visible, finished project is becoming the expected proof for early-career tech candidates."
+    },
+    {
+      "id": "draft-2026-11-22-5",
+      "kind": "rising",
+      "skill": "Critical evaluation of AI output",
+      "suggestedSkillId": "ai-research-verification",
+      "trackId": "core-human",
+      "roleIds": [],
+      "observation": "The World Bank's Nov 2026 survey (Saudi Arabia, Egypt, Lebanon) finds 71% of Egyptian employers struggle to find digitally skilled workers, 46% report staff using general AI tools, and employers rank communication, critical thinking and adaptability as the largest graduate gaps. Egypt's AI-skill share of online postings was 2.8% in 2024. The survey is small (486 respondents) and indicative.",
+      "sources": [
+        {
+          "title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan",
+          "url": "https://documents.worldbank.org/curated/en/099111626093556403",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-16"
+        },
+        {
+          "title": "World Bank: 80% of Mideast Employers Report No New AI Roles",
+          "url": "https://aichanging.work/en/blog/world-bank-menaap-digital-ai-skills-jobs-saudi-egypt-lebanon-2026",
+          "publisher": "AI Changing Work",
+          "publishedOn": "2026-11-17"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Using AI tools is common; checking and explaining their output is what employers say is missing."
+    }
+  ]
+}
