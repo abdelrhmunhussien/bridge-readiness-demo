@@ -1,0 +1,76 @@
+{
+  "generatedOn": "2026-11-24",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-24-1",
+      "kind": "new_skill",
+      "skill": "Flutter",
+      "suggestedSkillId": "flutter",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "ITIDA's results from its 22nd Online Employment Fair (30 September 2026) list Flutter Developer among the roles employers advertised, alongside Full Stack, Frontend and Data Engineer roles. The current skills map covers React Native but not Flutter for cross-platform mobile work.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        },
+        {
+          "title": "ITIDA Employment Fair 2026: 53 Companies, 900+ Jobs",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/itida-employment-fair-2026-22nd-edition.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-09-29"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at mobile roles may need a Flutter project, not only React Native."
+    },
+    {
+      "id": "draft-2026-11-24-2",
+      "kind": "rising",
+      "skill": "AI literacy",
+      "suggestedSkillId": "ai-literacy",
+      "trackId": "core-human",
+      "roleIds": [],
+      "observation": "A World Bank survey (report dated 16 November 2026) finds 46% of surveyed Egyptian employers say staff use general AI tools and AI-skill postings were 2.8% of Egyptian online postings in 2024, while 71% of Egyptian employers report difficulty finding digitally skilled workers. ITIDA's Cairo ICT 2026 release (8 November) says it is supporting export hubs to integrate generative AI into delivery workflows and lists 17 AI courses at SECC.",
+      "sources": [
+        {
+          "title": "World Bank: 80% of Mideast Employers Report No New AI Roles (summary of the World Bank report 'Digital and AI Skills for Jobs in MENAAP')",
+          "url": "https://aichanging.work/en/blog/world-bank-menaap-digital-ai-skills-jobs-saudi-egypt-lebanon-2026",
+          "publisher": "AI Changing Work",
+          "publishedOn": "2026-11-17"
+        },
+        {
+          "title": "ITIDA Highlights AI Ecosystem Growth and Tech Outsourcing Scale-Up at Cairo ICT 2026",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/itida-cairo-ict-2026-ai-innovation-offshoring.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-11-08"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Using AI tools at work is becoming a baseline, so showing practical, checked AI use in a project helps even outside AI roles."
+    },
+    {
+      "id": "draft-2026-11-24-3",
+      "kind": "rising",
+      "skill": "AI research and verification",
+      "suggestedSkillId": "ai-research-verification",
+      "trackId": "core-human",
+      "roleIds": [],
+      "observation": "The same World Bank survey, as summarised, finds employers in Egypt, Saudi Arabia and Lebanon rank communication, critical thinking and adaptability as the largest graduate gaps, and Egyptian employers ask for stronger critical evaluation of AI output. This is a secondary summary of a survey of 486 respondents that the World Bank calls indicative.",
+      "sources": [
+        {
+          "title": "World Bank: 80% of Mideast Employers Report No New AI Roles (summary of the World Bank report 'Digital and AI Skills for Jobs in MENAAP')",
+          "url": "https://aichanging.work/en/blog/world-bank-menaap-digital-ai-skills-jobs-saudi-egypt-lebanon-2026",
+          "publisher": "AI Changing Work",
+          "publishedOn": "2026-11-17"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Being able to check and explain what an AI tool produced is a skill employers say graduates lack."
+    }
+  ]
+}
