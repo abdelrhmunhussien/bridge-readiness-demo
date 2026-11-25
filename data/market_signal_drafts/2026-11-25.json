@@ -1,0 +1,101 @@
+{
+  "generatedOn": "2026-11-25",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-25-1",
+      "kind": "new_skill",
+      "skill": "AI governance and data-residency compliance",
+      "suggestedSkillId": "ai-data-governance",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "A Gulf recruiter and an outsourcing executive say roles that translate data residency, privacy and AI governance rules into decisions about how data is stored and used for model training are as scarce as pure technical hires. The source is Gulf-focused and quotes individual executives, so it is not Egypt-specific proof.",
+      "sources": [
+        {
+          "title": "Saudi Arabia's tech hiring has cooled into \"execution mode,\" with scarce Saudi and AI talent setting the price",
+          "url": "https://enterpriseam.com/ksa/2026/11/08/saudi-arabias-tech-hiring-has-cooled-into-execution-mode-with-scarce-saudi-and-ai-talent-setting-the-price/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-08"
+        },
+        {
+          "title": "Infrastructure-adjacent AI roles stay in the Gulf; the portable work is routing to Egypt and Jordan",
+          "url": "https://enterpriseam.com/menaplus/2026/11/09/infrastructure-adjacent-ai-roles-stay-in-the-gulf-the-portable-work-is-routing-to-egypt-and-jordan/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-09"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students who can explain privacy and AI-governance rules in plain terms may stand out next to purely technical applicants."
+    },
+    {
+      "id": "draft-2026-11-25-2",
+      "kind": "rising",
+      "skill": "LLM and generative AI (including model fine-tuning)",
+      "suggestedSkillId": "llm-genai",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "An outsourcing executive says GCC employers are increasingly sourcing software development, data operations and model fine-tuning work from Egypt and Jordan. The source is a single interview-based article, so treat it as a lead to confirm.",
+      "sources": [
+        {
+          "title": "Infrastructure-adjacent AI roles stay in the Gulf; the portable work is routing to Egypt and Jordan",
+          "url": "https://enterpriseam.com/menaplus/2026/11/09/infrastructure-adjacent-ai-roles-stay-in-the-gulf-the-portable-work-is-routing-to-egypt-and-jordan/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-09"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Hands-on work with LLMs and data pipelines may open remote and outsourced roles serving Gulf clients."
+    },
+    {
+      "id": "draft-2026-11-25-3",
+      "kind": "rising",
+      "skill": "Cybersecurity",
+      "suggestedSkillId": "cybersecurity",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "A November 2026 summary citing a BW People report says AI, data and cybersecurity roles make up 30.3% of GCC tech hiring demand, and cybersecurity specialists are named among the most sought-after hires. This is a GCC figure and a secondary summary, not Egypt data.",
+      "sources": [
+        {
+          "title": "AI, Data And Cybersecurity Drive 30.3% Of GCC Tech Hiring Demand",
+          "url": "https://hireoute.com/blog/ai-data-cybersecurity-gcc-tech-hiring-demand",
+          "publisher": "Hireoute",
+          "publishedOn": "2026-11-09"
+        },
+        {
+          "title": "Saudi Arabia's tech hiring has cooled into \"execution mode,\" with scarce Saudi and AI talent setting the price",
+          "url": "https://enterpriseam.com/ksa/2026/11/08/saudi-arabias-tech-hiring-has-cooled-into-execution-mode-with-scarce-saudi-and-ai-talent-setting-the-price/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-08"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Security skills look in demand across the region, though entry-level openings in Egypt still need confirming."
+    },
+    {
+      "id": "draft-2026-11-25-4",
+      "kind": "new_skill",
+      "skill": "Flutter",
+      "suggestedSkillId": "flutter",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "An ILO labour-market assessment of Lebanon's digital sector (November 2026) names Flutter as a leading requirement for cross-platform mobile roles at entry and mid level. ITIDA's report on its September 2026 employment fair, published 22 October, lists Flutter Developer among advertised Egyptian roles. The ILO report covers Lebanon, so the Egypt evidence is thin.",
+      "sources": [
+        {
+          "title": "A labour market assessment of Lebanon's digital sector",
+          "url": "https://www.ilo.org/sites/default/files/2026-11/061126-ILO-Future%20Ready-report-04.pdf",
+          "publisher": "International Labour Organization",
+          "publishedOn": "2026-11"
+        },
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Flutter is not yet in the skills map and could be an alternative to React Native for students aiming at mobile roles."
+    }
+  ]
+}
