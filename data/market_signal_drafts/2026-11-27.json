@@ -1,0 +1,83 @@
+{
+  "generatedOn": "2026-11-27",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-27-1",
+      "kind": "new_skill",
+      "skill": "Flutter (cross-platform mobile development)",
+      "suggestedSkillId": "flutter",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "ITIDA's 22nd online employment fair (30 Sep 2026) reported Flutter Developer and Frontend Developer openings among the roles in significant demand, alongside Full Stack and Data Engineer. The skill map has react-native but no Flutter entry.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at mobile roles may need Flutter, not only React Native, to match what Egyptian employers advertised."
+    },
+    {
+      "id": "draft-2026-11-27-2",
+      "kind": "new_skill",
+      "skill": "Data privacy and AI governance (compliance translation)",
+      "suggestedSkillId": "data-privacy-ai-governance",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Recruiters quoted by EnterpriseAM say people who can turn data residency, privacy and AI governance rules into decisions about how data is stored and used are as scarce as pure technical hires in the GCC. The existing map has grc and risk-assessment but nothing specific to privacy or AI governance. The report is GCC-focused, so Egypt relevance is unconfirmed.",
+      "sources": [
+        {
+          "title": "Infrastructure-adjacent AI roles stay in the Gulf; the portable work is routing to Egypt and Jordan",
+          "url": "https://enterpriseam.com/menaplus/2026/11/09/infrastructure-adjacent-ai-roles-stay-in-the-gulf-the-portable-work-is-routing-to-egypt-and-jordan/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-09"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "A basic grasp of privacy and AI-governance rules could set security and data graduates apart for regional employers."
+    },
+    {
+      "id": "draft-2026-11-27-3",
+      "kind": "role_change",
+      "skill": "Model fine-tuning and data operations as portable work sourced from Egypt",
+      "suggestedSkillId": "model-fine-tuning",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "The same EnterpriseAM report says software development, data operations and model fine-tuning work is increasingly being sourced from Egypt and Jordan, while cloud architecture, cybersecurity and compliance stay in the Gulf. The skill map has llm-genai and model-deployment but not fine-tuning. The claim is one recruiter's view, not measured demand.",
+      "sources": [
+        {
+          "title": "Infrastructure-adjacent AI roles stay in the Gulf; the portable work is routing to Egypt and Jordan",
+          "url": "https://enterpriseam.com/menaplus/2026/11/09/infrastructure-adjacent-ai-roles-stay-in-the-gulf-the-portable-work-is-routing-to-egypt-and-jordan/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-09"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Entry-level AI and data candidates in Egypt may find remote work on Gulf AI projects, where fine-tuning and data operations experience would help."
+    },
+    {
+      "id": "draft-2026-11-27-4",
+      "kind": "new_skill",
+      "skill": "Platform engineering",
+      "suggestedSkillId": "platform-engineering",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "LinkedIn's UAE Workforce Readiness Report ranks Platform Engineer 4th among the fastest-growing occupations in August 2026. The map has devops and ci-cd but no platform engineering. This is UAE data, not Egypt, and it measures the share of members rather than job postings.",
+      "sources": [
+        {
+          "title": "UAE Workforce Readiness Report 2026",
+          "url": "https://linkedin-workforcereadiness.com/",
+          "publisher": "LinkedIn MENA Communications team",
+          "publishedOn": "2026-11-16"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students on a DevOps path may see platform engineering listed as a next step, so it is worth watching for Egyptian demand."
+    }
+  ]
+}
