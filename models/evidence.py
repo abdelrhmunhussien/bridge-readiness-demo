@@ -25,7 +25,9 @@ RoleFamily = Literal[
     "ml_ai", "devops_cloud", "qa", "embedded", "cybersecurity", "other",
 ]
 EnglishLevel = Literal["basic", "intermediate", "advanced", "fluent"]
-RoleType = Literal["internship", "entry_level_job"]
+# experienced_job: a real checked posting that asks for substantial prior experience.
+# Never shown as entry-level and never listed in the "now" lens (PROJECT_BRIEF.md).
+RoleType = Literal["internship", "entry_level_job", "experienced_job"]
 
 # The one source of truth for the trust ladder (contract "Shared types" table).
 TRUST_BY_SOURCE: dict[str, TrustLevel] = {
@@ -106,6 +108,15 @@ class OpportunityConfidence(BaseModel):
     note: str | None
 
 
+class Employer(BaseModel):
+    """Who posted the role and where. Never who checked it (PROJECT_BRIEF.md "Employer is not the checker")."""
+
+    name: str
+    legalEntity: str | None
+    logoPath: str
+    careersHost: str
+
+
 class RoleSummary(BaseModel):
     roleId: str
     title: str
@@ -116,6 +127,10 @@ class RoleSummary(BaseModel):
     deadline: str | None
     confidence: OpportunityConfidence
     requirementVersion: int
+    # Defaults keep analyses saved before these fields existed readable.
+    employer: Employer | None = None
+    postingId: str | None = None
+    sourceUrl: str | None = None
 
 
 class RolesResponse(BaseModel):
@@ -175,9 +190,11 @@ class Views(BaseModel):
 
 
 class RuleVersions(BaseModel):
-    readiness: Literal["readiness-v1"] = "readiness-v1"
-    fit: Literal["fit-v1"] = "fit-v1"
-    eligibility: Literal["eligibility-v1"] = "eligibility-v1"
+    # New responses say v2. A saved analysis keeps the versions it was computed with,
+    # so rows saved before the v2 rules still read back (and say v1).
+    readiness: Literal["readiness-v1", "readiness-v2"] = "readiness-v2"
+    fit: Literal["fit-v1", "fit-v2"] = "fit-v2"
+    eligibility: Literal["eligibility-v1", "eligibility-v2"] = "eligibility-v2"
     requirementSet: int
 
 

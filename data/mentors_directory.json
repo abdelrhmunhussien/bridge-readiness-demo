@@ -1,0 +1,3950 @@
+[
+  {
+    "id": "bitroot-f48eecb55a4b",
+    "display_name": "Seif Hakim",
+    "label": "expert",
+    "roles": [
+      "Acceleration and Fund Director at BitRoot"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "operations",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "gtm",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "investments-venture-capital",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "digital-workflows",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "content-creation",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "operations",
+        "label": "Operations",
+        "label_ar": null,
+        "keywords": [
+          "operations",
+          "ops",
+          "operational"
+        ],
+        "question_examples": [
+          "How should I approach Operations?",
+          "Can you review my work on Operations?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "gtm",
+        "label": "Go-to-market",
+        "label_ar": null,
+        "keywords": [
+          "gtm",
+          "go-to-market",
+          "go to market",
+          "go",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Go-to-market?",
+          "Can you review my work on Go-to-market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "investments-venture-capital",
+        "label": "Investments & Venture Capital",
+        "label_ar": null,
+        "keywords": [
+          "investments venture capital",
+          "investments",
+          "venture",
+          "capital"
+        ],
+        "question_examples": [
+          "How should I approach Investments & Venture Capital?",
+          "Can you review my work on Investments & Venture Capital?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "digital-workflows",
+        "label": "Digital Workflows",
+        "label_ar": null,
+        "keywords": [
+          "digital workflows",
+          "digital",
+          "workflows"
+        ],
+        "question_examples": [
+          "How should I approach Digital Workflows?",
+          "Can you review my work on Digital Workflows?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "content-creation",
+        "label": "Content Creation",
+        "label_ar": null,
+        "keywords": [
+          "content creation",
+          "content",
+          "creation"
+        ],
+        "question_examples": [
+          "How should I approach Content Creation?",
+          "Can you review my work on Content Creation?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/seif-hakim/",
+    "experience": [
+      "Acceleration and Fund Director at BitRoot"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-fb063aec53fc",
+    "display_name": "Bahy Aboelezz",
+    "label": "expert",
+    "roles": [
+      "CEO, Kijamii"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "expanding-to-a-new-market",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "people-culture",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "expanding-to-a-new-market",
+        "label": "Expanding to a new market",
+        "label_ar": null,
+        "keywords": [
+          "expanding to a new market",
+          "expanding",
+          "new",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Expanding to a new market?",
+          "Can you review my work on Expanding to a new market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "people-culture",
+        "label": "People & Culture",
+        "label_ar": null,
+        "keywords": [
+          "people culture",
+          "people",
+          "culture",
+          "hiring",
+          "recruiting",
+          "talent",
+          "hr"
+        ],
+        "question_examples": [
+          "How should I approach People & Culture?",
+          "Can you review my work on People & Culture?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/bahyaboelezz/",
+    "experience": [
+      "CEO, Kijamii"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-e62b4c00f6c1",
+    "display_name": "Bassem Raafat",
+    "label": "expert",
+    "roles": [
+      "Venture investor"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "venture-capital",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "fundraising",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "corporate-finance",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "venture-capital",
+        "label": "Venture capital",
+        "label_ar": null,
+        "keywords": [
+          "venture capital",
+          "venture",
+          "capital"
+        ],
+        "question_examples": [
+          "How should I approach Venture capital?",
+          "Can you review my work on Venture capital?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "fundraising",
+        "label": "fundraising",
+        "label_ar": null,
+        "keywords": [
+          "fundraising",
+          "fundraise",
+          "investor",
+          "investors"
+        ],
+        "question_examples": [
+          "How should I approach fundraising?",
+          "Can you review my work on fundraising?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "corporate-finance",
+        "label": "corporate finance",
+        "label_ar": null,
+        "keywords": [
+          "corporate finance",
+          "corporate",
+          "finance"
+        ],
+        "question_examples": [
+          "How should I approach corporate finance?",
+          "Can you review my work on corporate finance?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "strategy",
+        "label": "strategy",
+        "label_ar": null,
+        "keywords": [
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach strategy?",
+          "Can you review my work on strategy?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/bassem-raafat-99217135/",
+    "experience": [
+      "Venture investor",
+      "Capital raising and exits"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-ace8fdf1efda",
+    "display_name": "Malak El Masry",
+    "label": "expert",
+    "roles": [
+      "I do comms. I teach. I train. I build communities. Creative on all fronts."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "marketing",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "customer-experience-behavior",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "education",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "marketing",
+        "label": "Marketing",
+        "label_ar": null,
+        "keywords": [
+          "marketing"
+        ],
+        "question_examples": [
+          "How should I approach Marketing?",
+          "Can you review my work on Marketing?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "customer-experience-behavior",
+        "label": "Customer Experience/ Behavior",
+        "label_ar": null,
+        "keywords": [
+          "customer experience behavior",
+          "customer",
+          "experience",
+          "behavior"
+        ],
+        "question_examples": [
+          "How should I approach Customer Experience/ Behavior?",
+          "Can you review my work on Customer Experience/ Behavior?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "education",
+        "label": "Education",
+        "label_ar": null,
+        "keywords": [
+          "education"
+        ],
+        "question_examples": [
+          "How should I approach Education?",
+          "Can you review my work on Education?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "strategy",
+        "label": "Strategy",
+        "label_ar": null,
+        "keywords": [
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Strategy?",
+          "Can you review my work on Strategy?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/malakelmasry/",
+    "experience": [
+      "I do comms. I teach. I train. I build communities. Creative on all fronts."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-1e2466d270a7",
+    "display_name": "Mona EL Gazzar",
+    "label": "expert",
+    "roles": [
+      "I help you decide who to sell to, how to reach them and what to test next."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "go-to-market-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "customer-segmentation",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "strategic-partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "e-commerce",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "marketplaces",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "customer-loyalty",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "go-to-market-strategy",
+        "label": "Go-to-market strategy",
+        "label_ar": null,
+        "keywords": [
+          "go to market strategy",
+          "go",
+          "market",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Go-to-market strategy?",
+          "Can you review my work on Go-to-market strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "customer-segmentation",
+        "label": "Customer segmentation",
+        "label_ar": null,
+        "keywords": [
+          "customer segmentation",
+          "customer",
+          "segmentation"
+        ],
+        "question_examples": [
+          "How should I approach Customer segmentation?",
+          "Can you review my work on Customer segmentation?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "strategic-partnerships",
+        "label": "Strategic partnerships",
+        "label_ar": null,
+        "keywords": [
+          "strategic partnerships",
+          "strategic",
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach Strategic partnerships?",
+          "Can you review my work on Strategic partnerships?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "e-commerce",
+        "label": "E-commerce",
+        "label_ar": null,
+        "keywords": [
+          "e commerce",
+          "e",
+          "commerce"
+        ],
+        "question_examples": [
+          "How should I approach E-commerce?",
+          "Can you review my work on E-commerce?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "marketplaces",
+        "label": "Marketplaces",
+        "label_ar": null,
+        "keywords": [
+          "marketplaces"
+        ],
+        "question_examples": [
+          "How should I approach Marketplaces?",
+          "Can you review my work on Marketplaces?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "customer-loyalty",
+        "label": "Customer loyalty",
+        "label_ar": null,
+        "keywords": [
+          "customer loyalty",
+          "customer",
+          "loyalty"
+        ],
+        "question_examples": [
+          "How should I approach Customer loyalty?",
+          "Can you review my work on Customer loyalty?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/monaelgazzar",
+    "experience": [
+      "I help you decide who to sell to, how to reach them and what to test next.",
+      "this is my bio: Mona El-Gazzar – Retail, E-commerce & Incentives Industry Leader Mona El-Gazzar is a seasoned executive with over 20+ years of experience in eCommerce, retail, and incentive program development. As VP of Partnerships and Business Development at Merit Incentives, she spearheads global loyalty and engagement solutions, forging strategic partnerships across diverse industries. She is also the Founder of ZOLA Consulting and ZOLA Retail Academy, where she advises brands on digital transformation, strategic planning, and operational excellence. Mona has played a pivotal role in shaping the eCommerce landscape in the MENA region. She was part of the leadership team that led the transformation of Souq.com into Amazon MENA following its acquisition, overseeing vendor management, selection expansion, and category growth strategies. Before that, she served as VP of Fashion Business at Jumia Egypt, launching and scaling the platform’s fashion division, which became a key driver of"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-804993b12ae8",
+    "display_name": "Sahar Salama",
+    "label": "expert",
+    "roles": [
+      "Founder and former CEO, Tpaymobile"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "go-to-market-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "expanding-to-a-new-market",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "technology-engineering",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-development-intros",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "product-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "go-to-market-strategy",
+        "label": "Go to market strategy",
+        "label_ar": null,
+        "keywords": [
+          "go to market strategy",
+          "go",
+          "market",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Go to market strategy?",
+          "Can you review my work on Go to market strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "expanding-to-a-new-market",
+        "label": "Expanding to a new market",
+        "label_ar": null,
+        "keywords": [
+          "expanding to a new market",
+          "expanding",
+          "new",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Expanding to a new market?",
+          "Can you review my work on Expanding to a new market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "technology-engineering",
+        "label": "Technology & Engineering",
+        "label_ar": null,
+        "keywords": [
+          "technology engineering",
+          "technology",
+          "engineering"
+        ],
+        "question_examples": [
+          "How should I approach Technology & Engineering?",
+          "Can you review my work on Technology & Engineering?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "partnerships",
+        "label": "Partnerships",
+        "label_ar": null,
+        "keywords": [
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach Partnerships?",
+          "Can you review my work on Partnerships?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-development-intros",
+        "label": "Business Development & Intros",
+        "label_ar": null,
+        "keywords": [
+          "business development intros",
+          "business",
+          "development",
+          "intros"
+        ],
+        "question_examples": [
+          "How should I approach Business Development & Intros?",
+          "Can you review my work on Business Development & Intros?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "product-strategy",
+        "label": "Product strategy",
+        "label_ar": null,
+        "keywords": [
+          "product strategy",
+          "product",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Product strategy?",
+          "Can you review my work on Product strategy?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": null,
+    "experience": [
+      "Founder and former CEO, Tpaymobile"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-1c8f9739b9d5",
+    "display_name": "Fadi Antaki",
+    "label": "expert",
+    "roles": [
+      "invest, build, support"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "inv-advice",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "commercial",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "product",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "inv-advice",
+        "label": "Investment advice",
+        "label_ar": null,
+        "keywords": [
+          "inv advice",
+          "inv",
+          "advice",
+          "investment advice",
+          "investment",
+          "investing"
+        ],
+        "question_examples": [
+          "How should I approach Investment advice?",
+          "Can you review my work on Investment advice?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "commercial",
+        "label": "commercial",
+        "label_ar": null,
+        "keywords": [
+          "commercial"
+        ],
+        "question_examples": [
+          "How should I approach commercial?",
+          "Can you review my work on commercial?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "product",
+        "label": "product",
+        "label_ar": null,
+        "keywords": [
+          "product"
+        ],
+        "question_examples": [
+          "How should I approach product?",
+          "Can you review my work on product?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/fadiantaki/",
+    "experience": [
+      "invest, build, support"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-da5eb2d03a01",
+    "display_name": "Moataz Kotb",
+    "label": "expert",
+    "roles": [
+      "Scaled & Exited 1 company in HR field. Founded & Scaled Digital Markering & Advertising Agency serving clients in 3 Continents."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "marketing",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "advertising",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "gtm",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-development",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "team-building",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "fundraising",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "marketing",
+        "label": "Marketing",
+        "label_ar": null,
+        "keywords": [
+          "marketing"
+        ],
+        "question_examples": [
+          "How should I approach Marketing?",
+          "Can you review my work on Marketing?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "advertising",
+        "label": "Advertising",
+        "label_ar": null,
+        "keywords": [
+          "advertising"
+        ],
+        "question_examples": [
+          "How should I approach Advertising?",
+          "Can you review my work on Advertising?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "gtm",
+        "label": "Go-to-market",
+        "label_ar": null,
+        "keywords": [
+          "gtm",
+          "go-to-market",
+          "go to market",
+          "go",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Go-to-market?",
+          "Can you review my work on Go-to-market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-development",
+        "label": "Business development",
+        "label_ar": null,
+        "keywords": [
+          "business development",
+          "business",
+          "development"
+        ],
+        "question_examples": [
+          "How should I approach Business development?",
+          "Can you review my work on Business development?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "team-building",
+        "label": "Team Building",
+        "label_ar": null,
+        "keywords": [
+          "team building",
+          "team",
+          "building"
+        ],
+        "question_examples": [
+          "How should I approach Team Building?",
+          "Can you review my work on Team Building?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "fundraising",
+        "label": "fundraising",
+        "label_ar": null,
+        "keywords": [
+          "fundraising",
+          "fundraise",
+          "investor",
+          "investors"
+        ],
+        "question_examples": [
+          "How should I approach fundraising?",
+          "Can you review my work on fundraising?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/moatazkotb",
+    "experience": [
+      "Scaled & Exited 1 company in HR field. Founded & Scaled Digital Markering & Advertising Agency serving clients in 3 Continents."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-d4e0b36860e2",
+    "display_name": "Hussein Wahdan",
+    "label": "expert",
+    "roles": [
+      "Cofounder & CEO"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "product",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "b2b-sales",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "general-management",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "product",
+        "label": "Product",
+        "label_ar": null,
+        "keywords": [
+          "product"
+        ],
+        "question_examples": [
+          "How should I approach Product?",
+          "Can you review my work on Product?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "b2b-sales",
+        "label": "B2B Sales",
+        "label_ar": null,
+        "keywords": [
+          "b2b sales",
+          "b2b",
+          "sales"
+        ],
+        "question_examples": [
+          "How should I approach B2B Sales?",
+          "Can you review my work on B2B Sales?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "general-management",
+        "label": "General Management",
+        "label_ar": null,
+        "keywords": [
+          "general management",
+          "general",
+          "management"
+        ],
+        "question_examples": [
+          "How should I approach General Management?",
+          "Can you review my work on General Management?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/hussein-wahdan-a9381b7b/",
+    "experience": [
+      "Cofounder & CEO"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-79df1adfbe44",
+    "display_name": "Khaled Fakharany",
+    "label": "expert",
+    "roles": [
+      "AI Principle Architect"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "software-architecture",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "agentic-ai",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "solution-architecture",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "development-lifecycle",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "dev-ops",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "software-architecture",
+        "label": "Software Architecture",
+        "label_ar": null,
+        "keywords": [
+          "software architecture",
+          "software",
+          "architecture"
+        ],
+        "question_examples": [
+          "How should I approach Software Architecture?",
+          "Can you review my work on Software Architecture?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "agentic-ai",
+        "label": "Agentic AI",
+        "label_ar": null,
+        "keywords": [
+          "agentic ai",
+          "agentic",
+          "ai"
+        ],
+        "question_examples": [
+          "How should I approach Agentic AI?",
+          "Can you review my work on Agentic AI?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "solution-architecture",
+        "label": "Solution Architecture",
+        "label_ar": null,
+        "keywords": [
+          "solution architecture",
+          "solution",
+          "architecture"
+        ],
+        "question_examples": [
+          "How should I approach Solution Architecture?",
+          "Can you review my work on Solution Architecture?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "development-lifecycle",
+        "label": "Development Lifecycle",
+        "label_ar": null,
+        "keywords": [
+          "development lifecycle",
+          "development",
+          "lifecycle"
+        ],
+        "question_examples": [
+          "How should I approach Development Lifecycle?",
+          "Can you review my work on Development Lifecycle?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "dev-ops",
+        "label": "Dev Ops",
+        "label_ar": null,
+        "keywords": [
+          "dev ops",
+          "dev",
+          "ops"
+        ],
+        "question_examples": [
+          "How should I approach Dev Ops?",
+          "Can you review my work on Dev Ops?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/khaledelfakharany",
+    "experience": [
+      "AI Principle Architect"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-26b86769201b",
+    "display_name": "Ahmed Erman",
+    "label": "expert",
+    "roles": [
+      "CFO, ArpuPlus"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "cashflow-management",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "legal",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "regulations-tax",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "cashflow-management",
+        "label": "Cashflow management",
+        "label_ar": null,
+        "keywords": [
+          "cashflow management",
+          "cashflow",
+          "management"
+        ],
+        "question_examples": [
+          "How should I approach Cashflow management?",
+          "Can you review my work on Cashflow management?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "legal",
+        "label": "Legal",
+        "label_ar": null,
+        "keywords": [
+          "legal"
+        ],
+        "question_examples": [
+          "How should I approach Legal?",
+          "Can you review my work on Legal?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "regulations-tax",
+        "label": "Regulations & Tax",
+        "label_ar": null,
+        "keywords": [
+          "regulations tax",
+          "regulations",
+          "tax"
+        ],
+        "question_examples": [
+          "How should I approach Regulations & Tax?",
+          "Can you review my work on Regulations & Tax?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/ahmed-erman-8b258514/",
+    "experience": [
+      "CFO, ArpuPlus"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-61af8aa7f1f1",
+    "display_name": "Ibrahim Eid",
+    "label": "expert",
+    "roles": [
+      "Lead operations, commercial, and finance at Valify - Egypt’s leading Regtech verifications company"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "sales",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "finance",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "accounting",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "tax",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "sales",
+        "label": "Sales",
+        "label_ar": null,
+        "keywords": [
+          "sales"
+        ],
+        "question_examples": [
+          "How should I approach Sales?",
+          "Can you review my work on Sales?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "finance",
+        "label": "Finance",
+        "label_ar": null,
+        "keywords": [
+          "finance"
+        ],
+        "question_examples": [
+          "How should I approach Finance?",
+          "Can you review my work on Finance?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "accounting",
+        "label": "Accounting",
+        "label_ar": null,
+        "keywords": [
+          "accounting"
+        ],
+        "question_examples": [
+          "How should I approach Accounting?",
+          "Can you review my work on Accounting?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "tax",
+        "label": "Tax",
+        "label_ar": null,
+        "keywords": [
+          "tax"
+        ],
+        "question_examples": [
+          "How should I approach Tax?",
+          "Can you review my work on Tax?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/ibrahim-eid-507b5ba7",
+    "experience": [
+      "Lead operations, commercial, and finance at Valify - Egypt’s leading Regtech verifications company"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-ed5ac65f9768",
+    "display_name": "Mervat Erian",
+    "label": "expert",
+    "roles": [
+      "Startup & Transformation Leader"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-model",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "cs-exp",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "governance-pmo",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "product-service-design",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "sales",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "financial-kpis-comp-score-cards",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "strategy",
+        "label": "Strategy",
+        "label_ar": null,
+        "keywords": [
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Strategy?",
+          "Can you review my work on Strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-model",
+        "label": "Business Model",
+        "label_ar": null,
+        "keywords": [
+          "business model",
+          "business",
+          "model"
+        ],
+        "question_examples": [
+          "How should I approach Business Model?",
+          "Can you review my work on Business Model?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "cs-exp",
+        "label": "Customer success experience",
+        "label_ar": null,
+        "keywords": [
+          "cs exp",
+          "cs",
+          "exp",
+          "customer success",
+          "customer",
+          "success"
+        ],
+        "question_examples": [
+          "How should I approach Customer success experience?",
+          "Can you review my work on Customer success experience?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "governance-pmo",
+        "label": "Governance & PMO",
+        "label_ar": null,
+        "keywords": [
+          "governance pmo",
+          "governance",
+          "pmo"
+        ],
+        "question_examples": [
+          "How should I approach Governance & PMO?",
+          "Can you review my work on Governance & PMO?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "product-service-design",
+        "label": "Product & Service Design",
+        "label_ar": null,
+        "keywords": [
+          "product service design",
+          "product",
+          "service",
+          "design"
+        ],
+        "question_examples": [
+          "How should I approach Product & Service Design?",
+          "Can you review my work on Product & Service Design?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "sales",
+        "label": "Sales",
+        "label_ar": null,
+        "keywords": [
+          "sales"
+        ],
+        "question_examples": [
+          "How should I approach Sales?",
+          "Can you review my work on Sales?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "financial-kpis-comp-score-cards",
+        "label": "Financial KPI’s Comp score cards",
+        "label_ar": null,
+        "keywords": [
+          "financial kpi s comp score cards",
+          "financial",
+          "kpi",
+          "s",
+          "comp",
+          "score",
+          "cards"
+        ],
+        "question_examples": [
+          "How should I approach Financial KPI’s Comp score cards?",
+          "Can you review my work on Financial KPI’s Comp score cards?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/mervat-erian-4b57561",
+    "experience": [
+      "Startup & Transformation Leader",
+      "more that 30 years of successful management and business mentorship , startup team of AMEX Egypt, AT&T Tactical Marketing Head MEA, Founder Mobinil / Orange Business, SR. VP ADIB Egypt - Consumer Banking , Founder & CEO Fintech and NBFS Co, Certified Board Member, CEO Advisory and executive Strategy & Transformation consultant"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-fa0e3c491128",
+    "display_name": "Margo Magdy",
+    "label": "expert",
+    "roles": [
+      "Founder & Managing director at YMG - Your Marketing Gurus"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "content-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "social-media-marketing",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "digital-existence",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "content-strategy",
+        "label": "Content Strategy",
+        "label_ar": null,
+        "keywords": [
+          "content strategy",
+          "content",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Content Strategy?",
+          "Can you review my work on Content Strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "social-media-marketing",
+        "label": "Social Media Marketing",
+        "label_ar": null,
+        "keywords": [
+          "social media marketing",
+          "social",
+          "media",
+          "marketing"
+        ],
+        "question_examples": [
+          "How should I approach Social Media Marketing?",
+          "Can you review my work on Social Media Marketing?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "digital-existence",
+        "label": "Digital Existence",
+        "label_ar": null,
+        "keywords": [
+          "digital existence",
+          "digital",
+          "existence"
+        ],
+        "question_examples": [
+          "How should I approach Digital Existence?",
+          "Can you review my work on Digital Existence?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/marguerite-magdi-b29bb0142/",
+    "experience": [
+      "Founder & Managing director at YMG - Your Marketing Gurus"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-ed41e701daeb",
+    "display_name": "Peter Shoukry",
+    "label": "expert",
+    "roles": [
+      "I am a tinkerer .."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "product-engineering",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "software",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "scale",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "product-engineering",
+        "label": "Product Engineering",
+        "label_ar": null,
+        "keywords": [
+          "product engineering",
+          "product",
+          "engineering"
+        ],
+        "question_examples": [
+          "How should I approach Product Engineering?",
+          "Can you review my work on Product Engineering?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "software",
+        "label": "Software",
+        "label_ar": null,
+        "keywords": [
+          "software"
+        ],
+        "question_examples": [
+          "How should I approach Software?",
+          "Can you review my work on Software?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "scale",
+        "label": "Scale",
+        "label_ar": null,
+        "keywords": [
+          "scale"
+        ],
+        "question_examples": [
+          "How should I approach Scale?",
+          "Can you review my work on Scale?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/pshoukry",
+    "experience": [
+      "I am a tinkerer .."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-d7b9f6a3c39d",
+    "display_name": "Mohmed EL Mehairy",
+    "label": "expert",
+    "roles": [
+      "CEO, LNKD.ai"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "revenue-growth",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-development-intros",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "people-culture",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "revenue-growth",
+        "label": "Revenue growth",
+        "label_ar": null,
+        "keywords": [
+          "revenue growth",
+          "revenue",
+          "growth"
+        ],
+        "question_examples": [
+          "How should I approach Revenue growth?",
+          "Can you review my work on Revenue growth?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "partnerships",
+        "label": "Partnerships",
+        "label_ar": null,
+        "keywords": [
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach Partnerships?",
+          "Can you review my work on Partnerships?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-development-intros",
+        "label": "Business Development & Intros",
+        "label_ar": null,
+        "keywords": [
+          "business development intros",
+          "business",
+          "development",
+          "intros"
+        ],
+        "question_examples": [
+          "How should I approach Business Development & Intros?",
+          "Can you review my work on Business Development & Intros?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "people-culture",
+        "label": "People & Culture",
+        "label_ar": null,
+        "keywords": [
+          "people culture",
+          "people",
+          "culture",
+          "hiring",
+          "recruiting",
+          "talent",
+          "hr"
+        ],
+        "question_examples": [
+          "How should I approach People & Culture?",
+          "Can you review my work on People & Culture?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/mohamedelmehairy/",
+    "experience": [
+      "CEO, LNKD.ai"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-403efe2ef528",
+    "display_name": "Omar Abdel Wahed",
+    "label": "expert",
+    "roles": [
+      "Ceo, Valify"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-development-intros",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "product-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "technology-engineering",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "partnerships",
+        "label": "Partnerships",
+        "label_ar": null,
+        "keywords": [
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach Partnerships?",
+          "Can you review my work on Partnerships?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-development-intros",
+        "label": "Business Development & Intros",
+        "label_ar": null,
+        "keywords": [
+          "business development intros",
+          "business",
+          "development",
+          "intros"
+        ],
+        "question_examples": [
+          "How should I approach Business Development & Intros?",
+          "Can you review my work on Business Development & Intros?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "product-strategy",
+        "label": "Product strategy",
+        "label_ar": null,
+        "keywords": [
+          "product strategy",
+          "product",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Product strategy?",
+          "Can you review my work on Product strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "technology-engineering",
+        "label": "Technology & Engineering",
+        "label_ar": null,
+        "keywords": [
+          "technology engineering",
+          "technology",
+          "engineering"
+        ],
+        "question_examples": [
+          "How should I approach Technology & Engineering?",
+          "Can you review my work on Technology & Engineering?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/omar-abdelwahed-5b42a0106",
+    "experience": [
+      "Ceo, Valify"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-d9954a721801",
+    "display_name": "Shehab Sharaf",
+    "label": "expert",
+    "roles": [
+      "Leading Strategy for Intella, and worked on retention and monetization at breadfast."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "crm",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "growth",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "ai",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "b2b",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "gtm",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "acquisitions",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "vdr",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "crm",
+        "label": "CRM",
+        "label_ar": null,
+        "keywords": [
+          "crm"
+        ],
+        "question_examples": [
+          "How should I approach CRM?",
+          "Can you review my work on CRM?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "growth",
+        "label": "growth",
+        "label_ar": null,
+        "keywords": [
+          "growth"
+        ],
+        "question_examples": [
+          "How should I approach growth?",
+          "Can you review my work on growth?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "strategy",
+        "label": "strategy",
+        "label_ar": null,
+        "keywords": [
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach strategy?",
+          "Can you review my work on strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "ai",
+        "label": "AI",
+        "label_ar": null,
+        "keywords": [
+          "ai"
+        ],
+        "question_examples": [
+          "How should I approach AI?",
+          "Can you review my work on AI?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "b2b",
+        "label": "B2B",
+        "label_ar": null,
+        "keywords": [
+          "b2b",
+          "business-to-business",
+          "business to business",
+          "business"
+        ],
+        "question_examples": [
+          "How should I approach B2B?",
+          "Can you review my work on B2B?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "gtm",
+        "label": "Go-to-market",
+        "label_ar": null,
+        "keywords": [
+          "gtm",
+          "go-to-market",
+          "go to market",
+          "go",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Go-to-market?",
+          "Can you review my work on Go-to-market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "acquisitions",
+        "label": "Acquisitions",
+        "label_ar": null,
+        "keywords": [
+          "acquisitions"
+        ],
+        "question_examples": [
+          "How should I approach Acquisitions?",
+          "Can you review my work on Acquisitions?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "vdr",
+        "label": "Virtual data room (VDR)",
+        "label_ar": null,
+        "keywords": [
+          "vdr",
+          "virtual data room",
+          "virtual",
+          "data",
+          "room"
+        ],
+        "question_examples": [
+          "How should I approach Virtual data room (VDR)?",
+          "Can you review my work on Virtual data room (VDR)?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/shehabsharaf",
+    "experience": [
+      "Leading Strategy for Intella, and worked on retention and monetization at breadfast."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-cab8c2f9348f",
+    "display_name": "Ezz Fayek",
+    "label": "expert",
+    "roles": [
+      "CEO of WAFFARX, building cashback and loyalty products for consumers, banks and fintechs."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "b2c",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "b2b2c",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "productmarket-fit",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "user-acquisition",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "retention",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "data-driven-decision-making",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "b2c",
+        "label": "B2C",
+        "label_ar": null,
+        "keywords": [
+          "b2c",
+          "business-to-consumer",
+          "business to consumer",
+          "business",
+          "consumer"
+        ],
+        "question_examples": [
+          "How should I approach B2C?",
+          "Can you review my work on B2C?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "b2b2c",
+        "label": "B2B2C",
+        "label_ar": null,
+        "keywords": [
+          "b2b2c",
+          "business-to-business-to-consumer"
+        ],
+        "question_examples": [
+          "How should I approach B2B2C?",
+          "Can you review my work on B2B2C?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "productmarket-fit",
+        "label": "Product–Market Fit",
+        "label_ar": null,
+        "keywords": [
+          "product market fit",
+          "product",
+          "market",
+          "fit"
+        ],
+        "question_examples": [
+          "How should I approach Product–Market Fit?",
+          "Can you review my work on Product–Market Fit?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "user-acquisition",
+        "label": "User Acquisition",
+        "label_ar": null,
+        "keywords": [
+          "user acquisition",
+          "user",
+          "acquisition"
+        ],
+        "question_examples": [
+          "How should I approach User Acquisition?",
+          "Can you review my work on User Acquisition?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "retention",
+        "label": "Retention",
+        "label_ar": null,
+        "keywords": [
+          "retention"
+        ],
+        "question_examples": [
+          "How should I approach Retention?",
+          "Can you review my work on Retention?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "data-driven-decision-making",
+        "label": "Data-Driven Decision Making",
+        "label_ar": null,
+        "keywords": [
+          "data driven decision making",
+          "data",
+          "driven",
+          "decision",
+          "making"
+        ],
+        "question_examples": [
+          "How should I approach Data-Driven Decision Making?",
+          "Can you review my work on Data-Driven Decision Making?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/ezzfayek/",
+    "experience": [
+      "CEO of WAFFARX, building cashback and loyalty products for consumers, banks and fintechs.",
+      "One heads-up: November is Black Friday, our peak month at WaffarX, so my availability that month will be limited."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-17259c64ae7f",
+    "display_name": "Gohar Said",
+    "label": "expert",
+    "roles": [
+      "I have been in the F&B for almost 20 years, from restaurants’ operations to building the digital backbone of the restaurants’ industry."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "go-to-market-strategies",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "fundraising",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "financial-modeling",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "operations-at-scale",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "sales-and-marketing",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "digitization",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "go-to-market-strategies",
+        "label": "Go to market strategies",
+        "label_ar": null,
+        "keywords": [
+          "go to market strategies",
+          "go",
+          "market",
+          "strategies"
+        ],
+        "question_examples": [
+          "How should I approach Go to market strategies?",
+          "Can you review my work on Go to market strategies?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "fundraising",
+        "label": "fundraising",
+        "label_ar": null,
+        "keywords": [
+          "fundraising",
+          "fundraise",
+          "investor",
+          "investors"
+        ],
+        "question_examples": [
+          "How should I approach fundraising?",
+          "Can you review my work on fundraising?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "financial-modeling",
+        "label": "financial modeling",
+        "label_ar": null,
+        "keywords": [
+          "financial modeling",
+          "financial",
+          "modeling"
+        ],
+        "question_examples": [
+          "How should I approach financial modeling?",
+          "Can you review my work on financial modeling?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "operations-at-scale",
+        "label": "operations at scale",
+        "label_ar": null,
+        "keywords": [
+          "operations at scale",
+          "operations",
+          "scale"
+        ],
+        "question_examples": [
+          "How should I approach operations at scale?",
+          "Can you review my work on operations at scale?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "sales-and-marketing",
+        "label": "sales and marketing",
+        "label_ar": null,
+        "keywords": [
+          "sales and marketing",
+          "sales",
+          "marketing"
+        ],
+        "question_examples": [
+          "How should I approach sales and marketing?",
+          "Can you review my work on sales and marketing?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "digitization",
+        "label": "digitization.",
+        "label_ar": null,
+        "keywords": [
+          "digitization"
+        ],
+        "question_examples": [
+          "How should I approach digitization.?",
+          "Can you review my work on digitization.?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/gohar-said-7572866b",
+    "experience": [
+      "I have been in the F&B for almost 20 years, from restaurants’ operations to building the digital backbone of the restaurants’ industry.",
+      "I hold 16 years of commercial experience, across different industries: Trading, Manufacturing, F&B, Technology, and supply chain. I have built through out my journey 4 companies, and been part of 2 startups between 2018-2021. I also cofounded and currently serve as Suplyd's CEO, a company that helped reshape how small and medium sized restaurants run their supply chain."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-f3371eba60a2",
+    "display_name": "Mohamed el Feky",
+    "label": "expert",
+    "roles": [
+      "Founder with more than 20 years of market experience"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "unit-economics",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "regulations",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "strategy",
+        "label": "Strategy",
+        "label_ar": null,
+        "keywords": [
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Strategy?",
+          "Can you review my work on Strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "unit-economics",
+        "label": "Unit Economics",
+        "label_ar": null,
+        "keywords": [
+          "unit economics",
+          "unit",
+          "economics"
+        ],
+        "question_examples": [
+          "How should I approach Unit Economics?",
+          "Can you review my work on Unit Economics?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "regulations",
+        "label": "Regulations",
+        "label_ar": null,
+        "keywords": [
+          "regulations"
+        ],
+        "question_examples": [
+          "How should I approach Regulations?",
+          "Can you review my work on Regulations?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/mohamed-el-shabrawy-el-feky-4071739",
+    "experience": [
+      "Founder with more than 20 years of market experience"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-7a982cbceb7b",
+    "display_name": "Karim Tawfik",
+    "label": "expert",
+    "roles": [
+      "CTO @ sympl"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "software-data-arch",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "ai",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "product",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "data-engineering",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "devops",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "software-data-arch",
+        "label": "software / data arch",
+        "label_ar": null,
+        "keywords": [
+          "software data arch",
+          "software",
+          "data",
+          "arch"
+        ],
+        "question_examples": [
+          "How should I approach software / data arch?",
+          "Can you review my work on software / data arch?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "ai",
+        "label": "AI",
+        "label_ar": null,
+        "keywords": [
+          "ai"
+        ],
+        "question_examples": [
+          "How should I approach AI?",
+          "Can you review my work on AI?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "product",
+        "label": "product",
+        "label_ar": null,
+        "keywords": [
+          "product"
+        ],
+        "question_examples": [
+          "How should I approach product?",
+          "Can you review my work on product?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "data-engineering",
+        "label": "data engineering",
+        "label_ar": null,
+        "keywords": [
+          "data engineering",
+          "data",
+          "engineering"
+        ],
+        "question_examples": [
+          "How should I approach data engineering?",
+          "Can you review my work on data engineering?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "devops",
+        "label": "devops",
+        "label_ar": null,
+        "keywords": [
+          "devops"
+        ],
+        "question_examples": [
+          "How should I approach devops?",
+          "Can you review my work on devops?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/karim-tawfik-a8a3aa45/",
+    "experience": [
+      "CTO @ sympl",
+      "I like mentorship and sharing knowledge in whatever form, group sessions, 1-1, customized, and I've been conducting such mentorship/consultation for more than 6 years now. youtube channel: https://www.youtube.com/@ktawfik0 ADPList: https://adplist.org/mentors/karim-tawfik"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-a33b9656e57a",
+    "display_name": "Nardeen Magdy",
+    "label": "expert",
+    "roles": [
+      "Building Partnerships and Business Development to grow from building to scaling organizations"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "product",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "scaling",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "product",
+        "label": "Product",
+        "label_ar": null,
+        "keywords": [
+          "product"
+        ],
+        "question_examples": [
+          "How should I approach Product?",
+          "Can you review my work on Product?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "scaling",
+        "label": "Scaling",
+        "label_ar": null,
+        "keywords": [
+          "scaling"
+        ],
+        "question_examples": [
+          "How should I approach Scaling?",
+          "Can you review my work on Scaling?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "partnerships",
+        "label": "partnerships",
+        "label_ar": null,
+        "keywords": [
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach partnerships?",
+          "Can you review my work on partnerships?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/nardeen-magdy-17758783",
+    "experience": [
+      "Building Partnerships and Business Development to grow from building to scaling organizations"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-2ae2284a1649",
+    "display_name": "Fady Younan",
+    "label": "expert",
+    "roles": [
+      "Co-founder, built an AI Procurement Platform for Enterprise"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "product",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "gtm",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "b2b",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "smes-growth",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "enterprise-sales",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "ai-for-enterprise",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "product",
+        "label": "Product",
+        "label_ar": null,
+        "keywords": [
+          "product"
+        ],
+        "question_examples": [
+          "How should I approach Product?",
+          "Can you review my work on Product?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "gtm",
+        "label": "Go-to-market",
+        "label_ar": null,
+        "keywords": [
+          "gtm",
+          "go-to-market",
+          "go to market",
+          "go",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Go-to-market?",
+          "Can you review my work on Go-to-market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "b2b",
+        "label": "B2B",
+        "label_ar": null,
+        "keywords": [
+          "b2b",
+          "business-to-business",
+          "business to business",
+          "business"
+        ],
+        "question_examples": [
+          "How should I approach B2B?",
+          "Can you review my work on B2B?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "smes-growth",
+        "label": "SMEs Growth",
+        "label_ar": null,
+        "keywords": [
+          "smes growth",
+          "smes",
+          "growth"
+        ],
+        "question_examples": [
+          "How should I approach SMEs Growth?",
+          "Can you review my work on SMEs Growth?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "enterprise-sales",
+        "label": "Enterprise Sales",
+        "label_ar": null,
+        "keywords": [
+          "enterprise sales",
+          "enterprise",
+          "sales"
+        ],
+        "question_examples": [
+          "How should I approach Enterprise Sales?",
+          "Can you review my work on Enterprise Sales?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "ai-for-enterprise",
+        "label": "AI for Enterprise",
+        "label_ar": null,
+        "keywords": [
+          "ai for enterprise",
+          "ai",
+          "enterprise"
+        ],
+        "question_examples": [
+          "How should I approach AI for Enterprise?",
+          "Can you review my work on AI for Enterprise?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/fadyyounan",
+    "experience": [
+      "Co-founder, built an AI Procurement Platform for Enterprise",
+      "Technology entrepreneur and business executive with 20 years of experience across enterprise technology, AI, SaaS, telecommunications, commercial leadership and digital transformation in Egypt and the GCC. Built a career spanning solution architecture, systems integration, product and technology leadership, enterprise sales, business transformation and regional growth across Ericsson, Orange Egypt, e7gezly and Extreme Solution. Experienced in translating business challenges into technology strategy, scalable products and commercial outcomes. Co-Founder & CEO of UNLOCK, leading Product, AI and Technology strategy while driving enterprise business development, strategic partnerships and market expansion across Egypt and the GCC."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-b5e1d15b6f06",
+    "display_name": "Mona Seliem",
+    "label": "expert",
+    "roles": [
+      "Chief of Staff, Culture Advisor and Executive Coach"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "company-culture",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "team-hire",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "system-and-executive-coaching",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "organizational-structure",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "company-culture",
+        "label": "Company Culture",
+        "label_ar": null,
+        "keywords": [
+          "company culture",
+          "company",
+          "culture"
+        ],
+        "question_examples": [
+          "How should I approach Company Culture?",
+          "Can you review my work on Company Culture?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "team-hire",
+        "label": "Team Hire",
+        "label_ar": null,
+        "keywords": [
+          "team hire",
+          "team",
+          "hire"
+        ],
+        "question_examples": [
+          "How should I approach Team Hire?",
+          "Can you review my work on Team Hire?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "system-and-executive-coaching",
+        "label": "System and Executive Coaching",
+        "label_ar": null,
+        "keywords": [
+          "system and executive coaching",
+          "system",
+          "executive",
+          "coaching"
+        ],
+        "question_examples": [
+          "How should I approach System and Executive Coaching?",
+          "Can you review my work on System and Executive Coaching?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "organizational-structure",
+        "label": "Organizational Structure",
+        "label_ar": null,
+        "keywords": [
+          "organizational structure",
+          "organizational",
+          "structure"
+        ],
+        "question_examples": [
+          "How should I approach Organizational Structure?",
+          "Can you review my work on Organizational Structure?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/monaseleim",
+    "experience": [
+      "Chief of Staff, Culture Advisor and Executive Coach"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-b38a488761f8",
+    "display_name": "Barky",
+    "label": "expert",
+    "roles": [
+      "Product Strategy"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "managing-tech-teams",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "go-to-market-strategy-and-product-managu",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "managing-tech-teams",
+        "label": "Managing Tech Teams",
+        "label_ar": null,
+        "keywords": [
+          "managing tech teams",
+          "managing",
+          "tech",
+          "teams"
+        ],
+        "question_examples": [
+          "How should I approach Managing Tech Teams?",
+          "Can you review my work on Managing Tech Teams?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "go-to-market-strategy-and-product-managu",
+        "label": "Go to market strategy and Product Managu",
+        "label_ar": null,
+        "keywords": [
+          "go to market strategy and product managu",
+          "go",
+          "market",
+          "strategy",
+          "product",
+          "managu"
+        ],
+        "question_examples": [
+          "How should I approach Go to market strategy and Product Managu?",
+          "Can you review my work on Go to market strategy and Product Managu?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/ahmed-el-barky-56156644",
+    "experience": [
+      "Product Strategy"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-c1c956549b50",
+    "display_name": "Mohamed bakry",
+    "label": "expert",
+    "roles": [
+      "Building a Tech Products"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "tech-product-management",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "tech-product-management",
+        "label": "Tech Product management",
+        "label_ar": null,
+        "keywords": [
+          "tech product management",
+          "tech",
+          "product",
+          "management"
+        ],
+        "question_examples": [
+          "How should I approach Tech Product management?",
+          "Can you review my work on Tech Product management?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/mahmoud-bakrey",
+    "experience": [
+      "Building a Tech Products"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-abb6192aa6a0",
+    "display_name": "fadi doss",
+    "label": "expert",
+    "roles": [
+      "CEO, Bwell"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "expanding-to-a-new-market",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "revenue-growth",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "expanding-to-a-new-market",
+        "label": "Expanding to a new market",
+        "label_ar": null,
+        "keywords": [
+          "expanding to a new market",
+          "expanding",
+          "new",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Expanding to a new market?",
+          "Can you review my work on Expanding to a new market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "revenue-growth",
+        "label": "Revenue growth",
+        "label_ar": null,
+        "keywords": [
+          "revenue growth",
+          "revenue",
+          "growth"
+        ],
+        "question_examples": [
+          "How should I approach Revenue growth?",
+          "Can you review my work on Revenue growth?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/fadidoss",
+    "experience": [
+      "CEO, Bwell"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-6288aa1dd734",
+    "display_name": "Mido Abdella",
+    "label": "expert",
+    "roles": [
+      "Chief Commercial Officer, Lnkd Limited"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "people-culture",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-development-intros",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "technology-engineering",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "people-culture",
+        "label": "People & Culture",
+        "label_ar": null,
+        "keywords": [
+          "people culture",
+          "people",
+          "culture",
+          "hiring",
+          "recruiting",
+          "talent",
+          "hr"
+        ],
+        "question_examples": [
+          "How should I approach People & Culture?",
+          "Can you review my work on People & Culture?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "partnerships",
+        "label": "Partnerships",
+        "label_ar": null,
+        "keywords": [
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach Partnerships?",
+          "Can you review my work on Partnerships?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-development-intros",
+        "label": "Business Development & Intros",
+        "label_ar": null,
+        "keywords": [
+          "business development intros",
+          "business",
+          "development",
+          "intros"
+        ],
+        "question_examples": [
+          "How should I approach Business Development & Intros?",
+          "Can you review my work on Business Development & Intros?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "technology-engineering",
+        "label": "Technology & Engineering",
+        "label_ar": null,
+        "keywords": [
+          "technology engineering",
+          "technology",
+          "engineering"
+        ],
+        "question_examples": [
+          "How should I approach Technology & Engineering?",
+          "Can you review my work on Technology & Engineering?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/abdelhamidabdella",
+    "experience": [
+      "Chief Commercial Officer, Lnkd Limited",
+      "I am very happy to assist early stage and idea phase startups with my expertise in digital marketing, Crypto and Blockchain as well as Use of AI in business."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-b5940063950c",
+    "display_name": "Alain Hajj",
+    "label": "expert",
+    "roles": [
+      "Co-founder & COO, Paymob"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "revenue-growth",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "cost-management",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "product-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "operations-management",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-development-intros",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "revenue-growth",
+        "label": "Revenue growth",
+        "label_ar": null,
+        "keywords": [
+          "revenue growth",
+          "revenue",
+          "growth"
+        ],
+        "question_examples": [
+          "How should I approach Revenue growth?",
+          "Can you review my work on Revenue growth?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "cost-management",
+        "label": "Cost management",
+        "label_ar": null,
+        "keywords": [
+          "cost management",
+          "cost",
+          "management"
+        ],
+        "question_examples": [
+          "How should I approach Cost management?",
+          "Can you review my work on Cost management?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "product-strategy",
+        "label": "Product strategy",
+        "label_ar": null,
+        "keywords": [
+          "product strategy",
+          "product",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Product strategy?",
+          "Can you review my work on Product strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "operations-management",
+        "label": "Operations Management",
+        "label_ar": null,
+        "keywords": [
+          "operations management",
+          "operations",
+          "management"
+        ],
+        "question_examples": [
+          "How should I approach Operations Management?",
+          "Can you review my work on Operations Management?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "partnerships",
+        "label": "Partnerships",
+        "label_ar": null,
+        "keywords": [
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach Partnerships?",
+          "Can you review my work on Partnerships?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-development-intros",
+        "label": "Business Development & Intros",
+        "label_ar": null,
+        "keywords": [
+          "business development intros",
+          "business",
+          "development",
+          "intros"
+        ],
+        "question_examples": [
+          "How should I approach Business Development & Intros?",
+          "Can you review my work on Business Development & Intros?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": null,
+    "experience": [
+      "Co-founder & COO, Paymob"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-fa121516113a",
+    "display_name": "Paul Antaki",
+    "label": "expert",
+    "roles": [
+      "I’m a student"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "manchester",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "manchester",
+        "label": "Manchester",
+        "label_ar": null,
+        "keywords": [
+          "manchester"
+        ],
+        "question_examples": [
+          "How should I approach Manchester?",
+          "Can you review my work on Manchester?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/paulantaki",
+    "experience": [
+      "I’m a student"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-311f5f473430",
+    "display_name": "Ashraf Bacheet",
+    "label": "expert",
+    "roles": [
+      "Built O7 Therapy, the Middle East's leading digital mental health platform, from idea to regional scale; 3 rounds raised."
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "fundraising",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "healthtech",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "go-to-market",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "marketplaces",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "pricing",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "b2b-sales",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "gcc-expansion",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "scaling-teams",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "fundraising",
+        "label": "Fundraising",
+        "label_ar": null,
+        "keywords": [
+          "fundraising",
+          "fundraise",
+          "investor",
+          "investors"
+        ],
+        "question_examples": [
+          "How should I approach Fundraising?",
+          "Can you review my work on Fundraising?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "healthtech",
+        "label": "Healthtech",
+        "label_ar": null,
+        "keywords": [
+          "healthtech"
+        ],
+        "question_examples": [
+          "How should I approach Healthtech?",
+          "Can you review my work on Healthtech?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "go-to-market",
+        "label": "Go-to-market",
+        "label_ar": null,
+        "keywords": [
+          "go to market",
+          "go",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Go-to-market?",
+          "Can you review my work on Go-to-market?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "marketplaces",
+        "label": "Marketplaces",
+        "label_ar": null,
+        "keywords": [
+          "marketplaces"
+        ],
+        "question_examples": [
+          "How should I approach Marketplaces?",
+          "Can you review my work on Marketplaces?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "pricing",
+        "label": "Pricing",
+        "label_ar": null,
+        "keywords": [
+          "pricing"
+        ],
+        "question_examples": [
+          "How should I approach Pricing?",
+          "Can you review my work on Pricing?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "b2b-sales",
+        "label": "B2B sales",
+        "label_ar": null,
+        "keywords": [
+          "b2b sales",
+          "b2b",
+          "sales"
+        ],
+        "question_examples": [
+          "How should I approach B2B sales?",
+          "Can you review my work on B2B sales?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "gcc-expansion",
+        "label": "GCC expansion",
+        "label_ar": null,
+        "keywords": [
+          "gcc expansion",
+          "gcc",
+          "expansion"
+        ],
+        "question_examples": [
+          "How should I approach GCC expansion?",
+          "Can you review my work on GCC expansion?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "scaling-teams",
+        "label": "Scaling teams",
+        "label_ar": null,
+        "keywords": [
+          "scaling teams",
+          "scaling",
+          "teams"
+        ],
+        "question_examples": [
+          "How should I approach Scaling teams?",
+          "Can you review my work on Scaling teams?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/bacheet",
+    "experience": [
+      "Built O7 Therapy, the Middle East's leading digital mental health platform, from idea to regional scale; 3 rounds raised."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-ceeba0d59803",
+    "display_name": "Medhat Karam",
+    "label": "expert",
+    "roles": [
+      "CEO, ArpuPlus"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "expanding-to-a-new-market",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "expanding-to-a-new-market",
+        "label": "Expanding to a new market",
+        "label_ar": null,
+        "keywords": [
+          "expanding to a new market",
+          "expanding",
+          "new",
+          "market"
+        ],
+        "question_examples": [
+          "How should I approach Expanding to a new market?",
+          "Can you review my work on Expanding to a new market?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/medhatkaram/",
+    "experience": [
+      "CEO, ArpuPlus",
+      "Telecom experience, spinoffs, business development."
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-f22ece424aaf",
+    "display_name": "Ahmed Genedy",
+    "label": "expert",
+    "roles": [
+      "MD & Co-founder, iVoiceUp"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "partnerships",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-development-intros",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "revenue-growth",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "go-to-market-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "product-strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "partnerships",
+        "label": "Partnerships",
+        "label_ar": null,
+        "keywords": [
+          "partnerships"
+        ],
+        "question_examples": [
+          "How should I approach Partnerships?",
+          "Can you review my work on Partnerships?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-development-intros",
+        "label": "Business Development & Intros",
+        "label_ar": null,
+        "keywords": [
+          "business development intros",
+          "business",
+          "development",
+          "intros"
+        ],
+        "question_examples": [
+          "How should I approach Business Development & Intros?",
+          "Can you review my work on Business Development & Intros?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "revenue-growth",
+        "label": "Revenue growth",
+        "label_ar": null,
+        "keywords": [
+          "revenue growth",
+          "revenue",
+          "growth"
+        ],
+        "question_examples": [
+          "How should I approach Revenue growth?",
+          "Can you review my work on Revenue growth?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "go-to-market-strategy",
+        "label": "Go to market strategy",
+        "label_ar": null,
+        "keywords": [
+          "go to market strategy",
+          "go",
+          "market",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Go to market strategy?",
+          "Can you review my work on Go to market strategy?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "product-strategy",
+        "label": "Product strategy",
+        "label_ar": null,
+        "keywords": [
+          "product strategy",
+          "product",
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Product strategy?",
+          "Can you review my work on Product strategy?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/ahmedgenedyivu",
+    "experience": [
+      "MD & Co-founder, iVoiceUp"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-27113090b0e5",
+    "display_name": "Ahmed Salama",
+    "label": "expert",
+    "roles": [
+      "Founder & CEO, Talin"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "ai",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "data",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "digital-transformation",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "business-model",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "monetization",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      },
+      {
+        "skill": "strategy",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "ai",
+        "label": "AI",
+        "label_ar": null,
+        "keywords": [
+          "ai"
+        ],
+        "question_examples": [
+          "How should I approach AI?",
+          "Can you review my work on AI?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "data",
+        "label": "Data",
+        "label_ar": null,
+        "keywords": [
+          "data"
+        ],
+        "question_examples": [
+          "How should I approach Data?",
+          "Can you review my work on Data?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "digital-transformation",
+        "label": "Digital Transformation",
+        "label_ar": null,
+        "keywords": [
+          "digital transformation",
+          "digital",
+          "transformation"
+        ],
+        "question_examples": [
+          "How should I approach Digital Transformation?",
+          "Can you review my work on Digital Transformation?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "business-model",
+        "label": "Business Model",
+        "label_ar": null,
+        "keywords": [
+          "business model",
+          "business",
+          "model"
+        ],
+        "question_examples": [
+          "How should I approach Business Model?",
+          "Can you review my work on Business Model?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "monetization",
+        "label": "Monetization",
+        "label_ar": null,
+        "keywords": [
+          "monetization"
+        ],
+        "question_examples": [
+          "How should I approach Monetization?",
+          "Can you review my work on Monetization?"
+        ],
+        "criterion_ids": []
+      },
+      {
+        "id": "strategy",
+        "label": "Strategy",
+        "label_ar": null,
+        "keywords": [
+          "strategy"
+        ],
+        "question_examples": [
+          "How should I approach Strategy?",
+          "Can you review my work on Strategy?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/salamaahmed/",
+    "experience": [
+      "Founder & CEO, Talin"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  },
+  {
+    "id": "bitroot-f82bfa80fc6c",
+    "display_name": "Maged ghoneima",
+    "label": "expert",
+    "roles": [
+      "Connect opportunities"
+    ],
+    "role_ids": [],
+    "based_in_egypt": null,
+    "expertise": [
+      {
+        "skill": "matchmaking",
+        "evidence_summary": "Self-reported on the BitRoot Companion coach card. Not independently checked.",
+        "trust_level": "claimed"
+      }
+    ],
+    "topics": [
+      {
+        "id": "matchmaking",
+        "label": "Matchmaking",
+        "label_ar": null,
+        "keywords": [
+          "matchmaking"
+        ],
+        "question_examples": [
+          "How should I approach Matchmaking?",
+          "Can you review my work on Matchmaking?"
+        ],
+        "criterion_ids": []
+      }
+    ],
+    "languages": [],
+    "styles": [],
+    "booking_url": null,
+    "company_disclosure": null,
+    "accepting_requests": true,
+    "consent_to_list": true,
+    "linkedin_url": "https://www.linkedin.com/in/mghoneima",
+    "experience": [
+      "Connect opportunities"
+    ],
+    "verification_status": "unverified",
+    "verification_note": "Listing consent confirmed by the BRIDGE admin on 2026-11-19. Profile data is self-reported on the BitRoot Companion coach card; languages, styles, booking link and based-in-Egypt are not confirmed. No LinkedIn page was read. Topic questions are system-generated suggestions, not mentor-authored quotes.",
+    "profile_source": "bitroot_companion"
+  }
+]

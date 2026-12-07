@@ -1,0 +1,45 @@
+# Render Blueprint for the BRIDGE FastAPI backend.
+# Create it in Render: New > Blueprint > pick this repository and branch.
+# Secrets are marked `sync: false`: Render asks for them once in the dashboard.
+# They are never stored in this file.
+services:
+  - type: web
+    name: bridge-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn routes.analyze_readiness:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/roles
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # AI provider (one at runtime). Model ids come from the provider's current list.
+      - key: AI_PROVIDER
+        value: groq
+      - key: GROQ_OPPORTUNITY_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_REPORT_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false
+      # Signs evidence and links. Must stay the same across deploys, or saved links stop verifying.
+      - key: EVIDENCE_SIGNING_KEY
+        sync: false
+      # Supabase (server only). The service-role key bypasses RLS: never put it in the frontend.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Shared with the Vercel frontend so per-visitor rate limits work.
+      - key: BRIDGE_PROXY_SECRET
+        sync: false
+      # Operator actions (badge revoke, market signals). At least 32 bytes.
+      - key: BRIDGE_ADMIN_SECRET
+        sync: false
+      # Optional: raises the GitHub API rate limit. A token with no permissions is enough.
+      - key: GITHUB_TOKEN
+        sync: false

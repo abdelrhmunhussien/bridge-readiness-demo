@@ -7,14 +7,18 @@ Or mount ``router`` in an existing backend. Nothing here persists user data:
 the request is scored in memory and the transcript is returned in the response.
 """
 
+import hashlib
+
 from fastapi import APIRouter, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from models.evidence import EvidenceItem
 from models.interview import (
-    AnalyzeTurnRequest, AudioSignals, FaceSignals, ScenarioSessionView,
-    ScenarioSummary, TranscribeResponse, TurnReport,
+    AnalyzeTurnRequest, AudioSignals, CompetencyResult, EvidenceStatus, FaceSignals,
+    JudgeKind, ScenarioSessionView, ScenarioSpec, ScenarioSummary, TranscribeResponse, TurnReport,
 )
+from services.evidence_signing import SigningKeyError, ensure_signing_key, sign_evidence
 from services.interview.delivery import build_delivery_profile
 from services.interview.judge import judge_answer
 from services.interview.report import build_turn_report
@@ -25,6 +29,7 @@ from services.interview.scenario import (
 from services.interview.transcribe import (
     MAX_UPLOAD_BYTES as _MAX_UPLOAD_BYTES, TranscribeError, transcribe, validate_upload,
 )
+from services.quote_check import quote_found, substantial, tidy
 
 
 router = APIRouter()
@@ -113,7 +118,7 @@ async def analyze_turn(payload: AnalyzeTurnRequest) -> TurnReport:
     competencies, judge = await judge_answer(
         scenario, payload.questionId, payload.transcript,
     )
-    return build_turn_report(
+    report = build_turn_report(
         scenario=scenario,
         question_id=payload.questionId,
         transcript=payload.transcript,
@@ -122,6 +127,77 @@ async def analyze_turn(payload: AnalyzeTurnRequest) -> TurnReport:
         judge=judge,
         asked_language=payload.askedLanguage,
     )
+    # Evidence comes from the judged content only; ``delivery`` is never passed in.
+    evidence, status = interview_evidence(
+        scenario=scenario, question_id=payload.questionId, transcript=payload.transcript,
+        competencies=competencies, judge=judge,
+    )
+    return report.model_copy(update={"evidence": evidence, "evidenceStatus": status})
+
+
+# --- Interview answer -> evidence (PROJECT_BRIEF.md "Trust layer contract") ----
+
+# interview-evidence-v2 (2026-11-19): "mixed" answers also qualify, but only for the
+# competencies the AI banded. v1 accepted only judge == "llm".
+INTERVIEW_EVIDENCE_RULES = "interview-evidence-v2"
+_MIN_EVIDENCE_BAND = 3
+
+
+def interview_evidence(
+    *,
+    scenario: ScenarioSpec,
+    question_id: str,
+    transcript: str,
+    competencies: list[CompetencyResult],
+    judge: JudgeKind,
+) -> tuple[list[EvidenceItem], EvidenceStatus]:
+    """Turn content bands into signed ``recorded_answer`` items, by code only.
+
+    Deliberately takes no delivery, audio or face input: those signals can never
+    create evidence. Only competencies the AI banded against the anchors qualify:
+    all of them when ``judge == "llm"``, only those with ``judgedBy == "llm"`` when
+    ``judge == "mixed"``, none when ``judge == "heuristic"``. The keyword fallback
+    is not an assessment of skill. Each item needs band >= 3 and a
+    substantial quote found verbatim in the transcript. The trust level is set by
+    ``sign_evidence`` from the source type (``demonstrated``), never by the AI.
+    Items start unapproved; the learner approves them like any other item.
+    """
+    if judge == "llm":
+        ai_banded = competencies
+    elif judge == "mixed":
+        ai_banded = [result for result in competencies if result.judgedBy == "llm"]
+    else:
+        return [], "not_eligible"
+    question = scenario.question(question_id)
+    candidates: list[EvidenceItem] = []
+    for result in ai_banded:
+        quote = tidy(result.evidenceQuote)
+        if result.band < _MIN_EVIDENCE_BAND or not quote:
+            continue
+        if not (substantial(quote) and quote_found(quote, transcript)):
+            continue
+        digest = hashlib.sha256(
+            f"{scenario.id}|{question.id}|{result.id}|{transcript}".encode("utf-8")
+        ).hexdigest()[:16]
+        candidates.append(EvidenceItem(
+            id=f"interview-{digest}",
+            claim=(f"{result.labelEn}: band {result.band} of 4 in BRIDGE interview practice "
+                   f"({question.textEn})")[:1000],
+            category="skill",
+            sourceType="recorded_answer",
+            sourceRef=f"interview:{scenario.id}/{question.id}/{result.id}"[:300],
+            quote=quote[:2000],
+            trustLevel="demonstrated",
+            userApproved=False,
+        ))
+    if not candidates:
+        return [], "not_eligible"
+    try:
+        ensure_signing_key()
+    except SigningKeyError:
+        # The practice report still works; only the evidence offer is withheld.
+        return [], "unavailable"
+    return [sign_evidence(item) for item in candidates], "proposed"
 
 
 # --- Demo fixtures ---------------------------------------------------------

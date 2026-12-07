@@ -1,7 +1,10 @@
+"use client";
+
 import { CircleMinus } from "lucide-react";
 
 import type { TrustLevel } from "../../../lib/contract";
 import { TONE_CHIP, TRUST_META, cx } from "./system";
+import { useT } from "../brand/i18n";
 import T from "../brand/T";
 
 /**
@@ -9,6 +12,7 @@ import T from "../brand/T";
  * reads without relying on colour. `level === null` means no linked evidence.
  */
 export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel | null; size?: "xs" | "sm" }) {
+  const t = useT();
   if (level === null) {
     return (
       <span className={cx(
@@ -16,7 +20,7 @@ export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel |
         size === "xs" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
       )}>
         <CircleMinus aria-hidden className={size === "xs" ? "h-3 w-3" : "h-3.5 w-3.5"} />
-        No evidence
+        {t("No evidence")}
       </span>
     );
   }
@@ -24,7 +28,7 @@ export default function TrustBadge({ level, size = "sm" }: { level: TrustLevel |
   const Icon = meta.icon;
   return (
     <span
-      title={`${meta.label}: ${meta.description}`}
+      title={`${t(meta.label)}: ${t(meta.description)}`}
       className={cx(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border font-medium whitespace-nowrap",
         level === "claimed" ? "border-dashed" : "border-solid",

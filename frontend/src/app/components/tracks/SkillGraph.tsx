@@ -3,18 +3,31 @@
 import { ArrowLeft, ExternalLink, Layers } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import type { CriterionResult } from "../../../lib/contract";
+import type { CriterionResult, EvidenceItem } from "../../../lib/contract";
 import { useLang, useT } from "../brand/i18n";
 import type { GraphBar, SubSkill, Track } from "./types";
+import PlanStepReview from "../trust/PlanStepReview";
 
 const SkillGraphCanvas = dynamic(() => import("./SkillGraphCanvas"), { ssr: false });
 
 const TRUST_TONE = { claimed: 1, supported: 2, verified: 3, demonstrated: 4 } as const;
 const LEVEL_HEIGHT = { beginner: 0.4, intermediate: 0.7, advanced: 1 } as const;
 
+type StepStatus = "done" | "next" | "later" | "skipped";
+type Steps = Record<string, { status: StepStatus; reason: string }>;
 type View =
   | { kind: "skills" }
-  | { kind: "sub"; criterion: CriterionResult; tracks: Track[] | null; error: boolean };
+  | { kind: "sub"; criterion: CriterionResult; tracks: Track[] | null; error: boolean; steps: Steps };
+
+const STATUS_LABEL: Record<StepStatus, string> = { done: "Done", next: "Recommended next", later: "Later", skipped: "Skipped" };
+// done = full green; next = Bridge blue at its difficulty; later = faded outline; skipped = low outline.
+function stepBar(status: StepStatus | undefined, difficulty: number): Pick<GraphBar, "height" | "tone"> {
+  if (status === "done") return { height: 1, tone: 3 };
+  if (status === "next") return { height: difficulty, tone: 4 };
+  if (status === "skipped") return { height: 0.15, tone: 1 };
+  if (status === "later") return { height: difficulty, tone: 0 };
+  return { height: difficulty, tone: 2 };
+}
 
 /** 3D needs a mouse or trackpad, a wide window and a few cores; otherwise the list alone. */
 function canRender3DNow() {
@@ -31,7 +44,7 @@ function useCanRender3D() {
   return useSyncExternalStore(subscribeResize, canRender3DNow, () => false);
 }
 
-export default function SkillGraph({ criteria }: { criteria: CriterionResult[] }) {
+export default function SkillGraph({ criteria, evidence }: { criteria: CriterionResult[]; evidence: EvidenceItem[] }) {
   const t = useT();
   const lang = useLang();
   const canRender3D = useCanRender3D();
@@ -44,20 +57,39 @@ export default function SkillGraph({ criteria }: { criteria: CriterionResult[] }
 
   const bars: GraphBar[] = view.kind === "skills"
     ? criteria.map((c) => ({ id: c.criterionId, label: c.label, height: c.credit, tone: c.bestTrustLevel ? TRUST_TONE[c.bestTrustLevel] : 0 }))
-    : subSkills.map(({ sub }) => ({ id: sub.id, label: lang === "ar" ? sub.titleAr : sub.titleEn, height: LEVEL_HEIGHT[sub.level], tone: 4 as const }));
+    : subSkills.map(({ sub }) => ({
+        id: sub.id, label: lang === "ar" ? sub.titleAr : sub.titleEn,
+        ...stepBar(view.kind === "sub" ? view.steps[sub.id]?.status : undefined, LEVEL_HEIGHT[sub.level]),
+      }));
 
   async function openCriterion(criterion: CriterionResult) {
     setSubId(null);
     const skills = criterion.skills ?? [];
-    setView({ kind: "sub", criterion, tracks: skills.length ? null : [], error: false });
+    setView({ kind: "sub", criterion, tracks: skills.length ? null : [], error: false, steps: {} });
     if (!skills.length) return;
     try {
       const response = await fetch(`/api/tracks?skills=${encodeURIComponent(skills.join(","))}`, { cache: "no-store" });
       if (!response.ok) throw new Error();
       const body = (await response.json()) as { tracks: Track[] };
-      setView({ kind: "sub", criterion, tracks: body.tracks, error: false });
+      setView({ kind: "sub", criterion, tracks: body.tracks, error: false, steps: {} });
+      if (!body.tracks.length) return;
+      // The order is decided by the server from the learner's signed evidence.
+      const planResponse = await fetch("/api/plan", {
+        method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+        body: JSON.stringify({
+          criteria: [{ criterionId: criterion.criterionId, skills, bestTrustLevel: criterion.bestTrustLevel }],
+          evidence,
+        }),
+      });
+      if (!planResponse.ok) return; // the track still shows, without statuses
+      const plan = (await planResponse.json()) as { plans: Array<{ steps: Array<{ subSkillId: string; status: StepStatus; reason: string }> }> };
+      const steps: Steps = {};
+      plan.plans.forEach((p) => p.steps.forEach((step) => { steps[step.subSkillId] = { status: step.status, reason: step.reason }; }));
+      setView({ kind: "sub", criterion, tracks: body.tracks, error: false, steps });
+      const next = Object.entries(steps).find(([, step]) => step.status === "next");
+      if (next) setSubId(next[0]);
     } catch {
-      setView({ kind: "sub", criterion, tracks: [], error: true });
+      setView({ kind: "sub", criterion, tracks: [], error: true, steps: {} });
     }
   }
 
@@ -81,11 +113,13 @@ export default function SkillGraph({ criteria }: { criteria: CriterionResult[] }
             <Layers aria-hidden className="h-4 w-4" />
             {view.kind === "skills" ? t("Your skill map") : <span dir="auto" className="break-words">{view.criterion.label}</span>}
           </h3>
-          <p className="mt-0.5 text-xs text-muted">
-            {view.kind === "skills"
-              ? t("Bar height is your evidence today. Click a skill to open its learning track.")
-              : t("Sub-skills in learning order. Bar height is difficulty. Click one to see its project.")}
-          </p>
+          {(view.kind === "skills" || subSkills.length > 0) && (
+            <p className="mt-0.5 text-xs text-muted">
+              {view.kind === "skills"
+                ? t("Bar height is your evidence today. Click a skill to open its learning track.")
+                : t("Your path through this skill: done steps are full, your recommended next step is highlighted.")}
+            </p>
+          )}
         </div>
         {view.kind === "sub" && (
           <button
@@ -123,7 +157,11 @@ export default function SkillGraph({ criteria }: { criteria: CriterionResult[] }
                 className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-start text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${subId === bar.id ? "border-accent bg-accent/10 text-text" : "border-line text-text hover:bg-raised"}`}
               >
                 <span dir="auto" className="min-w-0 break-words">{bar.label}</span>
-                <span className="shrink-0 text-xs text-muted">{Math.round(bar.height * 100)}%</span>
+                <span className="shrink-0 text-xs text-muted">
+                  {view.kind === "sub" && view.steps[bar.id]
+                    ? <span className={view.steps[bar.id].status === "next" ? "font-semibold text-accent" : view.steps[bar.id].status === "done" ? "font-semibold text-good" : ""}>{t(STATUS_LABEL[view.steps[bar.id].status])}</span>
+                    : `${Math.round(bar.height * 100)}%`}
+                </span>
               </button>
             </li>
           ))}
@@ -134,6 +172,9 @@ export default function SkillGraph({ criteria }: { criteria: CriterionResult[] }
         <article aria-live="polite" className="mt-5 rounded-xl border border-accent/30 bg-accent/[0.05] p-4 sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{t(selected.sub.level === "beginner" ? "Beginner" : selected.sub.level === "intermediate" ? "Intermediate" : "Advanced")} · {selected.sub.project.estimatedHours} {t("hours")}</p>
           <h4 className="mt-1 text-lg font-semibold text-text">{lang === "ar" ? selected.sub.titleAr : selected.sub.titleEn}</h4>
+          {view.kind === "sub" && view.steps[selected.sub.id] && (
+            <p className="mt-1 text-sm font-medium text-text">{t(view.steps[selected.sub.id].reason)}</p>
+          )}
           <p className="mt-2 text-sm leading-6 text-muted">{lang === "ar" ? selected.sub.project.briefAr : selected.sub.project.briefEn}</p>
           <h5 className="mt-4 text-sm font-semibold text-text">{t("What a reviewer checks")}</h5>
           <ul className="mt-1 list-disc space-y-1 ps-5 text-sm text-muted">
@@ -159,6 +200,9 @@ export default function SkillGraph({ criteria }: { criteria: CriterionResult[] }
             </>
           )}
           <p className="mt-4 text-xs text-muted">{t("Checked by")} {selected.track.checkedBy} · {selected.track.checkedOn}</p>
+          {selected.sub.project.artifact === "repo" && (
+            <PlanStepReview key={`${selected.track.skill}/${selected.sub.id}`} skill={selected.track.skill} subSkillId={selected.sub.id} />
+          )}
         </article>
       )}
     </section>

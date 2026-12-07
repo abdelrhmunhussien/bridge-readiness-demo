@@ -1,6 +1,7 @@
 "use client";
 
-import type { JudgeKind, TurnReport } from "../../lib/interviewApi";
+import type { InterviewEvidenceItem, JudgeKind, TurnReport } from "../../lib/interviewApi";
+import InterviewEvidenceApproval from "./trust/InterviewEvidenceApproval";
 
 const BAND_LABEL: Record<number, string> = {
   1: "Needs work",
@@ -66,6 +67,9 @@ export default function InterviewReport({
   hasNextQuestion,
   onSaveEvidence,
   evidenceSaved,
+  approvedEvidenceIds,
+  onToggleEvidence,
+  evidenceStorageError = false,
 }: {
   report: TurnReport;
   onRetry: () => void;
@@ -73,6 +77,9 @@ export default function InterviewReport({
   hasNextQuestion: boolean;
   onSaveEvidence: () => void;
   evidenceSaved: boolean;
+  approvedEvidenceIds: ReadonlySet<string>;
+  onToggleEvidence: (item: InterviewEvidenceItem, approved: boolean) => void;
+  evidenceStorageError?: boolean;
 }) {
   const arabic = report.language === "ar";
   const judge = JUDGE_COPY[report.judge];
@@ -272,6 +279,14 @@ export default function InterviewReport({
           </div>
         </div>
       </div>
+
+      <InterviewEvidenceApproval
+        status={report.evidenceStatus ?? "not_eligible"}
+        evidence={report.evidence ?? []}
+        approvedIds={approvedEvidenceIds}
+        onToggle={onToggleEvidence}
+        storageError={evidenceStorageError}
+      />
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button

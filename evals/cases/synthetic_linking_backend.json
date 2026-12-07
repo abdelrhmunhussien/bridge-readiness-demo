@@ -1,0 +1,76 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting.",
+  "id": "synthetic_linking_backend",
+  "step": "linking",
+  "criteria": [
+    {
+      "id": "python",
+      "label": "Python programming"
+    },
+    {
+      "id": "rest-api",
+      "label": "Building REST APIs"
+    },
+    {
+      "id": "sql",
+      "label": "Relational databases and SQL"
+    },
+    {
+      "id": "english",
+      "label": "English at intermediate level or above"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "category": "experience",
+      "claim": "Built a REST API with FastAPI and PostgreSQL",
+      "quote": "Built a REST API with FastAPI and PostgreSQL that served the internal dashboard."
+    },
+    {
+      "id": "e2",
+      "category": "skill",
+      "claim": "Python and SQL",
+      "quote": "Python, SQL, Git, Docker"
+    },
+    {
+      "id": "e3",
+      "category": "language",
+      "claim": "Fluent English",
+      "quote": "English (fluent)"
+    },
+    {
+      "id": "e4",
+      "category": "project",
+      "claim": "Task tracker with Django",
+      "quote": "Task Tracker: a Django web app with user login and a SQLite database."
+    }
+  ],
+  "expected": [
+    {
+      "criterionId": "rest-api",
+      "evidenceId": "e1"
+    },
+    {
+      "criterionId": "sql",
+      "evidenceId": "e1"
+    },
+    {
+      "criterionId": "python",
+      "evidenceId": "e2"
+    },
+    {
+      "criterionId": "sql",
+      "evidenceId": "e2"
+    },
+    {
+      "criterionId": "english",
+      "evidenceId": "e3"
+    },
+    {
+      "criterionId": "sql",
+      "evidenceId": "e4"
+    }
+  ]
+}

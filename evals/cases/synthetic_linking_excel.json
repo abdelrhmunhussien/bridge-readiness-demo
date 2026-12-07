@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting. Checks explicit tools are linked (VLOOKUP), Java is not JavaScript, and generic words alone do not link.",
+  "id": "synthetic_linking_excel",
+  "step": "linking",
+  "criteria": [
+    {
+      "id": "excel-vlookup",
+      "label": "Excel VLOOKUP"
+    },
+    {
+      "id": "excel-pivot-tables",
+      "label": "Excel Pivot Tables"
+    },
+    {
+      "id": "java",
+      "label": "Java"
+    },
+    {
+      "id": "excel-macros",
+      "label": "Excel Macros"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "category": "skill",
+      "claim": "Excel (pivot tables, VLOOKUP)",
+      "quote": "Proficient in Excel (pivot tables, VLOOKUP)"
+    },
+    {
+      "id": "e2",
+      "category": "skill",
+      "claim": "JavaScript, React, HTML",
+      "quote": "JavaScript, React, HTML"
+    },
+    {
+      "id": "e3",
+      "category": "experience",
+      "claim": "Prepared monthly sales reports",
+      "quote": "Prepared monthly sales reports and data summaries for the regional team."
+    }
+  ],
+  "expected": [
+    {
+      "criterionId": "excel-vlookup",
+      "evidenceId": "e1"
+    },
+    {
+      "criterionId": "excel-pivot-tables",
+      "evidenceId": "e1"
+    }
+  ]
+}

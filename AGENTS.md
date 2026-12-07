@@ -80,12 +80,14 @@ Rules:
 - **Verified means BRIDGE confirmed that the evidence exists.** GitHub activity proves activity, not mastery or authorship; word it that way.
 - **Never claim fraud detection.** Show disagreements as "sources disagree, please check".
 - An item matching a CV claim raises that claim's level. An item with no matching CV claim becomes a suggestion: "Add this to your CV."
+- **LinkedIn and GitHub items count only when they back an approved CV or manual claim** (the same matcher as the "missing from CV" screen); unmatched ones are suggestions and earn no credit.
 - **The same ladder applies to mentors' expertise.** A mentor's claimed role is Claimed until backed by evidence.
 
 ## 5. Scoring, gaps and plans (all deterministic)
 
 - **Requirement sets.** Each role has a versioned set of selection criteria with weights: `RequirementSet { roleId, version, changedOn, changeNote, criteria: [{ id, label, weight, mandatory }] }`.
-- **Readiness v1.** For each criterion, credit comes from the best evidence linked to it: none 0, claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0. Readiness = weighted average × 100. Rule version `readiness-v1`.
+- **Readiness v2.** For each criterion, credit comes from the best evidence linked to it: none 0, claimed 0.25, supported 0.5, verified 0.75, demonstrated 1.0. Readiness = weighted average × 100. Rule version `readiness-v2` (with `fit-v2`, `eligibility-v2`).
+- GitHub items count only when they back an approved CV or manual claim; unmatched ones are "Add this to your CV." suggestions.
 - **Highest-impact gap** = the criterion with the largest `weight × (1 − credit)`, among criteria a candidate can improve before the deadline.
 - **Plans.** For the top gaps, choose a mission from templates: a project brief, curated resources, checkpoints, an expected artifact, follow-up dates, and the checkpoint where a mentor is suggested. The AI may draft wording; it may not invent projects outside the templates or any resource links.
 - **Resource links only from the curated list** in `data/resources.py`, each with title, provider, URL, language, level and the date a human checked it. Never let the AI generate a URL.
@@ -168,7 +170,7 @@ Rules:
 ## 10. Architecture (current, keep it)
 
 - Backend: FastAPI in `routes/`, Pydantic models in `models/schemas.py`, logic in `services/` (`scoring.py`, `opportunity_parser.py`, `report_generator.py`, `ai_provider.py`).
-- Data files: `data/opportunities.py` (checked roles, types `internship` and `entry_level_job`), `data/requirement_sets.py`, `data/resources.py`, `data/mentors.py`.
+- Data files: `data/opportunities.py` (checked roles, types `internship`, `entry_level_job` and `experienced_job`; each role names its employer as the source, never as the checker), `data/requirement_sets.py`, `data/resources.py`, `data/mentors.py`.
 - Frontend: Next.js + TypeScript + Tailwind in `frontend/`. The browser calls only same-origin `/api/*` routes, which forward to FastAPI.
 
 ## 11. Planned additions (lock each in `PROJECT_BRIEF.md` first)
@@ -182,7 +184,7 @@ Rules:
 7. **Plans:** `POST /api/plan` and `POST /api/plan/recompute` (with the "what changed and why" diff).
 8. **Interview practice:** `POST /api/recorded-answer` produces `demonstrated` items.
 9. **Mentors:** `Mentor { id, displayName, label: "founding" | "alumni" | "expert", roles[], expertise: EvidenceItem[], languages[], styles[], bookingUrl, consentToList }`; `POST /api/mentors/match` returns the top 3 with reasons; `POST /api/mentor-review` records a rubric-based review as `demonstrated` evidence.
-10. **Badges:** `Badge { id, type, scope, notCovered, evidenceIds[], reviewer, rubricVersion, issuedOn, expiresOn, status: "active" | "renewal_due" | "revoked", visibility, pilot: true }`; `POST /api/badges/issue` (code-checked eligibility); `GET /api/badges/{id}` for the badge page.
+10. **Badges:** `Badge { id, type, scope, notCovered, evidenceIds[], reviewer, rubricVersion, issuedOn, expiresOn, status: "active" | "renewal_due" | "expired" | "revoked", visibility, pilot: true }`; `POST /api/badges/issue` (code-checked eligibility); `GET /api/badges/{id}` for the badge page.
 
 ## 12. UI direction
 

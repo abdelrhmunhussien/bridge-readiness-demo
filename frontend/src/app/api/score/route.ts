@@ -16,8 +16,9 @@ export async function POST(request: Request) {
   if (!parsed.ok) return parsed.response;
   if (!isScoreShape(parsed.body)) return errorJson('Provide a role, profile, evidence, links and what-if entries.', 422);
   return forwardToBackend(
+    request,
     '/api/score',
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parsed.body) },
+    { method: 'POST', contentType: 'application/json', body: JSON.stringify(parsed.body) },
     FAST_TIMEOUT_MS,
     'The what-if score could not be calculated. Please try again.',
   );

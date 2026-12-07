@@ -26,3 +26,5 @@ uploads/
 *.db
 *.pem
 .claude/settings.local.json
+.vercel
+.env*

@@ -2,6 +2,15 @@
 
 import { useSyncExternalStore } from "react";
 
+import { TRUST_AR } from "./i18n.trust";
+import { EVIDENCE_AR } from "./i18n-evidence";
+import { FLOW_AR } from "./i18n.flow";
+import { PROOF_AR } from "./i18n.proof";
+import { PATH_AR } from "./i18n.path";
+import { LANDING_AR } from "./i18n.landing";
+import { SKILLS_AR } from "./i18n.skills";
+import { COACH_AR } from "./i18n.coach";
+
 /**
  * Interface language (English / Arabic).
  *
@@ -16,6 +25,16 @@ export type Lang = "en" | "ar";
 export const LANG_STORAGE_KEY = "bridge-lang";
 
 const AR: Record<string, string> = {
+  // Trust and people screens (saved, shared, badges, mentors, reviews): see i18n.trust.ts
+  ...TRUST_AR,
+
+  ...EVIDENCE_AR,
+  ...FLOW_AR, // /proof, /path and their links: see i18n.flow.ts
+  ...PROOF_AR, // /proof evidence wallet: see i18n.proof.ts
+  ...PATH_AR, // /path page: see i18n.path.ts
+  ...LANDING_AR,
+  ...SKILLS_AR, // /skills and the market plan on /path: see i18n.skills.ts
+  ...COACH_AR, // /coach progression coach: see i18n.coach.ts
   // Shell
   "Skip to main content": "انتقل إلى المحتوى الرئيسي",
   "Find the right opportunity. Prove you're ready.": "اعثر على الفرصة المناسبة. وأثبت أنك جاهز.",
@@ -114,12 +133,21 @@ const AR: Record<string, string> = {
   "Strong evidence linked": "دليل قوي مرتبط",
   "Some evidence linked": "بعض الأدلة مرتبطة",
   "No evidence linked yet": "لا يوجد دليل مرتبط بعد",
+  "No evidence": "لا يوجد دليل",
+  "Relative weight": "الوزن النسبي",
+  "Relative criterion weight": "الوزن النسبي للمعيار",
 
   // Opportunity confidence
   "A person checked the official source within 30 days": "راجع شخصٌ المصدر الرسمي خلال آخر 30 يومًا",
   "The last human check is older than 30 days": "آخر مراجعة بشرية أقدم من 30 يومًا",
   "Not yet checked against an official source": "لم تُراجَع بعد مقابل مصدر رسمي",
   "Something about this role needs attention": "هناك ما يستدعي الانتباه في هذه الوظيفة",
+  "Primary-source checked on {date}": "روجِعت مقابل المصدر الرسمي في {date}",
+  "Primary-source checked": "روجِعت مقابل المصدر الرسمي",
+  "Check outdated · last checked on {date}": "المراجعة قديمة · آخر مراجعة في {date}",
+  "Check outdated": "المراجعة قديمة",
+  "Warning signals": "إشارات تحذير",
+  "Unverified": "غير متحقق منها",
 
   // Flow screens: upload, review, roles, report
   "Upload a file": "رفع ملف",
@@ -170,6 +198,12 @@ const AR: Record<string, string> = {
   "Stronger evidence here would raise your readiness more than any other criterion.": "دليل أقوى هنا يرفع جاهزيتك أكثر من أي معيار آخر.",
   "See what stronger evidence would change": "شاهد ما الذي يغيّره دليل أقوى",
   "No change": "لا تغيير",
+  "{change} vs now": "{change} مقارنةً بالآن",
+  "Recalculated by BRIDGE's scoring rules, with no AI. A scenario only: it adds no evidence.":
+    "يعيد BRIDGE الحساب بقواعد التقييم الخاصة به، دون ذكاء اصطناعي. هذا سيناريو فقط: لا يضيف أي دليل.",
+  "Pick a level below to see the change.": "اختر مستوى أدناه لترى التغيير.",
+  "Assumed evidence level for {criterion}": "مستوى الدليل المفترض لـ {criterion}",
+  "The what-if score could not be calculated.": "تعذّر حساب نتيجة «ماذا لو».",
   "now": "الآن",
   "What if you added evidence?": "ماذا لو أضفت دليلًا؟",
   "Reset": "إعادة الضبط",
@@ -198,6 +232,8 @@ const AR: Record<string, string> = {
   "Entry-level job": "وظيفة للمبتدئين",
   "Uploading…": "جارٍ الرفع…",
   "Approve at least one claim": "وافق على ادعاء واحد على الأقل",
+  "{count} approved": "تمت الموافقة على {count}",
+  "{count} approved.": "تمت الموافقة على {count}.",
   "Choose a target, or “Not sure yet”": "اختر هدفًا، أو «لست متأكدًا بعد»",
   "Approve at least one claim to continue.": "وافق على ادعاء واحد على الأقل للمتابعة.",
   "Choose a target role family, or “Not sure yet”.": "اختر مجال الوظيفة المستهدفة، أو «لست متأكدًا بعد».",
@@ -254,9 +290,73 @@ const AR: Record<string, string> = {
   "Day": "اليوم",
   "Checked by": "راجعه",
 
+  "Done": "مكتمل",
+  "Recommended next": "الخطوة التالية المقترحة",
+  "Later": "لاحقًا",
+  "Skipped": "تم تخطيها",
+  "A mentor reviewed this project against the rubric.": "راجع مرشدٌ هذا المشروع وفق معايير التقييم.",
+  "Your evidence for this skill is already verified, so the beginner step is skipped.": "أدلتك على هذه المهارة موثّقة بالفعل، لذلك تُخطّت خطوة المبتدئين.",
+  "Recommended next: the first step you have not completed.": "الخطوة التالية المقترحة: أول خطوة لم تُكملها بعد.",
+  "Unlocks after the steps before it.": "تُفتح بعد إكمال الخطوات التي قبلها.",
+  "Your path through this skill: done steps are full, your recommended next step is highlighted.": "مسارك في هذه المهارة: الخطوات المكتملة ممتلئة، وخطوتك التالية المقترحة مميّزة.",
+
   // Language switch
   "Switch to Arabic": "التبديل إلى العربية",
   "Switch to English": "التبديل إلى الإنجليزية",
+
+  // Account and sign-in
+  "Sign in": "تسجيل الدخول",
+  "Sign up": "إنشاء حساب",
+  "Sign out": "تسجيل الخروج",
+  "Account": "الحساب",
+  "Your account": "حسابك",
+  "Sign in to BRIDGE": "سجّل الدخول إلى BRIDGE",
+  "Create your BRIDGE account": "أنشئ حسابك في BRIDGE",
+  "Sign in to save your analyses and share them with a mentor. You can still use BRIDGE without an account.":
+    "سجّل الدخول لحفظ تحليلاتك ومشاركتها مع مرشد. ما زال بإمكانك استخدام BRIDGE دون حساب.",
+  "An account lets you save analyses and share them with a mentor. Everything else works without one.":
+    "يتيح لك الحساب حفظ التحليلات ومشاركتها مع مرشد. كل شيء آخر يعمل دون حساب.",
+  "Email": "البريد الإلكتروني",
+  "Password": "كلمة المرور",
+  "At least 8 characters.": "8 أحرف على الأقل.",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
+  "Signing in…": "جارٍ تسجيل الدخول…",
+  "Creating your account…": "جارٍ إنشاء حسابك…",
+  "Signing out…": "جارٍ تسجيل الخروج…",
+  "No account yet?": "ليس لديك حساب؟",
+  "Already have an account?": "لديك حساب بالفعل؟",
+  "Continue without an account": "المتابعة دون حساب",
+  "Back to BRIDGE": "العودة إلى BRIDGE",
+  "Check your email": "تحقّق من بريدك الإلكتروني",
+  "We sent you a confirmation link. Open it on this device to finish creating your account.":
+    "أرسلنا إليك رابط تأكيد. افتحه على هذا الجهاز لإكمال إنشاء حسابك.",
+  "Your email is confirmed. Sign in to continue.": "تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة.",
+  "Your email link was opened. If you signed up in another browser or on another device, sign in here with your email and password.":
+    "تم فتح رابط بريدك الإلكتروني. إذا أنشأت حسابك من متصفح أو جهاز آخر، سجّل الدخول هنا ببريدك الإلكتروني وكلمة المرور.",
+  "The confirmation link did not work. It may have expired. Sign in, or sign up again.":
+    "لم يعمل رابط التأكيد، ربما انتهت صلاحيته. سجّل الدخول أو أنشئ حسابًا من جديد.",
+  "Enter your email and password.": "أدخل بريدك الإلكتروني وكلمة المرور.",
+  "Email or password is incorrect.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "Confirm your email first, then sign in.": "أكّد بريدك الإلكتروني أولًا، ثم سجّل الدخول.",
+  "An account with this email already exists. Sign in instead.": "يوجد حساب بهذا البريد الإلكتروني بالفعل. سجّل الدخول بدلًا من ذلك.",
+  "Choose a stronger password (at least 8 characters).": "اختر كلمة مرور أقوى (8 أحرف على الأقل).",
+  "Too many attempts. Please wait a minute and try again.": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+  "New accounts are not open yet.": "لم يُفتح إنشاء الحسابات بعد.",
+  "Check the email address and try again.": "تحقّق من البريد الإلكتروني وحاول مرة أخرى.",
+  "Something went wrong. Please try again.": "حدث خطأ ما. حاول مرة أخرى.",
+  "Could not reach sign-in. Check your connection and try again.": "تعذّر الوصول إلى خدمة تسجيل الدخول. تحقّق من اتصالك وحاول مرة أخرى.",
+  "Sign-in is not available right now.": "تسجيل الدخول غير متاح حاليًا.",
+  "Signed in as": "مسجّل الدخول باسم",
+  "Role": "الدور",
+  "Learner": "متعلّم",
+  "Mentor": "مرشد",
+  "Company": "شركة",
+  "Checking your account…": "جارٍ التحقق من حسابك…",
+  "Your role could not be loaded.": "تعذّر تحميل دورك.",
+  "You are signed out.": "لقد سجّلت الخروج.",
+  "Your role is set by BRIDGE, not by you. Mentor and company accounts are set up by invitation.":
+    "يحدّد BRIDGE دورك، لا أنت. تُنشأ حسابات المرشدين والشركات بدعوة.",
 };
 
 export function translate(text: string, lang: Lang): string {

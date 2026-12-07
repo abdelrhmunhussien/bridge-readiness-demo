@@ -15,6 +15,7 @@ from openai import APIConnectionError, APIStatusError, APITimeoutError
 from pydantic import BaseModel
 
 from services import structured_ai
+from services.ai_provider import get_ai_provider_config
 from services.structured_ai import AIStepError, call_structured
 
 
@@ -126,6 +127,78 @@ class RetryTests(unittest.TestCase):
         first, second = client.timeouts
         self.assertLessEqual(first, 30.0)
         self.assertLess(second, first)
+
+
+def failed_generation_error(text: str, code: str = "json_validate_failed", status: int = 400) -> APIStatusError:
+    # The SDK stores the inner "error" object as ``body``.
+    body = {"message": "Failed to validate JSON", "type": "invalid_request_error",
+            "code": code, "failed_generation": text}
+    return APIStatusError("error", response=httpx.Response(status, request=REQUEST), body=body)
+
+
+class Items(BaseModel):
+    items: list[Out]
+    tags: list[str]
+
+
+class FailedGenerationTests(unittest.TestCase):
+    """Groq 400 json_validate_failed: the rejected text is schema-validated, never trusted."""
+
+    def setUp(self) -> None:
+        env = patch.dict(os.environ, {"AI_PROVIDER": "groq"})
+        env.start()
+        self.addCleanup(env.stop)
+        sleep = patch.object(structured_ai.asyncio, "sleep", new=AsyncMock())
+        sleep.start()
+        self.addCleanup(sleep.stop)
+
+    def run_call(self, client, schema=Out):
+        return asyncio.run(call_structured("system", "user", schema, client=client))
+
+    def assert_fails(self, client, code, schema=Out):
+        with self.assertRaises(AIStepError) as caught:
+            self.run_call(client, schema)
+        self.assertEqual(caught.exception.code, code)
+
+    def test_near_valid_json_is_recovered_through_schema_validation(self) -> None:
+        text = '{"items": [{"value": "a"}, ",", {"value": "b"}], "tags": ["x", "y"]}'
+        client = FakeClient(failed_generation_error(text))
+        result = self.run_call(client, Items)
+        self.assertEqual([item.value for item in result.items], ["a", "b"])
+        self.assertEqual(result.tags, ["x", "y"])  # string lists are left alone
+        self.assertEqual(client.calls, 1)  # a recovery is not a retry
+
+    def test_recovered_text_that_breaks_the_schema_is_invalid_output(self) -> None:
+        for text in ('{"unexpected": "shape"}', "not json", '{"value": 3}', "[]"):
+            with self.subTest(text=text):
+                client = FakeClient(failed_generation_error(text), ok())
+                self.assert_fails(client, "invalid_output")
+                self.assertEqual(client.calls, 1)
+
+    def test_other_400_errors_stay_provider_errors(self) -> None:
+        for error in (failed_generation_error('{"value": "x"}', code="invalid_request"),
+                      failed_generation_error('{"value": "x"}', status=422),
+                      failed_generation_error("   ")):
+            with self.subTest(error=error.status_code):
+                client = FakeClient(error, ok())
+                self.assert_fails(client, "provider_error")
+                self.assertEqual(client.calls, 1)
+
+    def test_payload_too_large_is_not_retried(self) -> None:
+        client = FakeClient(status_error(413), ok())
+        self.assert_fails(client, "provider_error")
+        self.assertEqual(client.calls, 1)
+
+
+class ProviderOptionTests(unittest.TestCase):
+    def options(self, env):
+        with patch.dict(os.environ, env, clear=True):
+            return get_ai_provider_config(require_api_key=False).response_options
+
+    def test_reasoning_effort_only_for_groq_gpt_oss(self) -> None:
+        self.assertEqual(self.options({"AI_PROVIDER": "groq"}), {"reasoning": {"effort": "low"}})
+        self.assertEqual(self.options({"AI_PROVIDER": "groq", "GROQ_REPORT_MODEL": "llama-3.3-70b-versatile"}), {})
+        self.assertEqual(self.options({"AI_PROVIDER": "openai"}), {"store": False})
 
 
 if __name__ == "__main__":

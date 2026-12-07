@@ -1,0 +1,1248 @@
+{
+ "_note": "SYNTHETIC dev-only fixture for ?mock=1. Not real data. Never used in production builds.",
+ "map": {
+  "version": 1,
+  "generatedOn": "2026-11-01",
+  "reviewStatus": "synthetic_fixture",
+  "affectsScoring": false,
+  "sources": [
+   {
+    "id": "src_synth_1",
+    "title": "SYNTHETIC fixture: sample posting set (not real)",
+    "url": null,
+    "publisher": "Synthetic fixture",
+    "checkedOn": "2026-11-01"
+   },
+   {
+    "id": "src_synth_2",
+    "title": "SYNTHETIC fixture: sample market report (not real)",
+    "url": "https://example.org/synthetic-market-report",
+    "publisher": "Synthetic fixture",
+    "checkedOn": "2026-10-20"
+   }
+  ],
+  "coreSkillIds": [
+   "communication",
+   "english",
+   "teamwork",
+   "problem_solving",
+   "git",
+   "excel"
+  ],
+  "categories": [
+   {
+    "id": "software_engineering",
+    "label": "Software Engineering",
+    "labelAr": "هندسة البرمجيات",
+    "summary": "Building and shipping software.",
+    "positions": [
+     {
+      "id": "frontend_dev",
+      "label": "Frontend developer"
+     }
+    ],
+    "skills": [
+     {
+      "id": "javascript",
+      "label": "JavaScript",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "react",
+      "label": "React",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "git",
+      "label": "Git",
+      "labelAr": null,
+      "core": true,
+      "checkedPostings": 10,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "rest_apis",
+      "label": "REST APIs",
+      "labelAr": "واجهات REST",
+      "core": false,
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "testing",
+      "label": "Automated testing",
+      "labelAr": "الاختبار الآلي",
+      "core": false,
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "sql",
+      "label": "SQL",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "ai_assisted_coding",
+      "label": "AI-assisted coding",
+      "labelAr": "البرمجة بمساعدة الذكاء الاصطناعي",
+      "core": false,
+      "checkedPostings": 2,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "market_sources",
+      "stale": true,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": "2026-11-10",
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "data_ai",
+    "label": "Data & AI",
+    "labelAr": "البيانات والذكاء الاصطناعي",
+    "summary": "Working with data and models.",
+    "positions": [
+     {
+      "id": "data_analyst",
+      "label": "Data analyst"
+     }
+    ],
+    "skills": [
+     {
+      "id": "python",
+      "label": "Python",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "sql",
+      "label": "SQL",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "excel",
+      "label": "Spreadsheets",
+      "labelAr": "جداول البيانات",
+      "core": true,
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "ml_basics",
+      "label": "Machine learning basics",
+      "labelAr": "أساسيات تعلم الآلة",
+      "core": false,
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "dataviz",
+      "label": "Data visualisation",
+      "labelAr": "تصوير البيانات",
+      "core": false,
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "cloud_devops_security",
+    "label": "Cloud, DevOps & Security",
+    "labelAr": "السحابة وDevOps والأمن",
+    "summary": "Running systems reliably and safely.",
+    "positions": [
+     {
+      "id": "devops_intern",
+      "label": "DevOps intern"
+     }
+    ],
+    "skills": [
+     {
+      "id": "linux",
+      "label": "Linux",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "docker",
+      "label": "Docker",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "cloud_basics",
+      "label": "Cloud basics",
+      "labelAr": "أساسيات السحابة",
+      "core": false,
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "networking",
+      "label": "Networking basics",
+      "labelAr": "أساسيات الشبكات",
+      "core": false,
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "product_project",
+    "label": "Product & Project",
+    "labelAr": "المنتج والمشروعات",
+    "summary": "Planning and delivering work.",
+    "positions": [
+     {
+      "id": "pm_intern",
+      "label": "Project coordinator"
+     }
+    ],
+    "skills": [
+     {
+      "id": "agile",
+      "label": "Agile ways of working",
+      "labelAr": "أساليب العمل الرشيقة",
+      "core": false,
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "requirements",
+      "label": "Writing requirements",
+      "labelAr": "كتابة المتطلبات",
+      "core": false,
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "jira",
+      "label": "Issue tracking",
+      "labelAr": "تتبع المهام",
+      "core": false,
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "commercial_ecommerce",
+    "label": "Commercial & E-commerce",
+    "labelAr": "التجارة والتجارة الإلكترونية",
+    "summary": "Selling and growing online.",
+    "positions": [
+     {
+      "id": "ecom_associate",
+      "label": "E-commerce associate"
+     }
+    ],
+    "skills": [
+     {
+      "id": "crm",
+      "label": "CRM tools",
+      "labelAr": "أدوات إدارة العملاء",
+      "core": false,
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "excel",
+      "label": "Spreadsheets",
+      "labelAr": "جداول البيانات",
+      "core": true,
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "negotiation",
+      "label": "Negotiation",
+      "labelAr": "التفاوض",
+      "core": false,
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "operations_supply_chain",
+    "label": "Operations & Supply Chain",
+    "labelAr": "العمليات وسلاسل الإمداد",
+    "summary": "Keeping goods and work flowing.",
+    "positions": [
+     {
+      "id": "ops_trainee",
+      "label": "Operations trainee"
+     }
+    ],
+    "skills": [
+     {
+      "id": "excel",
+      "label": "Spreadsheets",
+      "labelAr": "جداول البيانات",
+      "core": true,
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "erp",
+      "label": "ERP systems",
+      "labelAr": "أنظمة ERP",
+      "core": false,
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "process_improvement",
+      "label": "Process improvement",
+      "labelAr": "تحسين العمليات",
+      "core": false,
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "automation_embedded",
+    "label": "Automation & Embedded",
+    "labelAr": "الأتمتة والأنظمة المدمجة",
+    "summary": "Hardware, firmware and control.",
+    "positions": [
+     {
+      "id": "embedded_intern",
+      "label": "Embedded intern"
+     }
+    ],
+    "skills": [
+     {
+      "id": "c_lang",
+      "label": "C",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "microcontrollers",
+      "label": "Microcontrollers",
+      "labelAr": "المتحكمات الدقيقة",
+      "core": false,
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "plc",
+      "label": "PLC basics",
+      "labelAr": "أساسيات PLC",
+      "core": false,
+      "checkedPostings": 2,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "market_sources",
+      "stale": true,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "digital_marketing_content",
+    "label": "Digital Marketing & Content",
+    "labelAr": "التسويق الرقمي والمحتوى",
+    "summary": "Reaching people online.",
+    "positions": [
+     {
+      "id": "marketing_intern",
+      "label": "Marketing intern"
+     }
+    ],
+    "skills": [
+     {
+      "id": "seo",
+      "label": "SEO",
+      "labelAr": null,
+      "core": false,
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "copywriting",
+      "label": "Copywriting",
+      "labelAr": "كتابة المحتوى",
+      "core": false,
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "analytics",
+      "label": "Web analytics",
+      "labelAr": "تحليلات الويب",
+      "core": false,
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "postings",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_1"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   },
+   {
+    "id": "core_human",
+    "label": "Core Human Skills",
+    "labelAr": "المهارات الإنسانية الأساسية",
+    "summary": "Skills every role asks for.",
+    "positions": [],
+    "skills": [
+     {
+      "id": "communication",
+      "label": "Communication",
+      "labelAr": "التواصل",
+      "core": true,
+      "checkedPostings": 11,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "english",
+      "label": "Professional English",
+      "labelAr": "الإنجليزية المهنية",
+      "core": true,
+      "checkedPostings": 10,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "teamwork",
+      "label": "Teamwork",
+      "labelAr": "العمل الجماعي",
+      "core": true,
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     },
+     {
+      "id": "problem_solving",
+      "label": "Problem solving",
+      "labelAr": "حل المشكلات",
+      "core": true,
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12,
+      "marketEvidence": "both",
+      "stale": false,
+      "sourceIds": [
+       "src_synth_2"
+      ],
+      "addedOn": null,
+      "lastChangedOn": null
+     }
+    ]
+   }
+  ]
+ },
+ "profile": {
+  "tracks": [
+   {
+    "categoryId": "software_engineering",
+    "label": "Software Engineering",
+    "labelAr": "هندسة البرمجيات",
+    "coverage": {
+     "have": 4,
+     "total": 7
+    },
+    "skills": [
+     {
+      "id": "javascript",
+      "label": "JavaScript",
+      "core": false,
+      "status": "have",
+      "bestTrustLevel": "verified",
+      "evidenceIds": [
+       "ev_cv_js",
+       "ev_gh_js"
+      ],
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "react",
+      "label": "React",
+      "core": false,
+      "status": "have",
+      "bestTrustLevel": "claimed",
+      "evidenceIds": [
+       "ev_cv_js"
+      ],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "git",
+      "label": "Git",
+      "core": true,
+      "status": "have",
+      "bestTrustLevel": "claimed",
+      "evidenceIds": [
+       "ev_cv_git"
+      ],
+      "checkedPostings": 10,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "rest_apis",
+      "label": "REST APIs",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "testing",
+      "label": "Automated testing",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "sql",
+      "label": "SQL",
+      "core": false,
+      "status": "have",
+      "bestTrustLevel": "supported",
+      "evidenceIds": [
+       "ev_li_py"
+      ],
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "ai_assisted_coding",
+      "label": "AI-assisted coding",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 2,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "data_ai",
+    "label": "Data & AI",
+    "labelAr": "البيانات والذكاء الاصطناعي",
+    "coverage": {
+     "have": 2,
+     "total": 5
+    },
+    "skills": [
+     {
+      "id": "python",
+      "label": "Python",
+      "core": false,
+      "status": "have",
+      "bestTrustLevel": "supported",
+      "evidenceIds": [
+       "ev_cv_py",
+       "ev_li_py"
+      ],
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "sql",
+      "label": "SQL",
+      "core": false,
+      "status": "have",
+      "bestTrustLevel": "supported",
+      "evidenceIds": [
+       "ev_li_py"
+      ],
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "excel",
+      "label": "Spreadsheets",
+      "core": true,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "ml_basics",
+      "label": "Machine learning basics",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "dataviz",
+      "label": "Data visualisation",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "cloud_devops_security",
+    "label": "Cloud, DevOps & Security",
+    "labelAr": "السحابة وDevOps والأمن",
+    "coverage": {
+     "have": 0,
+     "total": 4
+    },
+    "skills": [
+     {
+      "id": "linux",
+      "label": "Linux",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "docker",
+      "label": "Docker",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "cloud_basics",
+      "label": "Cloud basics",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "networking",
+      "label": "Networking basics",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "product_project",
+    "label": "Product & Project",
+    "labelAr": "المنتج والمشروعات",
+    "coverage": {
+     "have": 0,
+     "total": 3
+    },
+    "skills": [
+     {
+      "id": "agile",
+      "label": "Agile ways of working",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 6,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "requirements",
+      "label": "Writing requirements",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "jira",
+      "label": "Issue tracking",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "commercial_ecommerce",
+    "label": "Commercial & E-commerce",
+    "labelAr": "التجارة والتجارة الإلكترونية",
+    "coverage": {
+     "have": 0,
+     "total": 3
+    },
+    "skills": [
+     {
+      "id": "crm",
+      "label": "CRM tools",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "excel",
+      "label": "Spreadsheets",
+      "core": true,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "negotiation",
+      "label": "Negotiation",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "operations_supply_chain",
+    "label": "Operations & Supply Chain",
+    "labelAr": "العمليات وسلاسل الإمداد",
+    "coverage": {
+     "have": 0,
+     "total": 3
+    },
+    "skills": [
+     {
+      "id": "excel",
+      "label": "Spreadsheets",
+      "core": true,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 7,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "erp",
+      "label": "ERP systems",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "process_improvement",
+      "label": "Process improvement",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "automation_embedded",
+    "label": "Automation & Embedded",
+    "labelAr": "الأتمتة والأنظمة المدمجة",
+    "coverage": {
+     "have": 0,
+     "total": 3
+    },
+    "skills": [
+     {
+      "id": "c_lang",
+      "label": "C",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "microcontrollers",
+      "label": "Microcontrollers",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "plc",
+      "label": "PLC basics",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 2,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "digital_marketing_content",
+    "label": "Digital Marketing & Content",
+    "labelAr": "التسويق الرقمي والمحتوى",
+    "coverage": {
+     "have": 0,
+     "total": 3
+    },
+    "skills": [
+     {
+      "id": "seo",
+      "label": "SEO",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 4,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "copywriting",
+      "label": "Copywriting",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 5,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "analytics",
+      "label": "Web analytics",
+      "core": false,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 3,
+      "totalCheckedPostings": 12
+     }
+    ]
+   },
+   {
+    "categoryId": "core_human",
+    "label": "Core Human Skills",
+    "labelAr": "المهارات الإنسانية الأساسية",
+    "coverage": {
+     "have": 3,
+     "total": 4
+    },
+    "skills": [
+     {
+      "id": "communication",
+      "label": "Communication",
+      "core": true,
+      "status": "have",
+      "bestTrustLevel": "supported",
+      "evidenceIds": [
+       "ev_li_py"
+      ],
+      "checkedPostings": 11,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "english",
+      "label": "Professional English",
+      "core": true,
+      "status": "have",
+      "bestTrustLevel": "claimed",
+      "evidenceIds": [
+       "ev_cv_eng"
+      ],
+      "checkedPostings": 10,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "teamwork",
+      "label": "Teamwork",
+      "core": true,
+      "status": "have",
+      "bestTrustLevel": "demonstrated",
+      "evidenceIds": [
+       "ev_int_comm"
+      ],
+      "checkedPostings": 9,
+      "totalCheckedPostings": 12
+     },
+     {
+      "id": "problem_solving",
+      "label": "Problem solving",
+      "core": true,
+      "status": "missing",
+      "bestTrustLevel": null,
+      "evidenceIds": [],
+      "checkedPostings": 8,
+      "totalCheckedPostings": 12
+     }
+    ]
+   }
+  ],
+  "unmatchedEvidenceIds": [
+   "ev_cv_photo"
+  ],
+  "ruleVersion": "skills-profile-v1"
+ },
+ "evidence": [
+  {
+   "id": "ev_cv_js",
+   "claim": "JavaScript and React projects at university",
+   "category": "skill",
+   "sourceType": "cv",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "Built two React apps with JavaScript for course projects.",
+   "trustLevel": "claimed",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  },
+  {
+   "id": "ev_gh_js",
+   "claim": "Public GitHub repositories in JavaScript",
+   "category": "skill",
+   "sourceType": "github",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "3 public repositories with JavaScript as the main language.",
+   "trustLevel": "verified",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  },
+  {
+   "id": "ev_cv_py",
+   "claim": "Python for data analysis",
+   "category": "skill",
+   "sourceType": "cv",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "Used Python and pandas to analyse survey data.",
+   "trustLevel": "claimed",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  },
+  {
+   "id": "ev_li_py",
+   "claim": "LinkedIn lists Python and SQL",
+   "category": "skill",
+   "sourceType": "linkedin_pdf",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "Skills: Python, SQL, Communication",
+   "trustLevel": "supported",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  },
+  {
+   "id": "ev_cv_git",
+   "claim": "Version control with Git",
+   "category": "skill",
+   "sourceType": "cv",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "Used Git and GitHub for all team projects.",
+   "trustLevel": "claimed",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  },
+  {
+   "id": "ev_int_comm",
+   "claim": "Recorded interview answer on teamwork",
+   "category": "skill",
+   "sourceType": "recorded_answer",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "I split the project into tasks and checked in with the team every two days.",
+   "trustLevel": "demonstrated",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  },
+  {
+   "id": "ev_cv_eng",
+   "claim": "التحدث بالإنجليزية بطلاقة",
+   "category": "skill",
+   "sourceType": "cv",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "مستوى اللغة الإنجليزية: متقدم",
+   "trustLevel": "claimed",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  },
+  {
+   "id": "ev_cv_photo",
+   "claim": "Wedding photography",
+   "category": "skill",
+   "sourceType": "cv",
+   "sourceRef": "SYNTHETIC fixture",
+   "quote": "Freelance wedding photographer for two summers.",
+   "trustLevel": "claimed",
+   "userApproved": true,
+   "signature": "synthetic-mock-not-signed"
+  }
+ ]
+}

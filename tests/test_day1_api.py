@@ -16,7 +16,7 @@ from docx import Document
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from data.opportunities import RoleSeed
+from data.opportunities import CURATED_ROLES, RoleCatalogue, RoleSeed
 from models.evidence import CriterionLink, EvidenceItem
 from routes import analyze_readiness as app_module
 from routes import day1
@@ -25,6 +25,9 @@ from services import criterion_linking, evidence_extraction as ex
 from services.evidence_signing import evidence_signature_valid, link_signature_valid, sign_evidence, sign_link
 from services.roles import compute_confidence
 from services.structured_ai import AIStepError
+
+
+CURATED_IDS = {role.id for role in CURATED_ROLES}
 
 
 CV_TEXT = """Synthetic Test Candidate — fictional CV for automated tests
@@ -151,8 +154,10 @@ class CvEvidenceTests(Base):
         self.mock_ai(ex, extraction([], profile={"educationLevel": "PhD", "major": "Medicine",
                                                  "graduationYear": 2019, "location": "Paris", "englishLevel": None}))
         body = self.client.post("/api/evidence/cv", files=fields(text=CV_TEXT)).json()
-        self.assertEqual(body["profileDraft"], {"targetRoleFamily": None, "educationLevel": None, "major": None,
-                                                "graduationYear": None, "location": None, "englishLevel": None})
+        # The invented "PhD" is dropped; the degree the CV states fills the field instead.
+        self.assertEqual(body["profileDraft"], {"targetRoleFamily": None, "educationLevel": "Bachelor of Engineering",
+                                                "major": None, "graduationYear": None, "location": None,
+                                                "englishLevel": None})
 
     def test_english_level_kept_only_when_stated(self):
         self.mock_ai(ex, extraction([], profile={"educationLevel": None, "major": None, "graduationYear": None,
@@ -323,36 +328,43 @@ class LinkedInEvidenceTests(Base):
 
 class RolesTests(Base):
     def test_empty_catalogue_returns_no_roles(self):
-        with patch.dict(os.environ, {}, clear=True):
+        with patch.dict(os.environ, {}, clear=True), patch.object(day1, "load_role_catalogue",
+                                                                   return_value=RoleCatalogue([], [], False)):
             self.assertEqual(self.client.get("/api/roles").json(), {"roles": [], "fixtures": False})
 
     def test_fixtures_load_only_with_exact_env_value(self):
+        # Any other value serves the real checked catalogue, never the fixtures.
         for value in ["True", "1", "yes", "true ", "TRUE", ""]:
             with self.subTest(value=value), patch.dict(os.environ, {"BRIDGE_DEV_FIXTURES": value}):
-                self.assertEqual(self.client.get("/api/roles").json(), {"roles": [], "fixtures": False})
+                body = self.client.get("/api/roles").json()
+                self.assertFalse(body["fixtures"])
+                self.assertEqual({r["roleId"] for r in body["roles"]}, CURATED_IDS)
+                self.assertFalse(any(r["title"].startswith("DEMO FIXTURE") for r in body["roles"]))
         body = self.client.get("/api/roles").json()
         self.assertTrue(body["fixtures"])
         self.assertEqual(len(body["roles"]), 3)
         for role in body["roles"]:
             self.assertEqual(set(role), {"roleId", "title", "company", "type", "roleFamily", "location",
-                                         "deadline", "confidence", "requirementVersion"})
+                                         "deadline", "confidence", "requirementVersion",
+                                         "employer", "postingId", "sourceUrl"})
             self.assertTrue(role["title"].startswith("DEMO FIXTURE —"))
             self.assertEqual(role["company"], "Demo Company (fixture)")
             self.assertEqual(role["confidence"], {"status": "unverified", "checkedOn": None, "sourceUrls": [], "note": None})
+            self.assertEqual((role["employer"], role["postingId"], role["sourceUrl"]), (None, None, None))
             self.assertIn(role["type"], {"internship", "entry_level_job"})
 
     def test_confidence_status_by_date(self):
         today = date(2026, 11, 17)
         base = dict(id="r", title="t", company="c", type="internship", role_family="backend", location="Cairo",
-                    source_urls=["https://example.com/job"], checked_by="reviewer")
+                    source_urls=["https://example.com/job"], reviewed_by="reviewer")
         cases = [
             (dict(checked_on=date(2026, 10, 18)), "primary_source_checked", None),   # 30 days
             (dict(checked_on=date(2026, 10, 17)), "check_outdated", "Check older than 30 days"),
             (dict(checked_on=date(2026, 11, 17), application_deadline=date(2026, 11, 16)), "warning", "Deadline passed"),
             (dict(checked_on=date(2026, 11, 17), application_deadline=date(2026, 11, 17)), "primary_source_checked", None),
             (dict(checked_on=date(2026, 11, 17), warning_note="Posting removed"), "warning", "Posting removed"),
-            (dict(source_urls=[], checked_by=None), "unverified", None),
-            (dict(source_urls=[], checked_by=None, application_deadline=date(2026, 1, 1)), "warning", "Deadline passed"),
+            (dict(source_urls=[], reviewed_by=None), "unverified", None),
+            (dict(source_urls=[], reviewed_by=None, application_deadline=date(2026, 1, 1)), "warning", "Deadline passed"),
         ]
         for overrides, status, note in cases:
             with self.subTest(overrides=overrides):
@@ -391,8 +403,8 @@ class AnalyzeTests(Base):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(set(body), {"role", "links", "views", "explanation", "ruleVersions"})
-        self.assertEqual(body["ruleVersions"], {"readiness": "readiness-v1", "fit": "fit-v1",
-                                                "eligibility": "eligibility-v1", "requirementSet": 1})
+        self.assertEqual(body["ruleVersions"], {"readiness": "readiness-v2", "fit": "fit-v2",
+                                                "eligibility": "eligibility-v2", "requirementSet": 1})
         self.assertEqual(len(body["links"]), 1)
         self.assertEqual(set(body["links"][0]), {"criterionId", "evidenceId", "quote", "signature"})
         self.assertTrue(link_signature_valid(CriterionLink.model_validate(body["links"][0]), "fixture-backend-intern", 1))

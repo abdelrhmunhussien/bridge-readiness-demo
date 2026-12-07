@@ -27,9 +27,16 @@ import {
   type FaceState,
 } from "../../lib/faceSignals";
 import InterviewReport from "../components/InterviewReport";
+import type { InterviewEvidenceItem } from "../../lib/interviewApi";
+import {
+  approveEvidence,
+  readApprovedEvidence,
+  unapproveEvidence,
+} from "../../lib/approvedEvidence";
 import Logo from "../components/brand/Logo";
 import ThemeToggle from "../components/brand/ThemeToggle";
 import LanguageToggle from "../components/brand/LanguageToggle";
+import AccountButton from "../components/auth/AccountButton";
 
 type DemoKind = "weak" | "strong" | "arabic";
 type Busy = "transcribe" | "analyze" | null;
@@ -83,6 +90,9 @@ export default function InterviewPage() {
   const [faceEnabled, setFaceEnabled] = useState(false);
   const [faceState, setFaceState] = useState<FaceState>("off");
   const [evidenceSaved, setEvidenceSaved] = useState(false);
+  // Ids of interview evidence the learner approved (sessionStorage, lib/approvedEvidence.ts).
+  const [approvedIds, setApprovedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [approvalStorageError, setApprovalStorageError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -436,6 +446,18 @@ export default function InterviewPage() {
     }
   }, [report]);
 
+  useEffect(() => {
+    // Read approvals kept from earlier answers in this tab (browser-only storage).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setApprovedIds(new Set(readApprovedEvidence().map((item) => item.id)));
+  }, []);
+
+  const toggleEvidence = useCallback((item: InterviewEvidenceItem, approved: boolean) => {
+    const ok = approved ? approveEvidence(item) : unapproveEvidence(item.id);
+    setApprovalStorageError(!ok);
+    if (ok) setApprovedIds(new Set(readApprovedEvidence().map((stored) => stored.id)));
+  }, []);
+
   const canRecord = Boolean(question) && busy === null && !recording && !scenarioBusy;
   const canReview = Boolean(recorded) || typedMode;
 
@@ -453,6 +475,7 @@ export default function InterviewPage() {
             <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
               Interview Gym · practice only
             </span>
+            <AccountButton />
             <LanguageToggle />
             <ThemeToggle />
           </div>
@@ -486,6 +509,9 @@ export default function InterviewPage() {
             hasNextQuestion={questionIndex + 1 < totalQuestions}
             onSaveEvidence={saveEvidence}
             evidenceSaved={evidenceSaved}
+            approvedEvidenceIds={approvedIds}
+            onToggleEvidence={toggleEvidence}
+            evidenceStorageError={approvalStorageError}
           />
         ) : (
           <>

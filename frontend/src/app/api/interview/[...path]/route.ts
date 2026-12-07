@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readLimitedBody } from "../../../../lib/server/backend";
+import { bridgeHeaders, readLimitedBody, retryAfterHeader } from "../../../../lib/server/backend";
 
 /**
  * Proxy for the Interview Gym backend.
@@ -70,15 +70,17 @@ async function proxy(
     cache: "no-store",
     signal: AbortSignal.timeout(target.timeout),
   };
+  let contentType: string | undefined;
   if (method === "POST") {
-    const contentType = request.headers.get("content-type") ?? "";
+    contentType = request.headers.get("content-type") || undefined;
     const body = await readLimitedBody(request, target.maxBytes ?? ANALYZE_MAX_BYTES);
     if (body === null) {
       return NextResponse.json({ detail: "The upload is too large." }, { status: 413 });
     }
     init.body = body as BodyInit;
-    init.headers = contentType ? { "Content-Type": contentType } : {};
   }
+  // Client IP, proxy secret and (when signed in) the access token, on every forward.
+  init.headers = await bridgeHeaders(request, contentType);
 
   try {
     const upstream = await fetch(`${backendBaseUrl()}${target.path}`, init);
@@ -89,6 +91,7 @@ async function proxy(
         "Content-Type": upstream.headers.get("content-type") ?? "application/json",
         "Cache-Control": "no-store",
         "X-Bridge-Interview-Mode": "live",
+        ...retryAfterHeader(upstream),
       },
     });
   } catch {

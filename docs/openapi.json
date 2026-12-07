@@ -1,0 +1,9210 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "BRIDGE Readiness API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/analyze-readiness": {
+   "post": {
+    "summary": "Analyze Readiness",
+    "description": "Structured input takes precedence; otherwise parse text, score, and explain.",
+    "operationId": "analyze_readiness_api_analyze_readiness_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeReadinessRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyzeReadinessResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/evidence/cv": {
+   "post": {
+    "summary": "Evidence Cv",
+    "operationId": "evidence_cv_api_evidence_cv_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary",
+          "description": "PDF, DOCX or TXT, at most 5 MB"
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 40000,
+          "minLength": 1
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceExtractionResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/evidence/linkedin-pdf": {
+   "post": {
+    "summary": "Evidence Linkedin",
+    "operationId": "evidence_linkedin_api_evidence_linkedin_pdf_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary",
+          "description": "PDF, DOCX or TXT, at most 5 MB"
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 40000,
+          "minLength": 1
+         },
+         "existingEvidence": {
+          "type": "string",
+          "description": "JSON array of signed EvidenceItem objects from the CV step"
+         }
+        },
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LinkedInExtractionResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roles": {
+   "get": {
+    "summary": "Roles",
+    "operationId": "roles_api_roles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RolesResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/analyze": {
+   "post": {
+    "summary": "Analyze",
+    "operationId": "analyze_api_analyze_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyzeResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/score": {
+   "post": {
+    "summary": "Score",
+    "description": "Deterministic what-if. No AI call of any kind.",
+    "operationId": "score_api_score_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScoreRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScoreResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/me": {
+   "get": {
+    "summary": "Me",
+    "operationId": "me_api_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/interview/scenarios": {
+   "get": {
+    "summary": "Get Scenarios",
+    "operationId": "get_scenarios_api_interview_scenarios_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ScenarioSummary"
+         },
+         "type": "array",
+         "title": "Response Get Scenarios Api Interview Scenarios Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/interview/scenarios/{scenario_id}": {
+   "get": {
+    "summary": "Get Scenario",
+    "operationId": "get_scenario_api_interview_scenarios__scenario_id__get",
+    "parameters": [
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioSessionView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/interview/demo/{kind}": {
+   "get": {
+    "summary": "Get Demo Fixture",
+    "description": "Synthetic answer used when the microphone or venue network fails.\n\nIt is clearly labelled demo content, not real candidate data. Exposing it\nkeeps the stage fallback identical to the fixtures the tests exercise.",
+    "operationId": "get_demo_fixture_api_interview_demo__kind__get",
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyzeTurnRequest"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/interview/transcribe": {
+   "post": {
+    "summary": "Transcribe Answer",
+    "description": "Transcribe one recorded answer and return timings ready for ``/analyze``.\n\nThis never fabricates a transcript: when speech-to-text is unavailable the\nrequest fails with a stable code so the UI can offer typed input or the demo\nfixture instead.",
+    "operationId": "transcribe_answer_api_interview_transcribe_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_transcribe_answer_api_interview_transcribe_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TranscribeResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/interview/analyze": {
+   "post": {
+    "summary": "Analyze Turn",
+    "description": "Score one answer: deterministic delivery plus rubric-anchored content.\n\nProvider failure is not a request failure. ``judge`` states which path\nproduced the bands, so a degraded answer is visible rather than hidden.",
+    "operationId": "analyze_turn_api_interview_analyze_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeTurnRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TurnReport"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/tracks": {
+   "get": {
+    "summary": "Get Tracks",
+    "operationId": "get_tracks_api_tracks_get",
+    "parameters": [
+     {
+      "name": "skills",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 600,
+       "default": "",
+       "title": "Skills"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TracksResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mentor-review": {
+   "post": {
+    "summary": "Mentor Review",
+    "operationId": "mentor_review_api_mentor_review_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MentorReviewRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MentorReviewResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/plan": {
+   "post": {
+    "summary": "Plan",
+    "operationId": "plan_api_plan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/badges/issue": {
+   "post": {
+    "summary": "Issue",
+    "operationId": "issue_api_badges_issue_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IssueBadgeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IssueBadgeResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/badges/{badge_id}": {
+   "get": {
+    "summary": "Get Badge",
+    "operationId": "get_badge_api_badges__badge_id__get",
+    "parameters": [
+     {
+      "name": "badge_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Badge Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BadgePage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/badges/{badge_id}/visibility": {
+   "post": {
+    "summary": "Set Visibility",
+    "operationId": "set_visibility_api_badges__badge_id__visibility_post",
+    "parameters": [
+     {
+      "name": "badge_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Badge Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VisibilityRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BadgePage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/badges/{badge_id}/revoke": {
+   "post": {
+    "summary": "Revoke Badge",
+    "operationId": "revoke_badge_api_badges__badge_id__revoke_post",
+    "parameters": [
+     {
+      "name": "badge_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Badge Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RevokeRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BadgePage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/evidence/github": {
+   "post": {
+    "summary": "Evidence Github",
+    "operationId": "evidence_github_api_evidence_github_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GithubEvidenceRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GithubEvidenceResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/evidence/github-repo": {
+   "post": {
+    "summary": "Evidence Github Repo",
+    "operationId": "evidence_github_repo_api_evidence_github_repo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GithubRepoEvidenceRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GithubRepoEvidenceResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/evidence/missing-from-cv": {
+   "post": {
+    "summary": "Evidence Missing From Cv",
+    "operationId": "evidence_missing_from_cv_api_evidence_missing_from_cv_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MissingFromCvRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MissingFromCvResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/plan/precheck": {
+   "post": {
+    "summary": "Plan Precheck",
+    "operationId": "plan_precheck_api_plan_precheck_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PrecheckRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrecheckResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/opportunities/decode": {
+   "post": {
+    "summary": "Decode",
+    "operationId": "decode_api_opportunities_decode_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecodeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DecodeResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/analyses": {
+   "get": {
+    "summary": "List Analyses",
+    "operationId": "list_analyses_api_analyses_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalysesResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Save Analysis",
+    "operationId": "save_analysis_api_analyses_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SaveAnalysisRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SavedAnalysis"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/analyses/{analysisId}": {
+   "get": {
+    "summary": "Get Analysis",
+    "operationId": "get_analysis_api_analyses__analysisId__get",
+    "parameters": [
+     {
+      "name": "analysisId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Analysisid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SavedAnalysis"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Analysis",
+    "operationId": "delete_analysis_api_analyses__analysisId__delete",
+    "parameters": [
+     {
+      "name": "analysisId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Analysisid"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/shares": {
+   "get": {
+    "summary": "List Shares",
+    "operationId": "list_shares_api_shares_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SharesResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Share",
+    "operationId": "create_share_api_shares_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateShareRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Share"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/shares/{shareId}": {
+   "delete": {
+    "summary": "Revoke Share",
+    "operationId": "revoke_share_api_shares__shareId__delete",
+    "parameters": [
+     {
+      "name": "shareId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Shareid"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/shared-with-me": {
+   "get": {
+    "summary": "Incoming Shares",
+    "operationId": "incoming_shares_api_shared_with_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IncomingSharesResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/shared-with-me/{shareId}/analyses": {
+   "get": {
+    "summary": "Shared Analyses",
+    "operationId": "shared_analyses_api_shared_with_me__shareId__analyses_get",
+    "parameters": [
+     {
+      "name": "shareId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Shareid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SharedAnalysesResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mentors": {
+   "get": {
+    "summary": "List Mentors",
+    "operationId": "list_mentors_api_mentors_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MentorsResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mentors/match": {
+   "post": {
+    "summary": "Match",
+    "description": "Top three mentors for the candidate's gaps and skills, with reasons. No AI, no free text.",
+    "operationId": "match_api_mentors_match_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MentorMatchRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MentorMatchResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/coach": {
+   "get": {
+    "summary": "Get Coach Plan",
+    "operationId": "get_coach_plan_api_coach_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CoachPlan"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/progression": {
+   "post": {
+    "summary": "Post Progression",
+    "operationId": "post_progression_api_progression_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProgressionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProgressionResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/opportunities": {
+   "get": {
+    "summary": "Get Opportunities",
+    "operationId": "get_opportunities_api_opportunities_get",
+    "parameters": [
+     {
+      "name": "lens",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "enum": [
+        "now",
+        "goal"
+       ],
+       "type": "string",
+       "title": "Lens"
+      }
+     },
+     {
+      "name": "targetRoleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Targetroleid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OpportunitiesResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Post Opportunities",
+    "operationId": "post_opportunities_api_opportunities_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OpportunitiesRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OpportunitiesResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/review-requests": {
+   "get": {
+    "summary": "List Review Requests",
+    "operationId": "list_review_requests_api_review_requests_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewRequestsResponse"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Review Request",
+    "operationId": "create_review_request_api_review_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateReviewRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewRequest"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/review-requests/{requestId}": {
+   "delete": {
+    "summary": "Withdraw Review Request",
+    "operationId": "withdraw_review_request_api_review_requests__requestId__delete",
+    "parameters": [
+     {
+      "name": "requestId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Requestid"
+      }
+     },
+     {
+      "name": "purge",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Purge"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mentor/queue": {
+   "get": {
+    "summary": "Mentor Queue",
+    "operationId": "mentor_queue_api_mentor_queue_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QueueResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mentor/queue/{requestId}/claim": {
+   "post": {
+    "summary": "Claim Review Request",
+    "operationId": "claim_review_request_api_mentor_queue__requestId__claim_post",
+    "parameters": [
+     {
+      "name": "requestId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Requestid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QueueItem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/mentor/queue/{requestId}/decline": {
+   "post": {
+    "summary": "Decline Review Request",
+    "operationId": "decline_review_request_api_mentor_queue__requestId__decline_post",
+    "parameters": [
+     {
+      "name": "requestId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Requestid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeclineRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/market-signals": {
+   "post": {
+    "summary": "Create Market Signal",
+    "operationId": "create_market_signal_api_market_signals_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarketSignalIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketSignalOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Get Market Signals",
+    "operationId": "get_market_signals_api_market_signals_get",
+    "parameters": [
+     {
+      "name": "roleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100,
+         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Roleid"
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 200
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Region"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketSignalList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/requirement-proposals": {
+   "post": {
+    "summary": "Create Requirement Proposal",
+    "operationId": "create_requirement_proposal_api_requirement_proposals_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProposalCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementProposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Get Requirement Proposals",
+    "operationId": "get_requirement_proposals_api_requirement_proposals_get",
+    "parameters": [
+     {
+      "name": "roleId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100,
+         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Roleid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProposalList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/requirement-proposals/{proposal_id}": {
+   "get": {
+    "summary": "Get Requirement Proposal",
+    "operationId": "get_requirement_proposal_api_requirement_proposals__proposal_id__get",
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "pattern": "^proposal-[a-z0-9]+(?:-[a-z0-9]+)*$",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementProposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/requirement-proposals/{proposal_id}/approve": {
+   "post": {
+    "summary": "Approve Requirement Proposal",
+    "operationId": "approve_requirement_proposal_api_requirement_proposals__proposal_id__approve_post",
+    "parameters": [
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "pattern": "^proposal-[a-z0-9]+(?:-[a-z0-9]+)*$",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProposalApprove"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProposalApproved"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/roles/{role_id}/requirement-sets": {
+   "get": {
+    "summary": "Get Role Requirement Sets",
+    "operationId": "get_role_requirement_sets_api_roles__role_id__requirement_sets_get",
+    "parameters": [
+     {
+      "name": "role_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 100,
+       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+       "title": "Role Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementSetsResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/skills/map": {
+   "get": {
+    "summary": "Get Skills Map",
+    "operationId": "get_skills_map_api_skills_map_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillsMapResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/skills/profile": {
+   "post": {
+    "summary": "Post Skills Profile",
+    "operationId": "post_skills_profile_api_skills_profile_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkillsProfileRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SkillsProfileResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/progression/market-plan": {
+   "post": {
+    "summary": "Post Market Plan",
+    "operationId": "post_market_plan_api_progression_market_plan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarketPlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarketPlanResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ActionPlanItem": {
+    "properties": {
+     "day": {
+      "type": "integer",
+      "maximum": 7.0,
+      "minimum": 1.0,
+      "title": "Day"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "completed": {
+      "type": "boolean",
+      "title": "Completed",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "title",
+     "description"
+    ],
+    "title": "ActionPlanItem"
+   },
+   "AnalysedScore": {
+    "properties": {
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "basis": {
+      "type": "string",
+      "const": "analysed",
+      "title": "Basis",
+      "default": "analysed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score"
+    ],
+    "title": "AnalysedScore"
+   },
+   "AnalysesResponse": {
+    "properties": {
+     "analyses": {
+      "items": {
+       "$ref": "#/components/schemas/AnalysisSummary"
+      },
+      "type": "array",
+      "title": "Analyses"
+     }
+    },
+    "type": "object",
+    "required": [
+     "analyses"
+    ],
+    "title": "AnalysesResponse"
+   },
+   "AnalysisSummary": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     },
+     "role": {
+      "$ref": "#/components/schemas/RoleSummary"
+     },
+     "fit": {
+      "$ref": "#/components/schemas/FitView"
+     },
+     "readiness": {
+      "$ref": "#/components/schemas/ReadinessView"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "createdAt",
+     "role",
+     "fit",
+     "readiness"
+    ],
+    "title": "AnalysisSummary"
+   },
+   "AnalyzeReadinessRequest": {
+    "properties": {
+     "profile": {
+      "$ref": "#/components/schemas/StudentProfile"
+     },
+     "opportunity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Opportunity"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "opportunityText": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opportunitytext"
+     }
+    },
+    "type": "object",
+    "required": [
+     "profile"
+    ],
+    "title": "AnalyzeReadinessRequest"
+   },
+   "AnalyzeReadinessResponse": {
+    "properties": {
+     "report": {
+      "$ref": "#/components/schemas/ReadinessReport"
+     },
+     "actionPlan": {
+      "items": {
+       "$ref": "#/components/schemas/ActionPlanItem"
+      },
+      "type": "array",
+      "maxItems": 7,
+      "minItems": 5,
+      "title": "Actionplan"
+     },
+     "scoreBreakdown": {
+      "$ref": "#/components/schemas/ScoreBreakdown"
+     }
+    },
+    "type": "object",
+    "required": [
+     "report",
+     "actionPlan",
+     "scoreBreakdown"
+    ],
+    "title": "AnalyzeReadinessResponse"
+   },
+   "AnalyzeRequest": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Roleid"
+     },
+     "profile": {
+      "$ref": "#/components/schemas/CandidateProfile"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "profile",
+     "evidence"
+    ],
+    "title": "AnalyzeRequest"
+   },
+   "AnalyzeResponse": {
+    "properties": {
+     "role": {
+      "$ref": "#/components/schemas/RoleSummary"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionLink"
+      },
+      "type": "array",
+      "title": "Links"
+     },
+     "views": {
+      "$ref": "#/components/schemas/Views"
+     },
+     "explanation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Explanation"
+     },
+     "ruleVersions": {
+      "$ref": "#/components/schemas/RuleVersions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "links",
+     "views",
+     "explanation",
+     "ruleVersions"
+    ],
+    "title": "AnalyzeResponse"
+   },
+   "AnalyzeTurnRequest": {
+    "properties": {
+     "scenarioId": {
+      "type": "string",
+      "title": "Scenarioid"
+     },
+     "questionId": {
+      "type": "string",
+      "title": "Questionid"
+     },
+     "transcript": {
+      "type": "string",
+      "title": "Transcript"
+     },
+     "audio": {
+      "$ref": "#/components/schemas/AudioSignals"
+     },
+     "face": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FaceSignals"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "askedLanguage": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "ar",
+         "en"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Askedlanguage"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "scenarioId",
+     "questionId",
+     "transcript",
+     "audio"
+    ],
+    "title": "AnalyzeTurnRequest"
+   },
+   "ApprovedRequirementSet": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "changedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Changedon"
+     },
+     "changeNote": {
+      "type": "string",
+      "title": "Changenote"
+     },
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionOut"
+      },
+      "type": "array",
+      "title": "Criteria"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "version",
+     "changedOn",
+     "changeNote",
+     "criteria"
+    ],
+    "title": "ApprovedRequirementSet"
+   },
+   "AudioSignals": {
+    "properties": {
+     "totalDurationMs": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Totaldurationms"
+     },
+     "speechDurationMs": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Speechdurationms"
+     },
+     "pauseDurationsMs": {
+      "items": {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      "type": "array",
+      "title": "Pausedurationsms"
+     },
+     "sttConfidence": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sttconfidence"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "totalDurationMs",
+     "speechDurationMs"
+    ],
+    "title": "AudioSignals",
+    "description": "Timing data measured on the client, in milliseconds.\n\nThe client measures what it can observe directly (recording duration, speech\nsegments, silences). The server derives rates from these numbers so a rate is\nreproducible and unit-testable. ``sttConfidence`` is optional because not\nevery speech provider reports one; absence is not evidence of poor speech."
+   },
+   "Backing": {
+    "properties": {
+     "evidenceId": {
+      "type": "string",
+      "title": "Evidenceid"
+     },
+     "sourceType": {
+      "type": "string",
+      "enum": [
+       "cv",
+       "manual",
+       "linkedin_pdf",
+       "social_export",
+       "screenshot",
+       "certificate_upload",
+       "github",
+       "credential_url",
+       "referee",
+       "project_review",
+       "mentor_review",
+       "assessment",
+       "recorded_answer"
+      ],
+      "title": "Sourcetype"
+     },
+     "trustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Trustlevel"
+     },
+     "matchedBy": {
+      "type": "string",
+      "enum": [
+       "signed_match",
+       "skill_tag",
+       "text"
+      ],
+      "title": "Matchedby"
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidenceId",
+     "sourceType",
+     "trustLevel",
+     "matchedBy"
+    ],
+    "title": "Backing"
+   },
+   "BadgeEvidence": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "claim": {
+      "type": "string",
+      "title": "Claim"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "skill",
+       "experience",
+       "project",
+       "education",
+       "achievement",
+       "certificate",
+       "language"
+      ],
+      "title": "Category"
+     },
+     "sourceType": {
+      "type": "string",
+      "enum": [
+       "cv",
+       "manual",
+       "linkedin_pdf",
+       "social_export",
+       "screenshot",
+       "certificate_upload",
+       "github",
+       "credential_url",
+       "referee",
+       "project_review",
+       "mentor_review",
+       "assessment",
+       "recorded_answer"
+      ],
+      "title": "Sourcetype"
+     },
+     "trustLevel": {
+      "type": "string",
+      "enum": [
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Trustlevel"
+     },
+     "reviewer": {
+      "type": "string",
+      "title": "Reviewer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "claim",
+     "category",
+     "sourceType",
+     "trustLevel",
+     "reviewer"
+    ],
+    "title": "BadgeEvidence",
+    "description": "What the badge page shows for one qualifying item. No quote, no source file."
+   },
+   "BadgePage": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "type": "string",
+      "const": "skill_evidence",
+      "title": "Type"
+     },
+     "pilot": {
+      "type": "boolean",
+      "const": true,
+      "title": "Pilot",
+      "default": true
+     },
+     "scope": {
+      "$ref": "#/components/schemas/BadgeScope"
+     },
+     "notCovered": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Notcovered"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/BadgeEvidence"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "evidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidenceids"
+     },
+     "reviewer": {
+      "type": "string",
+      "title": "Reviewer"
+     },
+     "rubricVersion": {
+      "type": "string",
+      "title": "Rubricversion"
+     },
+     "issuedOn": {
+      "type": "string",
+      "title": "Issuedon"
+     },
+     "expiresOn": {
+      "type": "string",
+      "title": "Expireson"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "active",
+       "renewal_due",
+       "expired",
+       "revoked"
+      ],
+      "title": "Status"
+     },
+     "statusReason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Statusreason"
+     },
+     "revokedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revokedon"
+     },
+     "appeal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Appeal"
+     },
+     "visibility": {
+      "type": "string",
+      "enum": [
+       "private",
+       "link"
+      ],
+      "title": "Visibility"
+     },
+     "isHolder": {
+      "type": "boolean",
+      "title": "Isholder",
+      "default": false
+     },
+     "disclaimer": {
+      "type": "string",
+      "const": "Pilot badge. It covers only the scope shown and is not a hiring prediction.",
+      "title": "Disclaimer",
+      "default": "Pilot badge. It covers only the scope shown and is not a hiring prediction."
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "scope",
+     "notCovered",
+     "evidence",
+     "evidenceIds",
+     "reviewer",
+     "rubricVersion",
+     "issuedOn",
+     "expiresOn",
+     "status",
+     "statusReason",
+     "revokedOn",
+     "appeal",
+     "visibility"
+    ],
+    "title": "BadgePage"
+   },
+   "BadgeScope": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "roleTitle": {
+      "type": "string",
+      "title": "Roletitle"
+     },
+     "company": {
+      "type": "string",
+      "title": "Company"
+     },
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "criterionLabel": {
+      "type": "string",
+      "title": "Criterionlabel"
+     },
+     "requirementVersion": {
+      "type": "integer",
+      "title": "Requirementversion"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "roleTitle",
+     "company",
+     "criterionId",
+     "criterionLabel",
+     "requirementVersion"
+    ],
+    "title": "BadgeScope"
+   },
+   "Baseline": {
+    "properties": {
+     "fit": {
+      "type": "integer",
+      "title": "Fit"
+     },
+     "readiness": {
+      "type": "integer",
+      "title": "Readiness"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fit",
+     "readiness"
+    ],
+    "title": "Baseline"
+   },
+   "Body_transcribe_answer_api_interview_transcribe_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_transcribe_answer_api_interview_transcribe_post"
+   },
+   "CandidateProfile": {
+    "properties": {
+     "targetRoleFamily": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "backend",
+         "frontend",
+         "fullstack",
+         "mobile",
+         "data",
+         "ml_ai",
+         "devops_cloud",
+         "qa",
+         "embedded",
+         "cybersecurity",
+         "other"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetrolefamily"
+     },
+     "educationLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Educationlevel"
+     },
+     "major": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Major"
+     },
+     "graduationYear": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 2100.0,
+        "minimum": 1950.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Graduationyear"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "englishLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "basic",
+         "intermediate",
+         "advanced",
+         "fluent"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Englishlevel"
+     }
+    },
+    "type": "object",
+    "title": "CandidateProfile"
+   },
+   "CarriedCriterion": {
+    "properties": {
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "fromCriterionId": {
+      "type": "string",
+      "title": "Fromcriterionid"
+     },
+     "sharedSkills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sharedskills"
+     },
+     "bestTrustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Besttrustlevel"
+     },
+     "evidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidenceids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "criterionId",
+     "label",
+     "fromCriterionId",
+     "sharedSkills",
+     "bestTrustLevel",
+     "evidenceIds"
+    ],
+    "title": "CarriedCriterion"
+   },
+   "CarriedScore": {
+    "properties": {
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "basis": {
+      "type": "string",
+      "const": "carried",
+      "title": "Basis",
+      "default": "carried"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score"
+    ],
+    "title": "CarriedScore"
+   },
+   "Checkpoint": {
+    "properties": {
+     "afterDays": {
+      "type": "integer",
+      "maximum": 90.0,
+      "minimum": 1.0,
+      "title": "Afterdays"
+     },
+     "checkEn": {
+      "type": "string",
+      "title": "Checken"
+     },
+     "checkAr": {
+      "type": "string",
+      "title": "Checkar"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "afterDays",
+     "checkEn",
+     "checkAr"
+    ],
+    "title": "Checkpoint"
+   },
+   "ClaimBacking": {
+    "properties": {
+     "evidenceId": {
+      "type": "string",
+      "title": "Evidenceid"
+     },
+     "claim": {
+      "type": "string",
+      "title": "Claim"
+     },
+     "ownTrustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Owntrustlevel"
+     },
+     "effectiveTrustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Effectivetrustlevel"
+     },
+     "backedBy": {
+      "items": {
+       "$ref": "#/components/schemas/Backing"
+      },
+      "type": "array",
+      "title": "Backedby"
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidenceId",
+     "claim",
+     "ownTrustLevel",
+     "effectiveTrustLevel",
+     "backedBy"
+    ],
+    "title": "ClaimBacking"
+   },
+   "CoachLayer": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Label"
+     },
+     "labelAr": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Labelar"
+     },
+     "description": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Description"
+     },
+     "descriptionAr": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Descriptionar"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/CoachSkill"
+      },
+      "type": "array",
+      "maxItems": 7,
+      "minItems": 3,
+      "title": "Skills"
+     },
+     "proofArtifact": {
+      "$ref": "#/components/schemas/CoachText"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "description",
+     "descriptionAr",
+     "skills",
+     "proofArtifact"
+    ],
+    "title": "CoachLayer"
+   },
+   "CoachPlan": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Version"
+     },
+     "generatedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Generatedon"
+     },
+     "reviewStatus": {
+      "type": "string",
+      "const": "draft",
+      "title": "Reviewstatus"
+     },
+     "affectsScoring": {
+      "type": "boolean",
+      "title": "Affectsscoring"
+     },
+     "sourceMap": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Sourcemap"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Totalcheckedpostings"
+     },
+     "sourceCount": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Sourcecount"
+     },
+     "core": {
+      "$ref": "#/components/schemas/CoachLayer"
+     },
+     "lanes": {
+      "items": {
+       "$ref": "#/components/schemas/CoachLayer"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Lanes"
+     },
+     "disclaimer": {
+      "$ref": "#/components/schemas/CoachText"
+     },
+     "methodologyNote": {
+      "$ref": "#/components/schemas/CoachText"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "generatedOn",
+     "reviewStatus",
+     "affectsScoring",
+     "sourceMap",
+     "totalCheckedPostings",
+     "sourceCount",
+     "core",
+     "lanes",
+     "disclaimer",
+     "methodologyNote"
+    ],
+    "title": "CoachPlan"
+   },
+   "CoachSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Label"
+     },
+     "labelAr": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Labelar"
+     },
+     "demand": {
+      "type": "string",
+      "enum": [
+       "high",
+       "medium"
+      ],
+      "title": "Demand"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "cross-role",
+       "role-specific"
+      ],
+      "title": "Scope"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Totalcheckedpostings"
+     },
+     "note": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "demand",
+     "scope",
+     "checkedPostings",
+     "totalCheckedPostings",
+     "note"
+    ],
+    "title": "CoachSkill"
+   },
+   "CoachText": {
+    "properties": {
+     "en": {
+      "type": "string",
+      "minLength": 1,
+      "title": "En"
+     },
+     "ar": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Ar"
+     }
+    },
+    "type": "object",
+    "required": [
+     "en",
+     "ar"
+    ],
+    "title": "CoachText"
+   },
+   "CompetencyResult": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "labelEn": {
+      "type": "string",
+      "title": "Labelen"
+     },
+     "labelAr": {
+      "type": "string",
+      "title": "Labelar"
+     },
+     "band": {
+      "type": "integer",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Band"
+     },
+     "evidenceQuote": {
+      "type": "string",
+      "title": "Evidencequote"
+     },
+     "why": {
+      "type": "string",
+      "title": "Why"
+     },
+     "judgedBy": {
+      "type": "string",
+      "enum": [
+       "llm",
+       "heuristic"
+      ],
+      "title": "Judgedby",
+      "default": "heuristic"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "labelEn",
+     "labelAr",
+     "band",
+     "evidenceQuote",
+     "why"
+    ],
+    "title": "CompetencyResult"
+   },
+   "CompetencyView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "labelEn": {
+      "type": "string",
+      "title": "Labelen"
+     },
+     "labelAr": {
+      "type": "string",
+      "title": "Labelar"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "labelEn",
+     "labelAr"
+    ],
+    "title": "CompetencyView",
+    "description": "Competency identity without band anchors or drills.\n\nThe rubric is deliberately not sent to the browser: a candidate who can read\nthe anchors can practise the rubric instead of the interview, which destroys\nthe signal the product exists to measure."
+   },
+   "Coverage": {
+    "properties": {
+     "have": {
+      "type": "integer",
+      "title": "Have"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "have",
+     "total"
+    ],
+    "title": "Coverage"
+   },
+   "CreateReviewRequest": {
+    "properties": {
+     "mentorId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Mentorid"
+     },
+     "skill": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Skill"
+     },
+     "subSkillId": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Subskillid"
+     },
+     "repoUrl": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "format": "uri",
+      "title": "Repourl"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Note",
+      "default": ""
+     },
+     "precheck": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Precheck"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mentorId",
+     "skill",
+     "subSkillId",
+     "repoUrl"
+    ],
+    "title": "CreateReviewRequest"
+   },
+   "CreateShareRequest": {
+    "properties": {
+     "viewerId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Viewerid"
+     },
+     "mentorId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mentorid"
+     }
+    },
+    "type": "object",
+    "title": "CreateShareRequest",
+    "description": "Exactly one of ``mentorId`` (data-file slug) or ``viewerId`` (user id; companies for now)."
+   },
+   "CriterionChange": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "reweight",
+       "add"
+      ],
+      "title": "Kind"
+     },
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "oldWeight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldweight"
+     },
+     "newWeight": {
+      "type": "number",
+      "title": "Newweight"
+     },
+     "signalIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Signalids"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "criterionId",
+     "label",
+     "oldWeight",
+     "newWeight",
+     "signalIds",
+     "reason"
+    ],
+    "title": "CriterionChange"
+   },
+   "CriterionLink": {
+    "properties": {
+     "criterionId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Criterionid"
+     },
+     "evidenceId": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Evidenceid"
+     },
+     "quote": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Quote"
+     },
+     "signature": {
+      "type": "string",
+      "maxLength": 128,
+      "title": "Signature",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "criterionId",
+     "evidenceId",
+     "quote"
+    ],
+    "title": "CriterionLink"
+   },
+   "CriterionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "mandatory": {
+      "type": "boolean",
+      "title": "Mandatory",
+      "default": false
+     },
+     "rule": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rule"
+     },
+     "notApplicable": {
+      "type": "boolean",
+      "title": "Notapplicable",
+      "default": false
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "weight"
+    ],
+    "title": "CriterionOut",
+    "description": "A full criterion, as the operator sees it in a proposal or approved version."
+   },
+   "CriterionResult": {
+    "properties": {
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "met",
+       "partial",
+       "missing"
+      ],
+      "title": "Status"
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     },
+     "credit": {
+      "type": "number",
+      "title": "Credit"
+     },
+     "evidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidenceids"
+     },
+     "quotes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Quotes"
+     },
+     "impact": {
+      "type": "number",
+      "title": "Impact"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "criterionId",
+     "label",
+     "weight",
+     "status",
+     "bestTrustLevel",
+     "credit",
+     "evidenceIds",
+     "quotes",
+     "impact"
+    ],
+    "title": "CriterionResult"
+   },
+   "CurrentRole": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "company": {
+      "type": "string",
+      "title": "Company"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "internship",
+       "entry_level_job",
+       "experienced_job"
+      ],
+      "title": "Type"
+     },
+     "employer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Employer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "readiness": {
+      "$ref": "#/components/schemas/AnalysedScore"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "title",
+     "company",
+     "type",
+     "readiness"
+    ],
+    "title": "CurrentRole"
+   },
+   "DeclineRequest": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "DeclineRequest"
+   },
+   "DecodeRequest": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "DecodeRequest"
+   },
+   "DecodeResponse": {
+    "properties": {
+     "draft": {
+      "$ref": "#/components/schemas/DecodedDraft"
+     },
+     "droppedCriteria": {
+      "type": "integer",
+      "title": "Droppedcriteria"
+     }
+    },
+    "type": "object",
+    "required": [
+     "draft",
+     "droppedCriteria"
+    ],
+    "title": "DecodeResponse"
+   },
+   "DecodedCriterion": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "mandatory": {
+      "type": "boolean",
+      "title": "Mandatory"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "mandatory",
+     "skills",
+     "quote",
+     "weight"
+    ],
+    "title": "DecodedCriterion"
+   },
+   "DecodedDraft": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "unverified",
+      "title": "Status",
+      "default": "unverified"
+     },
+     "checkedOn": {
+      "type": "null",
+      "title": "Checkedon"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "ar"
+      ],
+      "title": "Language"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "company": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Company"
+     },
+     "weightRule": {
+      "type": "string",
+      "const": "decode-weights-v1",
+      "title": "Weightrule",
+      "default": "decode-weights-v1"
+     },
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/DecodedCriterion"
+      },
+      "type": "array",
+      "title": "Criteria"
+     }
+    },
+    "type": "object",
+    "required": [
+     "language",
+     "title",
+     "company",
+     "criteria"
+    ],
+    "title": "DecodedDraft"
+   },
+   "DeliveryProfile": {
+    "properties": {
+     "speechRateWpm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speechratewpm"
+     },
+     "pauseRatio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pauseratio"
+     },
+     "longestPauseMs": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longestpausems"
+     },
+     "fillerRate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fillerrate"
+     },
+     "offCameraRatio": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Offcameraratio"
+     },
+     "reliability": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "low_quality_capture",
+       "insufficient_data"
+      ],
+      "title": "Reliability"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reliability"
+    ],
+    "title": "DeliveryProfile",
+    "description": "Deterministic observations about how the answer was delivered."
+   },
+   "Disagreement": {
+    "properties": {
+     "cvEvidenceId": {
+      "type": "string",
+      "title": "Cvevidenceid"
+     },
+     "otherEvidenceId": {
+      "type": "string",
+      "title": "Otherevidenceid"
+     },
+     "message": {
+      "type": "string",
+      "const": "Sources disagree, please check.",
+      "title": "Message",
+      "default": "Sources disagree, please check."
+     }
+    },
+    "type": "object",
+    "required": [
+     "cvEvidenceId",
+     "otherEvidenceId"
+    ],
+    "title": "Disagreement"
+   },
+   "Documents": {
+    "properties": {
+     "cv": {
+      "type": "boolean",
+      "title": "Cv"
+     },
+     "transcript": {
+      "type": "boolean",
+      "title": "Transcript"
+     },
+     "portfolio": {
+      "type": "boolean",
+      "title": "Portfolio"
+     },
+     "recommendationLetter": {
+      "type": "boolean",
+      "title": "Recommendationletter"
+     },
+     "pitchDeck": {
+      "type": "boolean",
+      "title": "Pitchdeck"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cv",
+     "transcript",
+     "portfolio",
+     "recommendationLetter",
+     "pitchDeck"
+    ],
+    "title": "Documents"
+   },
+   "EligibilityRow": {
+    "properties": {
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "appears_satisfied",
+       "appears_unmet",
+       "unresolved",
+       "not_applicable"
+      ],
+      "title": "State"
+     },
+     "basis": {
+      "type": "string",
+      "enum": [
+       "rule",
+       "evidence",
+       "none"
+      ],
+      "title": "Basis"
+     },
+     "evidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidenceids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "criterionId",
+     "label",
+     "state",
+     "basis",
+     "evidenceIds"
+    ],
+    "title": "EligibilityRow"
+   },
+   "EmergingSource": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "publisher": {
+      "type": "string",
+      "title": "Publisher"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "url",
+     "publisher"
+    ],
+    "title": "EmergingSource"
+   },
+   "EmergingStep": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "have",
+       "missing"
+      ],
+      "title": "Status"
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     },
+     "why": {
+      "type": "string",
+      "title": "Why"
+     },
+     "proofArtifact": {
+      "type": "string",
+      "title": "Proofartifact"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     },
+     "optional": {
+      "type": "boolean",
+      "title": "Optional",
+      "default": false
+     },
+     "sourceStale": {
+      "type": "boolean",
+      "title": "Sourcestale",
+      "default": false
+     },
+     "addedOn": {
+      "type": "string",
+      "title": "Addedon"
+     },
+     "source": {
+      "$ref": "#/components/schemas/EmergingSource"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "status",
+     "bestTrustLevel",
+     "why",
+     "proofArtifact",
+     "checkedPostings",
+     "totalCheckedPostings",
+     "addedOn",
+     "source"
+    ],
+    "title": "EmergingStep"
+   },
+   "Employer": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "legalEntity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Legalentity"
+     },
+     "logoPath": {
+      "type": "string",
+      "title": "Logopath"
+     },
+     "careersHost": {
+      "type": "string",
+      "title": "Careershost"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "legalEntity",
+     "logoPath",
+     "careersHost"
+    ],
+    "title": "Employer",
+    "description": "Who posted the role and where. Never who checked it (PROJECT_BRIEF.md \"Employer is not the checker\")."
+   },
+   "EvidenceExtractionResponse": {
+    "properties": {
+     "profileDraft": {
+      "$ref": "#/components/schemas/CandidateProfile"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "droppedClaims": {
+      "type": "integer",
+      "title": "Droppedclaims"
+     }
+    },
+    "type": "object",
+    "required": [
+     "profileDraft",
+     "evidence",
+     "droppedClaims"
+    ],
+    "title": "EvidenceExtractionResponse"
+   },
+   "EvidenceItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Id"
+     },
+     "claim": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Claim"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "skill",
+       "experience",
+       "project",
+       "education",
+       "achievement",
+       "certificate",
+       "language"
+      ],
+      "title": "Category"
+     },
+     "sourceType": {
+      "type": "string",
+      "enum": [
+       "cv",
+       "manual",
+       "linkedin_pdf",
+       "social_export",
+       "screenshot",
+       "certificate_upload",
+       "github",
+       "credential_url",
+       "referee",
+       "project_review",
+       "mentor_review",
+       "assessment",
+       "recorded_answer"
+      ],
+      "title": "Sourcetype"
+     },
+     "sourceRef": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Sourceref"
+     },
+     "quote": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Quote"
+     },
+     "trustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Trustlevel"
+     },
+     "userApproved": {
+      "type": "boolean",
+      "title": "Userapproved",
+      "default": false
+     },
+     "matchesEvidenceIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Matchesevidenceids"
+     },
+     "signature": {
+      "type": "string",
+      "maxLength": 128,
+      "title": "Signature",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "claim",
+     "category",
+     "sourceType",
+     "sourceRef",
+     "quote",
+     "trustLevel"
+    ],
+    "title": "EvidenceItem",
+    "description": "A signed evidence item. Unknown extra keys are ignored."
+   },
+   "FaceSignals": {
+    "properties": {
+     "facePresentRatio": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Facepresentratio"
+     },
+     "offCameraRatio": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Offcameraratio"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FaceSignals",
+    "description": "Aggregates computed on-device. Raw frames never leave the browser.\n\nThese are observations, not inferences. ``offCameraRatio`` says the head was\nturned away; it does not claim distraction or dishonesty. Anything not\nmeasurable is ``None`` rather than a guessed value. There are deliberately no\nsmile, blink, gaze or expression fields (AGENTS.md: no face, expression or\nemotion analysis); extra fields are rejected."
+   },
+   "FitView": {
+    "properties": {
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "goalAlignment": {
+      "type": "string",
+      "enum": [
+       "toward_target",
+       "adjacent",
+       "off_path",
+       "no_target"
+      ],
+      "title": "Goalalignment"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "goalAlignment"
+    ],
+    "title": "FitView"
+   },
+   "GithubEvidenceRequest": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "Username"
+     }
+    },
+    "type": "object",
+    "required": [
+     "username"
+    ],
+    "title": "GithubEvidenceRequest"
+   },
+   "GithubEvidenceResponse": {
+    "properties": {
+     "login": {
+      "type": "string",
+      "title": "Login"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "fetchedAt": {
+      "type": "string",
+      "title": "Fetchedat"
+     }
+    },
+    "type": "object",
+    "required": [
+     "login",
+     "evidence",
+     "fetchedAt"
+    ],
+    "title": "GithubEvidenceResponse"
+   },
+   "GithubRepoEvidenceRequest": {
+    "properties": {
+     "repoUrl": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Repourl"
+     },
+     "username": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Username"
+     }
+    },
+    "type": "object",
+    "required": [
+     "repoUrl"
+    ],
+    "title": "GithubRepoEvidenceRequest"
+   },
+   "GithubRepoEvidenceResponse": {
+    "properties": {
+     "repo": {
+      "type": "string",
+      "title": "Repo"
+     },
+     "account": {
+      "type": "string",
+      "title": "Account"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/RepoNote"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "fetchedAt": {
+      "type": "string",
+      "title": "Fetchedat"
+     }
+    },
+    "type": "object",
+    "required": [
+     "repo",
+     "account",
+     "evidence",
+     "notes",
+     "fetchedAt"
+    ],
+    "title": "GithubRepoEvidenceResponse"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "IncomingShare": {
+    "properties": {
+     "shareId": {
+      "type": "string",
+      "title": "Shareid"
+     },
+     "learnerId": {
+      "type": "string",
+      "title": "Learnerid"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     }
+    },
+    "type": "object",
+    "required": [
+     "shareId",
+     "learnerId",
+     "createdAt"
+    ],
+    "title": "IncomingShare"
+   },
+   "IncomingSharesResponse": {
+    "properties": {
+     "shares": {
+      "items": {
+       "$ref": "#/components/schemas/IncomingShare"
+      },
+      "type": "array",
+      "title": "Shares"
+     }
+    },
+    "type": "object",
+    "required": [
+     "shares"
+    ],
+    "title": "IncomingSharesResponse"
+   },
+   "IssueBadgeRequest": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "skill_evidence",
+      "title": "Type",
+      "default": "skill_evidence"
+     },
+     "roleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Roleid"
+     },
+     "criterionId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Criterionid"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionLink"
+      },
+      "type": "array",
+      "maxItems": 2000,
+      "title": "Links"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "criterionId",
+     "evidence"
+    ],
+    "title": "IssueBadgeRequest",
+    "description": "Unknown fields (for example a payment status) are ignored, never read."
+   },
+   "IssueBadgeResponse": {
+    "properties": {
+     "issued": {
+      "type": "boolean",
+      "title": "Issued"
+     },
+     "reasonCode": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "no_linked_evidence",
+         "not_backed_by_cv",
+         "insufficient_trust"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reasoncode"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "badge": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BadgePage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "issued",
+     "reasonCode",
+     "reason",
+     "badge"
+    ],
+    "title": "IssueBadgeResponse"
+   },
+   "LinkedInEvidenceItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Id"
+     },
+     "claim": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Claim"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "skill",
+       "experience",
+       "project",
+       "education",
+       "achievement",
+       "certificate",
+       "language"
+      ],
+      "title": "Category"
+     },
+     "sourceType": {
+      "type": "string",
+      "enum": [
+       "cv",
+       "manual",
+       "linkedin_pdf",
+       "social_export",
+       "screenshot",
+       "certificate_upload",
+       "github",
+       "credential_url",
+       "referee",
+       "project_review",
+       "mentor_review",
+       "assessment",
+       "recorded_answer"
+      ],
+      "title": "Sourcetype"
+     },
+     "sourceRef": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Sourceref"
+     },
+     "quote": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Quote"
+     },
+     "trustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Trustlevel"
+     },
+     "userApproved": {
+      "type": "boolean",
+      "title": "Userapproved",
+      "default": false
+     },
+     "matchesEvidenceIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 64
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Matchesevidenceids"
+     },
+     "signature": {
+      "type": "string",
+      "maxLength": 128,
+      "title": "Signature",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "claim",
+     "category",
+     "sourceType",
+     "sourceRef",
+     "quote",
+     "trustLevel"
+    ],
+    "title": "LinkedInEvidenceItem",
+    "description": "Kept for compatibility; matchesEvidenceIds now lives (signed) on EvidenceItem."
+   },
+   "LinkedInExtractionResponse": {
+    "properties": {
+     "profileDraft": {
+      "$ref": "#/components/schemas/CandidateProfile"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/LinkedInEvidenceItem"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "droppedClaims": {
+      "type": "integer",
+      "title": "Droppedclaims"
+     }
+    },
+    "type": "object",
+    "required": [
+     "profileDraft",
+     "evidence",
+     "droppedClaims"
+    ],
+    "title": "LinkedInExtractionResponse"
+   },
+   "MapCategory": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "positions": {
+      "items": {
+       "$ref": "#/components/schemas/MapPosition"
+      },
+      "type": "array",
+      "title": "Positions"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/MapSkill"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "summary",
+     "positions",
+     "skills"
+    ],
+    "title": "MapCategory"
+   },
+   "MapPosition": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label"
+    ],
+    "title": "MapPosition"
+   },
+   "MapSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "core": {
+      "type": "boolean",
+      "title": "Core"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     },
+     "marketEvidence": {
+      "type": "string",
+      "enum": [
+       "postings",
+       "market_sources",
+       "both"
+      ],
+      "title": "Marketevidence"
+     },
+     "stale": {
+      "type": "boolean",
+      "title": "Stale"
+     },
+     "sourceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sourceids"
+     },
+     "addedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Addedon"
+     },
+     "lastChangedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastchangedon"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "core",
+     "checkedPostings",
+     "totalCheckedPostings",
+     "marketEvidence",
+     "stale",
+     "sourceIds",
+     "addedOn",
+     "lastChangedOn"
+    ],
+    "title": "MapSkill"
+   },
+   "MapSource": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "publisher": {
+      "type": "string",
+      "title": "Publisher"
+     },
+     "checkedOn": {
+      "type": "string",
+      "title": "Checkedon"
+     },
+     "publishedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Publishedon"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "url",
+     "publisher",
+     "checkedOn",
+     "publishedOn"
+    ],
+    "title": "MapSource"
+   },
+   "MarketPlanRequest": {
+    "properties": {
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     },
+     "targetCategoryId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetcategoryid"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     },
+     "chosenSkillIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 100,
+       "minLength": 1
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Chosenskillids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidence"
+    ],
+    "title": "MarketPlanRequest"
+   },
+   "MarketPlanResponse": {
+    "properties": {
+     "dataVersion": {
+      "type": "string",
+      "title": "Dataversion"
+     },
+     "ruleVersion": {
+      "type": "string",
+      "const": "market-plan-v1",
+      "title": "Ruleversion",
+      "default": "market-plan-v1"
+     },
+     "targetCategoryId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetcategoryid"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     },
+     "groups": {
+      "$ref": "#/components/schemas/PlanGroups"
+     },
+     "optionalTotal": {
+      "type": "integer",
+      "title": "Optionaltotal"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Steps"
+     },
+     "marketUpdatedOn": {
+      "type": "string",
+      "title": "Marketupdatedon"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer",
+      "default": "A market-based guide from checked postings and market sources. It is not a hiring prediction and never changes your Readiness or Fit."
+     },
+     "affectsScoring": {
+      "type": "boolean",
+      "const": false,
+      "title": "Affectsscoring",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "dataVersion",
+     "targetCategoryId",
+     "targetRoleId",
+     "groups",
+     "optionalTotal",
+     "steps",
+     "marketUpdatedOn"
+    ],
+    "title": "MarketPlanResponse"
+   },
+   "MarketSignalIn": {
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     },
+     "role": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Role"
+     },
+     "region": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Region"
+     },
+     "observation": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Observation"
+     },
+     "contributor": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Contributor"
+     },
+     "observedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Observedon"
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Source"
+     },
+     "skills": {
+      "items": {
+       "type": "string",
+       "maxLength": 100,
+       "minLength": 1
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Skills"
+     },
+     "criterionIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 100,
+       "minLength": 1,
+       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Criterionids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "region",
+     "observation",
+     "contributor",
+     "observedOn",
+     "source"
+    ],
+    "title": "MarketSignalIn"
+   },
+   "MarketSignalList": {
+    "properties": {
+     "signals": {
+      "items": {
+       "$ref": "#/components/schemas/MarketSignalOut"
+      },
+      "type": "array",
+      "title": "Signals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "signals"
+    ],
+    "title": "MarketSignalList"
+   },
+   "MarketSignalOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "region": {
+      "type": "string",
+      "title": "Region"
+     },
+     "observation": {
+      "type": "string",
+      "title": "Observation"
+     },
+     "contributor": {
+      "type": "string",
+      "title": "Contributor"
+     },
+     "observedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Observedon"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     },
+     "criterionIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Criterionids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "role",
+     "region",
+     "observation",
+     "contributor",
+     "observedOn",
+     "source",
+     "skills",
+     "criterionIds"
+    ],
+    "title": "MarketSignalOut"
+   },
+   "MeResponse": {
+    "properties": {
+     "userId": {
+      "type": "string",
+      "title": "Userid"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "learner",
+       "mentor",
+       "company"
+      ],
+      "title": "Role"
+     }
+    },
+    "type": "object",
+    "required": [
+     "userId",
+     "role"
+    ],
+    "title": "MeResponse"
+   },
+   "MentorCard": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "displayName": {
+      "type": "string",
+      "title": "Displayname"
+     },
+     "label": {
+      "type": "string",
+      "enum": [
+       "founding",
+       "alumni",
+       "expert"
+      ],
+      "title": "Label"
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "experience": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Experience"
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/MentorTopicCard"
+      },
+      "type": "array",
+      "title": "Topics"
+     },
+     "languages": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "ar",
+        "en"
+       ]
+      },
+      "type": "array",
+      "title": "Languages"
+     },
+     "styles": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "direct",
+        "encouraging",
+        "structured",
+        "open"
+       ]
+      },
+      "type": "array",
+      "title": "Styles"
+     },
+     "bookingUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bookingurl"
+     },
+     "linkedinUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Linkedinurl"
+     },
+     "photoPath": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photopath"
+     },
+     "companyDisclosure": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Companydisclosure"
+     },
+     "expertise": {
+      "items": {
+       "$ref": "#/components/schemas/MentorExpertiseCard"
+      },
+      "type": "array",
+      "title": "Expertise"
+     },
+     "acceptingRequests": {
+      "type": "boolean",
+      "title": "Acceptingrequests"
+     },
+     "verificationStatus": {
+      "type": "string",
+      "enum": [
+       "unverified",
+       "link_checked",
+       "mentor_confirmed"
+      ],
+      "title": "Verificationstatus"
+     },
+     "verificationNote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verificationnote"
+     },
+     "profileSource": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "bitroot_companion",
+         "linkedin_pdf",
+         "official_linkedin_api",
+         "manual"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profilesource"
+     },
+     "featured": {
+      "type": "boolean",
+      "title": "Featured"
+     },
+     "canReceiveShares": {
+      "type": "boolean",
+      "title": "Canreceiveshares"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "displayName",
+     "label",
+     "roles",
+     "experience",
+     "topics",
+     "languages",
+     "styles",
+     "bookingUrl",
+     "linkedinUrl",
+     "companyDisclosure",
+     "expertise",
+     "acceptingRequests",
+     "verificationStatus",
+     "verificationNote",
+     "profileSource",
+     "featured",
+     "canReceiveShares"
+    ],
+    "title": "MentorCard"
+   },
+   "MentorExpertiseCard": {
+    "properties": {
+     "skill": {
+      "type": "string",
+      "title": "Skill"
+     },
+     "evidenceSummary": {
+      "type": "string",
+      "title": "Evidencesummary"
+     },
+     "trustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Trustlevel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skill",
+     "evidenceSummary",
+     "trustLevel"
+    ],
+    "title": "MentorExpertiseCard"
+   },
+   "MentorMatch": {
+    "properties": {
+     "mentor": {
+      "$ref": "#/components/schemas/MentorCard"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "matchedKeywords": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Matchedkeywords"
+     },
+     "matchedCriterionIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Matchedcriterionids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mentor",
+     "reasons",
+     "matchedKeywords",
+     "matchedCriterionIds"
+    ],
+    "title": "MentorMatch"
+   },
+   "MentorMatchRequest": {
+    "properties": {
+     "skills": {
+      "items": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Skills"
+     },
+     "criterionIds": {
+      "items": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Criterionids"
+     },
+     "roleId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roleid"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "ar",
+         "en"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "style": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "direct",
+         "encouraging",
+         "structured",
+         "open"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style"
+     },
+     "limit": {
+      "type": "integer",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "default": 3
+     }
+    },
+    "type": "object",
+    "title": "MentorMatchRequest"
+   },
+   "MentorMatchResponse": {
+    "properties": {
+     "matches": {
+      "items": {
+       "$ref": "#/components/schemas/MentorMatch"
+      },
+      "type": "array",
+      "title": "Matches"
+     }
+    },
+    "type": "object",
+    "required": [
+     "matches"
+    ],
+    "title": "MentorMatchResponse"
+   },
+   "MentorReviewRequest": {
+    "properties": {
+     "skill": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Skill"
+     },
+     "subSkillId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Subskillid"
+     },
+     "artifactUrl": {
+      "type": "string",
+      "maxLength": 2083,
+      "minLength": 1,
+      "format": "uri",
+      "title": "Artifacturl"
+     },
+     "rubric": {
+      "items": {
+       "type": "boolean"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Rubric"
+     },
+     "requestId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Requestid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skill",
+     "subSkillId",
+     "artifactUrl",
+     "rubric"
+    ],
+    "title": "MentorReviewRequest"
+   },
+   "MentorReviewResponse": {
+    "properties": {
+     "passed": {
+      "type": "boolean",
+      "title": "Passed"
+     },
+     "item": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EvidenceItem"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "passed",
+     "item"
+    ],
+    "title": "MentorReviewResponse"
+   },
+   "MentorTopicCard": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr"
+    ],
+    "title": "MentorTopicCard"
+   },
+   "MentorsResponse": {
+    "properties": {
+     "mentors": {
+      "items": {
+       "$ref": "#/components/schemas/MentorCard"
+      },
+      "type": "array",
+      "title": "Mentors"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mentors"
+    ],
+    "title": "MentorsResponse"
+   },
+   "MissingFromCvRequest": {
+    "properties": {
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidence"
+    ],
+    "title": "MissingFromCvRequest"
+   },
+   "MissingFromCvResponse": {
+    "properties": {
+     "claims": {
+      "items": {
+       "$ref": "#/components/schemas/ClaimBacking"
+      },
+      "type": "array",
+      "title": "Claims"
+     },
+     "suggestions": {
+      "items": {
+       "$ref": "#/components/schemas/Suggestion"
+      },
+      "type": "array",
+      "title": "Suggestions"
+     },
+     "disagreements": {
+      "items": {
+       "$ref": "#/components/schemas/Disagreement"
+      },
+      "type": "array",
+      "title": "Disagreements"
+     },
+     "ruleVersion": {
+      "type": "string",
+      "const": "missing-from-cv-v1",
+      "title": "Ruleversion",
+      "default": "missing-from-cv-v1"
+     }
+    },
+    "type": "object",
+    "required": [
+     "claims",
+     "suggestions",
+     "disagreements"
+    ],
+    "title": "MissingFromCvResponse"
+   },
+   "NextDrill": {
+    "properties": {
+     "competencyId": {
+      "type": "string",
+      "title": "Competencyid"
+     },
+     "labelEn": {
+      "type": "string",
+      "title": "Labelen"
+     },
+     "labelAr": {
+      "type": "string",
+      "title": "Labelar"
+     },
+     "instructionEn": {
+      "type": "string",
+      "title": "Instructionen"
+     },
+     "instructionAr": {
+      "type": "string",
+      "title": "Instructionar"
+     }
+    },
+    "type": "object",
+    "required": [
+     "competencyId",
+     "labelEn",
+     "labelAr",
+     "instructionEn",
+     "instructionAr"
+    ],
+    "title": "NextDrill"
+   },
+   "NotNeededSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "reason"
+    ],
+    "title": "NotNeededSkill"
+   },
+   "OpportunitiesRequest": {
+    "properties": {
+     "currentRoleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Currentroleid"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionLink"
+      },
+      "type": "array",
+      "maxItems": 2000,
+      "title": "Links"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     },
+     "lens": {
+      "type": "string",
+      "enum": [
+       "now",
+       "goal"
+      ],
+      "title": "Lens"
+     }
+    },
+    "type": "object",
+    "required": [
+     "currentRoleId",
+     "evidence",
+     "links",
+     "lens"
+    ],
+    "title": "OpportunitiesRequest"
+   },
+   "OpportunitiesResponse": {
+    "properties": {
+     "lens": {
+      "type": "string",
+      "enum": [
+       "now",
+       "goal"
+      ],
+      "title": "Lens"
+     },
+     "rule": {
+      "type": "string",
+      "const": "opportunities-v1",
+      "title": "Rule",
+      "default": "opportunities-v1"
+     },
+     "sortedBy": {
+      "type": "string",
+      "title": "Sortedby"
+     },
+     "fixtures": {
+      "type": "boolean",
+      "title": "Fixtures"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     },
+     "roles": {
+      "items": {
+       "$ref": "#/components/schemas/OpportunityEntry"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "disclaimer": {
+      "type": "string",
+      "const": "This is a readiness measure, not a hiring prediction.",
+      "title": "Disclaimer",
+      "default": "This is a readiness measure, not a hiring prediction."
+     }
+    },
+    "type": "object",
+    "required": [
+     "lens",
+     "sortedBy",
+     "fixtures",
+     "targetRoleId",
+     "roles"
+    ],
+    "title": "OpportunitiesResponse"
+   },
+   "Opportunity": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "internship",
+       "scholarship",
+       "fellowship",
+       "accelerator",
+       "competition"
+      ],
+      "title": "Type"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "fieldTags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fieldtags"
+     },
+     "requiredDocuments": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Requireddocuments"
+     },
+     "selectionCriteria": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Selectioncriteria"
+     },
+     "minimumRequirements": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Minimumrequirements"
+     },
+     "niceToHave": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Nicetohave"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "ar"
+      ],
+      "title": "Language"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "type",
+     "description",
+     "fieldTags",
+     "requiredDocuments",
+     "selectionCriteria",
+     "minimumRequirements",
+     "niceToHave",
+     "language"
+    ],
+    "title": "Opportunity"
+   },
+   "OpportunityConfidence": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "primary_source_checked",
+       "check_outdated",
+       "unverified",
+       "warning"
+      ],
+      "title": "Status"
+     },
+     "checkedOn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Checkedon"
+     },
+     "sourceUrls": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sourceurls"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "checkedOn",
+     "sourceUrls",
+     "note"
+    ],
+    "title": "OpportunityConfidence"
+   },
+   "OpportunityEntry": {
+    "properties": {
+     "role": {
+      "$ref": "#/components/schemas/RoleSummary"
+     },
+     "isCurrent": {
+      "type": "boolean",
+      "title": "Iscurrent"
+     },
+     "isTarget": {
+      "type": "boolean",
+      "title": "Istarget"
+     },
+     "goalAlignment": {
+      "type": "string",
+      "enum": [
+       "toward_target",
+       "adjacent",
+       "off_path",
+       "no_target"
+      ],
+      "title": "Goalalignment"
+     },
+     "sharedSkills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sharedskills"
+     },
+     "overlap": {
+      "type": "integer",
+      "title": "Overlap"
+     },
+     "fit": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Score"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "readiness": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Score"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "isCurrent",
+     "isTarget",
+     "goalAlignment",
+     "sharedSkills",
+     "overlap",
+     "fit",
+     "readiness"
+    ],
+    "title": "OpportunityEntry"
+   },
+   "PersonaSpec": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "tone": {
+      "type": "string",
+      "title": "Tone"
+     },
+     "patience": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "title": "Patience"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "role",
+     "tone",
+     "patience"
+    ],
+    "title": "PersonaSpec"
+   },
+   "Plan": {
+    "properties": {
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "skill": {
+      "type": "string",
+      "title": "Skill"
+     },
+     "complete": {
+      "type": "boolean",
+      "title": "Complete"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/PlanStep"
+      },
+      "type": "array",
+      "title": "Steps"
+     }
+    },
+    "type": "object",
+    "required": [
+     "criterionId",
+     "skill",
+     "complete",
+     "steps"
+    ],
+    "title": "Plan"
+   },
+   "PlanCriterion": {
+    "properties": {
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills",
+      "default": []
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "criterionId"
+    ],
+    "title": "PlanCriterion"
+   },
+   "PlanGroups": {
+    "properties": {
+     "everyone": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Everyone"
+     },
+     "lane": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Lane"
+     },
+     "role": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Role"
+     },
+     "notNeeded": {
+      "items": {
+       "$ref": "#/components/schemas/NotNeededSkill"
+      },
+      "type": "array",
+      "title": "Notneeded"
+     },
+     "emerging": {
+      "items": {
+       "$ref": "#/components/schemas/EmergingStep"
+      },
+      "type": "array",
+      "title": "Emerging"
+     },
+     "optional": {
+      "items": {
+       "$ref": "#/components/schemas/SkillStep"
+      },
+      "type": "array",
+      "title": "Optional"
+     }
+    },
+    "type": "object",
+    "required": [
+     "everyone",
+     "lane",
+     "role",
+     "notNeeded",
+     "emerging",
+     "optional"
+    ],
+    "title": "PlanGroups"
+   },
+   "PlanRequest": {
+    "properties": {
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/PlanCriterion"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Criteria"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "criteria"
+    ],
+    "title": "PlanRequest"
+   },
+   "PlanResponse": {
+    "properties": {
+     "plans": {
+      "items": {
+       "$ref": "#/components/schemas/Plan"
+      },
+      "type": "array",
+      "title": "Plans"
+     }
+    },
+    "type": "object",
+    "required": [
+     "plans"
+    ],
+    "title": "PlanResponse"
+   },
+   "PlanStep": {
+    "properties": {
+     "subSkillId": {
+      "type": "string",
+      "title": "Subskillid"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "done",
+       "next",
+       "later",
+       "skipped"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subSkillId",
+     "status",
+     "reason"
+    ],
+    "title": "PlanStep"
+   },
+   "Precheck": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "const": "automated pre-check, not a review",
+      "title": "Label",
+      "default": "automated pre-check, not a review"
+     },
+     "data": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "title": "Precheck"
+   },
+   "PrecheckCheck": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "repo",
+       "rubric"
+      ],
+      "title": "Kind"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pass",
+       "fail",
+       "needs_human"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "label",
+     "status",
+     "reason"
+    ],
+    "title": "PrecheckCheck"
+   },
+   "PrecheckRequest": {
+    "properties": {
+     "skill": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Skill"
+     },
+     "subSkillId": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Subskillid"
+     },
+     "repoUrl": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Repourl"
+     },
+     "username": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Username"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skill",
+     "subSkillId",
+     "repoUrl"
+    ],
+    "title": "PrecheckRequest"
+   },
+   "PrecheckResponse": {
+    "properties": {
+     "repo": {
+      "type": "string",
+      "title": "Repo"
+     },
+     "skill": {
+      "type": "string",
+      "title": "Skill"
+     },
+     "subSkillId": {
+      "type": "string",
+      "title": "Subskillid"
+     },
+     "checks": {
+      "items": {
+       "$ref": "#/components/schemas/PrecheckCheck"
+      },
+      "type": "array",
+      "title": "Checks"
+     },
+     "readyForMentor": {
+      "type": "boolean",
+      "title": "Readyformentor"
+     },
+     "checkedAt": {
+      "type": "string",
+      "title": "Checkedat"
+     },
+     "ruleVersion": {
+      "type": "string",
+      "const": "precheck-v1",
+      "title": "Ruleversion",
+      "default": "precheck-v1"
+     }
+    },
+    "type": "object",
+    "required": [
+     "repo",
+     "skill",
+     "subSkillId",
+     "checks",
+     "readyForMentor",
+     "checkedAt"
+    ],
+    "title": "PrecheckResponse"
+   },
+   "ProfileSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "core": {
+      "type": "boolean",
+      "title": "Core"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "have",
+       "missing"
+      ],
+      "title": "Status"
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     },
+     "evidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidenceids"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "core",
+     "status",
+     "bestTrustLevel",
+     "evidenceIds",
+     "checkedPostings",
+     "totalCheckedPostings"
+    ],
+    "title": "ProfileSkill"
+   },
+   "ProfileTrack": {
+    "properties": {
+     "categoryId": {
+      "type": "string",
+      "title": "Categoryid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "coverage": {
+      "$ref": "#/components/schemas/Coverage"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/ProfileSkill"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "categoryId",
+     "label",
+     "labelAr",
+     "coverage",
+     "skills"
+    ],
+    "title": "ProfileTrack"
+   },
+   "ProgressionRequest": {
+    "properties": {
+     "currentRoleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Currentroleid"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionLink"
+      },
+      "type": "array",
+      "maxItems": 2000,
+      "title": "Links"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "currentRoleId",
+     "evidence",
+     "links"
+    ],
+    "title": "ProgressionRequest"
+   },
+   "ProgressionResponse": {
+    "properties": {
+     "rule": {
+      "type": "string",
+      "const": "progression-v1",
+      "title": "Rule",
+      "default": "progression-v1"
+     },
+     "readinessRule": {
+      "type": "string",
+      "const": "readiness-v2",
+      "title": "Readinessrule",
+      "default": "readiness-v2"
+     },
+     "sortedBy": {
+      "type": "string",
+      "const": "readiness desc, then roleId asc",
+      "title": "Sortedby",
+      "default": "readiness desc, then roleId asc"
+     },
+     "fixtures": {
+      "type": "boolean",
+      "title": "Fixtures"
+     },
+     "current": {
+      "$ref": "#/components/schemas/CurrentRole"
+     },
+     "targetRoleId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Targetroleid"
+     },
+     "roles": {
+      "items": {
+       "$ref": "#/components/schemas/ProgressionRole"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": "Carried readiness is an estimate from shared skill tags. Run the analysis for a role to get its analysed readiness."
+     },
+     "disclaimer": {
+      "type": "string",
+      "const": "This is a readiness measure, not a hiring prediction.",
+      "title": "Disclaimer",
+      "default": "This is a readiness measure, not a hiring prediction."
+     }
+    },
+    "type": "object",
+    "required": [
+     "fixtures",
+     "current",
+     "targetRoleId",
+     "roles"
+    ],
+    "title": "ProgressionResponse"
+   },
+   "ProgressionRole": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "company": {
+      "type": "string",
+      "title": "Company"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "internship",
+       "entry_level_job",
+       "experienced_job"
+      ],
+      "title": "Type"
+     },
+     "employer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Employer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "postingId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Postingid"
+     },
+     "sourceUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sourceurl"
+     },
+     "confidence": {
+      "$ref": "#/components/schemas/OpportunityConfidence"
+     },
+     "requirementVersion": {
+      "type": "integer",
+      "title": "Requirementversion"
+     },
+     "readiness": {
+      "$ref": "#/components/schemas/CarriedScore"
+     },
+     "carriedCriteria": {
+      "items": {
+       "$ref": "#/components/schemas/CarriedCriterion"
+      },
+      "type": "array",
+      "title": "Carriedcriteria"
+     },
+     "topGap": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CriterionResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "goalAlignment": {
+      "type": "string",
+      "enum": [
+       "toward_target",
+       "adjacent",
+       "off_path",
+       "no_target"
+      ],
+      "title": "Goalalignment"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "title",
+     "company",
+     "type",
+     "confidence",
+     "requirementVersion",
+     "readiness",
+     "carriedCriteria",
+     "topGap",
+     "goalAlignment"
+    ],
+    "title": "ProgressionRole"
+   },
+   "Project": {
+    "properties": {
+     "briefEn": {
+      "type": "string",
+      "title": "Briefen"
+     },
+     "briefAr": {
+      "type": "string",
+      "title": "Briefar"
+     },
+     "artifact": {
+      "type": "string",
+      "enum": [
+       "repo",
+       "demo",
+       "write-up"
+      ],
+      "title": "Artifact"
+     },
+     "rubric": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "minItems": 3,
+      "title": "Rubric"
+     },
+     "estimatedHours": {
+      "type": "integer",
+      "maximum": 80.0,
+      "minimum": 1.0,
+      "title": "Estimatedhours"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "briefEn",
+     "briefAr",
+     "artifact",
+     "rubric",
+     "estimatedHours"
+    ],
+    "title": "Project"
+   },
+   "ProposalApprove": {
+    "properties": {
+     "reviewer": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Reviewer"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 10,
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reviewer",
+     "note"
+    ],
+    "title": "ProposalApprove"
+   },
+   "ProposalApproved": {
+    "properties": {
+     "proposal": {
+      "$ref": "#/components/schemas/RequirementProposal"
+     },
+     "requirementSet": {
+      "$ref": "#/components/schemas/ApprovedRequirementSet"
+     }
+    },
+    "type": "object",
+    "required": [
+     "proposal",
+     "requirementSet"
+    ],
+    "title": "ProposalApproved"
+   },
+   "ProposalCreate": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Roleid"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Region"
+     },
+     "minMentions": {
+      "type": "integer",
+      "maximum": 10.0,
+      "minimum": 1.0,
+      "title": "Minmentions",
+      "default": 2
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId"
+    ],
+    "title": "ProposalCreate"
+   },
+   "ProposalList": {
+    "properties": {
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/RequirementProposal"
+      },
+      "type": "array",
+      "title": "Proposals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "proposals"
+    ],
+    "title": "ProposalList"
+   },
+   "PublicCriterion": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "mandatory": {
+      "type": "boolean",
+      "title": "Mandatory"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "labelAr",
+     "weight",
+     "mandatory"
+    ],
+    "title": "PublicCriterion"
+   },
+   "QuestionView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "textEn": {
+      "type": "string",
+      "title": "Texten"
+     },
+     "textAr": {
+      "type": "string",
+      "title": "Textar"
+     },
+     "targetCompetencies": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Targetcompetencies"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "textEn",
+     "textAr",
+     "targetCompetencies"
+    ],
+    "title": "QuestionView"
+   },
+   "QueueItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "skill": {
+      "type": "string",
+      "title": "Skill"
+     },
+     "subSkillId": {
+      "type": "string",
+      "title": "Subskillid"
+     },
+     "stepTitleEn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Steptitleen"
+     },
+     "rubric": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Rubric"
+     },
+     "repoUrl": {
+      "type": "string",
+      "title": "Repourl"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "precheck": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Precheck"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     },
+     "claimedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claimedat"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "skill",
+     "subSkillId",
+     "stepTitleEn",
+     "rubric",
+     "repoUrl",
+     "note",
+     "precheck",
+     "createdAt",
+     "claimedAt"
+    ],
+    "title": "QueueItem"
+   },
+   "QueueResponse": {
+    "properties": {
+     "requests": {
+      "items": {
+       "$ref": "#/components/schemas/QueueItem"
+      },
+      "type": "array",
+      "title": "Requests"
+     }
+    },
+    "type": "object",
+    "required": [
+     "requests"
+    ],
+    "title": "QueueResponse"
+   },
+   "ReadinessReport": {
+    "properties": {
+     "score": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Score"
+     },
+     "fitLevel": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "strong"
+      ],
+      "title": "Fitlevel"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "strengths": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Strengths"
+     },
+     "gaps": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Gaps"
+     },
+     "missingDocuments": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Missingdocuments"
+     },
+     "recommendedActions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Recommendedactions"
+     },
+     "applyRecommendation": {
+      "type": "string",
+      "enum": [
+       "apply_now",
+       "improve_first",
+       "not_a_fit"
+      ],
+      "title": "Applyrecommendation"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "fitLevel",
+     "summary",
+     "strengths",
+     "gaps",
+     "missingDocuments",
+     "recommendedActions",
+     "applyRecommendation"
+    ],
+    "title": "ReadinessReport"
+   },
+   "ReadinessView": {
+    "properties": {
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score"
+    ],
+    "title": "ReadinessView"
+   },
+   "RepoNote": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "enum": [
+       "fork",
+       "no_commits_by_account",
+       "empty_repository"
+      ],
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message"
+    ],
+    "title": "RepoNote"
+   },
+   "RequirementProposal": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Region"
+     },
+     "baseVersion": {
+      "type": "integer",
+      "title": "Baseversion"
+     },
+     "createdOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Createdon"
+     },
+     "signalIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Signalids"
+     },
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionChange"
+      },
+      "type": "array",
+      "title": "Changes"
+     },
+     "proposedCriteria": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionOut"
+      },
+      "type": "array",
+      "title": "Proposedcriteria"
+     },
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "proposed",
+       "approved",
+       "stale"
+      ],
+      "title": "Status",
+      "default": "proposed"
+     },
+     "approvedVersion": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedversion"
+     },
+     "approvedBy": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedby"
+     },
+     "approvedOn": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approvedon"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "roleId",
+     "region",
+     "baseVersion",
+     "createdOn",
+     "signalIds",
+     "changes",
+     "proposedCriteria",
+     "rationale"
+    ],
+    "title": "RequirementProposal"
+   },
+   "RequirementSetsResponse": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "appliesTo": {
+      "type": "string",
+      "const": "role",
+      "title": "Appliesto",
+      "default": "role"
+     },
+     "currentVersion": {
+      "type": "integer",
+      "title": "Currentversion"
+     },
+     "versions": {
+      "items": {
+       "$ref": "#/components/schemas/RequirementVersionView"
+      },
+      "type": "array",
+      "title": "Versions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "currentVersion",
+     "versions"
+    ],
+    "title": "RequirementSetsResponse"
+   },
+   "RequirementVersionView": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "changedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Changedon"
+     },
+     "changeNote": {
+      "type": "string",
+      "title": "Changenote"
+     },
+     "origin": {
+      "type": "string",
+      "enum": [
+       "posting",
+       "market_signals"
+      ],
+      "title": "Origin"
+     },
+     "supportingSignals": {
+      "type": "integer",
+      "title": "Supportingsignals"
+     },
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/PublicCriterion"
+      },
+      "type": "array",
+      "title": "Criteria"
+     },
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/VersionChange"
+      },
+      "type": "array",
+      "title": "Changes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "changedOn",
+     "changeNote",
+     "origin",
+     "supportingSignals",
+     "criteria",
+     "changes"
+    ],
+    "title": "RequirementVersionView",
+    "description": "One version as students see it. No contributor, observation, signal id or reviewer."
+   },
+   "ReviewRequest": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "mentorId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mentorid"
+     },
+     "skill": {
+      "type": "string",
+      "title": "Skill"
+     },
+     "subSkillId": {
+      "type": "string",
+      "title": "Subskillid"
+     },
+     "repoUrl": {
+      "type": "string",
+      "title": "Repourl"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "precheck": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Precheck"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "reviewed",
+       "withdrawn",
+       "declined"
+      ],
+      "title": "Status"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     },
+     "claimedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claimedat"
+     },
+     "reviewedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reviewedat"
+     },
+     "declinedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Declinedat"
+     },
+     "withdrawnAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Withdrawnat"
+     },
+     "declineReason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Declinereason"
+     },
+     "passed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Passed"
+     },
+     "evidenceId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidenceid"
+     },
+     "item": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EvidenceItem"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "mentorId",
+     "skill",
+     "subSkillId",
+     "repoUrl",
+     "note",
+     "precheck",
+     "status",
+     "createdAt",
+     "claimedAt",
+     "reviewedAt",
+     "declinedAt",
+     "withdrawnAt",
+     "declineReason",
+     "passed",
+     "evidenceId",
+     "item"
+    ],
+    "title": "ReviewRequest"
+   },
+   "ReviewRequestsResponse": {
+    "properties": {
+     "requests": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewRequest"
+      },
+      "type": "array",
+      "title": "Requests"
+     }
+    },
+    "type": "object",
+    "required": [
+     "requests"
+    ],
+    "title": "ReviewRequestsResponse"
+   },
+   "RevokeRequest": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "RevokeRequest"
+   },
+   "RoleSummary": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "title": "Roleid"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "company": {
+      "type": "string",
+      "title": "Company"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "internship",
+       "entry_level_job",
+       "experienced_job"
+      ],
+      "title": "Type"
+     },
+     "roleFamily": {
+      "type": "string",
+      "enum": [
+       "backend",
+       "frontend",
+       "fullstack",
+       "mobile",
+       "data",
+       "ml_ai",
+       "devops_cloud",
+       "qa",
+       "embedded",
+       "cybersecurity",
+       "other"
+      ],
+      "title": "Rolefamily"
+     },
+     "location": {
+      "type": "string",
+      "title": "Location"
+     },
+     "deadline": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Deadline"
+     },
+     "confidence": {
+      "$ref": "#/components/schemas/OpportunityConfidence"
+     },
+     "requirementVersion": {
+      "type": "integer",
+      "title": "Requirementversion"
+     },
+     "employer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Employer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "postingId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Postingid"
+     },
+     "sourceUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sourceurl"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "title",
+     "company",
+     "type",
+     "roleFamily",
+     "location",
+     "deadline",
+     "confidence",
+     "requirementVersion"
+    ],
+    "title": "RoleSummary"
+   },
+   "RolesResponse": {
+    "properties": {
+     "roles": {
+      "items": {
+       "$ref": "#/components/schemas/RoleSummary"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "fixtures": {
+      "type": "boolean",
+      "title": "Fixtures"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roles",
+     "fixtures"
+    ],
+    "title": "RolesResponse"
+   },
+   "RuleVersions": {
+    "properties": {
+     "readiness": {
+      "type": "string",
+      "enum": [
+       "readiness-v1",
+       "readiness-v2"
+      ],
+      "title": "Readiness",
+      "default": "readiness-v2"
+     },
+     "fit": {
+      "type": "string",
+      "enum": [
+       "fit-v1",
+       "fit-v2"
+      ],
+      "title": "Fit",
+      "default": "fit-v2"
+     },
+     "eligibility": {
+      "type": "string",
+      "enum": [
+       "eligibility-v1",
+       "eligibility-v2"
+      ],
+      "title": "Eligibility",
+      "default": "eligibility-v2"
+     },
+     "requirementSet": {
+      "type": "integer",
+      "title": "Requirementset"
+     }
+    },
+    "type": "object",
+    "required": [
+     "requirementSet"
+    ],
+    "title": "RuleVersions"
+   },
+   "SaveAnalysisRequest": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Roleid"
+     },
+     "profile": {
+      "$ref": "#/components/schemas/CandidateProfile"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionLink"
+      },
+      "type": "array",
+      "maxItems": 2000,
+      "title": "Links"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "profile",
+     "evidence",
+     "links"
+    ],
+    "title": "SaveAnalysisRequest"
+   },
+   "SavedAnalysis": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     },
+     "role": {
+      "$ref": "#/components/schemas/RoleSummary"
+     },
+     "views": {
+      "$ref": "#/components/schemas/Views"
+     },
+     "ruleVersions": {
+      "$ref": "#/components/schemas/RuleVersions"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionLink"
+      },
+      "type": "array",
+      "title": "Links"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "createdAt",
+     "role",
+     "views",
+     "ruleVersions",
+     "evidence",
+     "links"
+    ],
+    "title": "SavedAnalysis"
+   },
+   "ScenarioSessionView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "titleEn": {
+      "type": "string",
+      "title": "Titleen"
+     },
+     "titleAr": {
+      "type": "string",
+      "title": "Titlear"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "ar",
+       "en",
+       "mixed"
+      ],
+      "title": "Language"
+     },
+     "persona": {
+      "$ref": "#/components/schemas/PersonaSpec"
+     },
+     "targetRole": {
+      "type": "string",
+      "title": "Targetrole"
+     },
+     "seniority": {
+      "type": "string",
+      "enum": [
+       "entry",
+       "mid",
+       "senior",
+       "not_specified"
+      ],
+      "title": "Seniority"
+     },
+     "pressure": {
+      "type": "string",
+      "enum": [
+       "supportive",
+       "neutral",
+       "challenging",
+       "hostile"
+      ],
+      "title": "Pressure"
+     },
+     "budget": {
+      "$ref": "#/components/schemas/TimeBudget"
+     },
+     "competencies": {
+      "items": {
+       "$ref": "#/components/schemas/CompetencyView"
+      },
+      "type": "array",
+      "title": "Competencies"
+     },
+     "questions": {
+      "items": {
+       "$ref": "#/components/schemas/QuestionView"
+      },
+      "type": "array",
+      "title": "Questions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "titleEn",
+     "titleAr",
+     "language",
+     "persona",
+     "targetRole",
+     "seniority",
+     "pressure",
+     "budget",
+     "competencies",
+     "questions"
+    ],
+    "title": "ScenarioSessionView",
+    "description": "Everything the interview room needs to run, and nothing it does not."
+   },
+   "ScenarioSummary": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "titleEn": {
+      "type": "string",
+      "title": "Titleen"
+     },
+     "titleAr": {
+      "type": "string",
+      "title": "Titlear"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "ar",
+       "en",
+       "mixed"
+      ],
+      "title": "Language"
+     },
+     "targetRole": {
+      "type": "string",
+      "title": "Targetrole"
+     },
+     "seniority": {
+      "type": "string",
+      "enum": [
+       "entry",
+       "mid",
+       "senior",
+       "not_specified"
+      ],
+      "title": "Seniority"
+     },
+     "pressure": {
+      "type": "string",
+      "enum": [
+       "supportive",
+       "neutral",
+       "challenging",
+       "hostile"
+      ],
+      "title": "Pressure"
+     },
+     "questionCount": {
+      "type": "integer",
+      "title": "Questioncount"
+     },
+     "competencyCount": {
+      "type": "integer",
+      "title": "Competencycount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "titleEn",
+     "titleAr",
+     "language",
+     "targetRole",
+     "seniority",
+     "pressure",
+     "questionCount",
+     "competencyCount"
+    ],
+    "title": "ScenarioSummary",
+    "description": "List item for the scenario picker; never includes the rubric."
+   },
+   "Score": {
+    "properties": {
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "basis": {
+      "type": "string",
+      "enum": [
+       "analysed",
+       "carried"
+      ],
+      "title": "Basis"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "basis"
+    ],
+    "title": "Score"
+   },
+   "ScoreBreakdown": {
+    "properties": {
+     "documentReadiness": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Documentreadiness"
+     },
+     "skillsMatch": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Skillsmatch"
+     },
+     "experienceRelevance": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Experiencerelevance"
+     },
+     "eligibilityMatch": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Eligibilitymatch"
+     },
+     "communicationReadiness": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Communicationreadiness"
+     },
+     "total": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "documentReadiness",
+     "skillsMatch",
+     "experienceRelevance",
+     "eligibilityMatch",
+     "communicationReadiness",
+     "total"
+    ],
+    "title": "ScoreBreakdown",
+    "description": "Unweighted category percentages and the weighted total, all in [0, 100]."
+   },
+   "ScoreRequest": {
+    "properties": {
+     "roleId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Roleid"
+     },
+     "profile": {
+      "$ref": "#/components/schemas/CandidateProfile"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionLink"
+      },
+      "type": "array",
+      "maxItems": 2000,
+      "title": "Links"
+     },
+     "whatIf": {
+      "items": {
+       "$ref": "#/components/schemas/WhatIfEntry"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Whatif"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roleId",
+     "profile",
+     "evidence",
+     "links"
+    ],
+    "title": "ScoreRequest"
+   },
+   "ScoreResponse": {
+    "properties": {
+     "views": {
+      "$ref": "#/components/schemas/Views"
+     },
+     "baseline": {
+      "$ref": "#/components/schemas/Baseline"
+     },
+     "whatIfApplied": {
+      "type": "boolean",
+      "title": "Whatifapplied"
+     }
+    },
+    "type": "object",
+    "required": [
+     "views",
+     "baseline",
+     "whatIfApplied"
+    ],
+    "title": "ScoreResponse"
+   },
+   "Share": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "viewerId": {
+      "type": "string",
+      "title": "Viewerid"
+     },
+     "mentorId": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mentorid"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     },
+     "revokedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revokedat"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "viewerId",
+     "createdAt",
+     "revokedAt",
+     "active"
+    ],
+    "title": "Share"
+   },
+   "SharedAnalysesResponse": {
+    "properties": {
+     "learnerId": {
+      "type": "string",
+      "title": "Learnerid"
+     },
+     "analyses": {
+      "items": {
+       "$ref": "#/components/schemas/SharedAnalysis"
+      },
+      "type": "array",
+      "title": "Analyses"
+     }
+    },
+    "type": "object",
+    "required": [
+     "learnerId",
+     "analyses"
+    ],
+    "title": "SharedAnalysesResponse"
+   },
+   "SharedAnalysis": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "createdAt": {
+      "type": "string",
+      "title": "Createdat"
+     },
+     "role": {
+      "$ref": "#/components/schemas/RoleSummary"
+     },
+     "views": {
+      "$ref": "#/components/schemas/Views"
+     },
+     "ruleVersions": {
+      "$ref": "#/components/schemas/RuleVersions"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/SharedEvidence"
+      },
+      "type": "array",
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "createdAt",
+     "role",
+     "views",
+     "ruleVersions",
+     "evidence"
+    ],
+    "title": "SharedAnalysis"
+   },
+   "SharedEvidence": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "claim": {
+      "type": "string",
+      "title": "Claim"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "skill",
+       "experience",
+       "project",
+       "education",
+       "achievement",
+       "certificate",
+       "language"
+      ],
+      "title": "Category"
+     },
+     "sourceType": {
+      "type": "string",
+      "enum": [
+       "cv",
+       "manual",
+       "linkedin_pdf",
+       "social_export",
+       "screenshot",
+       "certificate_upload",
+       "github",
+       "credential_url",
+       "referee",
+       "project_review",
+       "mentor_review",
+       "assessment",
+       "recorded_answer"
+      ],
+      "title": "Sourcetype"
+     },
+     "trustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Trustlevel"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "claim",
+     "category",
+     "sourceType",
+     "trustLevel",
+     "quote"
+    ],
+    "title": "SharedEvidence"
+   },
+   "SharesResponse": {
+    "properties": {
+     "shares": {
+      "items": {
+       "$ref": "#/components/schemas/Share"
+      },
+      "type": "array",
+      "title": "Shares"
+     }
+    },
+    "type": "object",
+    "required": [
+     "shares"
+    ],
+    "title": "SharesResponse"
+   },
+   "SkillStep": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "have",
+       "missing"
+      ],
+      "title": "Status"
+     },
+     "bestTrustLevel": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "claimed",
+         "supported",
+         "verified",
+         "demonstrated"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Besttrustlevel"
+     },
+     "why": {
+      "type": "string",
+      "title": "Why"
+     },
+     "proofArtifact": {
+      "type": "string",
+      "title": "Proofartifact"
+     },
+     "checkedPostings": {
+      "type": "integer",
+      "title": "Checkedpostings"
+     },
+     "totalCheckedPostings": {
+      "type": "integer",
+      "title": "Totalcheckedpostings"
+     },
+     "optional": {
+      "type": "boolean",
+      "title": "Optional",
+      "default": false
+     },
+     "sourceStale": {
+      "type": "boolean",
+      "title": "Sourcestale",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "label",
+     "status",
+     "bestTrustLevel",
+     "why",
+     "proofArtifact",
+     "checkedPostings",
+     "totalCheckedPostings"
+    ],
+    "title": "SkillStep"
+   },
+   "SkillsMapResponse": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "generatedOn": {
+      "type": "string",
+      "title": "Generatedon"
+     },
+     "reviewStatus": {
+      "type": "string",
+      "title": "Reviewstatus"
+     },
+     "affectsScoring": {
+      "type": "boolean",
+      "const": false,
+      "title": "Affectsscoring",
+      "default": false
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/MapSource"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "coreSkillIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Coreskillids"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/MapCategory"
+      },
+      "type": "array",
+      "title": "Categories"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "generatedOn",
+     "reviewStatus",
+     "sources",
+     "coreSkillIds",
+     "categories"
+    ],
+    "title": "SkillsMapResponse"
+   },
+   "SkillsProfileRequest": {
+    "properties": {
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidence"
+    ],
+    "title": "SkillsProfileRequest"
+   },
+   "SkillsProfileResponse": {
+    "properties": {
+     "tracks": {
+      "items": {
+       "$ref": "#/components/schemas/ProfileTrack"
+      },
+      "type": "array",
+      "title": "Tracks"
+     },
+     "unmatchedEvidenceIds": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Unmatchedevidenceids"
+     },
+     "ruleVersion": {
+      "type": "string",
+      "const": "skills-profile-v1",
+      "title": "Ruleversion",
+      "default": "skills-profile-v1"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tracks",
+     "unmatchedEvidenceIds"
+    ],
+    "title": "SkillsProfileResponse"
+   },
+   "StudentProfile": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "educationLevel": {
+      "type": "string",
+      "title": "Educationlevel"
+     },
+     "major": {
+      "type": "string",
+      "title": "Major"
+     },
+     "graduationYear": {
+      "type": "integer",
+      "title": "Graduationyear"
+     },
+     "location": {
+      "type": "string",
+      "title": "Location"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     },
+     "experiences": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Experiences"
+     },
+     "achievements": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Achievements"
+     },
+     "englishLevel": {
+      "type": "string",
+      "enum": [
+       "basic",
+       "intermediate",
+       "advanced",
+       "fluent"
+      ],
+      "title": "Englishlevel"
+     },
+     "documents": {
+      "$ref": "#/components/schemas/Documents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "educationLevel",
+     "major",
+     "graduationYear",
+     "location",
+     "skills",
+     "experiences",
+     "achievements",
+     "englishLevel",
+     "documents"
+    ],
+    "title": "StudentProfile"
+   },
+   "SubSkill": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id"
+     },
+     "titleEn": {
+      "type": "string",
+      "title": "Titleen"
+     },
+     "titleAr": {
+      "type": "string",
+      "title": "Titlear"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "beginner",
+       "intermediate",
+       "advanced"
+      ],
+      "title": "Level"
+     },
+     "project": {
+      "$ref": "#/components/schemas/Project"
+     },
+     "resources": {
+      "items": {
+       "$ref": "#/components/schemas/TrackResource"
+      },
+      "type": "array",
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Resources"
+     },
+     "checkpoints": {
+      "items": {
+       "$ref": "#/components/schemas/Checkpoint"
+      },
+      "type": "array",
+      "title": "Checkpoints"
+     },
+     "mentorCheckpoint": {
+      "type": "boolean",
+      "title": "Mentorcheckpoint",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "titleEn",
+     "titleAr",
+     "level",
+     "project",
+     "resources"
+    ],
+    "title": "SubSkill"
+   },
+   "Suggestion": {
+    "properties": {
+     "evidenceId": {
+      "type": "string",
+      "title": "Evidenceid"
+     },
+     "claim": {
+      "type": "string",
+      "title": "Claim"
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "skill",
+       "experience",
+       "project",
+       "education",
+       "achievement",
+       "certificate",
+       "language"
+      ],
+      "title": "Category"
+     },
+     "sourceType": {
+      "type": "string",
+      "enum": [
+       "cv",
+       "manual",
+       "linkedin_pdf",
+       "social_export",
+       "screenshot",
+       "certificate_upload",
+       "github",
+       "credential_url",
+       "referee",
+       "project_review",
+       "mentor_review",
+       "assessment",
+       "recorded_answer"
+      ],
+      "title": "Sourcetype"
+     },
+     "trustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Trustlevel"
+     },
+     "message": {
+      "type": "string",
+      "const": "Add this to your CV.",
+      "title": "Message",
+      "default": "Add this to your CV."
+     }
+    },
+    "type": "object",
+    "required": [
+     "evidenceId",
+     "claim",
+     "category",
+     "sourceType",
+     "trustLevel"
+    ],
+    "title": "Suggestion"
+   },
+   "TimeBudget": {
+    "properties": {
+     "totalS": {
+      "type": "integer",
+      "exclusiveMinimum": 0.0,
+      "title": "Totals"
+     },
+     "perAnswerS": {
+      "type": "integer",
+      "exclusiveMinimum": 0.0,
+      "title": "Peranswers"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "totalS",
+     "perAnswerS"
+    ],
+    "title": "TimeBudget"
+   },
+   "Track": {
+    "properties": {
+     "skill": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Skill"
+     },
+     "titleEn": {
+      "type": "string",
+      "title": "Titleen"
+     },
+     "titleAr": {
+      "type": "string",
+      "title": "Titlear"
+     },
+     "whyEn": {
+      "type": "string",
+      "title": "Whyen"
+     },
+     "whyAr": {
+      "type": "string",
+      "title": "Whyar"
+     },
+     "checkedBy": {
+      "type": "string",
+      "title": "Checkedby"
+     },
+     "checkedOn": {
+      "type": "string",
+      "format": "date",
+      "title": "Checkedon"
+     },
+     "subSkills": {
+      "items": {
+       "$ref": "#/components/schemas/SubSkill"
+      },
+      "type": "array",
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Subskills"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "skill",
+     "titleEn",
+     "titleAr",
+     "whyEn",
+     "whyAr",
+     "checkedBy",
+     "checkedOn",
+     "subSkills"
+    ],
+    "title": "Track"
+   },
+   "TrackResource": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "provider": {
+      "type": "string",
+      "title": "Provider"
+     },
+     "url": {
+      "type": "string",
+      "maxLength": 2083,
+      "minLength": 1,
+      "format": "uri",
+      "title": "Url"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "ar"
+      ],
+      "title": "Language"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "video",
+       "article",
+       "course",
+       "docs",
+       "exercise"
+      ],
+      "title": "Format"
+     },
+     "free": {
+      "type": "boolean",
+      "title": "Free"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title",
+     "provider",
+     "url",
+     "language",
+     "format",
+     "free"
+    ],
+    "title": "TrackResource"
+   },
+   "TracksResponse": {
+    "properties": {
+     "tracks": {
+      "items": {
+       "$ref": "#/components/schemas/Track"
+      },
+      "type": "array",
+      "title": "Tracks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tracks"
+    ],
+    "title": "TracksResponse"
+   },
+   "TranscribeResponse": {
+    "properties": {
+     "transcript": {
+      "type": "string",
+      "title": "Transcript"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "durationMs": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Durationms"
+     },
+     "segments": {
+      "items": {
+       "$ref": "#/components/schemas/TranscriptSegment"
+      },
+      "type": "array",
+      "title": "Segments"
+     },
+     "audio": {
+      "$ref": "#/components/schemas/AudioSignals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "transcript",
+     "durationMs",
+     "audio"
+    ],
+    "title": "TranscribeResponse",
+    "description": "Transcript plus the timings the analyze endpoint expects.\n\n``audio`` is shaped as ``AudioSignals`` so the browser can forward it\nunchanged, or replace it with its own finer-grained VAD measurement."
+   },
+   "TranscriptSegment": {
+    "properties": {
+     "index": {
+      "type": "integer",
+      "title": "Index"
+     },
+     "startMs": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Startms"
+     },
+     "endMs": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Endms"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "index",
+     "startMs",
+     "endMs",
+     "text"
+    ],
+    "title": "TranscriptSegment"
+   },
+   "TurnReport": {
+    "properties": {
+     "scenarioId": {
+      "type": "string",
+      "title": "Scenarioid"
+     },
+     "questionId": {
+      "type": "string",
+      "title": "Questionid"
+     },
+     "questionText": {
+      "type": "string",
+      "title": "Questiontext"
+     },
+     "transcript": {
+      "type": "string",
+      "title": "Transcript"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "ar",
+       "en",
+       "mixed"
+      ],
+      "title": "Language"
+     },
+     "judge": {
+      "type": "string",
+      "enum": [
+       "llm",
+       "heuristic",
+       "mixed"
+      ],
+      "title": "Judge"
+     },
+     "overallBand": {
+      "type": "number",
+      "maximum": 4.0,
+      "minimum": 1.0,
+      "title": "Overallband"
+     },
+     "competencies": {
+      "items": {
+       "$ref": "#/components/schemas/CompetencyResult"
+      },
+      "type": "array",
+      "title": "Competencies"
+     },
+     "delivery": {
+      "$ref": "#/components/schemas/DeliveryProfile"
+     },
+     "nextDrill": {
+      "$ref": "#/components/schemas/NextDrill"
+     },
+     "readinessEvidence": {
+      "type": "string",
+      "title": "Readinessevidence"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceItem"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "evidenceStatus": {
+      "type": "string",
+      "enum": [
+       "proposed",
+       "not_eligible",
+       "unavailable"
+      ],
+      "title": "Evidencestatus",
+      "default": "not_eligible"
+     }
+    },
+    "type": "object",
+    "required": [
+     "scenarioId",
+     "questionId",
+     "questionText",
+     "transcript",
+     "language",
+     "judge",
+     "overallBand",
+     "competencies",
+     "delivery",
+     "nextDrill",
+     "readinessEvidence"
+    ],
+    "title": "TurnReport"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VersionChange": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "added",
+       "reweighted",
+       "removed"
+      ],
+      "title": "Kind"
+     },
+     "criterionId": {
+      "type": "string",
+      "title": "Criterionid"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "labelAr": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labelar"
+     },
+     "oldWeight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldweight"
+     },
+     "newWeight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Newweight"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "criterionId",
+     "label",
+     "labelAr",
+     "oldWeight",
+     "newWeight"
+    ],
+    "title": "VersionChange"
+   },
+   "Views": {
+    "properties": {
+     "confidence": {
+      "$ref": "#/components/schemas/OpportunityConfidence"
+     },
+     "eligibility": {
+      "items": {
+       "$ref": "#/components/schemas/EligibilityRow"
+      },
+      "type": "array",
+      "title": "Eligibility"
+     },
+     "fit": {
+      "$ref": "#/components/schemas/FitView"
+     },
+     "readiness": {
+      "$ref": "#/components/schemas/ReadinessView"
+     },
+     "criteria": {
+      "items": {
+       "$ref": "#/components/schemas/CriterionResult"
+      },
+      "type": "array",
+      "title": "Criteria"
+     },
+     "topGap": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CriterionResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "disclaimer": {
+      "type": "string",
+      "const": "This is a readiness measure, not a hiring prediction.",
+      "title": "Disclaimer",
+      "default": "This is a readiness measure, not a hiring prediction."
+     }
+    },
+    "type": "object",
+    "required": [
+     "confidence",
+     "eligibility",
+     "fit",
+     "readiness",
+     "criteria",
+     "topGap"
+    ],
+    "title": "Views"
+   },
+   "VisibilityRequest": {
+    "properties": {
+     "visibility": {
+      "type": "string",
+      "enum": [
+       "private",
+       "link"
+      ],
+      "title": "Visibility"
+     }
+    },
+    "type": "object",
+    "required": [
+     "visibility"
+    ],
+    "title": "VisibilityRequest"
+   },
+   "WhatIfEntry": {
+    "properties": {
+     "criterionId": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Criterionid"
+     },
+     "assumeTrustLevel": {
+      "type": "string",
+      "enum": [
+       "claimed",
+       "supported",
+       "verified",
+       "demonstrated"
+      ],
+      "title": "Assumetrustlevel"
+     }
+    },
+    "type": "object",
+    "required": [
+     "criterionId",
+     "assumeTrustLevel"
+    ],
+    "title": "WhatIfEntry"
+   }
+  }
+ }
+}

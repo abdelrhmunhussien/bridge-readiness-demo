@@ -28,10 +28,14 @@ from services.auth import AuthNotConfigured, InvalidToken, verify_token
 AI_PATHS = frozenset({
     "/api/evidence/cv",
     "/api/evidence/linkedin-pdf",
+    "/api/evidence/github",  # code only, but spends the shared GitHub API quota
+    "/api/evidence/github-repo",  # same: code only, spends GitHub API quota
+    "/api/plan/precheck",  # same: code only, spends GitHub API quota
     "/api/analyze",
     "/api/analyze-readiness",
     "/api/interview/transcribe",
     "/api/interview/analyze",
+    "/api/opportunities/decode",
 })
 
 _MINUTE = 60.0

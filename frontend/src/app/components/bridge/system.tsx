@@ -26,6 +26,7 @@ import type {
   TrustLevel,
 } from "../../../lib/contract";
 import T from "../brand/T";
+import type { Lang } from "../brand/i18n";
 
 export type Tone = "slate" | "sky" | "emerald" | "violet" | "amber" | "rose" | "cyan";
 
@@ -96,12 +97,25 @@ export const SOURCE_LABELS: Record<SourceType, string> = {
   recorded_answer: "Recorded answer",
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// Dates follow the interface language: "18 Nov 2026" in English, "18 نوفمبر 2026" in Arabic.
+// Latin digits in both, as every number in the UI (scores, counts) uses them.
+const DATE_FORMATTERS: Record<Lang, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
+  ar: new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC", numberingSystem: "latn" }),
+};
 
-export function formatDate(iso: string | null): string | null {
+/** A calendar date (YYYY-MM-DD…) in the given language; null when missing or unparseable. */
+export function formatDate(iso: string | null | undefined, lang: Lang = "en"): string | null {
   if (!iso) return null;
   const date = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
-  return Number.isNaN(date.getTime()) ? null : dateFormatter.format(date);
+  return Number.isNaN(date.getTime()) ? null : DATE_FORMATTERS[lang].format(date);
+}
+
+/** An instant (full ISO timestamp, or a date) in the given language, shown in UTC. */
+export function formatInstant(iso: string | null | undefined, lang: Lang = "en"): string | null {
+  if (!iso) return null;
+  const date = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  return Number.isNaN(date.getTime()) ? null : DATE_FORMATTERS[lang].format(date);
 }
 
 export function cx(...parts: Array<string | false | null | undefined>): string {

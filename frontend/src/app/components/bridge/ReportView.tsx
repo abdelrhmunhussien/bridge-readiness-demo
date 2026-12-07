@@ -14,7 +14,13 @@ import FitMeter from "./FitMeter";
 import ReadinessRing from "./ReadinessRing";
 import TopGapCard from "./TopGapCard";
 import WhatIfPanel from "./WhatIfPanel";
-import { formatDate, READINESS_DISCLAIMER } from "./system";
+import ProgressionPanel from "./ProgressionPanel";
+import RequirementUpdates from "./RequirementUpdates";
+import RoleProvenance, { EmployerName } from "./RoleProvenance";
+import SaveShareBar from "../trust/SaveShareBar";
+import { RoleTypeLabel, fill, type ApiRole } from "./flow";
+import { cx, formatDate, READINESS_DISCLAIMER } from "./system";
+import { useLang, useT } from "../brand/i18n";
 import T from "../brand/T";
 
 function ViewCard({ title, question, children }: { title: string; question: string; children: React.ReactNode }) {
@@ -44,16 +50,27 @@ export default function ReportView({
   report,
   profile,
   evidence,
+  targetRoleId = null,
+  onOpenRole,
+  onRecheck,
 }: {
   report: AnalyzeResponse;
   profile: CandidateProfile;
   evidence: EvidenceItem[];
+  targetRoleId?: string | null;
+  onOpenRole?: (roleId: string) => void;
+  /** Re-runs /api/analyze for this role when its requirement set has a newer version. */
+  onRecheck?: () => void | Promise<void>;
 }) {
-  const { role, views, ruleVersions } = report;
+  const t = useT();
+  const lang = useLang();
+  const { views, ruleVersions } = report;
+  // The analyze response carries the full RoleSummary (employer, postingId, sourceUrl, type).
+  const role = report.role as unknown as ApiRole;
   const [focus, setFocus] = useState<string | null>(null);
   const evidenceById = new Map(evidence.map((item) => [item.id, item]));
   const maxWeight = Math.max(0, ...views.criteria.map((c) => c.weight));
-  const deadline = formatDate(role.deadline);
+  const deadline = formatDate(role.deadline, lang);
 
   function tryTopGap() {
     if (!views.topGap) return;
@@ -69,13 +86,17 @@ export default function ReportView({
       <header className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <h2 dir="auto" className="break-words text-2xl font-semibold leading-tight text-text sm:text-3xl">{role.title}</h2>
-            <p dir="auto" className="mt-1 break-words text-base text-muted">{role.company}</p>
+            <EmployerName employer={role.employer} company={role.company} size={28} className="text-base text-muted" />
+            <h2 dir="auto" className="mt-2 break-words text-2xl font-semibold leading-tight text-text sm:text-3xl">{role.title}</h2>
+            {role.employer?.legalEntity && (
+              <p dir="auto" className="mt-1 break-words text-xs text-muted">{role.employer.legalEntity}</p>
+            )}
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
-              <li className="inline-flex items-center gap-1.5"><Briefcase aria-hidden className="h-3.5 w-3.5" />{role.type === "internship" ? <T>Internship</T> : <T>Entry-level job</T>} · <T>{ROLE_FAMILY_LABELS[role.roleFamily]}</T></li>
+              <li className={cx("inline-flex items-center gap-1.5", role.type === "experienced_job" && "font-semibold text-text")}><Briefcase aria-hidden className="h-3.5 w-3.5" /><RoleTypeLabel type={role.type} /> · <T>{ROLE_FAMILY_LABELS[role.roleFamily]}</T></li>
               <li dir="auto" className="inline-flex min-w-0 items-center gap-1.5 break-words"><MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />{role.location}</li>
-              <li className="inline-flex items-center gap-1.5"><CalendarClock aria-hidden className="h-3.5 w-3.5" />{deadline ? `Deadline ${deadline}` : "Deadline not published"}</li>
+              <li className="inline-flex items-center gap-1.5"><CalendarClock aria-hidden className="h-3.5 w-3.5" />{deadline ? fill(t("Deadline {date}"), { date: deadline }) : t("Deadline not published")}</li>
             </ul>
+            <div className="mt-3"><RoleProvenance role={role} /></div>
           </div>
           <div className="flex shrink-0 flex-col gap-2 lg:items-end">
             <p className="text-xs text-muted"><T>Opportunity confidence</T></p>
@@ -86,6 +107,11 @@ export default function ReportView({
           Rules {ruleVersions.readiness} · {ruleVersions.fit} · {ruleVersions.eligibility} · requirement set v{ruleVersions.requirementSet}
         </p>
       </header>
+
+      <RequirementUpdates roleId={role.roleId} analysedVersion={ruleVersions.requirementSet} onRecheck={onRecheck} />
+
+      {/* Save and share (owned by the trust/people screens; placeholder until replaced). */}
+      <SaveShareBar roleId={role.roleId} profile={profile} evidence={evidence} links={report.links} />
 
       <div>
         <div className="grid gap-4 lg:grid-cols-3">
@@ -116,7 +142,7 @@ export default function ReportView({
         </section>
       )}
 
-      <SkillGraph criteria={views.criteria} />
+      <SkillGraph criteria={views.criteria} evidence={evidence} />
 
       <section aria-labelledby="evidence-heading">
         <h2 id="evidence-heading" className="text-xl font-semibold text-text"><T>The evidence behind your readiness</T></h2>
@@ -133,6 +159,7 @@ export default function ReportView({
                     maxWeight={maxWeight}
                     evidenceById={evidenceById}
                     highlighted={criterion.criterionId === views.topGap?.criterionId}
+                    badge={{ roleId: role.roleId, evidence, links: report.links }}
                   />
                 ))}
               </ul>
@@ -155,6 +182,14 @@ export default function ReportView({
           </div>
         </div>
       </section>
+
+      <ProgressionPanel
+        roleId={role.roleId}
+        evidence={evidence}
+        links={report.links}
+        targetRoleId={targetRoleId}
+        onOpenRole={onOpenRole}
+      />
 
       <section aria-labelledby="practise-heading" className="rounded-2xl border border-accent/30 bg-accent/[0.05] p-5 sm:p-6">
         <h3 id="practise-heading" className="flex items-center gap-2 text-sm font-semibold text-text">

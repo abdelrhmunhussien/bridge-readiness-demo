@@ -300,6 +300,24 @@ async function readBody(req) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    if (req.method === 'POST' && url.pathname === '/api/plan') {
+      // DEMO FIXTURE plan: mirrors the backend rules for the demo track (no reviews yet).
+      const body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+      const plans = (body.criteria || []).filter((c) => (c.skills || []).includes('demo-skill')).map((c) => {
+        const strong = c.bestTrustLevel === 'verified' || c.bestTrustLevel === 'demonstrated';
+        let given = false;
+        const steps = [['demo-basics', 'beginner'], ['demo-practice', 'intermediate'], ['demo-project', 'advanced']].map(([id, level]) => {
+          let status = 'later';
+          if (strong && level === 'beginner') status = 'skipped';
+          else if (!given) { status = 'next'; given = true; }
+          const reason = { next: 'Recommended next: the first step you have not completed.', later: 'Unlocks after the steps before it.',
+            skipped: 'Your evidence for this skill is already verified, so the beginner step is skipped.' }[status];
+          return { subSkillId: id, status, reason };
+        });
+        return { criterionId: c.criterionId, skill: 'demo-skill', complete: !given, steps };
+      });
+      return send(res, 200, { plans });
+    }
     if (req.method === 'GET' && url.pathname === '/api/tracks') {
       // DEMO FIXTURE track: synthetic, labelled, local testing only. Never deployed.
       const asked = (url.searchParams.get('skills') || '').split(',');

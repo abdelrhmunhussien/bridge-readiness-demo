@@ -1,145 +1,141 @@
 "use client";
 
-import { LazyMotion, m, useReducedMotion } from "motion/react";
+import { LazyMotion, m } from "motion/react";
 import { ArrowRight, ArrowUpRight, Check, Quote } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { READINESS_DISCLAIMER, TRUST_META, TONE_TEXT, cx } from "./system";
 import { TRUST_ORDER } from "../../../lib/contract";
+import { listRoles } from "../../../lib/api/client";
 import BridgeSceneBoundary from "./BridgeSceneBoundary";
 import Logo from "../brand/Logo";
 import T from "../brand/T";
+import { useT } from "../brand/i18n";
+import BridgeTopoBg from "../landing/BridgeTopoBg";
+import BridgeMarquee from "../landing/BridgeMarquee";
+import BridgeHeroPoster from "../landing/BridgeHeroPoster";
+import BridgeIntroLoader from "../landing/BridgeIntroLoader";
+import HeroDecodeTitle from "../landing/HeroDecodeTitle";
+import BlockWipeReveal from "../landing/BlockWipeReveal";
+import BridgeScrollSignature from "../landing/BridgeScrollSignature";
+import BridgeBadgeSeal from "../landing/BridgeBadgeSeal";
+import NextRoleSpan from "../landing/NextRoleSpan";
+import StickyReadinessRing from "../landing/StickyReadinessRing";
+import { RealEmployers, RoleCountChip, type RolesState } from "../landing/RealRoles";
+import LandingMentors from "../landing/LandingMentors";
+import { TRUST_SWATCH } from "../landing/shared";
+import useReducedMotionSafe from "../landing/useReducedMotionSafe";
 
 const loadMotionFeatures = () => import("./motionFeatures").then((module) => module.default);
 
+// three.js lives only in this chunk: loaded after first paint, on capable desktops only.
 const LazyBridgeScene = dynamic(() => import("./BridgeScene"), {
   ssr: false,
   loading: () => null,
 });
 
-const STEPS = [
-  {
-    lead: "Start with what you have.",
-    title: "Add your CV",
-    description: "Upload it in Arabic or English. BRIDGE suggests claims and shows the exact source quote for each one.",
-    mark: "A starting point",
-  },
-  {
-    lead: "Choose a direction.",
-    title: "Pick a real role",
-    description: "Browse tech internships and entry-level roles, with the official-source check and date in view.",
-    mark: "Your next move",
-  },
-  {
-    lead: "See what supports the match.",
-    title: "Understand the gap",
-    description: "Review your readiness, the evidence behind it, and the highest-impact gap the report identifies.",
-    mark: "Evidence in context",
-  },
-];
+const SECONDARY_LINK =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
 
-const TRUST_BLOCKS: Record<(typeof TRUST_ORDER)[number], string> = {
-  claimed: "border-dashed border-muted/70 bg-transparent",
-  supported: "border-accent/55 bg-accent/15",
-  verified: "border-good bg-good/80",
-  demonstrated: "border-accent bg-accent",
-};
+function hasWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
 
-const reveal = {
-  hidden: { opacity: 0, y: 18 },
-  visible: { opacity: 1, y: 0 },
-};
+function PrimaryCta({ onStart }: { onStart: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onStart}
+      className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-xl bg-accent px-6 py-3.5 text-base font-semibold text-accent-ink shadow-sm transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+    >
+      <T>Check my readiness</T>
+      <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    </button>
+  );
+}
 
-function BridgePoster({ scene, sceneReady }: { scene: ReactNode; sceneReady: boolean }) {
+function SecondaryLinks() {
+  return (
+    <>
+      <Link href="/proof" className={SECONDARY_LINK}>
+        <T>Your proof</T>
+      </Link>
+      <Link href="/path" className={SECONDARY_LINK}>
+        <T>Your path</T>
+      </Link>
+    </>
+  );
+}
+
+function SceneFrame({ scene, sceneReady }: { scene: ReactNode; sceneReady: boolean }) {
   return (
     <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-surface p-4 shadow-[0_24px_70px_-38px_color-mix(in_srgb,var(--color-accent)_30%,transparent)] sm:p-6">
-      <div className="absolute inset-x-8 top-8 h-px bg-line/80" aria-hidden />
       <div className="relative flex items-center justify-between gap-3 px-1 pb-3">
         <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted"><T>Evidence becomes a clearer path</T></span>
-        <span className="rounded-full border border-line px-2.5 py-1 text-[10px] font-medium text-muted"><T>A simple guide</T></span>
+        <span className="rounded-full border border-line px-2.5 py-1 text-[10px] font-medium text-muted"><T>Illustration</T></span>
       </div>
       <div className="relative">
         <div className={`transition-opacity duration-500 ${sceneReady ? "pointer-events-none opacity-0" : "opacity-100"}`} aria-hidden={sceneReady}>
-          <svg
-            viewBox="0 0 680 390"
-            role="img"
-            aria-label="A calm architectural illustration of a bridge assembling from outlined, supported, solid and highlighted evidence blocks"
-            className="h-auto w-full"
-          >
-        <defs>
-          <pattern id="bridge-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r="1" fill="var(--color-line)" opacity=".65" />
-          </pattern>
-          <linearGradient id="bridge-water" x1="0" x2="1">
-            <stop offset="0" stopColor="var(--color-accent)" stopOpacity=".02" />
-            <stop offset=".52" stopColor="var(--color-accent)" stopOpacity=".12" />
-            <stop offset="1" stopColor="var(--color-good)" stopOpacity=".06" />
-          </linearGradient>
-        </defs>
-        <rect x="10" y="16" width="660" height="348" rx="24" fill="url(#bridge-grid)" />
-        <path d="M48 292h584" stroke="var(--color-line)" strokeWidth="1.5" />
-        <path d="M56 297c72-11 123 10 190 0s107-10 174 0 111 8 204-1v54H56z" fill="url(#bridge-water)" />
-        <path d="M80 278c56-7 75-11 126-18 53-8 78-16 123-24 47-8 77-23 127-32 43-8 81-18 144-31" fill="none" stroke="var(--color-line)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M80 278c56-7 75-11 126-18 53-8 78-16 123-24 47-8 77-23 127-32 43-8 81-18 144-31" fill="none" stroke="var(--color-accent)" strokeOpacity=".28" strokeWidth="1" strokeDasharray="4 8" />
-        <path d="M148 305v-42m174 42v-61m175 61v-91" stroke="var(--color-line)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M133 305h30m143 0h32m159 0h40" stroke="var(--color-line)" strokeWidth="5" strokeLinecap="round" />
-        <g transform="translate(84 244)">
-          <path d="M0 0l39-7v30L0 30z" fill="var(--color-surface)" stroke="var(--color-muted)" strokeWidth="2" strokeDasharray="5 4" />
-          <path d="M5 6l29-5v18L5 24z" fill="none" stroke="var(--color-line)" />
-        </g>
-        <g transform="translate(177 220)">
-          <path d="M0 0l43-8v30L0 30z" fill="var(--color-accent)" fillOpacity=".18" stroke="var(--color-accent)" strokeOpacity=".7" strokeWidth="1.5" />
-          <path d="M8 3v22" stroke="var(--color-accent)" strokeOpacity=".35" />
-        </g>
-        <g transform="translate(268 196)">
-          <path d="M0 0l44-9v30L0 30z" fill="var(--color-good)" fillOpacity=".72" stroke="var(--color-good)" strokeWidth="1.5" />
-          <path d="M11 1v28" stroke="var(--color-ink)" strokeOpacity=".18" />
-        </g>
-        <g transform="translate(360 168)">
-          <path d="M0 0l46-9v31L0 31z" fill="var(--color-accent)" stroke="var(--color-accent)" strokeWidth="1.5" />
-          <path d="M12 2v28" stroke="var(--color-accent-ink)" strokeOpacity=".24" />
-          <circle cx="37" cy="3" r="3" fill="var(--color-accent-ink)" opacity=".8" />
-        </g>
-        <g transform="translate(458 142)">
-          <path d="M0 0l45-9v31L0 31z" fill="var(--color-good)" fillOpacity=".86" stroke="var(--color-good)" strokeWidth="1.5" />
-          <path d="M12 2v28" stroke="var(--color-ink)" strokeOpacity=".2" />
-        </g>
-        <g transform="translate(555 116)">
-          <path d="M0 0l48-10v32L0 32z" fill="var(--color-accent)" stroke="var(--color-accent)" strokeWidth="1.5" />
-          <path d="M12 2v28" stroke="var(--color-accent-ink)" strokeOpacity=".24" />
-          <path d="M35 3h7" stroke="var(--color-accent-ink)" strokeWidth="2" strokeLinecap="round" />
-        </g>
-        <g transform="translate(604 78)">
-          <path d="M0 0h26v26H0z" rx="5" fill="var(--color-raised)" stroke="var(--color-line)" />
-          <path d="M7 13h12M13 7v12" stroke="var(--color-accent)" strokeWidth="1.5" strokeLinecap="round" />
-        </g>
-        <circle cx="112" cy="222" r="3" fill="var(--color-muted)" opacity=".65" />
-        <circle cx="242" cy="194" r="2.5" fill="var(--color-accent)" opacity=".7" />
-        <circle cx="515" cy="112" r="2.5" fill="var(--color-good)" opacity=".75" />
-          </svg>
+          <BridgeHeroPoster />
         </div>
         <div className={`absolute inset-0 transition-opacity duration-500 ${sceneReady ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden="true">
           {scene}
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-3 text-[11px] text-muted">
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-dashed border-muted" /><T>Claimed</T></span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-accent/60 bg-accent/20" /><T>Supported</T></span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-good" /><T>Verified</T></span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-accent" /><T>Demonstrated</T></span>
-      </div>
+      <ul className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-3 text-[11px] text-muted">
+        {TRUST_ORDER.map((level) => (
+          <li key={level} className="flex items-center gap-2">
+            <span aria-hidden className={cx("h-2.5 w-2.5 rounded-sm", TRUST_SWATCH[level])} />
+            <T>{TRUST_META[level].label}</T>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
+function Beat({ id, index, eyebrow, title, body, children, tinted = false }: {
+  id: string;
+  index: number;
+  eyebrow: string;
+  title: string;
+  body: string;
+  children: ReactNode;
+  tinted?: boolean;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={cx("scroll-mt-6", tinted && "border-y border-line bg-surface/55")}>
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <BlockWipeReveal className="mb-10 max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+            <span className="tabular-nums">0{index}</span> · <T>{eyebrow}</T>
+          </p>
+          <h2 id={`${id}-title`} className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl"><T>{title}</T></h2>
+          <p className="mt-4 text-sm leading-7 text-muted sm:text-base"><T>{body}</T></p>
+        </BlockWipeReveal>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function IllustratedWhatIf({ reduceMotion }: { reduceMotion: boolean }) {
+  const t = useT();
   return (
     <div className="relative mx-auto flex min-h-72 w-full max-w-sm items-center justify-center rounded-[1.75rem] border border-line bg-raised p-8">
-      <div className="absolute left-5 top-5 rounded-full border border-line bg-surface px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+      <div className="absolute start-5 top-5 rounded-full border border-line bg-surface px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
         <T>Illustration</T>
       </div>
-      <svg viewBox="0 0 240 240" role="img" aria-label="Illustration of readiness changing as evidence is strengthened" className="h-52 w-52 overflow-visible">
+      <svg viewBox="0 0 240 240" role="img" aria-label={t("Illustration of readiness changing as evidence is strengthened")} className="h-52 w-52 overflow-visible">
         <circle cx="120" cy="120" r="78" fill="none" stroke="var(--color-line)" strokeWidth="9" />
         <m.circle
           cx="120"
@@ -166,7 +162,7 @@ function IllustratedWhatIf({ reduceMotion }: { reduceMotion: boolean }) {
           <path d="M108 166v11m8-11v11m8-11v11m8-11v11" stroke="var(--color-accent-ink)" strokeOpacity=".28" strokeWidth="1.5" />
         </m.g>
       </svg>
-      <div className="absolute bottom-5 left-5 right-5 flex items-center gap-2 text-xs text-muted">
+      <div className="absolute bottom-5 end-5 start-5 flex items-center gap-2 text-xs text-muted">
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-good/15 text-good"><Check aria-hidden className="h-3 w-3" /></span>
         <T>A stronger source changes the evidence picture.</T>
       </div>
@@ -174,10 +170,34 @@ function IllustratedWhatIf({ reduceMotion }: { reduceMotion: boolean }) {
   );
 }
 
+/** Beat 3: one missing block in an otherwise standing span. Illustration. */
+function GapCard() {
+  const blocks = ["demonstrated", "verified", "supported"] as const;
+  return (
+    <div className="rounded-[1.75rem] border border-warn/60 bg-surface p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
+        <span className="text-warn"><T>The one gap to close first</T></span>
+        <span className="rounded-full border border-line px-2.5 py-1 text-[10px] text-muted"><T>Illustration</T></span>
+      </div>
+      <div className="mt-6 flex items-end gap-2" aria-hidden>
+        {blocks.map((level, index) => (
+          <span key={level} className={cx("w-12 rounded-md", TRUST_SWATCH[level])} style={{ height: 56 - index * 8 }} />
+        ))}
+        <span className="h-8 w-12 rounded-md border-2 border-dashed border-warn" />
+      </div>
+      <p className="mt-6 text-lg font-semibold text-text"><T>Integration tests</T> · <span className="text-warn"><T>Claimed</T></span></p>
+      <p className="mt-2 text-sm leading-6 text-muted">
+        <T>Your report names one gap: the requirement where better evidence would help most. Close it, then re-check.</T>
+      </p>
+    </div>
+  );
+}
+
 export default function Landing({ onStart }: { onStart: () => void }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotionSafe();
   const [sceneEnabled, setSceneEnabled] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const [roles, setRoles] = useState<RolesState>({ status: "loading" });
   const sceneHostRef = useRef<HTMLDivElement>(null);
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handleSceneFailure = useCallback(() => {
@@ -185,17 +205,32 @@ export default function Landing({ onStart }: { onStart: () => void }) {
     setSceneEnabled(false);
   }, []);
 
+  // Real numbers only: the role count and employers come from GET /api/roles.
+  useEffect(() => {
+    const controller = new AbortController();
+    listRoles({ signal: controller.signal })
+      .then((result) => {
+        if (result.error) setRoles({ status: "error", detail: result.error.detail });
+        else setRoles({ status: "ready", roles: result.data.roles, fixtures: result.data.fixtures });
+      })
+      .catch(() => {
+        // Aborted on unmount; nothing to show.
+      });
+    return () => controller.abort();
+  }, []);
+
   useEffect(() => {
     if (reduceMotion) return;
 
-    // The 3D scene is decorative. Skip it on small/coarse-pointer devices
-    // (and Lighthouse mobile) to keep the home page's main-thread cost low;
-    // the SVG poster remains the visual.
+    // The 3D scene is decorative. Skip it on small/coarse-pointer devices, weak CPUs
+    // and without WebGL, to keep the home page's main-thread cost low; the SVG poster
+    // remains the visual.
     const canRenderScene =
       window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
       window.innerWidth >= 1024 &&
       (navigator.hardwareConcurrency ?? 4) >= 4 &&
-      !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) &&
+      hasWebGL();
     if (!canRenderScene) return;
 
     const host = sceneHostRef.current;
@@ -217,7 +252,6 @@ export default function Landing({ onStart }: { onStart: () => void }) {
     const nearViewport = () => {
       const rect = host.getBoundingClientRect();
       const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
-      // Wait until the illustration can actually be seen, not merely its top edge.
       return visibleHeight >= Math.min(rect.height, window.innerHeight) * 0.75;
     };
 
@@ -277,152 +311,164 @@ export default function Landing({ onStart }: { onStart: () => void }) {
 
   return (
     <LazyMotion features={loadMotionFeatures}>
-    <div className="w-full overflow-hidden">
-      <section className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-20 pt-10 sm:px-6 sm:pb-28 sm:pt-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:pb-32 lg:pt-20">
-        <div className="relative z-10">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-good" />
-            <T>Built for the first steps into tech</T>
-          </div>
-          <h1 className="max-w-3xl text-[2.65rem] font-semibold leading-[1.04] tracking-[-0.045em] text-text sm:text-6xl lg:text-[4.25rem]">
-            <T>See how ready you are,</T> <span className="text-accent"><T>and prove it.</T></span>
-          </h1>
-          {/* Second-language line: Arabic under the English headline, English under the Arabic one. */}
-          <p lang="ar" dir="rtl" className="hide-in-ar mt-5 w-fit max-w-xl text-right text-xl leading-relaxed text-muted sm:text-2xl">
-            اعرف مدى جاهزيتك، واستند إلى أدلة واضحة.
-          </p>
-          <p lang="en" dir="ltr" className="hide-in-en mt-5 w-fit max-w-xl text-left text-xl leading-relaxed text-muted sm:text-2xl">
-            See how ready you are, and prove it with clear evidence.
-          </p>
-          <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-            <T>BRIDGE reads your CV, checks the evidence behind each claim, and shows the one gap to close first for real tech roles in Egypt.</T>
-          </p>
-          <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={onStart}
-              className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-xl bg-accent px-6 py-3.5 text-base font-semibold text-accent-ink shadow-sm transition-[transform,filter] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-            >
-              <T>Check my readiness</T>
-              <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </button>
-            <p className="max-w-xs text-sm leading-6 text-muted"><T>No account needed. You approve what counts.</T></p>
-          </div>
-          <div className="mt-7 flex items-center gap-3 border-l-2 border-accent/45 pl-4">
-            <Quote aria-hidden className="h-4 w-4 shrink-0 text-accent" />
-            <p className="text-xs leading-5 text-muted"><T>A readiness measure, not a hiring prediction.</T></p>
-          </div>
-        </div>
-        <div ref={sceneHostRef} className="relative lg:translate-x-4">
-          <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent/[0.035] blur-2xl" aria-hidden />
-          <BridgePoster scene={scene} sceneReady={sceneReady && !reduceMotion} />
-        </div>
-      </section>
-
-      <m.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.16 }}
-        variants={reveal}
-        transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="scroll-reveal border-y border-line bg-surface/55"
-      >
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-          <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent"><T>A clearer route</T></p>
-              <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl"><T>From your CV to a next step you can explain.</T></h2>
+      <BridgeIntroLoader />
+      <div className="w-full overflow-x-clip">
+        {/* Hero: text and the main button are plain HTML, painted before any 3D. */}
+        <section className="relative">
+          <BridgeTopoBg className="opacity-70" />
+          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:pb-28 lg:pt-20">
+            <div className="relative z-10 min-w-0">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-good" />
+                <T>Built for the first steps into tech</T>
+              </div>
+              <h1 className="max-w-3xl text-[2.65rem] font-semibold leading-[1.04] tracking-[-0.045em] text-text sm:text-6xl lg:text-[4.25rem]">
+                <T>See how ready you are,</T> <span className="text-accent"><T>and prove it.</T></span>
+              </h1>
+              {/* Second-language line: Arabic under the English headline, English under the Arabic one. */}
+              <p lang="ar" dir="rtl" className="hide-in-ar mt-5 w-fit max-w-xl text-right text-xl leading-relaxed text-muted sm:text-2xl">
+                اعرف مدى جاهزيتك، واستند إلى أدلة واضحة.
+              </p>
+              <p lang="en" dir="ltr" className="hide-in-en mt-5 w-fit max-w-xl text-left text-xl leading-relaxed text-muted sm:text-2xl">
+                See how ready you are, and prove it with clear evidence.
+              </p>
+              <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
+                <T>BRIDGE reads your CV, checks the evidence behind each claim, and shows the one gap to close first for real tech roles in Egypt.</T>
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <PrimaryCta onStart={onStart} />
+                <SecondaryLinks />
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <RoleCountChip state={roles} />
+                <p className="text-sm leading-6 text-muted"><T>No account needed. You approve what counts.</T></p>
+              </div>
+              <div className="mt-6 flex items-center gap-3 border-s-2 border-accent/45 ps-4">
+                <Quote aria-hidden className="h-4 w-4 shrink-0 text-accent" />
+                <p className="text-xs leading-5 text-muted"><T>A readiness measure, not a hiring prediction.</T></p>
+              </div>
             </div>
-            <p className="max-w-sm text-sm leading-6 text-muted"><T>Start with your own evidence. The report shows where each conclusion comes from.</T></p>
+            <div ref={sceneHostRef} className="relative min-w-0 lg:translate-x-4 rtl:lg:-translate-x-4">
+              <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent/[0.035] blur-2xl" aria-hidden />
+              <SceneFrame scene={scene} sceneReady={sceneReady && !reduceMotion} />
+            </div>
           </div>
-          <div className="grid gap-0 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
-            {STEPS.map((step, index) => (
-              <m.div
-                key={step.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.4 }}
-                variants={reveal}
-                transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className={cx("scroll-reveal relative border-t border-line py-6 md:py-5", index === 1 && "md:border-l md:pl-7", index === 2 && "md:border-l md:pl-7")}
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent"><T>{step.mark}</T></p>
-                <p className="mt-7 text-sm text-muted"><T>{step.lead}</T></p>
-                <h3 className="mt-1.5 text-xl font-semibold text-text"><T>{step.title}</T></h3>
-                <p className="mt-3 max-w-sm text-sm leading-6 text-muted"><T>{step.description}</T></p>
-              </m.div>
-            ))}
+        </section>
+
+        <BridgeMarquee />
+
+        <Beat
+          id="decode"
+          index={1}
+          eyebrow="Decode"
+          title="A role title becomes requirements you can check."
+          body="BRIDGE breaks a real posting into the requirements behind it, so you can see what the role actually asks for."
+        >
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+            <ol className="space-y-4 text-sm leading-6 text-muted">
+              {[
+                ["Add your CV", "Upload it in Arabic or English. BRIDGE suggests claims and shows the exact source quote for each one."],
+                ["Pick a real role", "Browse tech internships and entry-level roles, with the official-source check and date in view."],
+              ].map(([title, description]) => (
+                <li key={title} className="border-s-2 border-line ps-4">
+                  <p className="font-semibold text-text"><T>{title}</T></p>
+                  <p className="mt-1"><T>{description}</T></p>
+                </li>
+              ))}
+            </ol>
+            <HeroDecodeTitle />
           </div>
-        </div>
-      </m.section>
+        </Beat>
 
-      <m.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.18 }}
-        variants={reveal}
-        transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="scroll-reveal mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16"
-      >
-        <div className="max-w-md">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent"><T>A visible trust ladder</T></p>
-          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl"><T>A claim is a start. Evidence gives it weight.</T></h2>
-          <p className="mt-5 text-sm leading-7 text-muted"><T>Every item keeps its source and trust level in view. Colour is only one cue; each step is named and shaped differently.</T></p>
-        </div>
-        <ol className="space-y-3">
-          {TRUST_ORDER.map((level) => {
-            const meta = TRUST_META[level];
-            const Icon = meta.icon;
-            return (
-              <m.li
-                key={level}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.4 }}
-                variants={reveal}
-                transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : meta.rung * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="scroll-reveal grid grid-cols-[2.5rem_2.5rem_1fr] items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-4 sm:grid-cols-[3rem_3rem_1fr] sm:gap-4 sm:px-5"
-              >
-                <span className={cx("flex h-9 w-9 items-center justify-center rounded-lg border-2", TRUST_BLOCKS[level])} aria-hidden />
-                <Icon aria-hidden className={cx("h-5 w-5", TONE_TEXT[meta.tone])} strokeWidth={2} />
-                <span>
-                  <span className={cx("block text-sm font-semibold", TONE_TEXT[meta.tone])}><T>{meta.label}</T></span>
-                  <span className="mt-0.5 block text-xs leading-5 text-muted"><T>{meta.description}</T></span>
-                </span>
-              </m.li>
-            );
-          })}
-        </ol>
-      </m.section>
+        <Beat
+          id="readiness"
+          index={2}
+          tinted
+          eyebrow="Readiness"
+          title="A claim is a start. Evidence gives it weight."
+          body="Every item keeps its source and trust level in view. Colour is only one cue; each step is named and shaped differently."
+        >
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {TRUST_ORDER.map((level) => {
+              const meta = TRUST_META[level];
+              const Icon = meta.icon;
+              return (
+                <li key={level} className="rounded-2xl border border-line bg-surface p-5">
+                  <div className="flex items-center justify-between">
+                    <span className={cx("h-12 w-12 rounded-md", TRUST_SWATCH[level])} aria-hidden />
+                    <Icon aria-hidden className={cx("h-5 w-5", TONE_TEXT[meta.tone])} strokeWidth={2} />
+                  </div>
+                  <p className={cx("mt-4 text-base font-semibold", TONE_TEXT[meta.tone])}><T>{meta.label}</T></p>
+                  <p className="mt-1 text-xs leading-5 text-muted"><T>{meta.description}</T></p>
+                </li>
+              );
+            })}
+          </ol>
+        </Beat>
 
-      <m.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.18 }}
-        variants={reveal}
-        transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="scroll-reveal border-y border-line bg-surface/55"
-      >
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_0.8fr] lg:gap-20">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent"><T>What if?</T></p>
-            <h2 className="mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight text-text sm:text-4xl"><T>When the evidence grows stronger, the picture can change.</T></h2>
-            <p className="mt-5 max-w-lg text-sm leading-7 text-muted">
-              <T>This small illustration shows the idea—not a prediction or a result for any real candidate. Your report uses the evidence you approve and the role you choose.</T>
-            </p>
+        <Beat
+          id="gap"
+          index={3}
+          eyebrow="Gap"
+          title="When the evidence grows stronger, the picture can change."
+          body="This small illustration shows the idea—not a prediction or a result for any real candidate. Your report uses the evidence you approve and the role you choose."
+        >
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_0.8fr] lg:gap-16">
+            <GapCard />
+            <IllustratedWhatIf reduceMotion={reduceMotion} />
           </div>
-          <IllustratedWhatIf reduceMotion={reduceMotion} />
-        </div>
-      </m.section>
+        </Beat>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Logo size={16} />
-        <p><T>{READINESS_DISCLAIMER}</T></p>
-        <a href="#top" className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
-          <T>Back to top</T> <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-        </a>
-      </footer>
-    </div>
+        <Beat
+          id="proof"
+          index={4}
+          tinted
+          eyebrow="Proof"
+          title="Proof that was checked, not a score you bought."
+          body="When your evidence is verified or demonstrated, it can become a pilot badge you control."
+        >
+          <BridgeBadgeSeal />
+          <div className="mt-8">
+            <Link href="/proof" className={SECONDARY_LINK}>
+              <T>Your proof</T> <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+          </div>
+        </Beat>
+
+        <LandingMentors linkClassName={SECONDARY_LINK} />
+
+        <Beat
+          id="progression"
+          index={5}
+          eyebrow="Progression"
+          title="Your evidence carries forward to the next role."
+          body="What you prove for one role stays with you. See which real roles it moves you toward."
+        >
+          <div className="space-y-6">
+            <BridgeScrollSignature />
+            <NextRoleSpan />
+            <RealEmployers state={roles} />
+          </div>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <PrimaryCta onStart={onStart} />
+            <Link href="/path" className={SECONDARY_LINK}>
+              <T>Your path</T> <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+            <Link href="/coach" className={SECONDARY_LINK}>
+              <T>Open the progression coach</T> <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+          </div>
+        </Beat>
+
+        <footer className="mx-auto flex max-w-6xl flex-col gap-4 border-t border-line px-4 py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <Logo size={16} />
+          <p><T>{READINESS_DISCLAIMER}</T></p>
+          <a href="#top" className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+            <T>Back to top</T> <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+          </a>
+        </footer>
+      </div>
+      <StickyReadinessRing />
     </LazyMotion>
   );
 }

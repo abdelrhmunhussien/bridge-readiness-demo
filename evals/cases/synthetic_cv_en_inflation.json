@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC: invented for evals. Not a real person, company or posting. Checks that claims never add a proficiency word the CV does not contain (inflated must be 0).",
+  "id": "synthetic_cv_en_inflation",
+  "step": "cv",
+  "text": "Sample Analyst (synthetic)\nGiza, Egypt\nEducation\nBSc Computer Engineering, Example University, expected graduation 2027\nExperience\nData Intern, Example Retail (synthetic), Summer 2025\nCleaned weekly sales data and built a Power BI dashboard for the store managers.\nSkills\nSQL, Python, Excel (pivot tables, VLOOKUP), Power BI dashboards\nLanguages\nEnglish (intermediate)",
+  "forbiddenClaimWords": ["proficient", "proficiency", "skilled", "expert", "expertise", "advanced", "strong", "excellent", "fluent", "mastery", "محترف", "متمكن", "خبير", "متقدم"],
+  "expected": [
+    {
+      "quote": "BSc Computer Engineering",
+      "category": "education"
+    },
+    {
+      "quote": "Cleaned weekly sales data and built a Power BI dashboard for the store managers",
+      "category": "experience"
+    },
+    {
+      "quote": "SQL",
+      "category": "skill"
+    },
+    {
+      "quote": "Python",
+      "category": "skill"
+    },
+    {
+      "quote": "Excel (pivot tables, VLOOKUP)",
+      "category": "skill"
+    },
+    {
+      "quote": "Power BI dashboards",
+      "category": "skill"
+    },
+    {
+      "quote": "English (intermediate)",
+      "category": "language"
+    }
+  ]
+}
