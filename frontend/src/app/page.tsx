@@ -515,6 +515,12 @@ export default function Home() {
           <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6">
             <Logo size={22} />
             <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
+              <a
+                href="/yep"
+                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-muted transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                YEP
+              </a>
               <AccountButton />
               <LanguageToggle />
               <ThemeToggle />

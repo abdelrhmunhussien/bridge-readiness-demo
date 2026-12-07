@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YEP Idea Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--ink:#15263f;--ink2:#213653;--paper:#f6f3ea;--white:#fff;--orange:#f36b43;--yellow:#ffd166;--mint:#bfe6d2;--green:#16805b;--purple:#7868d8;--lilac:#e4e0fb;--red:#c54545;--pink:#ffd9cf;--muted:#65738a;--line:#dce1e7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 Inter,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button{font-family:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.brand{font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.brand span{color:var(--yellow)}
+.prog{flex:1;height:8px;background:#2b4062;border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .4s}
+.xp{background:var(--yellow);color:var(--ink);font-weight:900;border-radius:99px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.tbtn{background:none;border:1.5px solid #4a5f82;color:#fff;border-radius:10px;padding:5px 9px;font-weight:700;font-size:13px;cursor:pointer}
+#app{max-width:620px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+body.big #app{max-width:1060px;font-size:22px}
+h1,h2,h3{margin:0;letter-spacing:-.035em;line-height:1.02;font-weight:900}
+h1{font-size:clamp(44px,12vw,76px)}
+h1 em{font-style:normal;color:var(--orange)}
+h2{font-size:clamp(28px,7vw,40px)}
+body.big h2{font-size:54px}
+h3{font-size:20px;letter-spacing:-.02em}
+body.big h3{font-size:30px}
+p{margin:0}
+.kick{display:inline-block;background:var(--pink);color:#b23a17;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:5px 9px}
+.muted{color:var(--muted)}
+.btn{appearance:none;border:0;border-radius:14px;padding:15px 18px;font-weight:800;font-size:18px;cursor:pointer;width:100%;background:var(--orange);color:#fff;box-shadow:0 4px 0 #c24a27;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c24a27}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ink{background:var(--ink);box-shadow:0 4px 0 #0a1424}
+.btn.line{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn.yel{background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 #d9a83a}
+body.big .btn{font-size:26px;padding:20px}
+.card{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(21,38,63,.07)}
+.card.ink{background:var(--ink);color:#fff}
+.card.mint{background:var(--mint)}
+.card.yel{background:var(--yellow)}
+.card.lil{background:var(--lilac)}
+.row{display:flex;gap:10px;align-items:center}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:2.5px solid var(--line);border-radius:14px;padding:13px 15px;font-weight:600;font-size:16px;line-height:1.35;cursor:pointer}
+body.big .opt{font-size:24px;padding:18px 22px}
+.opt:hover{border-color:#b9c3d0}
+.opt.ok{border-color:var(--green);background:#e3f4ec}
+.opt.no{border-color:var(--red);background:#fbe6e6}
+.opt small{display:block;font-weight:500;color:var(--muted);margin-top:4px;font-size:14px}
+.pcards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pcard{border:0;text-align:left;border-radius:20px;padding:18px;cursor:pointer;display:flex;gap:14px;align-items:center;font-weight:600;color:var(--ink);box-shadow:0 4px 0 rgba(21,38,63,.15)}
+.pcard h3{margin-bottom:4px}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.me{justify-content:flex-end}
+.bub{max-width:82%;padding:11px 14px;border-radius:18px 18px 18px 5px;background:#fff;box-shadow:0 1px 0 var(--line);font-size:16px}
+.msg.me .bub{background:var(--orange);color:#fff;border-radius:18px 18px 5px 18px}
+.bub.bad{background:#fbe6e6}
+body.big .bub{font-size:24px}
+.hearts{display:flex;gap:4px;font-weight:900;color:var(--red)}
+.hearts span{font-size:20px}
+.hearts .off{color:#d4d8de}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);padding:11px 20px;border-radius:99px;font-weight:900;font-size:18px;color:#fff;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.pop{animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.wob{animation:wob .4s}
+@keyframes wob{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.pop,.wob{animation:none}}
+/* builder */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phone{background:var(--ink);border-radius:22px;padding:8px 6px 10px;cursor:pointer;border:3px solid transparent;transition:border-color .15s}
+.phone.sel{border-color:var(--orange)}
+.phone .lbl{color:#9fb0c8;font-size:11px;font-weight:800;text-align:center;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.phone.sel .lbl{color:var(--yellow)}
+.scr{background:#fff;border-radius:14px;min-height:210px;padding:7px;display:flex;flex-direction:column;gap:5px}
+.scr .empty{margin:auto;color:#a6b0bf;font-size:11px;text-align:center;font-weight:600}
+.cmp{border-radius:8px;padding:5px 6px;font-size:10.5px;font-weight:700;line-height:1.2;cursor:pointer;position:relative}
+.cmp:active{outline:2px solid var(--orange)}
+.c-title{font-size:13px;font-weight:900;color:var(--ink);padding:2px}
+.c-info{color:var(--muted);font-weight:600;background:#f3f5f8}
+.c-button{color:#fff;text-align:center;border-radius:99px;padding:6px}
+.c-tasks{background:#fff7e0;border:1px solid #f0d58f}
+.c-timer{background:var(--ink);color:var(--yellow);text-align:center;font-size:15px;font-weight:900}
+.c-help{border:1.5px dashed var(--purple);color:var(--purple);text-align:center;border-radius:99px}
+.c-menu{background:#fff1ec;border:1px solid #ffc9b8}
+.c-price{background:var(--yellow);text-align:center;font-weight:900}
+.c-confirm{background:#e3f4ec;color:var(--green);text-align:center}
+.c-progress{background:var(--lilac);color:var(--purple)}
+.c-progress b{display:block;height:5px;background:#fff;border-radius:9px;margin-top:3px;overflow:hidden}
+.c-progress b i{display:block;height:100%;width:43%;background:var(--purple)}
+.c-photo{background:#e8ecf2;height:42px;display:flex;align-items:center;justify-content:center;color:#a6b0bf}
+.c-form{background:#f3f5f8;color:var(--muted)}
+.palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.chip{border:0;border-radius:12px;padding:10px 4px;font-weight:800;font-size:12.5px;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 rgba(21,38,63,.15);line-height:1.15}
+.chip small{display:block;font-weight:600;font-size:10.5px;color:var(--ink2);opacity:.75;margin-top:2px}
+.chip:active{transform:translateY(2px)}
+.sheet{position:fixed;inset:0;background:rgba(21,38,63,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet .in{background:#fff;width:100%;max-width:620px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:10px}
+input{width:100%;font:600 17px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--orange)}
+label{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:4px 0 4px}
+.swatches{display:flex;gap:8px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.sw.sel{box-shadow:0 0 0 3px var(--ink)}
+/* test */
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.bigphone{background:var(--ink);border-radius:30px;padding:12px 10px 16px;max-width:250px;margin:0 auto;width:100%}
+body.big .bigphone{max-width:330px}
+.bigphone .scr{min-height:300px;padding:10px;gap:7px}
+.bigphone .cmp{font-size:13px;padding:7px 8px}
+.bigphone .c-title{font-size:17px}
+.bigphone .c-timer{font-size:22px}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#4a5f82}
+.dots i.on{background:var(--yellow)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.res:first-child{border-top:0}
+.badge{font-weight:900;font-size:13px;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.b-ok{background:#e3f4ec;color:var(--green)}.b-no{background:#fbe6e6;color:var(--red)}.b-meh{background:#fff3d1;color:#8a6200}
+.stat{font-size:64px;font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--orange)}
+.qr{background:#fff;border-radius:22px;padding:14px;display:flex;justify-content:center;box-shadow:0 10px 30px rgba(21,38,63,.1)}
+.qr svg{width:min(72vw,380px);height:auto}
+.url{word-break:break-all;font-size:14px;color:var(--muted);text-align:center}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.steps i{height:6px;border-radius:9px;background:#d9dee6}
+.steps i.done{background:var(--green)}.steps i.on{background:var(--orange)}
+.pass{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.hero{display:flex;justify-content:center;gap:6px}
+@media(min-width:760px){.pcards{grid-template-columns:repeat(3,minmax(0,1fr))}.pcard{flex-direction:column;align-items:flex-start}.stage{grid-template-columns:280px minmax(0,1fr);align-items:start}}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">YEP <span>IDEA LAB</span></div><div class="prog"><i id="pg" style="width:0"></i></div><span class="xp" id="xp">0 XP</span><button class="tbtn" id="snd">Sound</button><button class="tbtn" id="qrb" hidden>QR</button></div>
+<div id="app"></div>
+<script>
+{
+// ================= faces =================
+function face(color,hair,s,scarf){
+  s=s||46;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 60 60" aria-hidden="true" style="flex:none"><circle cx="30" cy="30" r="29" fill="${color}"/>`+
+  (scarf?`<path d="M9 46 Q7 11 30 9 Q53 11 51 46 Q49 29 30 29 Q11 29 9 46Z" fill="${hair}"/>`:`<path d="M13 27 Q15 9 30 9 Q46 9 47 27 Q41 17 30 18 Q19 17 13 27Z" fill="${hair}"/>`)+
+  `<circle cx="30" cy="33" r="14" fill="#F4D7B5"/><circle cx="25" cy="32" r="2" fill="#15263f"/><circle cx="35" cy="32" r="2" fill="#15263f"/><path d="M25 39 Q30 42 35 39" stroke="#15263f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}
+const F={
+  mariam:s=>face("#ffd166","#5a3b25",s,1), omar:s=>face("#8fb3ff","#1e2a3b",s), salma:s=>face("#f36b43","#2b1a14",s,1),
+  nour:s=>face("#b7a9ff","#231a33",s,1), u0:s=>face("#bfe6d2","#2b3a2f",s), u1:s=>face("#ffc9b8","#3b2219",s,1), u2:s=>face("#e4e0fb","#1e2236",s)
+};
+
+// ================= content =================
+const VAGUE=["button","submit","ok","go","click","next","input","enter","yes","start button","press"];
+const COMPS={
+  title:{n:"Title",d:"product name",bg:"#ffd166"},
+  info:{n:"Instructions",d:"1 short line",bg:"#e8ecf2"},
+  button:{n:"Button",d:"you name it",bg:"#ffb49e"},
+  tasks:{n:"Task list",d:"3 small tasks",bg:"#ffe7a8"},
+  timer:{n:"Timer",d:"countdown",bg:"#c9d3e6"},
+  help:{n:"Help",d:"ask someone",bg:"#e4e0fb"},
+  menu:{n:"Menu",d:"food choices",bg:"#ffd9cf"},
+  price:{n:"Price",d:"how much",bg:"#ffd166"},
+  confirm:{n:"Done!",d:"confirmation",bg:"#bfe6d2"},
+  progress:{n:"Progress",d:"streak / days",bg:"#e4e0fb"},
+  photo:{n:"Photo",d:"picture",bg:"#e8ecf2"},
+  form:{n:"Sign-up",d:"name, email, password",bg:"#e8ecf2"}
+};
+const MISS={
+  tasks:"Where are my tasks? What am I supposed to do first?",
+  timer:"How long is this? I’ll just stop whenever.",
+  help:"I’m stuck on this point and there’s nobody to ask. I give up.",
+  confirm:"Did it work? Did anything even happen?",
+  menu:"What food can I actually order?",
+  price:"How much is it? I won’t order if I don’t know the price.",
+  button:"How do I actually start? There’s nothing to tap.",
+  progress:"Why would I come back tomorrow? Nothing shows I’m doing well."
+};
+const MISS_AT={tasks:1,timer:1,help:1,menu:0,price:0,button:0,confirm:2,progress:2};
+const TYPE={rusher:"The Rusher",confused:"The Confused One",nice:"The Too-Nice One"};
+
+const P={
+ exam:{title:"Exam panic",tag:"School & study",col:"#ffd166",who:"mariam",whoName:"Mariam",
+  intro:"Mariam is in Grade 11. She says exams are ruining her life.",
+  dig:[
+   {say:"Exams are killing me. I just can’t do this.",good:"Tell me about the last time you sat down to revise. What happened?",bad:[["Do you study every day?","No."],["So you need a study app?","Maybe? I don’t know. I have like 20 apps."]]},
+   {say:"Last night I opened my Arabic book, saw 6 chapters, and… scrolled on my phone for an hour.",good:"Why do you think you picked up the phone right then?",bad:[["Was it TikTok?","Yeah."],["You should just turn your phone off, right?","I know. Everyone says that."]]},
+   {say:"It was too much. I didn’t know where to start, so I didn’t start.",good:"When you get stuck on one point, what do you do?",bad:[["Do you have a tutor?","Yes, twice a week."],["What if we made you flashcards?","Uh… sure."]]},
+   {say:"Nothing. I wait for my tutor on Thursday. By then I’ve lost three days.",good:"What would have to be true for you to start tonight?",bad:[["Is Thursday too late?","I guess."],["So your tutor is the problem?","No! My tutor is fine."]]}
+  ],
+  final:"If someone gave me ONE small task, and I could ask a question right away… I’d start.",
+  root:"Revision feels too big to start, and students get stuck alone with no quick help, so they lose days.",
+  hmw:[["How might we help students start ONE small revision task tonight, with quick help when they’re stuck?",1,"Yes: it comes straight from Mariam’s story, and it doesn’t pick a solution yet."],
+       ["How might we build the best study app in Egypt?",0,"That jumps to a solution. Mariam already has 20 apps."],
+       ["How might we make students study 8 hours a day?",0,"Mariam’s problem is starting, not hours."]],
+  fmts:[["One guided 25-minute Study Sprint with 5 students, using a paper plan",2,"Small, fast, and real: you watch 5 students actually start."],
+        ["A clickable 3-screen phone mockup",1,"OK for testing the screens, but not the help part."],
+        ["A full app with an AI tutor",0,"Months of work before you learn anything."],
+        ["A poster that says “Study smart!”",0,"Nothing to do with it, so nothing to test."]],
+  name:"Study Sprint",btn:"Start my sprint",req:["tasks","timer","help","confirm"],
+  tasks:["Arabic: lesson 3","10 grammar Qs","Explain it aloud"],timer:"25:00",menu:[],
+  users:[["Karim","rusher"],["Laila","confused"],["Hana","nice"]],
+  metric:"3 of 5 students start their first task within 2 minutes"},
+ canteen:{title:"Canteen chaos",tag:"Food & break time",col:"#ffd9cf",who:"omar",whoName:"Omar",
+  intro:"Omar says the school canteen is a nightmare.",
+  dig:[
+   {say:"The canteen is a nightmare.",good:"Tell me about yesterday’s break, minute by minute.",bad:[["Is the food bad?","No, the food’s fine actually."],["So we need a bigger canteen?","There’s no space for that."]]},
+   {say:"I queued for 12 minutes, got to the front, and the sandwiches were sold out.",good:"What did you do after that?",bad:[["Was the queue long?","Yes. I just said that."],["The staff are so slow, right?","They’re actually trying their best."]]},
+   {say:"Bought crisps. Then I was starving in Maths and couldn’t focus at all.",good:"Why do you think the sandwiches run out?",bad:[["Do you bring food from home?","Sometimes."],["What if you ordered online?","Online? From where?"]]},
+   {say:"They don’t know how many people want what, so they make the same amount every day.",good:"If you could change one thing about this, what would it be?",bad:[["Does everyone want sandwiches?","Most people."],["So they should just make more food?","Then it gets thrown away."]]}
+  ],
+  final:"If they knew what we wanted before break, and I could just grab it… that would fix everything.",
+  root:"The canteen can’t predict what students want, so popular food sells out and students lose their break in queues.",
+  hmw:[["How might we let the canteen know what students want before break, so they can just pick it up?",1,"Yes: it fixes the real cause, not the queue."],
+       ["How might we build a canteen app?",0,"That’s a solution, not a need."],
+       ["How might we make the queue more fun?",0,"A fun queue is still a 12-minute queue."]],
+  fmts:[["Paper pre-order menu: 10 orders, one pickup table, one day",2,"Fast and cheap. You see real orders and real pickups."],
+        ["A clickable 3-screen ordering mockup",1,"OK for testing the screens, but not the pickup."],
+        ["A delivery robot",0,"Huge cost before you know anyone will order."],
+        ["A survey: “Do you like the canteen?”",0,"Opinions, not behaviour."]],
+  name:"Pre-Pick",btn:"Order my lunch",req:["menu","price","button","confirm"],
+  tasks:[],timer:"",menu:["Falafel sandwich","Cheese pie","Fresh juice"],
+  users:[["Ziad","rusher"],["Youssef","confused"],["Sara","nice"]],
+  metric:"8 of 10 students order before 9 a.m. and pick up on time"},
+ sleep:{title:"Always tired",tag:"Sleep & phones",col:"#e4e0fb",who:"nour",whoName:"Nour",
+  intro:"Nour says she’s tired at school every single day.",
+  dig:[
+   {say:"I’m always tired at school.",good:"Tell me about last night, from dinner until you fell asleep.",bad:[["Do you sleep late?","Yes."],["You need a sleep tracker!","I don’t even have a watch."]]},
+   {say:"Homework till 11, then I ‘just check my phone’, and suddenly it’s 1:30.",good:"What’s going on in your head when you pick up the phone at 11?",bad:[["Is it Instagram?","Some of it."],["Phones are bad for you, right?","Everyone says that."]]},
+   {say:"It’s the only time all day that’s mine. I don’t want the day to end yet.",good:"What would ‘your time’ look like if it wasn’t the phone?",bad:[["Do your parents check on you?","No."],["What if an app locked your phone?","I’d just delete it."]]},
+   {say:"Music, drawing maybe. But scrolling is just easier.",good:"Has anything ever helped you sleep earlier? Tell me about it.",bad:[["Do you want to sleep earlier?","Yes, obviously."],["So you just need more discipline?","Wow. Thanks."]]}
+  ],
+  final:"Once, my friend and I both put our phones away at 11 and texted ‘done’ in the morning. Best sleep ever.",
+  root:"Teens stay up for ‘me time’, and the phone is the easiest me-time, so they lose sleep without choosing to.",
+  hmw:[["How might we give teens real me-time before 11 p.m., so going to bed feels worth it?",1,"Yes: it respects WHY Nour stays up."],
+       ["How might we take teens’ phones away at night?",0,"Nour told you she’d just get around it."],
+       ["How might we build a sleep app?",0,"Solution first, and another app on the phone."]],
+  fmts:[["One-week ‘Phone Park’ challenge: a paper routine card and a buddy check-in, 5 students",2,"Real behaviour for a week, at zero cost."],
+        ["A clickable 3-screen wind-down mockup",1,"Tests the screens, not the habit."],
+        ["A video about why sleep matters",0,"They already know. Watching isn’t doing."],
+        ["A smart pillow with sensors",0,"Expensive, slow, and it isn’t the real problem."]],
+  name:"Night Mode Club",btn:"Park my phone",req:["timer","tasks","progress","button"],
+  tasks:["Phone in the basket","10 min music/drawing","Lights off"],timer:"11:00 pm",menu:[],
+  users:[["Adam","rusher"],["Mona","confused"],["Farida","nice"]],
+  metric:"4 of 5 students park their phone by 11 p.m. for 5 nights"}
+};
+const STAGES=["Problem","Interview","Focus","Format","Build","Test","Fix"];
+
+// ================= state =================
+const KEY="idealab-v1";
+const fresh=()=>({screen:"home",team:"",players:[],stage:0,xp:0,prob:null,round:0,hearts:3,usedBad:[],chat:[],dug:false,hmw:null,fmt:null,
+  build:{name:"",color:"#f36b43",screens:[[],[],[]]},sel:0,tests:[],ti:0,phase:"move",retest:null,demo:false,firstRun:null});
+let S=fresh();let muted=false;
+const $=id=>document.getElementById(id);const app=$("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){try{if(!S.demo)localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function loadSaved(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");return v&&v.screen!=="home"?v:null;}catch(e){return null;}}
+function rnd(n,key){let s=0;for(const ch of String(key))s=(s*31+ch.charCodeAt(0))%2147483647;s=s||9;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ================= sound + toast =================
+let ac=null;
+function sfx(kind){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+   const seq={good:[523,659,784],bad:[247,185],tap:[880],win:[523,659,784,1047]}[kind]||[660];
+   seq.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=kind==="bad"?"square":"triangle";o.frequency.value=f;g.gain.value=kind==="tap"?.04:.08;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.09;o.start(t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.stop(t+.2);});
+  }catch(e){}
+  if(kind==="bad"&&navigator.vibrate)try{navigator.vibrate(120);}catch(e){}
+}
+function toast(t,ok){const d=document.createElement("div");d.className="toast pop";d.style.background=ok===false?"var(--red)":ok==="info"?"var(--ink)":"var(--green)";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1100);}
+function gain(n,msg){S.xp+=n;$("xp").textContent=S.xp+" XP";if(n>0)toast("+"+n+" XP"+(msg?" · "+msg:""));}
+
+// ================= chrome =================
+$("snd").onclick=()=>{muted=!muted;$("snd").textContent=muted?"Muted":"Sound";};
+$("qrb").onclick=()=>{S.screen="host";render();};
+function driver(i){const p=S.players;return p.length?p[(i==null?S.stage:i)%p.length]:"";}
+function stepsBar(){return `<div class="steps">${STAGES.map((s,i)=>`<i class="${i<S.stage?"done":i===S.stage?"on":""}"></i>`).join("")}</div>
+ <div class="row" style="justify-content:space-between"><span class="kick">Stage ${S.stage+1} · ${STAGES[S.stage]}</span><span class="muted" style="font-size:13px;font-weight:700">Driver: ${esc(driver())}</span></div>`;}
+function render(){
+  document.body.classList.toggle("big",S.demo||S.screen==="host");
+  $("qrb").hidden=!S.demo;
+  $("xp").textContent=S.xp+" XP";
+  $("pg").style.width=(S.screen==="final"?100:S.screen==="home"||S.screen==="setup"||S.screen==="host"?0:(S.stage/STAGES.length*100))+"%";
+  const f={home,setup,host,pass,problem,dig,focus,format,build,test,results,fix,final}[S.screen]||home;
+  f();window.scrollTo(0,0);save();
+}
+function goStage(i){S.stage=i;S.screen="pass";render();}
+
+// ================= home / setup / host =================
+function home(){
+  const sv=loadSaved();
+  app.innerHTML=`<div class="hero pop" style="margin-top:6px">${F.mariam(60)}${F.omar(60)}${F.nour(60)}${F.salma(60)}</div>
+  <div style="text-align:center"><span class="kick">YEP · Sessions 7 to 12</span></div>
+  <h1 style="text-align:center">From problem<br>to <em>prototype.</em></h1>
+  <p class="muted" style="text-align:center;font-size:17px">Pick a problem. Interview a real student. Build your prototype right here. Then watch real users try it, and fix what breaks.</p>
+  <div class="card yel"><b>One phone per team.</b> Every stage has a new Driver who taps. Everyone else argues first.</div>
+  ${sv?`<button class="btn" id="cont">Continue: ${esc(sv.team)} · ${STAGES[sv.stage]}</button>`:""}
+  <button class="btn ${sv?"ink":""}" id="go">Start team game</button>
+  <button class="btn line" id="demo">Facilitator: play on projector</button>
+  <button class="btn line" id="qr">Show QR for teams</button>`;
+  if(sv)$("cont").onclick=()=>{S=sv;render();};
+  $("go").onclick=()=>{S=fresh();S.screen="setup";render();};
+  $("demo").onclick=()=>{S=fresh();S.demo=true;S.team="The whole class";S.players=["the class (shout it!)"];goStage(0);};
+  $("qr").onclick=()=>{S=fresh();S.screen="host";render();};
+}
+function setup(){
+  app.innerHTML=`<span class="kick">New team</span><h2>Who’s in your startup?</h2>
+  <div><label for="tn">Team name</label><input id="tn" maxlength="24" autocomplete="off" placeholder="Night Owls"></div>
+  <div><label>Players, 2 to 4. Each one drives a stage.</label><div class="opts">${[0,1,2,3].map(i=>`<input id="p${i}" maxlength="16" autocomplete="off" placeholder="Player ${i+1}${i>1?" (optional)":""}">`).join("")}</div></div>
+  <button class="btn" id="ok" disabled>Open the Lab</button><button class="btn line" id="back">Back</button>`;
+  const chk=()=>{const n=[0,1,2,3].map(i=>$("p"+i).value.trim()).filter(Boolean);$("ok").disabled=!($("tn").value.trim()&&n.length>=2);};
+  app.querySelectorAll("input").forEach(i=>i.oninput=chk);
+  $("ok").onclick=()=>{S.team=$("tn").value.trim();S.players=[0,1,2,3].map(i=>$("p"+i).value.trim()).filter(Boolean);goStage(0);};
+  $("back").onclick=()=>{S=fresh();render();};
+}
+function host(){
+  const url=location.href.split("#")[0];let q="";
+  try{const g=qrcode(0,"M");g.addData(url);g.make();q=g.createSvgTag({cellSize:8,margin:2,scalable:true});}catch(e){q=`<p style="padding:30px">QR needs internet. Share the link below.</p>`;}
+  app.innerHTML=`<h2 style="text-align:center">Scan to play <span style="color:var(--orange)">Idea Lab</span></h2><div class="qr">${q}</div><p class="url">${esc(url)}</p>
+  <div class="card yel"><b>1.</b> One phone per team. <b>2.</b> Team name and players. <b>3.</b> Driver taps, everyone argues. <b>4.</b> Show me your final screen.</div>
+  <button class="btn line" id="back">Back</button>`;
+  $("back").onclick=()=>{S=fresh();render();};
+}
+function pass(){
+  const mis=["Choose the problem your startup will solve.","Interview a student. Dig until you find the REAL problem.","Turn what you heard into one sharp question.","Choose the smallest prototype that can test it.","Build your prototype. Screen by screen.","Real users try YOUR prototype. Run the test well.","Fix what broke. Test again."][S.stage];
+  app.innerHTML=`<div class="pass pop">${stepsBar()}<p class="muted" style="font-weight:800;margin-top:20px">${S.demo?"Everyone":"Pass the phone to"}</p><h1 style="font-size:clamp(40px,12vw,72px)">${esc(driver())}</h1>
+  <div class="card"><h3>Stage ${S.stage+1}: ${STAGES[S.stage]}</h3><p class="muted" style="margin-top:4px">${mis}</p></div>
+  <button class="btn" id="go">Let’s go</button></div>`;
+  $("go").onclick=()=>{S.screen=["problem","dig","focus","format","build","test","fix"][S.stage];if(S.stage===5){S.tests=[];S.ti=0;S.phase="move";}render();};
+}
+
+// ================= stage 1: problem =================
+function problem(){
+  app.innerHTML=`${stepsBar()}<h2>Pick your problem</h2><p class="muted">Three students came to you with a complaint. Which one will your startup take on?</p>
+  <div class="pcards">${Object.keys(P).map(k=>{const p=P[k];return `<button class="pcard pop" data-k="${k}" style="background:${p.col}">${F[p.who](56)}<div><span style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.7">${p.tag}</span><h3>${p.title}</h3><p style="font-weight:500">“${esc(p.dig[0].say)}”</p><p class="muted" style="font-size:13px;margin-top:4px">${p.whoName}</p></div></button>`;}).join("")}</div>`;
+  app.querySelectorAll(".pcard").forEach(b=>b.onclick=()=>{S.prob=b.dataset.k;const p=P[S.prob];S.build.name=p.name;S.chat=[{me:0,t:p.dig[0].say}];S.round=0;S.hearts=3;S.usedBad=[];sfx("good");gain(50,"problem picked");goStage(1);});
+}
+
+// ================= stage 2: dig / interview =================
+function dig(){
+  const p=P[S.prob];
+  const hearts=[0,1,2].map(i=>`<span class="${i<S.hearts?"":"off"}">&#9829;</span>`).join("");
+  let opts="";
+  if(!S.dug){
+    const r=p.dig[S.round];const list=[{g:1,q:r.good},...r.bad.map((b,i)=>({g:0,q:b[0],a:b[1],i}))].filter(o=>o.g||!S.usedBad.includes(S.round+"-"+o.i));
+    const ord=rnd(list.length,S.team+S.prob+S.round+S.usedBad.length);
+    opts=`<h3>Your next question:</h3><div class="opts">${ord.map(k=>{const o=list[k];return `<button class="opt" data-k="${k}">“${esc(o.q)}”</button>`;}).join("")}</div>`;
+    setTimeout(()=>app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const o=list[+b.dataset.k];S.chat.push({me:1,t:o.q});
+      if(o.g){sfx("good");gain(60,"deeper!");S.round++;
+        if(S.round>=p.dig.length){S.chat.push({me:0,t:p.final});S.dug=true;gain(S.hearts*40,"patience bonus");}
+        else S.chat.push({me:0,t:p.dig[S.round].say});}
+      else{sfx("bad");S.hearts--;S.usedBad.push(S.round+"-"+o.i);S.chat.push({me:0,t:o.a,bad:1});toast(S.hearts>0?"Shallow answer. "+p.whoName+" is losing patience.":"Out of patience!",false);
+        if(S.hearts<=0){S.chat.push({me:0,t:"Sorry, I have to go to class."});S.dug=true;}}
+      render();setTimeout(()=>{const c=$("chatend");if(c)c.scrollIntoView({behavior:"smooth",block:"end"});},50);
+    }),0);
+  }
+  app.innerHTML=`${stepsBar()}<div class="row" style="justify-content:space-between"><h2>Interview ${p.whoName}</h2><div class="hearts" title="Patience">${hearts}</div></div>
+  <p class="muted">${esc(p.intro)} Ask questions that get <b>stories</b>, not yes or no. Shallow questions cost patience.</p>
+  <div class="chat">${S.chat.map(m=>`<div class="msg ${m.me?"me":""} pop">${m.me?"":F[p.who](34)}<div class="bub ${m.bad?"bad":""}">${esc(m.t)}</div></div>`).join("")}<div id="chatend"></div></div>
+  ${S.dug?`<div class="card ink pop"><span class="kick">The real problem</span><p style="font-size:19px;font-weight:700;margin-top:8px">${esc(p.root)}</p></div>
+   <div class="row">${F.salma(44)}<div class="card" style="flex:1">${S.hearts>0?"You dug past the complaint to the cause. That’s what interviews are for.":"You found it, but shallow questions cost you. Stories beat yes/no questions."}</div></div>
+   <button class="btn" id="next">Next stage</button>`:opts}`;
+  if(S.dug)$("next").onclick=()=>goStage(2);
+}
+
+// ================= stage 3: focus (HMW) =================
+function focus(){
+  const p=P[S.prob];const ord=rnd(3,S.team+"h"+S.prob);
+  app.innerHTML=`${stepsBar()}<h2>One sharp question</h2>
+  <div class="card ink"><span class="kick">Real problem</span><p style="font-weight:700;margin-top:6px">${esc(p.root)}</p></div>
+  <p class="muted">Which “How might we…” question should your startup work on?</p>
+  <div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(p.hmw[k][0])}</button>`).join("")}</div><div id="fb"></div>`;
+  const pick=(b,replay)=>{
+    if(!replay&&S.hmw!=null)return;
+    const k=+b.dataset.k;const ok=!!p.hmw[k][1];b.classList.add(ok?"ok":"no");
+    if(replay){}else if(ok){S.hmw=k;sfx("good");gain(S.usedHmw?75:150,"sharp!");save();}else{S.usedHmw=1;sfx("bad");b.classList.add("wob");}
+    $("fb").innerHTML=`<div class="row pop" style="margin-top:6px">${F.salma(44)}<div class="card" style="flex:1"><b>${ok?"Yes.":"Not that one."}</b> ${esc(p.hmw[k][2])}</div></div>${ok?`<button class="btn" id="next" style="margin-top:12px">Next stage</button>`:""}`;
+    if(ok)$("next").onclick=()=>goStage(3);
+  };
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b));
+  if(S.hmw!=null)pick(app.querySelector(`.opt[data-k="${S.hmw}"]`),true);
+}
+
+// ================= stage 4: format =================
+function format(){
+  const p=P[S.prob];const ord=rnd(4,S.team+"f"+S.prob);
+  app.innerHTML=`${stepsBar()}<h2>Smallest prototype</h2><p class="muted">You want to learn fast, with almost no money. Which prototype tests your idea?</p>
+  <div class="card lil"><b>Your question:</b> ${esc(p.hmw[S.hmw??0][0])}</div>
+  <div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(p.fmts[k][0])}</button>`).join("")}</div><div id="fb"></div>`;
+  const pick=(b,replay)=>{
+    if(!replay&&S.fmt!=null)return;const k=+b.dataset.k;const sc=p.fmts[k][1];S.fmt=k;
+    app.querySelectorAll(".opt").forEach(x=>{const j=+x.dataset.k;if(p.fmts[j][1]===2)x.classList.add("ok");else if(j===k)x.classList.add("no");});
+    if(!replay){sfx(sc?"good":"bad");gain(sc*75,sc===2?"lean!":"");save();}
+    $("fb").innerHTML=`<div class="row pop" style="margin-top:6px">${F.salma(44)}<div class="card" style="flex:1"><b>${sc===2?"Perfect.":sc===1?"Close.":"Too big or too empty."}</b> ${esc(p.fmts[k][2])} ${sc<2?"Best pick: "+esc(p.fmts.find(f=>f[1]===2)[0])+".":""}</div></div>
+    <div class="card yel pop" style="margin-top:10px">Now you’ll build the <b>user’s journey</b> as 3 screens: Start, Do it, Finish. On paper it would be 3 cards. Here you build it on screen.</div>
+    <button class="btn" id="next" style="margin-top:12px">Build it</button>`;
+    $("next").onclick=()=>goStage(4);
+  };
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b));
+  if(S.fmt!=null)pick(app.querySelector(`.opt[data-k="${S.fmt}"]`),true);
+}
+
+// ================= component rendering =================
+function cmpHtml(c,i,s,big){
+  const p=P[S.prob]||P.exam;const col=S.build.color;const a=`data-s="${s}" data-i="${i}"`;
+  switch(c.t){
+   case"title":return `<div class="cmp c-title" ${a} style="color:${col}">${esc(S.build.name||"Title")}</div>`;
+   case"info":return `<div class="cmp c-info" ${a}>${esc(c.label||"Do one small thing.")}</div>`;
+   case"button":return `<div class="cmp c-button" ${a} style="background:${col}">${esc(c.label||"Button")}</div>`;
+   case"tasks":return `<div class="cmp c-tasks" ${a}>${(p.tasks.length?p.tasks:["Task 1","Task 2","Task 3"]).map(t=>"&#9744; "+esc(t)).join("<br>")}</div>`;
+   case"timer":return `<div class="cmp c-timer" ${a}>${esc(p.timer||"25:00")}</div>`;
+   case"help":return `<div class="cmp c-help" ${a}>? Ask for help</div>`;
+   case"menu":return `<div class="cmp c-menu" ${a}>${(p.menu.length?p.menu:["Item 1","Item 2","Item 3"]).map(t=>"&#9675; "+esc(t)).join("<br>")}</div>`;
+   case"price":return `<div class="cmp c-price" ${a}>15 EGP</div>`;
+   case"confirm":return `<div class="cmp c-confirm" ${a}>&#10003; Done!</div>`;
+   case"progress":return `<div class="cmp c-progress" ${a}>Day 3 of 7<b><i></i></b></div>`;
+   case"photo":return `<div class="cmp c-photo" ${a}><svg width="26" height="20" viewBox="0 0 26 20"><path d="M1 19 L9 8 L14 14 L18 10 L25 19Z" fill="#c3cad6"/><circle cx="19" cy="5" r="3" fill="#c3cad6"/></svg></div>`;
+   case"form":return `<div class="cmp c-form" ${a}>Name ____<br>Email ____<br>Password ____</div>`;
+  }
+  return "";
+}
+function phoneHtml(s,cls,hl){
+  const sc=S.build.screens[s];
+  return `<div class="scr">${sc.length?sc.map((c,i)=>cmpHtml(c,i,s)).join(""):`<p class="empty">Empty screen<br>tap a block below</p>`}</div>`;
+}
+
+// ================= stage 5: build =================
+function build(){
+  const b=S.build;const names=["Start","Do it","Finish"];
+  const total=b.screens.flat().length;const ready=b.screens.every(x=>x.length);
+  const cols=["#f36b43","#7868d8","#16805b","#2a62c9"];
+  app.innerHTML=`${stepsBar()}<h2>Build: ${esc(b.name)}</h2>
+  <div class="row"><div style="flex:1"><label for="nm">Product name</label><input id="nm" maxlength="22" value="${esc(b.name)}"></div>
+  <div><label>Colour</label><div class="swatches">${cols.map(c=>`<button class="sw ${b.color===c?"sel":""}" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join("")}</div></div></div>
+  <div class="phones">${[0,1,2].map(s=>`<div class="phone ${S.sel===s?"sel":""}" data-p="${s}"><div class="lbl">${s+1}. ${names[s]}</div>${phoneHtml(s)}</div>`).join("")}</div>
+  <p class="muted" style="font-size:14px">Tap a phone to choose it, then tap blocks to add them (4 per screen). Tap a block on a phone to rename, move or remove it.</p>
+  <div class="palette">${Object.keys(COMPS).map(k=>`<button class="chip" data-k="${k}" style="background:${COMPS[k].bg}">${COMPS[k].n}<small>${COMPS[k].d}</small></button>`).join("")}</div>
+  <div class="row">${F.salma(40)}<div class="card" style="flex:1;font-size:14px">Build only what <b>your user</b> needs to start, do it, and finish. Every extra block is one more thing to get lost in.</div></div>
+  <button class="btn" id="go" ${ready?"":"disabled"}>${S.screen==="fix"?"Test again":"Test it on real users"} (${total} blocks)</button>`;
+  $("nm").oninput=e=>{b.name=e.target.value.slice(0,22)||P[S.prob].name;app.querySelectorAll(".c-title").forEach(t=>t.textContent=b.name);save();};
+  app.querySelectorAll(".sw").forEach(x=>x.onclick=()=>{b.color=x.dataset.c;sfx("tap");render();});
+  app.querySelectorAll(".phone").forEach(x=>x.onclick=e=>{if(e.target.closest(".cmp"))return;S.sel=+x.dataset.p;sfx("tap");render();});
+  app.querySelectorAll(".chip").forEach(x=>x.onclick=()=>{const sc=b.screens[S.sel];if(sc.length>=4){toast("Screen full. Choose another phone.","info");return;}
+    sc.push({t:x.dataset.k,label:x.dataset.k==="button"?"Button":x.dataset.k==="info"?"":undefined});sfx("tap");render();
+    if(x.dataset.k==="button")editCmp(S.sel,sc.length-1);});
+  app.querySelectorAll(".phone .cmp").forEach(x=>x.onclick=e=>{e.stopPropagation();editCmp(+x.dataset.s,+x.dataset.i);});
+  $("go").onclick=()=>{if(S.screen==="fix"){runRetest();}else{S.firstRun=null;goStage(5);}};
+}
+function editCmp(s,i){
+  const c=S.build.screens[s][i];if(!c)return;const named=c.t==="button"||c.t==="info";
+  const d=document.createElement("div");d.className="sheet";
+  d.innerHTML=`<div class="in pop"><h3>${COMPS[c.t].n} · screen ${s+1}</h3>
+  ${named?`<label for="lb">${c.t==="button"?"Button text: what will it do? (“"+esc((P[S.prob]||P.exam).btn)+"”, not “Submit”)":"Instruction text"}</label><input id="lb" maxlength="28" value="${esc(c.label||"")}">`:""}
+  <div class="row"><button class="btn line" id="ml" ${s===0?"disabled":""}>&larr; Move</button><button class="btn line" id="mr" ${s===2?"disabled":""}>Move &rarr;</button></div>
+  <div class="row"><button class="btn ink" id="rm">Remove</button><button class="btn" id="dn">Done</button></div></div>`;
+  document.body.appendChild(d);
+  const close=()=>{if(named){const v=$("lb").value.trim();c.label=v||(c.t==="button"?"Button":"");}d.remove();render();};
+  const mv=t=>{if(S.build.screens[t].length>=4){toast("That screen is full.","info");return;}S.build.screens[s].splice(i,1);S.build.screens[t].push(c);S.sel=t;d.remove();render();};
+  $("dn").onclick=close;d.onclick=e=>{if(e.target===d)close();};
+  $("rm").onclick=()=>{S.build.screens[s].splice(i,1);d.remove();render();};
+  $("ml").onclick=()=>mv(s-1);$("mr").onclick=()=>mv(s+1);
+  if(named)setTimeout(()=>{try{$("lb").focus();$("lb").select();}catch(e){}},50);
+}
+
+// ================= test engine =================
+function analyse(){
+  const p=P[S.prob];const sc=S.build.screens;const all=sc.flat();const has=t=>all.some(c=>c.t===t);const where=t=>sc.findIndex(x=>x.some(c=>c.t===t));
+  const iss=[];
+  p.req.forEach(r=>{if(!has(r))iss.push({id:"miss-"+r,q:MISS[r],at:MISS_AT[r],block:{rusher:1,confused:1,nice:1},fix:"Add a "+COMPS[r].n+" block."});});
+  const vb=all.find(c=>c.t==="button"&&(VAGUE.includes(String(c.label||"").trim().toLowerCase())||String(c.label||"").trim().length<3));
+  if(vb)iss.push({id:"vague",q:"“"+(vb.label||"…")+"”? What does that button do?",at:sc.findIndex(x=>x.includes(vb)),block:{confused:1},fix:"Rename the button to say what happens, like “"+p.btn+"”."});
+  sc.forEach((x,i)=>{if(!x.length)iss.push({id:"empty"+i,q:"This screen is empty. Is it broken?",at:i,block:{confused:1},fix:"Remove the empty step or put something on it."});});
+  if(has("form"))iss.push({id:"form",q:"Sign up with a password? No thanks, I’m out.",at:where("form"),block:{rusher:1},fix:"Remove the sign-up. Let them try it first."});
+  if(all.length>9)iss.push({id:"clutter",q:"So much stuff. I skipped half of it.",at:1,block:{},who:"rusher",fix:"Remove blocks the user doesn’t need."});
+  const cf=where("confirm");if(cf>-1&&cf<2)iss.push({id:"early",q:"It says “Done!” before I did anything?",at:cf,block:{},who:"confused",fix:"Move “Done!” to the Finish screen."});
+  const ph=all.filter(c=>c.t==="photo").length;if(ph>1)iss.push({id:"photos",q:"Lots of pictures, but what do I DO?",at:where("photo"),block:{},who:"nice",fix:"Fewer pictures, clearer actions."});
+  return iss;
+}
+function seen(iss,type){return iss.filter(x=>x.block[type]||x.who===type||(!x.who&&!Object.keys(x.block).length));}
+
+// ================= stage 6: test =================
+function test(){
+  const p=P[S.prob];const u=p.users[S.ti];const uf=F["u"+S.ti];
+  if(S.phase==="move"){
+    const moves=[{k:"good",t:"“Thanks for helping. Please think out loud. We’re testing the idea, not you.”"},{k:"explain",t:"“Let me show you how it works first, it’s easy.”"},{k:"lead",t:"“You’re going to love it, trust me.”"}];
+    const ord=rnd(3,S.team+"m"+S.ti);
+    app.innerHTML=`${stepsBar()}<h2>User ${S.ti+1} of 3</h2>
+    <div class="card row">${uf(56)}<div><h3>${esc(u[0])}</h3><p class="muted">${TYPE[u[1]]} · ${S.prob==="canteen"?"hungry student":"Grade 11 student"}</p></div></div>
+    <p class="muted">${esc(u[0])} sits down with <b>${esc(S.build.name)}</b>. You’re the facilitator. What do you say first?</p>
+    <div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${esc(moves[k].t)}</button>`).join("")}</div>`;
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const m=moves[+b.dataset.k].k;S.tests[S.ti]={move:m,helped:false,quiet:false};
+      if(m==="good"){sfx("good");gain(40,"good opener");}else{sfx("bad");toast(m==="explain"?"You explained it. Now you can’t see if it’s clear.":"Leading! They’ll be polite now.",false);}
+      S.phase="run";render();});
+    return;
+  }
+  // run phase: walk the screens
+  const T=S.tests[S.ti];const iss=analyse();const mine=seen(iss,u[1]);const blockers=mine.filter(x=>x.block[u[1]]);
+  const firstBlock=blockers.length?Math.min(...blockers.map(b=>b.at)):-1;
+  const events=[];
+  for(let s=0;s<3;s++){
+    events.push({s,t:"look"});
+    mine.filter(x=>x.at===s).forEach(x=>events.push({s,t:"say",x}));
+    if(T.move!=="explain"&&s===firstBlock){events.push({s,t:"stuck"});}
+  }
+  events.push({s:2,t:"end"});
+  let k=0;
+  app.innerHTML=`${stepsBar()}<h2>${esc(u[0])} tries it</h2>
+  <div class="stage"><div><div class="bigphone"><div id="bp"></div><div class="dots" id="dots"></div></div></div>
+  <div class="chat" id="log"></div></div><div id="ctl"></div>`;
+  const log=$("log");
+  const showScreen=s=>{$("bp").innerHTML=phoneHtml(s);$("dots").innerHTML=[0,1,2].map(i=>`<i class="${i===s?"on":""}"></i>`).join("");};
+  const say=(t,me,bad)=>{const d=document.createElement("div");d.className="msg pop "+(me?"me":"");d.innerHTML=(me?"":uf(32))+`<div class="bub ${bad?"bad":""}">${esc(t)}</div>`;log.appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"});};
+  const step=()=>{
+    if(k>=events.length)return;const e=events[k++];showScreen(e.s);
+    if(e.t==="look"){say(["Opens “"+S.build.name+"”…","Next screen…","Last screen…"][e.s]);setTimeout(step,900);}
+    else if(e.t==="say"){
+      if(T.move==="explain"){setTimeout(step,200);return;}
+      if(T.move==="lead"&&u[1]==="nice"){say("It’s great! Really nice.");setTimeout(step,1000);return;}
+      if(u[1]==="nice"&&T.move!=="good"){setTimeout(step,200);return;}
+      say(e.x.q,0,1);sfx("bad");T.found=(T.found||[]).concat(e.x.id);setTimeout(step,1300);
+    }
+    else if(e.t==="stuck"){
+      say("(stops… stares at the screen…)");
+      $("ctl").innerHTML=`<div class="card yel pop"><h3>${esc(u[0])} is stuck. What do you do?</h3><div class="opts" style="margin-top:10px">
+       <button class="opt" id="hq">Stay quiet. Count to 10. Then ask: “What would you do next?”</button>
+       <button class="opt" id="hh">Jump in and show them what to do.</button></div></div>`;
+      $("hq").onclick=()=>{T.quiet=true;sfx("good");gain(30,"patience!");$("ctl").innerHTML="";say("What would you do next?",1);setTimeout(()=>{say("Honestly? I’d probably just give up here.",0,1);setTimeout(step,1100);},700);};
+      $("hh").onclick=()=>{T.helped=true;sfx("bad");toast("You rescued them. Now the test says nothing.",false);$("ctl").innerHTML="";say("Here, tap this one.",1);setTimeout(()=>{say("Oh, OK. Thanks!");setTimeout(step,900);},700);};
+    }
+    else if(e.t==="end"){
+      const blocked=blockers.length>0;
+      T.finished=T.move==="explain"||T.helped?true:!blocked;T.real=!blocked;
+      const endTxt=T.move==="explain"?"Done! (I just did what you told me.)":T.helped?"Finished… because you helped.":blocked?"I didn’t really finish. Sorry.":(u[1]==="nice"?"Done! That was actually easy.":"Done! Easy.");
+      say(endTxt,0,!T.finished||T.helped||T.move==="explain");
+      if(!blocked){sfx("win");gain(100,u[0]+" finished");}
+      $("ctl").innerHTML=`<button class="btn pop" id="nx">${S.ti<2?"Next user":"See the evidence"}</button>`;
+      $("nx").onclick=()=>{if(S.ti<2){S.ti++;S.phase="move";render();}else{S.screen="results";render();}};
+    }
+  };
+  setTimeout(step,400);
+}
+
+function summary(tests){
+  const p=P[S.prob];const iss=analyse();
+  return p.users.map((u,i)=>{const T=tests[i]||{};return {n:u[0],type:u[1],T};});
+}
+function results(){
+  const p=P[S.prob];const rows=summary(S.tests);const iss=analyse();
+  const real=rows.filter(r=>r.T.real).length;
+  const foundIds=[...new Set(rows.flatMap(r=>r.T.found||[]))];const hidden=iss.filter(x=>!foundIds.includes(x.id));
+  if(S.firstRun==null)S.firstRun=real;
+  app.innerHTML=`${stepsBar()}<h2>The evidence</h2>
+  <div class="card row" style="gap:16px"><div class="stat">${real}/3</div><div><b>users finished on their own</b><p class="muted" style="font-size:14px">Not “liked it”. Actually finished.</p></div></div>
+  <div class="card">${rows.map(r=>`<div class="res"><span>${esc(r.n)}</span><span class="muted" style="font-size:13px">${TYPE[r.type]}${r.T.move==="explain"?" · you explained it":r.T.move==="lead"?" · you led them":""}${r.T.helped?" · you helped":""}</span><span class="badge ${r.T.real?"b-ok":r.T.finished?"b-meh":"b-no"}">${r.T.real?"Finished":r.T.finished?"Fake finish":"Stuck"}</span></div>`).join("")}</div>
+  <div class="card mint"><h3>What you learned</h3>${foundIds.length?foundIds.map(id=>{const x=iss.find(i=>i.id===id);return x?`<p style="margin-top:8px">“${esc(x.q)}”</p>`:"";}).join(""):`<p style="margin-top:8px">Nothing clear. Your users were polite or you explained too much.</p>`}</div>
+  ${hidden.length?`<div class="card lil"><b>${hidden.length} problem${hidden.length>1?"s":""} stayed hidden</b> because of how the test was run. Good facilitators find more.</div>`:""}
+  <button class="btn" id="go">${iss.length?"Fix your prototype":"Next stage"}</button>`;
+  $("go").onclick=()=>goStage(6);
+}
+
+// ================= stage 7: fix + retest =================
+function fix(){
+  if(S.retest){finalCheck();return;}
+  const iss=analyse();
+  if(S.firstRun===3){app.innerHTML=`${stepsBar()}<h2>Nothing to fix?</h2><div class="card mint">Every user finished. Rare! In real life, test with 5 more people to be sure.</div><button class="btn" id="go">See your results</button>`;$("go").onclick=()=>{S.retest={real:3,first:S.firstRun};S.screen="final";render();};return;}
+  const shown=[...new Set(S.tests.flatMap(t=>t.found||[]))];
+  const hints=iss.filter(x=>shown.includes(x.id));
+  build();
+  const box=document.createElement("div");box.className="card yel pop";
+  box.innerHTML=`<h3>Fix list from your test</h3>${hints.length?hints.map(h=>`<p style="margin-top:6px">• ${esc(h.fix)}</p>`).join(""):`<p style="margin-top:6px">Your test didn’t show you much. Think: what would a rushing, confused or polite user trip on?</p>`}`;
+  app.insertBefore(box,app.children[2]);
+}
+function runRetest(){
+  const p=P[S.prob];const iss=analyse();
+  const real=p.users.filter(u=>!iss.some(x=>x.block[u[1]])).length;
+  const first=S.firstRun??0;
+  S.retest={real,first};
+  if(real>first)gain((real-first)*80,"improved!");
+  if(real===3)gain(100,"all finished");
+  sfx(real>first?"win":"tap");
+  finalCheck();
+}
+function finalCheck(){
+  const p=P[S.prob];const r=S.retest;const iss=analyse();
+  app.innerHTML=`${stepsBar()}<h2>Test #2</h2>
+  <div class="card row" style="justify-content:space-around;text-align:center"><div><p class="muted" style="font-weight:700">Before</p><div class="stat" style="color:var(--muted)">${r.first}/3</div></div><div style="font-size:40px;font-weight:900">&rarr;</div><div><p class="muted" style="font-weight:700">After</p><div class="stat">${r.real}/3</div></div></div>
+  <div class="row">${F.salma(44)}<div class="card" style="flex:1">${r.real>r.first?"That’s the loop: test, learn, fix, test again. Evidence, not opinions.":r.real===3?"Solid. Now test with real people.":"Not better yet. Look again at what your users said."}</div></div>
+  ${iss.length&&r.real<3?`<div class="card lil">Still tripping users: ${iss.filter(x=>Object.keys(x.block).length).map(x=>esc(x.fix)).join(" ")||"small things only."}</div><button class="btn line" id="again">Fix again</button>`:""}
+  <button class="btn" id="go">Final results</button>`;
+  $("go").onclick=()=>{S.screen="final";render();};
+  const a=$("again");if(a)a.onclick=()=>{S.retest=null;S.screen="fix";render();};
+}
+
+// ================= final =================
+function rank(x){return x>=1300?"Impact Hacker":x>=950?"Prototype Pro":x>=600?"Tester":"Explorer";}
+function final(){
+  const p=P[S.prob]||P.exam;const r=S.retest||{real:S.firstRun||0,first:S.firstRun||0};const f=p.fmts[S.fmt??0];
+  sfx("win");
+  app.innerHTML=`<div style="text-align:center" class="pop"><span class="kick">${esc(S.team)}</span><h1 style="margin-top:8px">${esc(S.build.name)}</h1><div class="stat" style="margin-top:8px">${S.xp} XP</div><p style="font-weight:800">Rank: <span style="color:var(--orange)">${rank(S.xp)}</span></p></div>
+  <div class="card ink"><span class="kick">Real problem</span><p style="font-weight:700;margin-top:6px">${esc(p.root)}</p></div>
+  <div class="card"><span class="kick">Our pitch</span><p style="font-size:18px;font-weight:700;margin-top:8px">“We will test <span style="color:var(--orange)">${esc(S.build.name)}</span> by running ${esc(f[0].charAt(0).toLowerCase()+f[0].slice(1))}. We’ll know it’s promising when ${esc(p.metric)}.”</p></div>
+  <div class="card row" style="justify-content:space-around;text-align:center"><div><p class="muted" style="font-weight:700">Test 1</p><div class="stat" style="font-size:44px;color:var(--muted)">${r.first}/3</div></div><div><p class="muted" style="font-weight:700">Test 2</p><div class="stat" style="font-size:44px">${r.real}/3</div></div></div>
+  <div class="card mint"><b>Take this into real life:</b><p style="margin-top:6px">Ask for stories, not yes or no. Build the smallest thing. Hand it over without explaining. Count to 10 before you help. Fix, and test again.</p></div>
+  <p style="text-align:center;font-weight:900;color:var(--orange)">Show this screen to your facilitator.</p>
+  <button class="btn line" id="again">Play again</button>`;
+  $("again").onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}S=fresh();render();};
+}
+
+render();
+}
+</script>
+</body>
+</html>
