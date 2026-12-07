@@ -198,7 +198,7 @@ const P={
         ["A clickable 3-screen phone mockup",1,"OK for testing the screens, but not the help part."],
         ["A full app with an AI tutor",0,"Months of work before you learn anything."],
         ["A poster that says “Study smart!”",0,"Nothing to do with it, so nothing to test."]],
-  name:"Study Sprint",req:["tasks","timer","help","confirm"],
+  name:"Study Sprint",btn:"Start my sprint",req:["tasks","timer","help","confirm"],
   tasks:["Arabic: lesson 3","10 grammar Qs","Explain it aloud"],timer:"25:00",menu:[],
   users:[["Karim","rusher"],["Laila","confused"],["Hana","nice"]],
   metric:"3 of 5 students start their first task within 2 minutes"},
@@ -219,7 +219,7 @@ const P={
         ["A clickable 3-screen ordering mockup",1,"OK for testing the screens, but not the pickup."],
         ["A delivery robot",0,"Huge cost before you know anyone will order."],
         ["A survey: “Do you like the canteen?”",0,"Opinions, not behaviour."]],
-  name:"Pre-Pick",req:["menu","price","button","confirm"],
+  name:"Pre-Pick",btn:"Order my lunch",req:["menu","price","button","confirm"],
   tasks:[],timer:"",menu:["Falafel sandwich","Cheese pie","Fresh juice"],
   users:[["Ziad","rusher"],["Youssef","confused"],["Sara","nice"]],
   metric:"8 of 10 students order before 9 a.m. and pick up on time"},
@@ -240,7 +240,7 @@ const P={
         ["A clickable 3-screen wind-down mockup",1,"Tests the screens, not the habit."],
         ["A video about why sleep matters",0,"They already know. Watching isn’t doing."],
         ["A smart pillow with sensors",0,"Expensive, slow, and it isn’t the real problem."]],
-  name:"Night Mode Club",req:["timer","tasks","progress","button"],
+  name:"Night Mode Club",btn:"Park my phone",req:["timer","tasks","progress","button"],
   tasks:["Phone in the basket","10 min music/drawing","Lights off"],timer:"11:00 pm",menu:[],
   users:[["Adam","rusher"],["Mona","confused"],["Farida","nice"]],
   metric:"4 of 5 students park their phone by 11 p.m. for 5 nights"}
@@ -452,7 +452,7 @@ function editCmp(s,i){
   const c=S.build.screens[s][i];if(!c)return;const named=c.t==="button"||c.t==="info";
   const d=document.createElement("div");d.className="sheet";
   d.innerHTML=`<div class="in pop"><h3>${COMPS[c.t].n} · screen ${s+1}</h3>
-  ${named?`<label for="lb">${c.t==="button"?"Button text: what will it do? (“Start my sprint”, not “Submit”)":"Instruction text"}</label><input id="lb" maxlength="28" value="${esc(c.label||"")}">`:""}
+  ${named?`<label for="lb">${c.t==="button"?"Button text: what will it do? (“"+esc((P[S.prob]||P.exam).btn)+"”, not “Submit”)":"Instruction text"}</label><input id="lb" maxlength="28" value="${esc(c.label||"")}">`:""}
   <div class="row"><button class="btn line" id="ml" ${s===0?"disabled":""}>&larr; Move</button><button class="btn line" id="mr" ${s===2?"disabled":""}>Move &rarr;</button></div>
   <div class="row"><button class="btn ink" id="rm">Remove</button><button class="btn" id="dn">Done</button></div></div>`;
   document.body.appendChild(d);
@@ -470,7 +470,7 @@ function analyse(){
   const iss=[];
   p.req.forEach(r=>{if(!has(r))iss.push({id:"miss-"+r,q:MISS[r],at:MISS_AT[r],block:{rusher:1,confused:1,nice:1},fix:"Add a "+COMPS[r].n+" block."});});
   const vb=all.find(c=>c.t==="button"&&(VAGUE.includes(String(c.label||"").trim().toLowerCase())||String(c.label||"").trim().length<3));
-  if(vb)iss.push({id:"vague",q:"“"+(vb.label||"…")+"”? What does that button do?",at:sc.findIndex(x=>x.includes(vb)),block:{confused:1},fix:"Rename the button to say what happens, like “Start my sprint”."});
+  if(vb)iss.push({id:"vague",q:"“"+(vb.label||"…")+"”? What does that button do?",at:sc.findIndex(x=>x.includes(vb)),block:{confused:1},fix:"Rename the button to say what happens, like “"+p.btn+"”."});
   sc.forEach((x,i)=>{if(!x.length)iss.push({id:"empty"+i,q:"This screen is empty. Is it broken?",at:i,block:{confused:1},fix:"Remove the empty step or put something on it."});});
   if(has("form"))iss.push({id:"form",q:"Sign up with a password? No thanks, I’m out.",at:where("form"),block:{rusher:1},fix:"Remove the sign-up. Let them try it first."});
   if(all.length>9)iss.push({id:"clutter",q:"So much stuff. I skipped half of it.",at:1,block:{},who:"rusher",fix:"Remove blocks the user doesn’t need."});
