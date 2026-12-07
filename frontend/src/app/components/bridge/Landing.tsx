@@ -291,6 +291,9 @@ export default function Landing({ onStart }: { onStart: () => void }) {
             </button>
             <p className="max-w-xs text-sm leading-6 text-muted">No account needed. You approve what counts.</p>
           </div>
+          <a href="/yep" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+            In the YEP program? Open your program hub <ArrowRight aria-hidden className="h-4 w-4" />
+          </a>
           <div className="mt-7 flex items-center gap-3 border-l-2 border-accent/45 pl-4">
             <Quote aria-hidden className="h-4 w-4 shrink-0 text-accent" />
             <p className="text-xs leading-5 text-muted">A readiness measure, not a hiring prediction.</p>
@@ -401,6 +404,9 @@ export default function Landing({ onStart }: { onStart: () => void }) {
       <footer className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <span className="font-semibold tracking-wide text-text">BRIDGE</span>
         <p>{READINESS_DISCLAIMER}</p>
+        <a href="/yep" className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+          YEP program <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+        </a>
         <a href="#top" className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
           Back to top <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
         </a>
