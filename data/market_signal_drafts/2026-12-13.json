@@ -1,0 +1,102 @@
+{
+  "generatedOn": "2026-12-13",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-13-1",
+      "kind": "new_skill",
+      "skill": "Microsoft Azure",
+      "suggestedSkillId": "azure",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Azure is named in 115 of 488 open tech roles in Egypt at the end of November 2026, second only to SQL (116) and ahead of AWS (87). The skills map has AWS and GCP but no Azure. Counts come from one aggregator of company careers pages, which skews senior (57 of 447 levelled roles were junior), so treat as a lead, not an entry-level measure.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Azure appears as often as AWS in Egyptian tech job ads, so a cloud project on Azure may be worth as much as one on AWS."
+    },
+    {
+      "id": "draft-2026-12-13-2",
+      "kind": "new_skill",
+      "skill": "Kubernetes",
+      "suggestedSkillId": "kubernetes",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Kubernetes is named in 85 of 488 open tech roles in Egypt (Nov 2026), more than Docker's 66 mentions; the map has Docker but not Kubernetes. Counts come from one aggregator of company careers pages, which skews senior (57 of 447 levelled roles were junior), so treat as a lead, not an entry-level measure.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Docker alone may no longer be the container skill employers expect for DevOps and cloud roles."
+    },
+    {
+      "id": "draft-2026-12-13-3",
+      "kind": "new_skill",
+      "skill": "Terraform (infrastructure as code)",
+      "suggestedSkillId": "terraform",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Terraform is named in 37 of 488 open tech roles in Egypt (Nov 2026), and DevOps & cloud and security engineering are among the largest hiring fields. It is not in the skills map. Counts come from one aggregator of company careers pages, which skews senior (57 of 447 levelled roles were junior), so treat as a lead, not an entry-level measure.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Infrastructure as code is a concrete, projectable skill for DevOps-bound students."
+    },
+    {
+      "id": "draft-2026-12-13-4",
+      "kind": "new_skill",
+      "skill": "ERP and CRM platforms",
+      "suggestedSkillId": "erp-platforms",
+      "trackId": null,
+      "roleIds": [],
+      "observation": "ERP & CRM is the second-largest hiring field (49 of 488 open tech roles) in Egypt in Nov 2026. The map has CRM but no ERP skill. Counts come from one aggregator of company careers pages, which skews senior (57 of 447 levelled roles were junior), so treat as a lead, not an entry-level measure.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Enterprise-systems roles are a large entry route that the current tech tracks may not cover."
+    },
+    {
+      "id": "draft-2026-12-13-5",
+      "kind": "rising",
+      "skill": "AI literacy",
+      "suggestedSkillId": "ai-literacy",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "The WEF Future of Jobs Report 2027, as reported on 3 Dec 2026, finds that in MENA 'AI and data application' leads current core skills, followed by AI literacy; the same report says nearly half of employers see early-career talent as increasingly important. Country figures quoted are for the UAE and Saudi Arabia, not Egypt.",
+      "sources": [
+        {
+          "title": "Middle East employers expect workforce growth as AI reshapes jobs: WEF report",
+          "url": "https://trendsmena.com/middle-east-employers-expect-workforce-growth-as-ai-reshapes-jobs-wef-report/",
+          "publisher": "TRENDS MENA (reporting the World Economic Forum Future of Jobs Report 2027)",
+          "publishedOn": "2026-12-03"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "AI literacy is already in the map; this supports raising its priority for all tracks, not only AI roles."
+    }
+  ]
+}
