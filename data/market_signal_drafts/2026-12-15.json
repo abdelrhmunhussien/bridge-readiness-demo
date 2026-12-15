@@ -1,0 +1,152 @@
+{
+  "generatedOn": "2026-12-15",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-15-1",
+      "kind": "new_skill",
+      "skill": "Kubernetes",
+      "suggestedSkillId": "kubernetes",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Techny's 30 Nov 2026 snapshot of 488 open tech roles in Egypt lists Kubernetes in 85 roles, ahead of Docker (66). DevOps and cloud is the largest single role family (50 roles).",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at DevOps or cloud roles may need container orchestration beyond Docker basics."
+    },
+    {
+      "id": "draft-2026-12-15-2",
+      "kind": "new_skill",
+      "skill": "Terraform / infrastructure as code",
+      "suggestedSkillId": "terraform",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "The same Techny snapshot names Terraform in 37 of 488 open tech roles in Egypt; it is not yet in the skills map.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Infrastructure as code is a concrete, project-friendly skill for cloud and DevOps candidates."
+    },
+    {
+      "id": "draft-2026-12-15-3",
+      "kind": "new_skill",
+      "skill": "Microsoft Azure",
+      "suggestedSkillId": "azure",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Azure is the most-named cloud in the Techny Nov 2026 snapshot (115 roles), ahead of AWS (87) and GCP (51). The map has AWS and GCP but no Azure entry.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Candidates who only practise AWS may miss the cloud most named in current Egyptian listings."
+    },
+    {
+      "id": "draft-2026-12-15-4",
+      "kind": "new_skill",
+      "skill": "AI agents",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "JobRise's Dec 2026 Egypt data shows AI agents named in 19 open Data & AI jobs at 11 companies, alongside large language models and generative AI.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt (1,600 open jobs)",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-15"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Building a small LLM-based agent project may become a differentiator for AI-track candidates."
+    },
+    {
+      "id": "draft-2026-12-15-5",
+      "kind": "rising",
+      "skill": "REST APIs",
+      "suggestedSkillId": "rest-apis",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobRise reports REST APIs up 43% in share of new Egyptian job postings over the last 30 days (117 open jobs, 36 companies). It is in the map already.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt (1,600 open jobs)",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-15"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "API design and consumption is a repeatedly requested backend and full-stack basic."
+    },
+    {
+      "id": "draft-2026-12-15-6",
+      "kind": "rising",
+      "skill": "Test automation",
+      "suggestedSkillId": "testing",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobRise reports test automation up 31% over 30 days (58 open jobs, 27 companies); Techny lists QA as 34 roles. The map has a general testing skill but no automation focus.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt (1,600 open jobs)",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-15"
+        },
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Automated testing projects are a realistic entry path into QA and engineering roles."
+    },
+    {
+      "id": "draft-2026-12-15-7",
+      "kind": "rising",
+      "skill": "SQL",
+      "suggestedSkillId": "sql",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "JobRise reports SQL up 45% over 30 days (107 open jobs, 40 companies); Techny has SQL as the most-named stack item (116 of 488 tech roles).",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt (1,600 open jobs)",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-15"
+        },
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "SQL is already core in the map; this supports keeping it high-weight for data and software roles."
+    }
+  ]
+}
