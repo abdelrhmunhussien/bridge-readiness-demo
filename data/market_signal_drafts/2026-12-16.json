@@ -1,0 +1,146 @@
+{
+  "generatedOn": "2026-12-16",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-16-1",
+      "kind": "new_skill",
+      "skill": "Kubernetes",
+      "suggestedSkillId": "kubernetes",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Techny's November 2026 snapshot of 488 open tech roles at Egyptian employers lists Kubernetes in 85 roles, behind SQL, Azure, Python and AWS and ahead of Docker (66). Kubernetes is not in the skill map.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Docker is already a baseline; Kubernetes is the next container skill employers name."
+    },
+    {
+      "id": "draft-2026-12-16-2",
+      "kind": "new_skill",
+      "skill": "Microsoft Azure",
+      "suggestedSkillId": "azure",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Techny's November 2026 snapshot names Azure in 115 of 488 open tech roles in Egypt, more than AWS (87) or GCP (51). The map has aws and gcp but no Azure.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026: 488 open roles, 89 companies",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Learners who only practise AWS may miss the cloud platform named most often in this sample."
+    },
+    {
+      "id": "draft-2026-12-16-3",
+      "kind": "new_skill",
+      "skill": "Test automation",
+      "suggestedSkillId": "test-automation",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobRise (Egypt, updated 15 Dec 2026) lists test automation as a rising skill (+29% in share of jobs over 30 days) across 58 open jobs at 27 companies. The map has a general 'testing' skill only.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-15"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Automated testing is a concrete, projectable skill for entry-level QA and backend candidates."
+    },
+    {
+      "id": "draft-2026-12-16-4",
+      "kind": "rising",
+      "skill": "REST APIs and SQL",
+      "suggestedSkillId": "rest-apis",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobRise reports REST APIs (+50%) and SQL (+57%) as among the fastest-rising skills in Egyptian job postings over 30 days. Both are already high-demand skills in the map.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-15"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Building and querying a simple API is a strong, checkable project for junior candidates."
+    },
+    {
+      "id": "draft-2026-12-16-5",
+      "kind": "new_skill",
+      "skill": "AI agents and LLM applications",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "JobRise lists 'AI agents' in 19 Data & AI jobs (21%) and large language models in 28 (31%) in Egypt. Alion counts 11 'LLMs and agents' roles among 278 AI roles in Egypt (Dec 2026). The map has llm-genai but no agents skill.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-15"
+        },
+        {
+          "title": "5.3% of job postings in Egypt are AI roles",
+          "url": "https://alion.io/data/ai-hiring/2026-12/egypt",
+          "publisher": "Alion",
+          "publishedOn": "2026-12-03"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Entry-level AI candidates may be asked about agent and LLM-application projects, not only model training."
+    },
+    {
+      "id": "draft-2026-12-16-6",
+      "kind": "rising",
+      "skill": "Cybersecurity and critical evaluation of AI output",
+      "suggestedSkillId": "cybersecurity",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "The World Bank report finds Egyptian employers most often report graduate gaps in advanced data analytics, AI/ML and cybersecurity, rank cybersecurity a strong second-tier entry-level skill, and want staff who can critically assess AI-generated output. Both skills already exist in the map (cybersecurity, ai-research-verification).",
+      "sources": [
+        {
+          "title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan (country insights: Saudi Arabia, Egypt, Lebanon)",
+          "url": "https://doi.org/10.1596/45902",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-18"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "The report supports keeping cybersecurity and checking AI output as core evidence areas for graduates."
+    },
+    {
+      "id": "draft-2026-12-16-7",
+      "kind": "role_change",
+      "skill": "NTI 'Ready for Employment' tracks",
+      "suggestedSkillId": "nti-ready-for-employment-tracks",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "NTI/MCIT opened a new cohort of a free 4-month programme in six tracks: AI, network infrastructure, cybersecurity, telecom engineering, software engineering and DevOps, and electronics and embedded systems, with 100+ partner companies. ITIDA/NTI also reported Fortinet cybersecurity certifications from their summer 2026 programme. Possible source of candidates who hold these tracks.",
+      "sources": [
+        {
+          "title": "NTI Opens Applications for New Cohort of \"Digital Egypt Youth – Ready for Employment\"",
+          "url": "https://www.businesstec.news/25808",
+          "publisher": "Business Tech News (reporting NTI / MCIT)",
+          "publishedOn": "2026-12-14"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Candidates may arrive with NTI track training; BRIDGE could recognise it as a supporting source."
+    }
+  ]
+}
