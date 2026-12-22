@@ -1,0 +1,201 @@
+{
+  "generatedOn": "2026-12-22",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-22-1",
+      "kind": "new_skill",
+      "skill": "Kubernetes",
+      "suggestedSkillId": "kubernetes",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Techny's count of open Egypt tech roles at 30 Nov 2026 shows Kubernetes named in 86 of 494 roles, and DevOps & cloud is a leading field (49 roles). Kubernetes is not in the BRIDGE skills map.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        },
+        {
+          "title": "Tech hiring in Egypt and the Gulf: the numbers",
+          "url": "https://techny.dev/hiring",
+          "publisher": "Techny",
+          "publishedOn": "2026-12-22"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Entry-level DevOps and cloud candidates may be asked about container orchestration, not just Docker."
+    },
+    {
+      "id": "draft-2026-12-22-2",
+      "kind": "new_skill",
+      "skill": "Terraform (infrastructure as code)",
+      "suggestedSkillId": "terraform",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Terraform is named in 39 of 494 open Egypt tech roles (Techny, 30 Nov 2026). It is not in the BRIDGE skills map.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Infrastructure-as-code is a concrete, project-able skill for cloud and DevOps applicants."
+    },
+    {
+      "id": "draft-2026-12-22-3",
+      "kind": "new_skill",
+      "skill": "Linux",
+      "suggestedSkillId": "linux",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Linux is named in 54 of 494 open Egypt tech roles (Techny, 30 Nov 2026) and appears in JobRise's Egypt engineering skills list. It is not in the BRIDGE skills map.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt, November 2026",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-21"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Linux basics are a common baseline for DevOps, backend and security entry roles."
+    },
+    {
+      "id": "draft-2026-12-22-4",
+      "kind": "new_skill",
+      "skill": "TypeScript",
+      "suggestedSkillId": "typescript",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobXDubai reports TypeScript among the fastest-rising skills in Gulf job adverts (+54% vs the previous 30 days, on at least 30 adverts). This is Gulf data, not Egypt-specific. TypeScript is not in the BRIDGE skills map.",
+      "sources": [
+        {
+          "title": "Gulf job market report: November 2026",
+          "url": "https://jobxdubai.com/job-market/reports/gulf-job-market-november-2026",
+          "publisher": "JobXDubai",
+          "publishedOn": "2026-12-01"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Frontend and full-stack candidates targeting regional or remote roles may be expected to know TypeScript beyond JavaScript."
+    },
+    {
+      "id": "draft-2026-12-22-5",
+      "kind": "new_skill",
+      "skill": "AI agents",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "JobRise lists AI agents in 16 open Egypt Data & AI jobs (18% of that category), and Alion counts LLMs and agents as 4% of 278 AI roles in Egypt (Dec 2026). The map has llm-genai but no agent-specific skill.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-21"
+        },
+        {
+          "title": "5.3% of job postings in Egypt are AI roles",
+          "url": "https://alion.io/data/ai-hiring/2026-12/egypt",
+          "publisher": "Alion",
+          "publishedOn": "2026-12-03"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Small but visible; AI project work could show agent-building beyond prompt use."
+    },
+    {
+      "id": "draft-2026-12-22-6",
+      "kind": "rising",
+      "skill": "AI-assisted development",
+      "suggestedSkillId": "ai-assisted-development",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "Reporting on a Financial Times piece (via Egypt's National Media Authority, 20 Dec 2026) says demand is rising for developers who can use AI coding agents and is weak for those who cannot. The World Bank's Egypt findings also show employers rating GenAI usage 3.2/5 for entry-level roles.",
+      "sources": [
+        {
+          "title": "مهارات الذكاء الاصطناعي تعيد رسم خريطة التوظيف في قطاع البرمجيات",
+          "url": "https://www.maspero.eg/science-and-technology/2026/12/20/1015649/",
+          "publisher": "National Media Authority (Egypt)",
+          "publishedOn": "2026-12-20"
+        },
+        {
+          "title": "Digital and AI Skills for Jobs in MENAAP: Country Insights from Saudi Arabia, Egypt, and Lebanon",
+          "url": "https://doi.org/10.1596/45902",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-18"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Showing AI tools used well in a real project may separate junior developers."
+    },
+    {
+      "id": "draft-2026-12-22-7",
+      "kind": "rising",
+      "skill": "Cybersecurity",
+      "suggestedSkillId": "cybersecurity",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "World Bank survey: Egyptian employers rate cybersecurity 3.5/5 for entry-level importance, and name it among the largest graduate skills gaps. Techny shows 46 security engineering roles open in Egypt (30 Nov 2026).",
+      "sources": [
+        {
+          "title": "Digital and AI Skills for Jobs in MENAAP: Country Insights from Saudi Arabia, Egypt, and Lebanon",
+          "url": "https://doi.org/10.1596/45902",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-18"
+        },
+        {
+          "title": "Tech hiring in Egypt, November 2026",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Security fundamentals are a gap employers report, so evidence of them can stand out."
+    },
+    {
+      "id": "draft-2026-12-22-8",
+      "kind": "rising",
+      "skill": "Salesforce / CRM platforms",
+      "suggestedSkillId": "salesforce-crm",
+      "trackId": null,
+      "roleIds": [],
+      "observation": "JobRise shows Salesforce +38% over 30 days (59 Egypt jobs, 21 companies) and Techny counts 52 ERP & CRM tech roles. The World Bank reports e-CRM digital platforms as an area where employer demand exceeds student self-rated skill. Likely adjacent to BRIDGE's tech segment rather than core.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-21"
+        },
+        {
+          "title": "Tech hiring in Egypt, November 2026",
+          "url": "https://techny.dev/hiring/egypt/2026-11",
+          "publisher": "Techny",
+          "publishedOn": "2026-11-30"
+        },
+        {
+          "title": "Digital and AI Skills for Jobs in MENAAP: Country Insights from Saudi Arabia, Egypt, and Lebanon",
+          "url": "https://doi.org/10.1596/45902",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-18"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Platform admin and integration roles may be an entry route beyond classic software roles."
+    }
+  ]
+}
