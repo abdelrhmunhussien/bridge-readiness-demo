@@ -1,0 +1,175 @@
+{
+  "generatedOn": "2026-12-23",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-23-1",
+      "kind": "new_skill",
+      "skill": "Agentic AI and Model Context Protocol (MCP)",
+      "suggestedSkillId": "agentic-ai-mcp",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "Coursera's global analysis lists agentic AI and MCP among fast-gaining AI skills (+130%). In Egypt, Alion counts LLM and agent work as a small slice (about 4%, 11 of 278) of AI postings, and JobRise lists AI agents in 19% of sampled Data & AI jobs.",
+      "sources": [
+        {
+          "title": "Coursera reveals the AI and human skills expected to be in high demand globally in 2027",
+          "url": "https://www.zawya.com/en/press-release/companies-news/coursera-reveals-the-ai-and-human-skills-expected-to-be-in-high-demand-globally-in-2027-3097368",
+          "publisher": "Zawya (Coursera press release)",
+          "publishedOn": "2026-12-22"
+        },
+        {
+          "title": "5.3% of job postings in Egypt are AI roles",
+          "url": "https://alion.io/data/ai-hiring/2026-12/egypt",
+          "publisher": "Alion",
+          "publishedOn": "2026-12-03"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-23"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Building a small LLM agent project may soon be a differentiator, but today it is a niche requirement in Egypt."
+    },
+    {
+      "id": "draft-2026-12-23-2",
+      "kind": "rising",
+      "skill": "Generative AI / AI literacy",
+      "suggestedSkillId": "llm-genai",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "WEF's Future of Jobs launch in Egypt projects AI and machine-learning specialists as the fastest-growing role (+27% net) and rising demand for AI, automation and data analysis skills. The World Bank notes Egyptian employers rate GenAI usage as a mid-importance entry-level skill, and AI vacancy demand dipped in 2024.",
+      "sources": [
+        {
+          "title": "مستقبل الوظائف في مصر: رأس المال البشري وتكالبف التمويل أبرز تحديات سوق العمل (WEF Future of Jobs Report launch in Egypt)",
+          "url": "https://www.almasryalyoum.com/news/details/4427586",
+          "publisher": "Al-Masry Al-Youm (reporting World Economic Forum)",
+          "publishedOn": "2026-12-03"
+        },
+        {
+          "title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan (country insights: Saudi Arabia, Egypt, Lebanon)",
+          "url": "https://doi.org/10.1596/45902",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-18"
+        },
+        {
+          "title": "5.3% of job postings in Egypt are AI roles",
+          "url": "https://alion.io/data/ai-hiring/2026-12/egypt",
+          "publisher": "Alion",
+          "publishedOn": "2026-12-03"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Showing practical AI-tool use with evidence is increasingly expected; keep claims specific, not just 'knows AI'."
+    },
+    {
+      "id": "draft-2026-12-23-3",
+      "kind": "rising",
+      "skill": "SQL",
+      "suggestedSkillId": "sql",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "JobRise reports SQL's share of Egyptian job postings up 31% over 30 days (104 open jobs, 39 companies). The World Bank survey lists advanced data analytics (BI, SQL) as a top graduate skills gap in Egypt (mean 3.0).",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-23"
+        },
+        {
+          "title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan (country insights: Saudi Arabia, Egypt, Lebanon)",
+          "url": "https://doi.org/10.1596/45902",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-18"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "SQL is already core in the map; this supports keeping it weighted high for data and backend roles."
+    },
+    {
+      "id": "draft-2026-12-23-4",
+      "kind": "new_skill",
+      "skill": "Networking and network infrastructure",
+      "suggestedSkillId": "networking",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "WEF's Egypt findings expect rising demand for cybersecurity and networking skills. NTI's new cohort lists Network Infrastructure as one of six tracks backed by 100+ companies. Not currently a skill in the map.",
+      "sources": [
+        {
+          "title": "مستقبل الوظائف في مصر: رأس المال البشري وتكالبف التمويل أبرز تحديات سوق العمل (WEF Future of Jobs Report launch in Egypt)",
+          "url": "https://www.almasryalyoum.com/news/details/4427586",
+          "publisher": "Al-Masry Al-Youm (reporting World Economic Forum)",
+          "publishedOn": "2026-12-03"
+        },
+        {
+          "title": "NTI Opens Applications for New Cohort of \"Digital Egypt Youth – Ready for Employment\"",
+          "url": "https://www.businesstec.news/25808",
+          "publisher": "Business Tech News (reporting NTI / MCIT)",
+          "publishedOn": "2026-12-14"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Networking fundamentals open early-career routes (infrastructure, telecom, security) that the map does not yet cover."
+    },
+    {
+      "id": "draft-2026-12-23-5",
+      "kind": "rising",
+      "skill": "Cybersecurity",
+      "suggestedSkillId": "cybersecurity",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Techny counts security engineering among the top fields in Egyptian tech postings (36 roles, tied second), the World Bank shows employers rate cybersecurity above 3.0 for entry-level importance with a graduate gap, and NTI includes it as a track.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt and the Gulf: the numbers",
+          "url": "https://techny.dev/hiring",
+          "publisher": "Techny",
+          "publishedOn": "2026-12-23"
+        },
+        {
+          "title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan (country insights: Saudi Arabia, Egypt, Lebanon)",
+          "url": "https://doi.org/10.1596/45902",
+          "publisher": "World Bank",
+          "publishedOn": "2026-11-18"
+        },
+        {
+          "title": "NTI Opens Applications for New Cohort of \"Digital Egypt Youth – Ready for Employment\"",
+          "url": "https://www.businesstec.news/25808",
+          "publisher": "Business Tech News (reporting NTI / MCIT)",
+          "publishedOn": "2026-12-14"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Security evidence (labs, CTFs, GRC work) addresses a gap employers report in graduates."
+    },
+    {
+      "id": "draft-2026-12-23-6",
+      "kind": "role_change",
+      "skill": "Platform Engineer",
+      "suggestedSkillId": "platform-engineering",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "LinkedIn ranks Platform Engineer among the ten fastest-growing occupations in the UAE (August 2026); this is UAE data, not Egypt. Techny shows DevOps & cloud as a top field in Egyptian postings (36 roles), so the role may be a track worth watching.",
+      "sources": [
+        {
+          "title": "UAE Workforce Readiness Report 2026",
+          "url": "https://linkedin-workforcereadiness.com/",
+          "publisher": "LinkedIn MENA Communications team",
+          "publishedOn": "2026-11-16"
+        },
+        {
+          "title": "Tech hiring in Egypt and the Gulf: the numbers",
+          "url": "https://techny.dev/hiring",
+          "publisher": "Techny",
+          "publishedOn": "2026-12-23"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Platform engineering builds on Docker, CI/CD and cloud basics, which are in the map; the role may become a goal for DevOps learners."
+    }
+  ]
+}
