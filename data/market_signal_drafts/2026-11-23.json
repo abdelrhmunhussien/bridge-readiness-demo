@@ -1,0 +1,120 @@
+{
+  "generatedOn": "2026-11-23",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-23-1",
+      "kind": "new_skill",
+      "skill": "Flutter",
+      "suggestedSkillId": "flutter",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "ITIDA's 22nd Online Employment Fair results list Flutter Developer among the advertised roles, alongside Frontend and Full Stack. The skills map has react-native but no Flutter entry.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at mobile roles in Egypt may need Flutter, not only React Native."
+    },
+    {
+      "id": "draft-2026-11-23-2",
+      "kind": "new_skill",
+      "skill": "ERP and enterprise solutions",
+      "suggestedSkillId": "erp-enterprise-solutions",
+      "trackId": "product-project",
+      "roleIds": [],
+      "observation": "ITIDA's employment fair results name ERP and Enterprise Solutions among the specialisations with strong recruitment demand, next to software, cloud/DevOps, data and AI/ML. No ERP skill exists in the map.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "ERP work is a less-visible entry route into tech that students rarely plan for."
+    },
+    {
+      "id": "draft-2026-11-23-3",
+      "kind": "rising",
+      "skill": "Generative AI / LLM use in delivery work",
+      "suggestedSkillId": "llm-genai",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "ITIDA says it is supporting export hubs in Egypt to integrate Generative AI into delivery workflows and runs 17 specialised AI courses through SECC. Alion's Egypt postings snapshot shows 5.8% of 4,770 tracked live postings are AI roles, but only 3.2% of those are LLM/agent work, so demand is rising mainly as a skill inside existing jobs.",
+      "sources": [
+        {
+          "title": "ITIDA Highlights AI Ecosystem Growth and Tech Outsourcing Scale-Up at Cairo ICT 2026",
+          "url": "https://itida.gov.eg/English/PressReleases/Pages/itida-cairo-ict-2026-ai-innovation-offshoring.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-11-08"
+        },
+        {
+          "title": "5.8% of job postings in Egypt are AI roles",
+          "url": "https://alion.io/data/ai-hiring/2026-11/egypt",
+          "publisher": "Alion",
+          "publishedOn": "2026-11-13"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Using GenAI tools on real tasks is becoming a baseline expectation, while dedicated LLM-engineer jobs are still few."
+    },
+    {
+      "id": "draft-2026-11-23-4",
+      "kind": "rising",
+      "skill": "Cloud computing, cybersecurity and data analytics (application gap)",
+      "suggestedSkillId": "cloud-computing",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "A World Bank study with an Egypt country case reports employer demand growing in cloud computing, cybersecurity and data analytics while students are least confident there; 71% of surveyed Egyptian employers report difficulty finding digitally skilled workers. The survey is described as indicative, not representative. ITIDA's fair also lists Cloud/DevOps and Data & Analytics among strong-demand areas.",
+      "sources": [
+        {
+          "title": "World Bank Says MENAAP Needs Up to 100 Million Jobs, Saudi Arabia Tops Talent Inflow Ratio",
+          "url": "https://edgeconsultancykw.com/world-bank-digital-ai-skills-menaap-100-million-jobs-saudi-egypt-lebanon/",
+          "publisher": "The Edge (summarising the World Bank report)",
+          "publishedOn": "2026-11-17"
+        },
+        {
+          "title": "ITIDA Highlights Strong Demand for Tech Talent as 30,000+ Apply for 1,237 Jobs",
+          "url": "https://www.businesstec.news/24473",
+          "publisher": "Business Tech News (reporting ITIDA figures)",
+          "publishedOn": "2026-10-22"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Hands-on cloud, security and data projects close the gap employers say graduates have."
+    },
+    {
+      "id": "draft-2026-11-23-5",
+      "kind": "role_change",
+      "skill": "Data engineering and data operations for AI",
+      "suggestedSkillId": "data-engineering",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "Data science and data engineering are 38.6% of AI roles in Egypt in Alion's November snapshot, Data Engineer is named among ITIDA fair roles, and a regional recruiter says data operations and model fine-tuning work is increasingly sourced from Egypt and Jordan while infrastructure-bound roles stay in the Gulf.",
+      "sources": [
+        {
+          "title": "5.8% of job postings in Egypt are AI roles",
+          "url": "https://alion.io/data/ai-hiring/2026-11/egypt",
+          "publisher": "Alion",
+          "publishedOn": "2026-11-13"
+        },
+        {
+          "title": "Infrastructure-adjacent AI roles stay in the Gulf; the portable work is routing to Egypt and Jordan",
+          "url": "https://enterpriseam.com/menaplus/2026/11/09/infrastructure-adjacent-ai-roles-stay-in-the-gulf-the-portable-work-is-routing-to-egypt-and-jordan/",
+          "publisher": "EnterpriseAM",
+          "publishedOn": "2026-11-09"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "A data-engineering track (SQL, ETL, Airflow, dbt) looks like a strong early-career path in Egypt."
+    }
+  ]
+}
