@@ -1,0 +1,177 @@
+{
+  "generatedOn": "2026-12-06",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-06-1",
+      "kind": "new_skill",
+      "skill": "Retrieval-augmented generation (RAG)",
+      "suggestedSkillId": "rag",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "JobRise's Egypt skills page lists RAG in about 22% of Data & AI openings (21 jobs, 11 companies). RAG is not yet in the skill map.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-05"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students targeting AI roles may be asked about building apps that ground an LLM in documents."
+    },
+    {
+      "id": "draft-2026-12-06-2",
+      "kind": "new_skill",
+      "skill": "AI agents / agentic AI",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "JobRise lists AI agents in about 21% of Egypt Data & AI openings (20 jobs, 10 companies). Separately, NTI announced 50 VOIS internship places including an 'Agentic AI Developer' track for Digital Egypt Youth graduates (2026-11-24, NTI LinkedIn post, not independently re-checked).",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-05"
+        },
+        {
+          "title": "NTI and VOIS: 50 job-training places for Digital Egypt Youth | Hire-Ready graduates (incl. Agentic AI Developer track)",
+          "url": "https://www.linkedin.com/posts/national-telecommunication-institute_nti-vois-hireready-activity-7530972495923994625-vepL",
+          "publisher": "National Telecommunication Institute (NTI)",
+          "publishedOn": "2026-11-24"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Agent-building is appearing as a named entry track, beyond general LLM familiarity."
+    },
+    {
+      "id": "draft-2026-12-06-3",
+      "kind": "rising",
+      "skill": "DevOps",
+      "suggestedSkillId": "devops",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "JobRise reports DevOps named in 5.9% of Egypt openings (93 jobs, 28 companies), up about 259% in share over 30 days; partly a short-window effect.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-05"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "DevOps basics may matter for more entry-level software roles than before."
+    },
+    {
+      "id": "draft-2026-12-06-4",
+      "kind": "rising",
+      "skill": "CI/CD",
+      "suggestedSkillId": "ci-cd",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "JobRise reports CI/CD in 8.4% of Egypt openings (133 jobs, 35 companies), up about 90% in 30 days, and 32% of software jobs.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-05"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "A small pipeline project (tests + automated deploy) could be a strong evidence item."
+    },
+    {
+      "id": "draft-2026-12-06-5",
+      "kind": "rising",
+      "skill": "Git and GitHub",
+      "suggestedSkillId": "git",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobRise reports Git named in 4.2% of Egypt openings (66 jobs), up about 43% in 30 days. The map currently rates it medium.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-05"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Public repositories with real commit history support this skill."
+    },
+    {
+      "id": "draft-2026-12-06-6",
+      "kind": "rising",
+      "skill": "AWS",
+      "suggestedSkillId": "aws",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "JobRise reports AWS named in 4.7% of Egypt openings (74 jobs, 20 companies), up about 62% in 30 days. ITIDA's 2026 training included AWS-affiliated academies for 3,807 students across tracks.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-05"
+        },
+        {
+          "title": "ITIDA and NTI Honor Graduates of 2026 Summer Training Programme",
+          "url": "https://itida.gov.eg/English/MediaCenter/News/Pages/itida-nti-honor-graduates-summer-training-2026.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-11-19"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Cloud fundamentals on AWS are being both taught nationally and requested by employers."
+    },
+    {
+      "id": "draft-2026-12-06-7",
+      "kind": "falling",
+      "skill": "JavaScript",
+      "suggestedSkillId": "javascript",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobRise shows JavaScript share of Egypt openings down about 42% in 30 days (down 68% within software jobs), though it remains a top skill. Likely noisy; treat as a lead only.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-05"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Probably not a reason to drop JavaScript; watch whether the trend persists."
+    },
+    {
+      "id": "draft-2026-12-06-8",
+      "kind": "rising",
+      "skill": "Cybersecurity",
+      "suggestedSkillId": "cybersecurity",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "WEF's Future of Jobs 2027 Egypt results name cybersecurity and networks among skills expected to grow in use through 2032; 37% of employers globally cite cybersecurity/digital trust expansion. ITIDA reports cybersecurity as the largest 2026 summer-training track (2,192 of 10,485 trainees).",
+      "sources": [
+        {
+          "title": "Future of Jobs Report 2027 – Egypt launch (coverage)",
+          "url": "https://www.youm7.com/story/2026/12/3/61-%D9%85%D9%86-%D8%A3%D8%B5%D8%AD%D8%A7%D8%A8-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1-%D9%8A%D8%AA%D9%88%D9%82%D8%B9%D9%88%D9%86-%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A3%D8%B9%D8%AF%D8%A7%D8%AF-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D9%84%D9%8A%D9%86/7641435",
+          "publisher": "Al-Youm Al-Sabaa (reporting World Economic Forum / ECES report)",
+          "publishedOn": "2026-12-03"
+        },
+        {
+          "title": "ITIDA and NTI Honor Graduates of 2026 Summer Training Programme",
+          "url": "https://itida.gov.eg/English/MediaCenter/News/Pages/itida-nti-honor-graduates-summer-training-2026.aspx",
+          "publisher": "ITIDA",
+          "publishedOn": "2026-11-19"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Cybersecurity is both a hiring trend and the most popular national training track, so candidate competition is likely to rise."
+    }
+  ]
+}
