@@ -1,0 +1,95 @@
+{
+  "generatedOn": "2026-11-30",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-11-30-1",
+      "kind": "new_skill",
+      "skill": "Kubernetes",
+      "suggestedSkillId": "kubernetes",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "JobRise's Egypt skills index (1,593 open jobs, updated 30 Nov 2026) lists Kubernetes in 62 jobs at 22 companies, up 52% in share over 30 days. Kubernetes is not in the BRIDGE skills map; Docker is.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at DevOps or cloud roles may need container orchestration beyond Docker basics, but entry-level demand needs confirming."
+    },
+    {
+      "id": "draft-2026-11-30-2",
+      "kind": "rising",
+      "skill": "CI/CD",
+      "suggestedSkillId": "ci-cd",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "The same JobRise index shows CI/CD in 134 Egyptian jobs (8.4% of jobs, up 38% in 30 days) and in 32% of software jobs. DevOps (+76%) and AWS (+31%) are also listed as rising.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "A small project with an automated build and test pipeline on GitHub could be strong evidence for software and DevOps roles."
+    },
+    {
+      "id": "draft-2026-11-30-3",
+      "kind": "new_skill",
+      "skill": "Test automation",
+      "suggestedSkillId": "test-automation",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "JobRise lists test automation in 53 Egyptian jobs at 24 companies, up 36% in share over 30 days. The map has a general 'testing' skill but no automation-specific one.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-30"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "QA and junior developer applicants may stand out by showing automated tests, not only manual testing."
+    },
+    {
+      "id": "draft-2026-11-30-4",
+      "kind": "new_skill",
+      "skill": "AI agents and LLM applications",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "Alion's November 2026 analysis of 4,770 live Egyptian postings finds 5.8% are AI roles, with LLMs and agents at 3.2% of AI roles. JobRise lists AI agents in 23 data and AI jobs (22%) and generative AI in 29 (28%). The map has 'llm-genai' but no agent-specific skill. A Cairo University report (3 Nov 2026) also expects AI, data and cybersecurity roles to lead the market to 2035.",
+      "sources": [
+        {
+          "title": "5.8% of job postings in Egypt are AI roles",
+          "url": "https://alion.io/data/ai-hiring/egypt",
+          "publisher": "Alion",
+          "publishedOn": "2026-11-13"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-11-30"
+        },
+        {
+          "title": "تقرير أكاديمي يكشف الوظائف الأكثر طلبا في مصر حتى 2035",
+          "url": "https://www.masrawy.com/news/education-universityeducation/details/2026/11/3/3073105/%D8%AA%D9%82%D8%B1%D9%8A%D8%B1-%D8%A7%D8%B3%D8%AA%D8%B1%D8%A7%D8%AA%D9%8A%D8%AC%D9%8A-%D9%8A%D9%83%D8%B4%D9%81-%D8%A3%D9%87%D9%85-11-%D9%88%D8%B8%D9%8A%D9%81%D8%A9-%D8%A8%D8%A7%D9%84%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D8%AD%D8%AA%D9%89-2035",
+          "publisher": "Masrawy",
+          "publishedOn": "2026-11-03"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Most AI roles in Egypt are still data science and data engineering, so agent skills are a niche add-on, not a replacement for Python, SQL and data basics."
+    }
+  ]
+}
