@@ -1,0 +1,51 @@
+{
+  "generatedOn": "2026-12-07",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-07-1",
+      "kind": "new_skill",
+      "skill": "Fintech and banking-sector digital skills",
+      "suggestedSkillId": "fintech-banking",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "On 2 December 2026 the Central Bank of Egypt and MCIT signed an MoU to train young people for the banking sector in AI, fintech, business and data analysis, database management, and information security, with banks invited to join practical training and job fairs. This is a training and hiring-pipeline announcement, not a count of vacancies.",
+      "sources": [
+        {
+          "title": "Strategic Partnership Between CBE and MCIT to Qualify Youth in AI and FinTech Under the Digital Pioneers Initiative",
+          "url": "https://www.technotime.net/19087",
+          "publisher": "Techno Time",
+          "publishedOn": "2026-12-02"
+        },
+        {
+          "title": "CBE, Communications Ministry sign MoU to support Digital Pioneers initiative",
+          "url": "https://dailynewsegypt.com/2026/12/02/cbe-communications-ministry-sign-mou-to-support-digital-pioneers-initiative/",
+          "publisher": "Daily News Egypt",
+          "publishedOn": "2026-12-02"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Banks may become a larger source of entry-level data, database and security roles, so fintech and banking context could be worth showing as a target-role option."
+    },
+    {
+      "id": "draft-2026-12-07-2",
+      "kind": "role_change",
+      "skill": "Network operations (NOC) automation",
+      "suggestedSkillId": "noc-network-automation",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "On 24 November 2026 NTI announced 50 job-training places with VOIS in three tracks: Network Operations Centre (NOC) Automation Engineer, Agentic AI Developer and Enterprise Java Developer. NOC automation is not in the current skill map as its own skill.",
+      "sources": [
+        {
+          "title": "Egypt's NTI and VOIS Provide 50 Job Training Opportunities for Technology Graduates",
+          "url": "https://techafricanews.com/2026/11/24/egypts-nti-and-vois-provide-50-job-training-opportunities-for-technology-graduates/",
+          "publisher": "TechAfrica News",
+          "publishedOn": "2026-11-24"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "A graduate track that pairs network operations with scripting and automation points to an entry route that combines networking, Linux and scripting skills."
+    }
+  ]
+}
