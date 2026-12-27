@@ -1,0 +1,80 @@
+{
+  "generatedOn": "2026-12-27",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2026-12-27-1",
+      "kind": "new_skill",
+      "skill": "AI agents and retrieval-augmented generation (RAG)",
+      "suggestedSkillId": "ai-agents-rag",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "A senior MCIT adviser says ITI training now covers agentic AI, RAG, MLOps and LLMOps. A December 2026 Egypt job-posting aggregate lists 'AI agents' among the top skills in data and AI jobs (8 companies, 12 open jobs). The current map has llm-genai but no agent or RAG skill.",
+      "sources": [
+        {"title": "Q&A: Egypt's AI Ambitions, Opportunities And Challenges, Explained", "url": "https://businessmonthlyeg.com/qa-egypts-ai-ambitions-opportunities-and-challenges-explained/", "publisher": "Business Monthly", "publishedOn": "2026-11-30"},
+        {"title": "Most wanted skills in Egypt", "url": "https://jobrise.io/en/skills/egypt/", "publisher": "JobRise", "publishedOn": "2026-12-26"}
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at AI roles may be asked to show they can build with LLM agents and RAG, not only use ChatGPT."
+    },
+    {
+      "id": "draft-2026-12-27-2",
+      "kind": "new_skill",
+      "skill": "AI model evaluation and assurance (including AI security)",
+      "suggestedSkillId": "ai-model-evaluation",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "MCIT's technology talent adviser names model evaluation and assurance, MLOps and AI cybersecurity among Egypt's remaining specialised skill gaps. The World Bank's Nov 2026 report adds that employers increasingly ask for stronger critical evaluation of AI outputs, and rate AI/ML and cybersecurity as the largest graduate gaps.",
+      "sources": [
+        {"title": "Q&A: Egypt's AI Ambitions, Opportunities And Challenges, Explained", "url": "https://businessmonthlyeg.com/qa-egypts-ai-ambitions-opportunities-and-challenges-explained/", "publisher": "Business Monthly", "publishedOn": "2026-11-30"},
+        {"title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan", "url": "https://doi.org/10.1596/45902", "publisher": "World Bank", "publishedOn": "2026-11-18"}
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Being able to test and check AI systems, not just build them, is named as a gap employers want filled."
+    },
+    {
+      "id": "draft-2026-12-27-3",
+      "kind": "new_skill",
+      "skill": "ERP systems (Odoo)",
+      "suggestedSkillId": "erp-odoo",
+      "trackId": "product-project",
+      "roleIds": [],
+      "observation": "NTI signed three training protocols with Odoo ERP companies on 9 December 2026, giving more than 75 trainees a year practical placements, after a panel on employer expectations for ERP skills.",
+      "sources": [
+        {"title": "Egypt's NTI Expands Odoo Training Through Industry Partnerships", "url": "https://hakunamatatamedia.com/2026/12/11/egypts-nti-expands-odoo-training-through-industry-partnerships/", "publisher": "Hakuna Matata Media", "publishedOn": "2026-12-11"}
+      ],
+      "confidence": "low",
+      "whyItMatters": "ERP implementation is a possible entry route for graduates; one training partnership is a lead, not proof of broad demand."
+    },
+    {
+      "id": "draft-2026-12-27-4",
+      "kind": "rising",
+      "skill": "SQL, REST APIs and Agile",
+      "suggestedSkillId": "sql",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "A job-posting aggregate for Egypt (26 Dec 2026) shows the 30-day share of postings rising for SQL (+39%), REST APIs (+43%) and Agile (+43%), while CI/CD (-24%) and Git (-38%) fall. This is one aggregator over about 1,500 postings, so the movement may be noise. Separately, the World Bank survey rates advanced data analytics (BI, SQL) as the top graduate skills gap.",
+      "sources": [
+        {"title": "Most wanted skills in Egypt", "url": "https://jobrise.io/en/skills/egypt/", "publisher": "JobRise", "publishedOn": "2026-12-26"},
+        {"title": "Digital and AI Skills for Jobs in the Middle East, North Africa, Afghanistan, and Pakistan", "url": "https://doi.org/10.1596/45902", "publisher": "World Bank", "publishedOn": "2026-11-18"}
+      ],
+      "confidence": "low",
+      "whyItMatters": "SQL and API skills look steady-to-rising in early postings, so they stay worth showing with projects."
+    },
+    {
+      "id": "draft-2026-12-27-5",
+      "kind": "role_change",
+      "skill": "Cloud, cybersecurity and AI-agent engineering hiring",
+      "suggestedSkillId": "cloud-computing",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "A report on ITIDA's 25th employment fair (17 Dec 2026) says about 12,000 applicants competed for 2,500 to 3,500 tech jobs at 32 companies, with software engineering, AI and data, cloud/DevOps, cybersecurity and tech-outsourcing support leading. It says practical readiness and projects have become the deciding factor. This is a secondary news report, so check the ITIDA source.",
+      "sources": [
+        {"title": "ملتقى إيتيدا التوظيفي 25 وتخصصات البرمجة والذكاء الاصطناعي", "url": "https://egymonitor.com/posts/itida-25th-employment-fair-egypt-tech-jobs-ai-2026", "publisher": "Egy Monitor", "publishedOn": "2026-12-25"}
+      ],
+      "confidence": "low",
+      "whyItMatters": "Competition is high (roughly four applicants per job) and project evidence is reported as the tie-breaker."
+    }
+  ]
+}
