@@ -1,0 +1,114 @@
+{
+  "generatedOn": "2027-01-01",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2027-01-01-1",
+      "kind": "new_skill",
+      "skill": "Microsoft Azure",
+      "suggestedSkillId": "azure",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Azure is named in 31% of postings located in Egypt (vs 14% across all countries) and is listed as a rising skill (+47% share over 30 days). The current map only mentions Azure inside an 'AWS/GCP/Azure' string and has no separate Azure skill.",
+      "sources": [
+        {
+          "title": "Tech jobs and developer salaries in Egypt (2026)",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2027-01-01"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-31"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Azure appears alongside AWS in Egyptian cloud postings, so cloud learners may want a first Azure project, not only AWS."
+    },
+    {
+      "id": "draft-2027-01-01-2",
+      "kind": "rising",
+      "skill": "AWS",
+      "suggestedSkillId": "aws",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "AWS is listed as a rising skill in Egyptian open jobs: share of postings up about 80% over 30 days, named in 75 open jobs at 29 companies. Aggregator data from a small sample; treat as directional.",
+      "sources": [
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-31"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "AWS demand looks to be growing for Egypt-based roles, which supports keeping cloud basics in the cloud track."
+    },
+    {
+      "id": "draft-2027-01-01-3",
+      "kind": "new_skill",
+      "skill": "AI agents",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "AI agents are named in about 16% of Egypt-located tech postings, and in 9 companies' Data & AI jobs; 'Large language models' appears in 28% of Data & AI jobs. The map has llm-genai but no agent-specific skill.",
+      "sources": [
+        {
+          "title": "Tech jobs and developer salaries in Egypt (2026)",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2027-01-01"
+        },
+        {
+          "title": "Most wanted skills in Egypt",
+          "url": "https://jobrise.io/en/skills/egypt/",
+          "publisher": "JobRise",
+          "publishedOn": "2026-12-31"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Employers are starting to ask for building with LLM agents, beyond using ChatGPT."
+    },
+    {
+      "id": "draft-2027-01-01-4",
+      "kind": "new_skill",
+      "skill": "TypeScript",
+      "suggestedSkillId": "typescript",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "TypeScript is named in about 17% of Egypt-located tech postings (JavaScript 33%, React 19%). The map has javascript and react but no TypeScript skill.",
+      "sources": [
+        {
+          "title": "Tech jobs and developer salaries in Egypt (2026)",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2027-01-01"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "TypeScript is commonly paired with JavaScript and React in current postings, so frontend learners may benefit from it."
+    },
+    {
+      "id": "draft-2027-01-01-5",
+      "kind": "new_skill",
+      "skill": "Kubernetes",
+      "suggestedSkillId": "kubernetes",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Kubernetes is named in about 17% of Egypt-located tech postings, alongside Docker (16%). The map has docker but no Kubernetes skill. Most of these postings are senior, so relevance for entry-level roles is uncertain.",
+      "sources": [
+        {
+          "title": "Tech jobs and developer salaries in Egypt (2026)",
+          "url": "https://jobspective.com/countries/eg",
+          "publisher": "Jobspective",
+          "publishedOn": "2027-01-01"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Kubernetes shows up next to Docker in postings, but may be a later-stage skill rather than a first-job requirement."
+    }
+  ]
+}
