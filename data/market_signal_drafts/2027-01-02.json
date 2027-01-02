@@ -1,0 +1,76 @@
+{
+  "generatedOn": "2027-01-02",
+  "status": "draft",
+  "note": "Leads from public reports for human review. Not market signals: AGENTS.md requires signals from real conversations. Nothing here changes scoring.",
+  "drafts": [
+    {
+      "id": "draft-2027-01-02-1",
+      "kind": "new_skill",
+      "skill": "AI agents development",
+      "suggestedSkillId": "ai-agents",
+      "trackId": "data-ai",
+      "roleIds": [],
+      "observation": "A write-up of ITIDA's 25th employment fair (17 December 2026) lists building AI agents for enterprise applications under the AI and data engineering hiring track, next to ML model building. The map has llm-genai but no separate agent skill. The source is a news site summarising the fair, not an ITIDA release.",
+      "sources": [
+        {
+          "title": "ملتقى إيتيدا التوظيفي 25 وتخصصات البرمجة والذكاء الاصطناعي",
+          "url": "https://egymonitor.com/posts/itida-25th-employment-fair-egypt-tech-jobs-ai-2026",
+          "publisher": "Egy Monitor",
+          "publishedOn": "2026-12-25"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "Students aiming at AI roles may be asked about building simple AI agents, not only using chat tools."
+    },
+    {
+      "id": "draft-2027-01-02-2",
+      "kind": "new_skill",
+      "skill": "ERP systems",
+      "suggestedSkillId": "erp-systems",
+      "trackId": "software-engineering",
+      "roleIds": [],
+      "observation": "Techny's count of open tech roles in Egypt on 2 January 2027 puts 'ERP & CRM' first among fields hiring (44 of 362 roles), ahead of security engineering (36) and DevOps & cloud (29). The map has crm but no ERP skill. One employer (PwC) holds 76 of the 362 roles, so the count may be skewed.",
+      "sources": [
+        {
+          "title": "Tech hiring in Egypt and the Gulf: the numbers",
+          "url": "https://techny.dev/hiring",
+          "publisher": "Techny",
+          "publishedOn": "2027-01-02"
+        }
+      ],
+      "confidence": "low",
+      "whyItMatters": "ERP work (implementation, support, consulting) may be an entry route that students do not usually plan for."
+    },
+    {
+      "id": "draft-2027-01-02-3",
+      "kind": "rising",
+      "skill": "Cybersecurity",
+      "suggestedSkillId": "cybersecurity",
+      "trackId": "cloud-devops-security",
+      "roleIds": [],
+      "observation": "Three December 2026 public sources point to cybersecurity demand: ITIDA's 25th employment fair coverage names it a top-demand track, Techny lists security engineering as the second-largest hiring field in Egypt (36 roles), and NTI's HireReady cohort includes a cybersecurity track. These show advertised demand and training supply, not hires.",
+      "sources": [
+        {
+          "title": "ملتقى إيتيدا التوظيفي 25 وتخصصات البرمجة والذكاء الاصطناعي",
+          "url": "https://egymonitor.com/posts/itida-25th-employment-fair-egypt-tech-jobs-ai-2026",
+          "publisher": "Egy Monitor",
+          "publishedOn": "2026-12-25"
+        },
+        {
+          "title": "Tech hiring in Egypt and the Gulf: the numbers",
+          "url": "https://techny.dev/hiring",
+          "publisher": "Techny",
+          "publishedOn": "2027-01-02"
+        },
+        {
+          "title": "NTI Opens Applications for New Cohort of Digital Egypt Youth - Ready for Employment",
+          "url": "https://www.businesstec.news/25808",
+          "publisher": "Business Tech News",
+          "publishedOn": "2026-12-14"
+        }
+      ],
+      "confidence": "medium",
+      "whyItMatters": "Security skills look worth showing with a small project, since several sources name them in demand."
+    }
+  ]
+}
